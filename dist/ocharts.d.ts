@@ -172,13 +172,15 @@ declare class Chart {
 	private readonly onMotionPreferenceChange;
 	private removeEnvironmentListeners;
 	constructor(target: HTMLElement | HTMLCanvasElement | null, settings: ChartOptions);
+	get isInactive(): boolean;
 	render(): void;
 	whenReady(): Promise<void>;
 	destroy(): void;
-	private listenToEnvironment;
-	private stopListeningToEnvironment;
+	private bindEnvironment;
+	private unbindEnvironment;
 	private start;
 	private startHeadless;
+	private createRenderer;
 	private stop;
 	private guard;
 	private handleError;
@@ -186,7 +188,9 @@ declare class Chart {
 	applySettings(settings: ChartOptions): void;
 	private update;
 	private normalizeAndApply;
+	private applyAccessibility;
 	private applyAccessibleName;
+	private applyTableHint;
 	private applyKeyboardFocus;
 	private bindMenuActions;
 	private resize;

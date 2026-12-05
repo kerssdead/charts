@@ -58,7 +58,7 @@ export default class Chart {
     }
 
     private readonly onFontsLoaded = () => {
-        if (this.isDestroyed || this.failure.isActive)
+        if (this.isInactive)
             return
 
         clearTextWidths()
@@ -67,7 +67,7 @@ export default class Chart {
     }
 
     private readonly onMotionPreferenceChange = () => {
-        if (this.isDestroyed || this.failure.isActive)
+        if (this.isInactive)
             return
 
         this.applySettings(this.source)
@@ -82,40 +82,42 @@ export default class Chart {
         this.externalCanvas = externalCanvas
         this.failure = new ChartFailure(this.element)
 
-        this.listenToEnvironment()
         this.start(settings)
     }
 
+    get isInactive(): boolean {
+        return this.isDestroyed || this.failure.isActive
+    }
+
     render() {
-        if (this.isDestroyed || this.failure.isActive)
+        if (this.isInactive)
             return
 
         this.renderer.render()
     }
 
     async whenReady(): Promise<void> {
-        if (this.isDestroyed || this.failure.isActive || !hasPendingImages())
+        if (this.isInactive || !hasPendingImages())
             return
 
         await waitForPendingImages()
         await Promise.resolve()
 
-        if (!this.isDestroyed && !this.failure.isActive)
+        if (!this.isInactive)
             this.render()
     }
 
     destroy() {
-        this.failure.clear()
-
         if (this.isDestroyed)
             return
 
         this.isDestroyed = true
 
+        this.failure.clear()
         this.stop()
     }
 
-    private listenToEnvironment() {
+    private bindEnvironment() {
         if (this.removeEnvironmentListeners || !this.element || typeof document === 'undefined')
             return
 
@@ -130,7 +132,7 @@ export default class Chart {
         }
     }
 
-    private stopListeningToEnvironment() {
+    private unbindEnvironment() {
         this.removeEnvironmentListeners?.()
         this.removeEnvironmentListeners = null
     }
@@ -140,11 +142,10 @@ export default class Chart {
 
         try {
             this.viewState = new ViewState()
-
             this.normalizeAndApply(settings)
 
             if (this.externalCanvas)
-                return this.startHeadless(settings, this.externalCanvas)
+                return this.startHeadless(this.externalCanvas)
 
             const element = this.element
 
@@ -160,19 +161,10 @@ export default class Chart {
             })
 
             this.tableHint = new TableHint(element, this.host.canvas)
-            this.applyAccessibleName()
+            this.applyAccessibility()
 
-            this.theme.initialize(this.onThemeChange, this.settings.isDarkThemeFunction)
-
-            this.renderer = new Renderer(
-                this.host.canvas,
-                this.viewState,
-                this.rendererTheme,
-                error => this.handleError(error)
-            )
-            this.renderer.apply(this.settings)
-
-            Debug.log(settings, this.settings, this.host.canvas, this.theme.colorTheme)
+            this.createRenderer()
+            this.bindEnvironment()
 
             if (!this.host.isAttached)
                 this.suspend()
@@ -181,27 +173,31 @@ export default class Chart {
         }
     }
 
-    private startHeadless(settings: ChartOptions, canvas: HTMLCanvasElement) {
+    private startHeadless(canvas: HTMLCanvasElement) {
         const host = new HeadlessHost(canvas, this.settings)
 
         this.host = host
+        this.createRenderer()
+        this.renderer.resize(host.size.width, host.size.height, host.ratio)
+    }
 
+    private createRenderer() {
         this.theme.initialize(this.onThemeChange, this.settings.isDarkThemeFunction)
 
         this.renderer = new Renderer(
-            host.canvas,
+            this.host.canvas,
             this.viewState,
             this.rendererTheme,
             error => this.handleError(error)
         )
         this.renderer.apply(this.settings)
-        this.renderer.resize(host.size.width, host.size.height, host.ratio)
 
-        Debug.log(settings, this.settings, host.canvas, this.theme.colorTheme)
+        Debug.log(this.source, this.settings, this.host.canvas, this.theme.colorTheme)
     }
 
+
     private stop() {
-        this.stopListeningToEnvironment()
+        this.unbindEnvironment()
         this.tableHint?.remove()
         this.host?.destroy()
 
@@ -211,7 +207,7 @@ export default class Chart {
     }
 
     private guard(action: () => void) {
-        if (this.isDestroyed || this.failure.isActive)
+        if (this.isInactive)
             return
 
         try {
@@ -222,7 +218,7 @@ export default class Chart {
     }
 
     private handleError(error: unknown) {
-        if (this.isDestroyed || this.failure.isActive)
+        if (this.isInactive)
             return
 
         try {
@@ -245,7 +241,6 @@ export default class Chart {
 
         this.isSuspended = false
 
-        this.listenToEnvironment()
         this.start(settings)
     }
 
@@ -265,7 +260,7 @@ export default class Chart {
         this.normalizeAndApply(settings)
 
         if (this.element)
-            this.applyAccessibleName()
+            this.applyAccessibility()
 
         this.theme.updatePalette(this.settings.isDarkThemeFunction)
         this.renderer.apply(this.settings)
@@ -293,10 +288,18 @@ export default class Chart {
         }
     }
 
+    private applyAccessibility() {
+        this.applyAccessibleName()
+        this.applyTableHint()
+        this.applyKeyboardFocus()
+    }
+
     private applyAccessibleName() {
         this.host.canvas.setAttribute(Attribute.AriaLabel, getAccessibleName(this.settings))
+    }
+
+    private applyTableHint() {
         this.tableHint.apply(isMenuEnabled(this.settings))
-        this.applyKeyboardFocus()
     }
 
     private applyKeyboardFocus() {
@@ -306,18 +309,26 @@ export default class Chart {
             this.host.canvas.setAttribute(Attribute.TabIndex, '0')
     }
 
+
     private bindMenuActions() {
-        for (const item of this.settings.contextMenu ?? []) {
+        if (!this.settings.contextMenu)
+            return
+
+        this.settings.contextMenu = this.settings.contextMenu.map(item => {
             const id = item.id
 
-            if (id === undefined)
-                continue
+            if (id === undefined || item.action)
+                return item
 
-            item.action ??= data => {
-                this.element?.dispatchEvent(new CustomEvent(id, { detail: data }))
+            return {
+                ...item,
+                action: data => {
+                    this.element?.dispatchEvent(new CustomEvent(id, { detail: data }))
+                }
             }
-        }
+        })
     }
+
 
     private resize(width: number, height: number, ratio: number) {
         this.guard(() => {
@@ -335,7 +346,7 @@ export default class Chart {
         this.theme.updatePalette(this.settings.isDarkThemeFunction)
         this.suspendedTheme = this.theme.colorTheme
 
-        this.stopListeningToEnvironment()
+        this.unbindEnvironment()
         this.theme.detach()
         this.renderer.suspend()
     }
@@ -346,7 +357,7 @@ export default class Chart {
 
         this.isSuspended = false
 
-        this.listenToEnvironment()
+        this.bindEnvironment()
         this.theme.initialize(this.onThemeChange, this.settings.isDarkThemeFunction)
         this.renderer.resume()
 
