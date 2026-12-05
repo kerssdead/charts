@@ -29,7 +29,14 @@ describe('Reporting chart failure', () => {
         expect(host.text)
             .toBe(TextResources.somethingWentWrong)
         expect(consoleError)
-            .toHaveBeenCalledWith('OCharts failed:', error, {})
+            .toHaveBeenCalledWith('OCharts failed: Broken', error, {})
+    })
+
+    it('Should include the message in the log for non-Error values', () => {
+        failure.report('Boom', {})
+
+        expect(consoleError)
+            .toHaveBeenCalledWith('OCharts failed: Boom', 'Boom', {})
     })
 
     it('Should become active', () => {

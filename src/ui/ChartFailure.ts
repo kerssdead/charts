@@ -12,7 +12,9 @@ export default class ChartFailure {
     report(error: unknown, details: object, onError?: ChartSettings['onError']) {
         this.isActive = true
 
-        console.error('OCharts failed:', error, details)
+        const message = error instanceof Error ? error.message : String(error)
+
+        console.error(`OCharts failed: ${ message }`, error, details)
 
         const isHandled = ChartFailure.isHandled(error, onError)
 
