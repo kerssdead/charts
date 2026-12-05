@@ -181,6 +181,7 @@ export default class RenderItemLine extends RenderItemBase {
             left: canvas[0].x,
             right: (hasPartialStop ? pathTracer.partialStop : canvas[drawnStopCount - 1]).x,
             lastPointIndex: hasPartialStop ? drawnStopCount : drawnStopCount - 1,
+            clip: this.clip ? this.canvasClip : undefined,
             trace: target => pathTracer.trace(target, canvas, drawnStopCount, hasPartialStop),
             traceSlice: (target, slice) => pathTracer.traceSlice(target, canvas, drawnStopCount, slice)
         }

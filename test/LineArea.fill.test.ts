@@ -78,4 +78,44 @@ describe('Filling line area', () => {
         expect(ctx.drawImage)
             .not.toHaveBeenCalled()
     })
+
+    it('Should clamp offscreen layer to the target canvas bounds', () => {
+        const ctx = { canvas: { width: 100, height: 80 }, getTransform: () => ({ a: 1 }), drawImage: jest.fn() }
+        const layer = layerContext()
+        const area = new LineArea()
+
+        mockLayer.current = layer
+        mockLayer.requests = []
+
+        area.adjust(WINDOW, 1)
+        area.fill(
+            ctx as unknown as CanvasRenderingContext2D,
+            '#ff0000',
+            { left: 10, top: -1e12, right: 150, bottom: 50 },
+            { left: 10, right: 150, trace: jest.fn() } as unknown as LinePath
+        )
+
+        expect([mockLayer.requests, ctx.drawImage.mock.calls])
+            .toEqual([[[90, 50]], [[layer.canvas, 0, 0, 90, 50, 10, 0, 90, 50]]])
+    })
+
+    it('Should skip fill when area lies completely outside the target canvas', () => {
+        const ctx = { canvas: { width: 100, height: 80 }, getTransform: () => ({ a: 1 }), drawImage: jest.fn() }
+        const layer = layerContext()
+        const area = new LineArea()
+
+        mockLayer.current = layer
+        mockLayer.requests = []
+
+        area.adjust(WINDOW, 1)
+        area.fill(
+            ctx as unknown as CanvasRenderingContext2D,
+            '#ff0000',
+            { left: 10, top: -500, right: 50, bottom: -100 },
+            { left: 10, right: 50, trace: jest.fn() } as unknown as LinePath
+        )
+
+        expect([mockLayer.requests, ctx.drawImage.mock.calls])
+            .toEqual([[], []])
+    })
 })

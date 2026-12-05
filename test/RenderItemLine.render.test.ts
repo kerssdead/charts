@@ -4,11 +4,15 @@ import { LineDrawMode, LineJoin } from '@/static/Enums'
 import LinePathTracer from '@/helpers/LinePathTracer'
 import { AREA_STOPS, CLIP, context, layerContext, STOPS, WINDOW } from './RenderItemLineTestData'
 
-const mockLayer: { current: unknown } = { current: null }
+const mockLayer: { current: unknown, requests: number[][] } = { current: null, requests: [] }
 
 jest.mock('@/helpers/Canvas', () => ({
     ...jest.requireActual('@/helpers/Canvas'),
-    offscreenLayer: () => mockLayer.current
+    offscreenLayer: (...size: number[]) => {
+        mockLayer.requests.push(size)
+
+        return mockLayer.current
+    }
 }))
 
 const render = (stops: { x: number, y: number }[], progress: number) => {
@@ -257,5 +261,28 @@ describe('Rendering line', () => {
 
         expect(layer.fill)
             .not.toHaveBeenCalled()
+    })
+
+    it('Should clamp area offscreen layer to clip box for extreme values', () => {
+        const ctx = context()
+        const layer = layerContext()
+        const shape = new RenderItemLine()
+        const item = new RenderItem(shape)
+
+        mockLayer.current = layer
+        mockLayer.requests = []
+
+        shape.absolute = [{ x: 100, y: -1e12 }, { x: 300, y: 200 }, { x: 500, y: 200 }]
+        shape.area.baseline = 400
+        shape.clip = { x: 100, y: 100, width: 300, height: 200 }
+        shape.adjust(WINDOW)
+
+        item.color = '#ff0000'
+        item.animation.init = 1
+
+        shape.render(ctx as unknown as CanvasRenderingContext2D, item)
+
+        expect(mockLayer.requests)
+            .toEqual([[30, 20]])
     })
 })
