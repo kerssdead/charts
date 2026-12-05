@@ -89,6 +89,7 @@ export default class QueueItemsBuilder {
             item.animation.init = 1
             item.animation.initDuration = 0
             item.animation.initFade = false
+            item.animation.visibility = 1
         }
 
         this.items.push(item)

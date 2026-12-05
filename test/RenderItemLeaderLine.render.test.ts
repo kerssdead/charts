@@ -140,6 +140,16 @@ describe('Rendering leader line', () => {
             .not.toHaveBeenCalled()
     })
 
+    it('Should not draw while the origin has not started initializing', () => {
+        expect(draw(({ leader }) => leader.originItem.animation.init = 0).stroke)
+            .not.toHaveBeenCalled()
+    })
+
+    it('Should not draw while the origin is hidden', () => {
+        expect(draw(({ leader }) => leader.originItem.animation.visibility = 0).stroke)
+            .not.toHaveBeenCalled()
+    })
+
     it('Should fade with the origin and the target', () => {
         const ctx = draw(({ leader, label }) => {
             leader.originItem.animation.visibility = .5

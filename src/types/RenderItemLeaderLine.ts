@@ -80,8 +80,10 @@ export default class RenderItemLeaderLine extends RenderItemBase {
         const target = this.target
         const targetItem = this.targetItem
         const visibility = targetItem?.animation.visibility ?? 0
+        const originAnimation = this.originItem.animation
 
-        if (!target || !targetItem || visibility <= 0)
+        if (!target || !targetItem || visibility <= 0
+            || originAnimation.init <= 0 || originAnimation.visibility <= 0)
             return
 
         const { x, y, angle, distance, lift } = this.origin.leaderOrigin()

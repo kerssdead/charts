@@ -32,6 +32,9 @@ export default class QueueItemBaseBuilder<S extends RenderItemBase = RenderItemB
             this.current.animation.initDuration = duration
             this.current.animation.initDelay = delay
             this.current.animation.initFade = fade
+
+            if (fade)
+                this.current.animation.visibility = 0
         })
     }
 

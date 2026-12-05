@@ -40,6 +40,8 @@ describe('Starting initialization', () => {
             .toBe(animation.appearDelay)
         expect(animation.initFade)
             .toBe(true)
+        expect(animation.visibility)
+            .toBe(0)
         expect(animation.initStart)
             .toBeNull()
         expect(animation.isLeaving)

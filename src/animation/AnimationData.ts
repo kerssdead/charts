@@ -50,8 +50,10 @@ export default class AnimationData {
     }
 
     startInit(duration: number, isLeaving: boolean) {
-        if (!isLeaving)
+        if (!isLeaving) {
             this.init = 0
+            this.visibility = 0
+        }
 
         this.isLeaving = isLeaving
         this.initFade = true
