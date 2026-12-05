@@ -125,8 +125,12 @@ interface CommonOptions {
 	locale?: string;
 	strings?: TextOverrides;
 	numberLocale?: string;
-	width?: string;
-	height?: string;
+	width?: string | number;
+	height?: string | number;
+	pixelRatio?: number;
+	canvas?: HTMLCanvasElement;
+	createCanvas?: (width: number, height: number) => HTMLCanvasElement;
+	loadImage?: (src: string) => Promise<CanvasImageSource>;
 	contextMenu?: DropdownItem[];
 	imageCrossOrigin?: ImageCrossOrigin;
 	isDarkThemeFunction?: () => boolean;
@@ -149,7 +153,6 @@ type MultipleCharts = {
 };
 export type ChartOptions = (SingleChart | MultipleCharts) & CommonOptions;
 declare class Chart {
-	private readonly element;
 	private isDestroyed;
 	private isSuspended;
 	private suspendedTheme;
@@ -158,6 +161,8 @@ declare class Chart {
 	private source;
 	private settings;
 	private readonly failure;
+	private readonly element;
+	private readonly externalCanvas;
 	private host;
 	private tableHint;
 	private renderer;
@@ -166,12 +171,14 @@ declare class Chart {
 	private readonly onFontsLoaded;
 	private readonly onMotionPreferenceChange;
 	private removeEnvironmentListeners;
-	constructor(element: HTMLElement, settings: ChartOptions);
+	constructor(target: HTMLElement | HTMLCanvasElement | null, settings: ChartOptions);
 	render(): void;
+	whenReady(): Promise<void>;
 	destroy(): void;
 	private listenToEnvironment;
 	private stopListeningToEnvironment;
 	private start;
+	private startHeadless;
 	private stop;
 	private guard;
 	private handleError;
@@ -187,7 +194,7 @@ declare class Chart {
 	private resume;
 }
 declare const OCharts: {
-	chart(context: HTMLElement, options: ChartOptions): Chart;
+	chart(context: HTMLElement | HTMLCanvasElement | null, options: ChartOptions): Chart;
 };
 
 export {

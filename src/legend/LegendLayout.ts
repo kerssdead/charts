@@ -5,6 +5,7 @@ import { maxOf, sum } from '@/helpers/Collections'
 import { stringWidth } from '@/helpers/Text'
 import { truncate } from '@/helpers/TextFit'
 import TextResources from '@/static/TextResources'
+import Rectangle from '@/helpers/Rectangle'
 import { LegendPlace } from '@/static/Enums'
 import {
     ITEM_EXTRA_WIDTH,
@@ -67,7 +68,7 @@ export function getHorizontalPlacement({ width, height }: Size, options: LegendL
         }
     })
 
-    return { area: new DOMRect(0, areaY, width, areaHeight), entries }
+    return { area: Rectangle.rect(0, areaY, width, areaHeight), entries }
 }
 
 export function getVerticalPlacement({ width, height }: Size, options: LegendLayoutOptions): LegendPlacement {
@@ -94,7 +95,7 @@ export function getVerticalPlacement({ width, height }: Size, options: LegendLay
     for (const entry of entries)
         entry.x = areaX + (areaWidth - blockWidth) / 2
 
-    return { area: new DOMRect(areaX, top, areaWidth, height - top), entries }
+    return { area: Rectangle.rect(areaX, top, areaWidth, height - top), entries }
 }
 
 function getMaxRows(height: number) {

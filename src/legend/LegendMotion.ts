@@ -2,6 +2,7 @@ import Value from '@/types/base/Value'
 import Point from '@/types/Point'
 import ease from '@/animation/Animations'
 import { lerp } from '@/helpers/Geometry'
+import Rectangle from '@/helpers/Rectangle'
 import { AnimationTiming } from '@/static/constants/Index'
 import { LegendEntry } from '@/legend/LegendLayout'
 
@@ -71,7 +72,7 @@ export default class LegendMotion {
         if (!from)
             return area
 
-        return new DOMRect(
+        return Rectangle.rect(
             lerp(from.x, area.x, progress),
             lerp(from.y, area.y, progress),
             lerp(from.width, area.width, progress),

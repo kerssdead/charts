@@ -6,7 +6,7 @@ export default class ChartFailure {
 
     private message?: HTMLElement
 
-    constructor(private readonly element: HTMLElement) {
+    constructor(private readonly element: HTMLElement | null) {
     }
 
     report(error: unknown, details: object, onError?: ChartSettings['onError']) {
@@ -16,7 +16,7 @@ export default class ChartFailure {
 
         const isHandled = ChartFailure.isHandled(error, onError)
 
-        if (!isHandled && this.isActive) {
+        if (!isHandled && this.isActive && this.element && typeof document !== 'undefined') {
             this.message = createErrorMessage()
             this.element.appendChild(this.message)
         }

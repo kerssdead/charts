@@ -7,6 +7,8 @@ import { getChartDefinition, hasLegend } from '@/charts/ChartDefinitions'
 import { prefersReducedMotion } from '@/helpers/Motion'
 import { parseEnumInput } from '@/helpers/EnumInput'
 import { applyDefaultColors } from '@/charts/DefaultColors'
+import { setCanvasFactory } from '@/helpers/Canvas'
+import { setImageLoader } from '@/helpers/Images'
 
 function normalizeChart({ type, data }: ChartItem, numberLocale: string | undefined, scope?: Element) {
     const definition = getChartDefinition(type)
@@ -24,7 +26,12 @@ function normalizeChart({ type, data }: ChartItem, numberLocale: string | undefi
 }
 
 export function normalize(source: ChartOptions, scope?: Element): ChartSettings {
-    const clone = deepClone(source)
+    const { canvas: _canvas, createCanvas, loadImage, ...serializable } = source
+
+    setCanvasFactory(createCanvas ?? null)
+    setImageLoader(loadImage ?? null)
+
+    const clone = deepClone(serializable as ChartOptions)
 
     const toChartType = (type: ChartOptions['type']) => parseEnumInput(ChartType, type) ?? ChartType.Plot
 
@@ -43,10 +50,15 @@ export function normalize(source: ChartOptions, scope?: Element): ChartSettings 
 
     applyDefaultColors(settings, scope)
 
+    const isStatic = Boolean(settings.staticMode)
+    const staticMode = isStatic || prefersReducedMotion()
+
     return {
         ...settings,
-        staticMode: settings.staticMode || prefersReducedMotion(),
-        enableTooltip: !settings.disableInteractions && settings.enableTooltip,
+        staticMode,
+        enableTooltip: !isStatic && !settings.disableInteractions && settings.enableTooltip,
+        disableInteractions: isStatic || settings.disableInteractions,
+        disableMenu: isStatic || settings.disableMenu,
         enableLegend: charts.some(hasLegend) && settings.enableLegend
     }
 }

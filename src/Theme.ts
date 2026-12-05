@@ -87,11 +87,14 @@ export default class Theme {
     initialize(onChange: () => void, isDarkThemeFunction?: () => boolean) {
         this.onChange = onChange
         this.isDarkThemeFunction = isDarkThemeFunction
-        this.media ??= window.matchMedia('(prefers-color-scheme: dark)')
 
-        if (!this.isAttached) {
-            this.media.addEventListener(Events.Change, this.handleChange)
-            this.isAttached = true
+        if (typeof window !== 'undefined' && typeof window.matchMedia === 'function') {
+            this.media ??= window.matchMedia('(prefers-color-scheme: dark)')
+
+            if (!this.isAttached && this.media) {
+                this.media.addEventListener(Events.Change, this.handleChange)
+                this.isAttached = true
+            }
         }
 
         this.updatePalette(isDarkThemeFunction)

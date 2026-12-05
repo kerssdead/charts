@@ -14,6 +14,9 @@ import ViewState from '@/charts/ViewState'
 import ChartFailure from '@/ui/ChartFailure'
 import { applyFallbackHostSize, applyHostSize } from '@/helpers/HostSize'
 import CanvasHost from '@/renderer/CanvasHost'
+import HeadlessHost, { ChartHost } from '@/renderer/HeadlessHost'
+import { isCanvasLike } from '@/helpers/Canvas'
+import { hasPendingImages, waitForPendingImages } from '@/helpers/Images'
 import { Attribute, FontEvents } from '@/static/Enums'
 import { onReducedMotionChange } from '@/helpers/Motion'
 import RendererTheme from '@/renderer/RendererTheme'
@@ -38,7 +41,11 @@ export default class Chart {
 
     private readonly failure: ChartFailure
 
-    private host!: CanvasHost
+    private readonly element: HTMLElement | null
+
+    private readonly externalCanvas: HTMLCanvasElement | null
+
+    private host!: ChartHost
 
     private tableHint!: TableHint
 
@@ -68,8 +75,12 @@ export default class Chart {
 
     private removeEnvironmentListeners: (() => void) | null = null
 
-    constructor(private readonly element: HTMLElement, settings: ChartOptions) {
-        this.failure = new ChartFailure(element)
+    constructor(target: HTMLElement | HTMLCanvasElement | null, settings: ChartOptions) {
+        const externalCanvas = settings.canvas ?? (isCanvasLike(target) ? target : null)
+
+        this.element = externalCanvas ? null : (target as HTMLElement | null)
+        this.externalCanvas = externalCanvas
+        this.failure = new ChartFailure(this.element)
 
         this.listenToEnvironment()
         this.start(settings)
@@ -80,6 +91,17 @@ export default class Chart {
             return
 
         this.renderer.render()
+    }
+
+    async whenReady(): Promise<void> {
+        if (this.isDestroyed || this.failure.isActive || !hasPendingImages())
+            return
+
+        await waitForPendingImages()
+        await Promise.resolve()
+
+        if (!this.isDestroyed && !this.failure.isActive)
+            this.render()
     }
 
     destroy() {
@@ -94,7 +116,7 @@ export default class Chart {
     }
 
     private listenToEnvironment() {
-        if (this.removeEnvironmentListeners)
+        if (this.removeEnvironmentListeners || !this.element || typeof document === 'undefined')
             return
 
         const fonts = document.fonts
@@ -114,14 +136,21 @@ export default class Chart {
     }
 
     private start(settings: ChartOptions) {
-        const element = this.element
-
         this.source = settings
 
         try {
             this.viewState = new ViewState()
 
             this.normalizeAndApply(settings)
+
+            if (this.externalCanvas)
+                return this.startHeadless(settings, this.externalCanvas)
+
+            const element = this.element
+
+            if (!element)
+                return
+
             applyFallbackHostSize(element, this.settings)
 
             this.host = new CanvasHost(element, {
@@ -150,6 +179,25 @@ export default class Chart {
         } catch (error) {
             this.handleError(error)
         }
+    }
+
+    private startHeadless(settings: ChartOptions, canvas: HTMLCanvasElement) {
+        const host = new HeadlessHost(canvas, this.settings)
+
+        this.host = host
+
+        this.theme.initialize(this.onThemeChange, this.settings.isDarkThemeFunction)
+
+        this.renderer = new Renderer(
+            host.canvas,
+            this.viewState,
+            this.rendererTheme,
+            error => this.handleError(error)
+        )
+        this.renderer.apply(this.settings)
+        this.renderer.resize(host.size.width, host.size.height, host.ratio)
+
+        Debug.log(settings, this.settings, host.canvas, this.theme.colorTheme)
     }
 
     private stop() {
@@ -215,23 +263,34 @@ export default class Chart {
         this.source = settings
 
         this.normalizeAndApply(settings)
-        this.applyAccessibleName()
+
+        if (this.element)
+            this.applyAccessibleName()
 
         this.theme.updatePalette(this.settings.isDarkThemeFunction)
         this.renderer.apply(this.settings)
+
+        if (this.host instanceof HeadlessHost) {
+            this.host.update(this.settings)
+            this.renderer.resize(this.host.size.width, this.host.size.height, this.host.ratio)
+        }
 
         Debug.log(settings, this.settings, this.host.canvas, this.theme.colorTheme)
     }
 
     private normalizeAndApply(settings: ChartOptions) {
         setLocalization(settings.locale, settings.strings)
-        setFontFamily(settings.fontFamily || getComputedStyle(this.element).fontFamily)
+        setFontFamily(settings.fontFamily || (this.element && typeof getComputedStyle === 'function'
+            ? getComputedStyle(this.element).fontFamily
+            : ''))
 
-        this.settings = normalize(settings, this.element)
+        this.settings = normalize(settings, this.element ?? undefined)
         this.viewState.apply(this.settings)
 
-        this.bindMenuActions()
-        applyHostSize(this.element, this.settings)
+        if (this.element) {
+            this.bindMenuActions()
+            applyHostSize(this.element, this.settings)
+        }
     }
 
     private applyAccessibleName() {
@@ -255,7 +314,7 @@ export default class Chart {
                 continue
 
             item.action ??= data => {
-                this.element.dispatchEvent(new CustomEvent(id, { detail: data }))
+                this.element?.dispatchEvent(new CustomEvent(id, { detail: data }))
             }
         }
     }

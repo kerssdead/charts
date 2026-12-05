@@ -98,7 +98,9 @@ export default class Renderer {
 
         this.tooltip.apply(settings)
 
-        if (!this.frames.isSuspended)
+        if (settings.disableInteractions)
+            this.input.pointer.detach()
+        else if (!this.frames.isSuspended)
             this.input.pointer.attach(this.settings.enableMove)
 
         if (this.isApplied)
@@ -162,7 +164,9 @@ export default class Renderer {
         const isResized = this.updateLayout()
 
         if (isResized && layout.hasArea) {
-            if (this.isLaidOut)
+            if (this.settings.staticMode)
+                this.rebuild({ isInitialized: this.isLaidOut })
+            else if (this.isLaidOut)
                 this.scheduleRebuild()
             else
                 this.rebuild({ isInitialized: false })
@@ -234,7 +238,9 @@ export default class Renderer {
     }
 
     resume() {
-        this.input.pointer.attach(this.settings.enableMove)
+        if (!this.settings.disableInteractions)
+            this.input.pointer.attach(this.settings.enableMove)
+
         this.listenToImages()
 
         this.frames.resume()
@@ -266,7 +272,10 @@ export default class Renderer {
     }
 
     render() {
-        this.frames.request()
+        if (this.settings?.staticMode)
+            this.frames.drawNow()
+        else
+            this.frames.request()
     }
 
     private get overlays(): Overlay[] {

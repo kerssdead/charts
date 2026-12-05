@@ -270,4 +270,3 @@ describe('Updating visibility', () => {
             .toBe(1)
     })
 })
-

@@ -66,6 +66,9 @@ export default class Pointer {
     }
 
     attach(enableMove: boolean) {
+        if (typeof document === 'undefined' || typeof window === 'undefined' || typeof this.canvas.addEventListener !== 'function')
+            return
+
         if (this.isAttached && !!enableMove === this.isMoveEnabled)
             return
 
@@ -96,7 +99,8 @@ export default class Pointer {
         this.dragAbort?.abort()
         this.dragAbort = null
 
-        this.canvas.style.touchAction = ''
+        if (this.canvas.style)
+            this.canvas.style.touchAction = ''
 
         this.position = null
         this.context = null
@@ -115,7 +119,8 @@ export default class Pointer {
     private updateDragging() {
         const isEnabled = this.isAttached && (this.isMoveEnabled || this.isScrollable)
 
-        this.canvas.style.touchAction = isEnabled ? Styles.TouchAction.None : ''
+        if (this.canvas.style)
+            this.canvas.style.touchAction = isEnabled ? Styles.TouchAction.None : ''
 
         if (isEnabled === (this.dragAbort != null))
             return

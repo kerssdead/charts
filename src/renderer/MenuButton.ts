@@ -32,7 +32,7 @@ export default class MenuButton extends Overlay {
 
     resize(width: number, height: number, top: number) {
         this.size = { width, height }
-        this.bounds = new DOMRect(width - PADDING - WIDTH, Math.max((top - HEIGHT) / 2, PADDING), WIDTH, HEIGHT)
+        this.bounds = Rectangle.rect(width - PADDING - WIDTH, Math.max((top - HEIGHT) / 2, PADDING), WIDTH, HEIGHT)
         this.isDirty = true
     }
 

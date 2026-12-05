@@ -25,8 +25,13 @@ let flushTimer: ReturnType<typeof setTimeout> | null = null
 export function getImageExtent({ url, crossOrigin, owner, onLoad }: ImageRequest): Extent | null {
     const image = getImage(url, crossOrigin)
 
-    if (image)
-        return { width: image.naturalWidth, height: image.naturalHeight }
+    if (image) {
+        const img = image as { naturalWidth?: number, naturalHeight?: number, width?: number, height?: number }
+        const width = img.naturalWidth ?? Number(img.width ?? 0)
+        const height = img.naturalHeight ?? Number(img.height ?? 0)
+
+        return { width, height }
+    }
 
     if (onLoad)
         wait(url, crossOrigin, owner, onLoad)

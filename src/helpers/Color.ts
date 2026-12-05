@@ -100,9 +100,17 @@ function resolveVariable(color: string, scope?: Element) {
         return color
 
     const [, name, fallback] = match
+
+    if (!isStyleAvailable(scope))
+        return fallback?.trim() || color
+
     const value = getComputedStyle(scope ?? document.documentElement).getPropertyValue(name).trim()
 
     return value || fallback?.trim() || color
+}
+
+function isStyleAvailable(scope?: Element) {
+    return typeof getComputedStyle === 'function' && (scope != null || typeof document !== 'undefined')
 }
 
 function readPixel(ctx: CanvasRenderingContext2D) {

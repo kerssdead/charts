@@ -51,7 +51,13 @@ const umd = {
     output: {
         path: dist,
         filename: 'ocharts.js',
-        clean: true
+        clean: true,
+        library: {
+            name: 'OCharts',
+            type: 'umd',
+            export: 'default'
+        },
+        globalObject: 'this'
     }
 }
 

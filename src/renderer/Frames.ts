@@ -148,12 +148,12 @@ export default class Frames {
 
         if (isAnimating)
             this.cancelSettle()
-        else if (this.wasAnimating)
+        else if (this.wasAnimating && !settings.staticMode)
             this.scheduleSettle()
 
         this.wasAnimating = isAnimating
 
-        if (isAnimating)
+        if (isAnimating && !settings.staticMode)
             this.request()
     }
 

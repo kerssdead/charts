@@ -12,14 +12,17 @@ export default class AnimationFrame {
     }
 
     request() {
-        this.id ??= requestAnimationFrame(this.tick)
+        if (typeof requestAnimationFrame === 'function')
+            this.id ??= requestAnimationFrame(this.tick)
     }
 
     cancel() {
         if (this.id == null)
             return
 
-        cancelAnimationFrame(this.id)
+        if (typeof cancelAnimationFrame === 'function')
+            cancelAnimationFrame(this.id)
+
         this.id = null
     }
 }

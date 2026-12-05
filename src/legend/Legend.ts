@@ -133,7 +133,7 @@ export default class Legend extends Overlay {
 
         this.button = this.settings.disableInteractions
                       ? undefined
-                      : new DOMRect(
+                      : Rectangle.rect(
                           area.x + area.width - PADDING_X - this.buttonWidth,
                           area.y + PADDING_Y,
                           this.buttonWidth,

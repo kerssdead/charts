@@ -12,6 +12,13 @@ export default tseslint.config({
     },
     rules: {
         '@stylistic/max-len': ['warn', { code: 115, ignoreUrls: true, ignoreStrings: true }],
+        '@stylistic/curly-newline': ['error', {
+            consistent: true,
+            IfStatementConsequent: 'always',
+            IfStatementAlternative: 'always'
+        }],
+        '@stylistic/nonblock-statement-body-position': ['error', 'below'],
+        '@stylistic/eol-last': ['error', 'never'],
         '@stylistic/list-style': ['error', {
             overrides: {
                 '[]': 'off',

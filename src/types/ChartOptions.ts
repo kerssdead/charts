@@ -25,8 +25,12 @@ export interface CommonOptions {
     locale?: string
     strings?: TextOverrides
     numberLocale?: string
-    width?: string
-    height?: string
+    width?: string | number
+    height?: string | number
+    pixelRatio?: number
+    canvas?: HTMLCanvasElement
+    createCanvas?: (width: number, height: number) => HTMLCanvasElement
+    loadImage?: (src: string) => Promise<CanvasImageSource>
     contextMenu?: DropdownItem[]
     imageCrossOrigin?: ImageCrossOrigin
     isDarkThemeFunction?: () => boolean

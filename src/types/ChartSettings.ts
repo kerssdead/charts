@@ -25,8 +25,9 @@ export default interface ChartSettings {
     locale?: string
     strings?: TextOverrides
     numberLocale?: string
-    width?: string
-    height?: string
+    width?: string | number
+    height?: string | number
+    pixelRatio?: number
     contextMenu?: DropdownItem[]
     imageCrossOrigin?: ImageCrossOrigin
     isDarkThemeFunction: (() => boolean) | undefined

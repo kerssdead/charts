@@ -84,9 +84,12 @@ export default class RenderItemImage extends RenderItemBase {
             return
         }
 
-        const scale = Math.max(size / image.naturalWidth, size / image.naturalHeight)
-        const width = image.naturalWidth * scale
-        const height = image.naturalHeight * scale
+        const img = image as { naturalWidth?: number, naturalHeight?: number, width?: number, height?: number }
+        const naturalWidth = img.naturalWidth ?? Number(img.width ?? 0)
+        const naturalHeight = img.naturalHeight ?? Number(img.height ?? 0)
+        const scale = Math.max(size / naturalWidth, size / naturalHeight)
+        const width = naturalWidth * scale
+        const height = naturalHeight * scale
 
         ctx.save()
         ctx.clip()

@@ -127,10 +127,36 @@ function clipToBoxArea(ctx: CanvasRenderingContext2D, box: RectangleDimensions) 
     ctx.beginPath()
 }
 
+export type CanvasFactory = (width: number, height: number) => HTMLCanvasElement
+
+type CanvasFactoryListener = () => void
+
+const factoryListeners = new Set<CanvasFactoryListener>()
+
+let canvasFactory: CanvasFactory | null = null
+
 let sharedLayer: CanvasRenderingContext2D | null = null
 
+export function onCanvasFactoryChange(listener: CanvasFactoryListener) {
+    factoryListeners.add(listener)
+}
+
+export function setCanvasFactory(factory: CanvasFactory | null) {
+    if (factory !== canvasFactory) {
+        canvasFactory = factory
+        sharedLayer = null
+
+        for (const listener of factoryListeners)
+            listener()
+    }
+}
+
+export function isCanvasLike(value: unknown): value is HTMLCanvasElement {
+    return value != null && typeof value === 'object' && typeof (value as HTMLCanvasElement).getContext === 'function'
+}
+
 export function offscreenLayer(width: number, height: number) {
-    sharedLayer ??= getContext(createCanvas())
+    sharedLayer ??= getContext(createCanvas(width, height))
 
     const { canvas } = sharedLayer
 
@@ -181,6 +207,7 @@ export function getContext(
     willReadFrequently = false
 ): CanvasRenderingContext2D {
     return canvas.getContext('2d', { willReadFrequently })
+           ?? canvas.getContext('2d')
            ?? fail(ErrorType.NullContext)
 }
 
@@ -198,12 +225,19 @@ export function renewBuffers(canvas: HTMLCanvasElement) {
     canvas.width = width
 }
 
-export function createCanvas() {
+export function createCanvas(width = 0, height = 0) {
+    if (canvasFactory)
+        return canvasFactory(width, height)
+
     const canvas = document.createElement(Tag.Canvas)
-    canvas.width = 0
-    canvas.height = 0
-    canvas.style.display = Styles.Display.Block
-    canvas.setAttribute(Attribute.Role, AriaRole.Img)
+
+    canvas.width = width
+    canvas.height = height
+
+    if (canvas.style)
+        canvas.style.display = Styles.Display.Block
+
+    canvas.setAttribute?.(Attribute.Role, AriaRole.Img)
 
     return canvas
 }

@@ -1,6 +1,5 @@
 import { localeCached } from '@/static/Localization'
-import { getContext } from '@/helpers/Canvas'
-import { Tag } from '@/static/Enums'
+import { createCanvas, getContext, onCanvasFactoryChange } from '@/helpers/Canvas'
 import { DEFAULT_FONT_SIZE } from '@/static/constants/Index'
 import { getFontFamily } from '@/static/Typography'
 
@@ -14,10 +13,9 @@ let scratchFontFamily: string | undefined
 
 export function scratchContext() {
     if (!scratch) {
-        const canvas = document.createElement(Tag.Canvas)
+        onCanvasFactoryChange(resetScratchContext)
 
-        canvas.width = SCRATCH_SIZE
-        canvas.height = SCRATCH_SIZE
+        const canvas = createCanvas(SCRATCH_SIZE, SCRATCH_SIZE)
 
         scratch = getContext(canvas)
     }
@@ -30,6 +28,11 @@ export function scratchContext() {
     }
 
     return scratch
+}
+
+export function resetScratchContext() {
+    scratch = null
+    scratchFontFamily = undefined
 }
 
 const MEASURE_CACHE_LIMIT = 10000

@@ -2,12 +2,13 @@ import Chart from '@/Chart'
 import ChartOptions from '@/types/ChartOptions'
 
 const OCharts = {
-    chart(context: HTMLElement, options: ChartOptions) {
+    chart(context: HTMLElement | HTMLCanvasElement | null, options: ChartOptions) {
         return new Chart(context, options)
     }
 }
 
-Object.assign(window, { OCharts })
+if (typeof window !== 'undefined')
+    Object.assign(window, { OCharts })
 
 export default OCharts
 export type { default as ChartOptions } from '@/types/ChartOptions'

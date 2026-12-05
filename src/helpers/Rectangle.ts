@@ -4,6 +4,25 @@ import { clamp, lerp } from '@/helpers/Geometry'
 import { Bounds } from '@/types/interfaces/RenderItemBase'
 
 export default abstract class Rectangle {
+    static rect(x = 0, y = 0, width = 0, height = 0): DOMRect {
+        if (typeof DOMRect === 'function')
+            return new DOMRect(x, y, width, height)
+
+        return {
+            x,
+            y,
+            width,
+            height,
+            top: y,
+            right: x + width,
+            bottom: y + height,
+            left: x,
+            toJSON() {
+                return { x, y, width, height, top: y, right: x + width, bottom: y + height, left: x }
+            }
+        } as DOMRect
+    }
+
     static empty(): RectangleDimensions {
         return { x: 0, y: 0, width: 0, height: 0 }
     }

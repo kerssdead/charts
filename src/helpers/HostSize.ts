@@ -33,6 +33,6 @@ export function getPixelSize({ width, height }: Size, ratio: number, device?: Re
            : { width: Math.round(width * ratio), height: Math.round(height * ratio) }
 }
 
-function toCssSize(value: string) {
-    return Number.isFinite(+value) ? `${ +value }px` : value
+function toCssSize(value: string | number) {
+    return typeof value === 'number' || Number.isFinite(+value) ? `${ +value }px` : value
 }

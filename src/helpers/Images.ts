@@ -2,16 +2,35 @@ import { ImageCrossOrigin } from '@/static/Enums'
 
 const IMAGE_RETRY_DELAY = 30000
 
+export type ImageLoader = (src: string) => Promise<CanvasImageSource>
+
+let imageLoader: ImageLoader | null = null
+
 type ImageEntry = {
-    image: HTMLImageElement | null
+    image: CanvasImageSource | null
     failedAt: number | null
 }
 
 const images = new Map<string, ImageEntry>()
 
+const pending = new Set<Promise<void>>()
+
 const warnedKeys = new Set<string>()
 
 const listeners = new Set<() => void>()
+
+export function setImageLoader(loader: ImageLoader | null) {
+    imageLoader = loader
+}
+
+export function hasPendingImages() {
+    return pending.size > 0
+}
+
+export async function waitForPendingImages() {
+    while (pending.size > 0)
+        await Promise.all([...pending])
+}
 
 export function onImageLoad(listener: () => void) {
     listeners.add(listener)
@@ -21,14 +40,14 @@ export function onImageLoad(listener: () => void) {
     }
 }
 
-export function getImage(url: string, crossOrigin = ImageCrossOrigin.Auto): HTMLImageElement | null {
+export function getImage(url: string, crossOrigin = ImageCrossOrigin.Auto): CanvasImageSource | null {
     const key = `${ crossOrigin } ${ url }`
     const entry = images.get(key)
 
     if (entry && !canRetry(entry))
         return entry.image
 
-    if (typeof Image != 'undefined')
+    if (imageLoader || typeof Image != 'undefined')
         load(key, url, crossOrigin)
 
     return null
@@ -43,7 +62,7 @@ function load(key: string, url: string, crossOrigin: ImageCrossOrigin) {
 
     images.set(key, entry)
 
-    const onLoad = (image: HTMLImageElement) => {
+    const onLoad = (image: CanvasImageSource) => {
         entry.image = image
 
         for (const listener of listeners)
@@ -53,6 +72,14 @@ function load(key: string, url: string, crossOrigin: ImageCrossOrigin) {
         entry.failedAt = Date.now()
 
         warnOnce(key, url, crossOrigin)
+    }
+
+    if (imageLoader) {
+        const promise = imageLoader(url).then(onLoad, onError).finally(() => pending.delete(promise))
+
+        pending.add(promise)
+
+        return
     }
 
     const onCorsError = () => request(url, ImageCrossOrigin.None, onLoad, onError)
@@ -66,7 +93,7 @@ function load(key: string, url: string, crossOrigin: ImageCrossOrigin) {
 function request(
     url: string,
     crossOrigin: ImageCrossOrigin,
-    onLoad: (image: HTMLImageElement) => void,
+    onLoad: (image: CanvasImageSource) => void,
     onError: () => void
 ) {
     const image = new Image()
