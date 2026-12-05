@@ -9,6 +9,14 @@ export default class LineMarkers {
 
     private hovered = -1
 
+    get isVisible() {
+        for (const [, hover] of this.hovers.entries())
+            if (hover.value > 0)
+                return true
+
+        return false
+    }
+
     render(ctx: CanvasRenderingContext2D, stops: Point[], lineWidth: number) {
         for (const index of this.hovers.keys()) {
             const marker = stops[index]

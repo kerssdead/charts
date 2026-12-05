@@ -270,6 +270,10 @@ export default class RenderItemLine extends RenderItemBase {
         return this.markers.animate(hovered, now, isInstant)
     }
 
+    isHoverVisible() {
+        return this.markers.isVisible
+    }
+
     private clipToBox(ctx: CanvasRenderingContext2D) {
         const { x, y, width, height } = this.canvasClip
 

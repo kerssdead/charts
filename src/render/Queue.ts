@@ -5,7 +5,7 @@ import { ThemePalette } from '@/Theme'
 import { ItemFlag as f } from '@/static/ItemFlag'
 import RenderFrame from '@/types/RenderFrame'
 import ItemChanges from '@/render/ItemChanges'
-import QueueLayers, { LayerPainter } from '@/render/QueueLayers'
+import QueueLayers, { findDimBand, LayerPainter } from '@/render/QueueLayers'
 
 const OUTSIDE: Point = { x: -Infinity, y: -Infinity }
 
@@ -58,7 +58,8 @@ export default class Queue {
         }
         const painter: LayerPainter = {
             background: ctx => Queue.paintBackground(ctx, screen, theme),
-            items: (ctx, start, end) => Queue.paintItems(ctx, steps.slice(start, end), pass)
+            items: (ctx, start, end) => Queue.paintItems(ctx, steps.slice(start, end), pass),
+            band: (ctx, start, end) => Queue.paintItems(ctx, steps.slice(start, end), pass, 1)
         }
 
         if (canReuseLayers && !this.isAnimating) {
@@ -66,7 +67,8 @@ export default class Queue {
                 version: this.version,
                 ratio: this.ratio,
                 itemCount: steps.length,
-                changed: this.changes.findChangedSpan(steps)
+                changed: this.changes.findChangedSpan(steps),
+                band: findDimBand(steps, this.hoveredGroups)
             }, painter)
         } else {
             this.layers.invalidate()
@@ -96,11 +98,16 @@ export default class Queue {
         ctx.fillRect(0, 0, screen.width, screen.height)
     }
 
-    private static paintItems(ctx: CanvasRenderingContext2D, items: RenderItem[], pass: ItemsPass) {
+    private static paintItems(
+        ctx: CanvasRenderingContext2D,
+        items: RenderItem[],
+        pass: ItemsPass,
+        alpha: number | null = null
+    ) {
         const { frame } = pass
 
         for (const item of items) {
-            ctx.globalAlpha = item.animation.alpha
+            ctx.globalAlpha = alpha ?? item.animation.alpha
             frame.window = item.is(f.Fixed) ? frame.screen : pass.window
 
             item.render(ctx, frame)

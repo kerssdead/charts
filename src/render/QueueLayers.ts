@@ -1,9 +1,20 @@
 import CachedLayer from '@/render/CachedLayer'
+import RenderItem from '@/types/RenderItem'
 import Span from '@/types/Span'
+import { ItemFlag as f } from '@/static/ItemFlag'
 
 export type LayerPainter = {
     background: (ctx: CanvasRenderingContext2D) => void
     items: (ctx: CanvasRenderingContext2D, start: number, end: number) => void
+    band: (ctx: CanvasRenderingContext2D, start: number, end: number) => void
+}
+
+export type DimBand = {
+    start: number
+    end: number
+    alpha: number
+    canCache: boolean
+    isLive: (index: number) => boolean
 }
 
 export type LayerFrame = {
@@ -11,14 +22,97 @@ export type LayerFrame = {
     ratio: number
     itemCount: number
     changed: Span | null
+    band: DimBand | null
+}
+
+export function findDimBand(items: readonly RenderItem[], hoveredGroups: ReadonlySet<string>) {
+    let start = -1
+    let end = -1
+
+    for (let i = 0; i < items.length; i++) {
+        if (!isBandItem(items[i]))
+            continue
+
+        if (start < 0)
+            start = i
+
+        end = i
+    }
+
+    if (end <= start)
+        return null
+
+    for (let i = start; i <= end; i++)
+        if (!isBandItem(items[i]))
+            return null
+
+    let alpha = 1
+    let canCache = true
+
+    for (let i = start; i <= end; i++) {
+        const item = items[i]
+
+        alpha = Math.min(alpha, item.animation.alpha)
+        canCache &&= !item.shape.isHoverVisible()
+    }
+
+    const isLive = (index: number) => {
+        const item = items[index]
+
+        return item.animation.alpha !== alpha
+               || item.shape.isHoverVisible()
+               || (item.hoverGroup != null && hoveredGroups.has(item.hoverGroup))
+    }
+
+    return {
+        start,
+        end: end + 1,
+        alpha,
+        canCache,
+        isLive
+    }
+}
+
+function isBandItem(item: RenderItem) {
+    return item.hoverGroup != null
+           && !item.is(f.Monochrome)
+           && !item.isInitializing
+           && !item.is(f.Removable)
+           && !item.animation.isMorphing
+           && item.shape.canBeCached()
+           && item.shape.getDependencies().length === 0
 }
 
 export default class QueueLayers {
     private readonly below = new CachedLayer()
 
+    private readonly group = new CachedLayer()
+
     private readonly above = new CachedLayer()
 
     draw(ctx: CanvasRenderingContext2D, frame: LayerFrame, painter: LayerPainter) {
+        if (!frame.band) {
+            this.drawChanged(ctx, frame, painter)
+
+            return
+        }
+
+        this.drawBanded(ctx, frame, frame.band, painter)
+    }
+
+    invalidate() {
+        this.below.invalidate()
+        this.group.invalidate()
+        this.above.invalidate()
+    }
+
+    release() {
+        this.below.release()
+        this.group.release()
+        this.above.release()
+    }
+
+    private drawChanged(ctx: CanvasRenderingContext2D, frame: LayerFrame, painter: LayerPainter) {
         const liveStart = frame.changed?.start ?? frame.itemCount
         const liveEnd = frame.changed ? frame.changed.end + 1 : frame.itemCount
 
@@ -27,14 +121,54 @@ export default class QueueLayers {
         this.drawAbove(ctx, liveEnd, frame, painter)
     }
 
-    invalidate() {
-        this.below.invalidate()
-        this.above.invalidate()
+    private drawBanded(ctx: CanvasRenderingContext2D, frame: LayerFrame, band: DimBand, painter: LayerPainter) {
+        const belowEnd = frame.changed ? Math.min(frame.changed.start, band.start) : band.start
+        const aboveStart = frame.changed ? Math.max(frame.changed.end + 1, band.end) : band.end
+
+        this.drawBelow(ctx, belowEnd, frame, painter)
+
+        if (belowEnd < band.start)
+            painter.items(ctx, belowEnd, band.start)
+
+        if (this.drawGroup(ctx, band, frame, painter))
+            for (let i = band.start; i < band.end; i++)
+                if (band.isLive(i))
+                    painter.items(ctx, i, i + 1)
+
+        if (band.end < aboveStart)
+            painter.items(ctx, band.end, aboveStart)
+
+        this.drawAbove(ctx, aboveStart, frame, painter)
     }
 
-    release() {
-        this.below.release()
-        this.above.release()
+    private drawGroup(
+        ctx: CanvasRenderingContext2D,
+        band: DimBand,
+        frame: LayerFrame,
+        painter: LayerPainter
+    ): boolean {
+        const layer = this.group
+
+        if (layer.start !== band.start || layer.end !== band.end)
+            layer.invalidate()
+
+        if (!layer.isReady(frame.version, ctx.canvas) && !band.canCache) {
+            painter.items(ctx, band.start, band.end)
+
+            return false
+        }
+
+        const { ctx: layerCtx, isReset } = layer.open(frame.version, ctx.canvas, frame.ratio)
+
+        if (isReset) {
+            painter.band(layerCtx, band.start, band.end)
+            layer.start = band.start
+            layer.end = band.end
+        }
+
+        layer.drawTo(ctx, frame.ratio, band.alpha)
+
+        return true
     }
 
     private drawBelow(ctx: CanvasRenderingContext2D, end: number, frame: LayerFrame, painter: LayerPainter) {

@@ -67,8 +67,8 @@ describe('Stroking line path', () => {
             .toHaveBeenCalled()
     })
 
-    it('Should stroke a dashed line as a whole path', () => {
-        expect(stroke(40, { dash: [4, 2] }).linePath.trace)
-            .toHaveBeenCalled()
+    it('Should stroke a long opaque dashed line in pieces overlapping by one segment', () => {
+        expect(slices(stroke(40, { dash: [4, 2] }).linePath))
+            .toEqual([{ start: 0, end: 16 }, { start: 15, end: 32 }, { start: 31, end: 40 }])
     })
 })

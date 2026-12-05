@@ -28,6 +28,10 @@ export default abstract class RenderItemBase {
         return true
     }
 
+    isHoverVisible() {
+        return false
+    }
+
     getDependencies(): RenderItemBase[] {
         return []
     }

@@ -44,13 +44,18 @@ export default class CachedLayer {
         return ctx
     }
 
-    drawTo(target: CanvasRenderingContext2D, ratio: number) {
+    isReady(version: number, target: HTMLCanvasElement) {
+        return this.context !== null && this.matches(version, target)
+    }
+
+    drawTo(target: CanvasRenderingContext2D, ratio: number, alpha = 1) {
         if (!this.canvas)
             return
 
         target.setTransform(1, 0, 0, 1, 0, 0)
-        target.globalAlpha = 1
+        target.globalAlpha = alpha
         target.drawImage(this.canvas, 0, 0)
+        target.globalAlpha = 1
         target.setTransform(ratio, 0, 0, ratio, 0, 0)
     }
 

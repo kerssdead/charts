@@ -16,7 +16,6 @@ function canStrokeInPieces(ctx: CanvasRenderingContext2D, path: LinePath) {
            && ctx.globalAlpha === 1
            && typeof ctx.strokeStyle === 'string'
            && ctx.strokeStyle.startsWith(OPAQUE_COLOR_PREFIX)
-           && ctx.getLineDash().length === 0
 }
 
 function strokeWhole(ctx: CanvasRenderingContext2D, path: LinePath) {
