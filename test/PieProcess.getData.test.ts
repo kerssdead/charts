@@ -11,6 +11,7 @@ import PieProcessSettings from '@/render/pie/PieProcessSettings'
 import { createState } from './ViewStateTestData'
 import { DARK_THEME } from './TestTheme'
 import { ItemFlag as f } from '@/static/ItemFlag'
+import CanvasWindow from '@/types/CanvasWindow'
 
 jest.mock('@/helpers/Text', () => ({
     ...jest.requireActual('@/helpers/Text'),
@@ -190,6 +191,85 @@ describe('Getting pie data', () => {
             .toBe(false)
         expect(getItems(create({ values, innerRadius: 60 })).has('inner-title'))
             .toBe(false)
+    })
+
+    it('Should keep dense pie leader lines at least one pixel apart', () => {
+        const getMinimumDistance = (pinnedId?: string) => {
+            const width = 512
+            const height = 200
+            const count = 10
+            const values = [
+                sector('server-exception', 22, { pinned: pinnedId === 'server-exception' }),
+                sector('request-failed', 16),
+                sector('http-500', 11.5),
+                sector('page-error', 8),
+                sector('slow-request', 3),
+                sector('ram-growth', 2),
+                sector('rendered-nonvalue', 20),
+                ...Array.from({ length: count }, (_, index) => sector(`small-sector-${index}`, 1.75))
+            ]
+            const process = create({ values, startAngle: 36 }, {}, { x: 5000 / width, y: 5000 / height })
+            const items = new Map(QueueItemsBuilder.build(process.getData(), true).map(item => [item.key ?? '', item]))
+            const window = new CanvasWindow(width, height)
+            const paths: { id: string, points: { x: number, y: number }[] }[] = []
+
+            for (const value of values) {
+                const arc = items.get(`sector-${value.id}`)?.shape as RenderItemArc
+                const label = items.get(`sector-label-${value.id}`)?.shape as RenderItemText
+                const item = items.get(`sector-leader-${value.id}`)
+                const leader = item?.shape as RenderItemLeaderLine
+
+                if (!label || !item || !leader.targetItem)
+                    continue
+
+                arc.adjust(window)
+                const arcShape = arc as unknown as { shape: (progress: number) => unknown }
+                arcShape.shape(1)
+                label.adjust(window)
+                leader.adjust(window)
+
+                const points: { x: number, y: number }[] = []
+                const context = {
+                    globalAlpha: 1,
+                    beginPath: () => undefined,
+                    moveTo: (x: number, y: number) => points.push({ x, y }),
+                    bezierCurveTo: (x1: number, y1: number, x2: number, y2: number, x: number, y: number) => {
+                        for (let step = 1; step <= 60; step++) {
+                            const t = step / 60
+                            const inverse = 1 - t
+                            points.push({
+                                x: inverse ** 3 * points[0].x + 3 * inverse ** 2 * t * x1 + 3 * inverse * t ** 2 * x2 + t ** 3 * x,
+                                y: inverse ** 3 * points[0].y + 3 * inverse ** 2 * t * y1 + 3 * inverse * t ** 2 * y2 + t ** 3 * y
+                            })
+                        }
+                    },
+                    stroke: () => undefined
+                }
+                leader.render(context as unknown as CanvasRenderingContext2D, item)
+                paths.push({ id: value.id, points })
+            }
+
+            let minimumDistance = Infinity
+
+            for (let i = 0; i < paths.length; i++)
+                for (let j = i + 1; j < paths.length; j++)
+                    for (const pointA of paths[i].points)
+                        for (const pointB of paths[j].points) {
+                            const distance = Math.hypot(pointA.x - pointB.x, pointA.y - pointB.y)
+
+                            if (distance < minimumDistance)
+                                minimumDistance = distance
+                        }
+
+            return minimumDistance
+        }
+
+        const overlappingLeaderLines = [undefined, 'server-exception']
+            .map(pinnedId => ({ pinnedId, distance: getMinimumDistance(pinnedId) }))
+            .filter(({ distance }) => distance < 1)
+
+        expect(overlappingLeaderLines)
+            .toEqual([])
     })
 
     it('Should show zero percent in tooltip when all values are zero', () => {

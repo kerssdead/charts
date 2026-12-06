@@ -198,7 +198,7 @@ export default class PieProcess extends ChartProcess<PieData, PieProcessSettings
 
         return items.leaderLine(arc)
             .gap(LEADER_GAP)
-            .length(LEADER_LENGTH)
+            .length(LEADER_LENGTH - 2)
             .offset(labelAngleOffset)
             .anchor(clamp(labelAngleOffset, -leaderAnchorRange, leaderAnchorRange))
             .key(`sector-leader-${ slice.key }`)
