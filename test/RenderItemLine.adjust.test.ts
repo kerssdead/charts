@@ -22,6 +22,20 @@ const smoothLine = () => {
     return shape
 }
 
+const denseLine = (count: number) => {
+    const shape = new RenderItemLine()
+    const source = Array.from({ length: count }, (_, index) => ({
+        x: index * 5000 / (count - 1),
+        y: index % 2 ? 1000 : 4000
+    }))
+
+    shape.absolute = source
+
+    return { shape, source }
+}
+
+const drawStops = (shape: RenderItemLine) => (shape as unknown as { drawCanvas: typeof shape.canvas }).drawCanvas
+
 describe('Adjusting line to window', () => {
     it('Should build smooth curve through canvas stops', () => {
         const shape = smoothLine()
@@ -60,6 +74,86 @@ describe('Adjusting line to window', () => {
             .toHaveBeenCalledTimes(calls)
 
         mapX.mockRestore()
+    })
+
+    it('Should reduce dense sorted-X paths while keeping source and canvas stops', () => {
+        const { shape, source } = denseLine(10000)
+
+        shape.adjust(WINDOW)
+
+        expect(drawStops(shape).length)
+            .toBeLessThan(source.length)
+        expect(shape.canvas)
+            .toHaveLength(source.length)
+        expect(shape.absolute)
+            .toEqual(source)
+    })
+
+    it('Should keep clipped stops when adjusting a panel window', () => {
+        const window = new CanvasWindow(0, 0)
+        const shape = new RenderItemLine()
+
+        window.x = 40
+        window.width = 500
+        window.height = 500
+        shape.absolute = Array.from({ length: 7 }, (_, index) => ({ x: index * 5000 / 6, y: index * 500 }))
+        shape.clip = { x: 0, y: 0, width: 5000, height: 5000 }
+        shape.adjust(window)
+
+        expect(drawStops(shape))
+            .toEqual(shape.canvas)
+        expect(drawStops(shape))
+            .not.toHaveLength(0)
+    })
+
+    it('Should retain first, minimum, maximum, and last stops in each pixel bucket', () => {
+        const window = new CanvasWindow(100, 100)
+        const shape = new RenderItemLine()
+        const firstBucket = [
+            { x: 0, y: 2000 },
+            { x: 1, y: 1000 },
+            { x: 2, y: 3500 },
+            { x: 3, y: 4000 },
+            { x: 4, y: 0 },
+            { x: 5, y: 3000 }
+        ]
+        const rest = Array.from({ length: 494 }, (_, index) => ({
+            x: 25 + index * 4975 / 493,
+            y: 2000
+        }))
+
+        shape.absolute = [...firstBucket, ...rest]
+        shape.adjust(window)
+
+        expect(drawStops(shape).filter(stop => Math.floor(stop.x) === 0).map(stop => stop.y))
+            .toEqual([40, 80, 0, 60])
+    })
+
+    it('Should rebuild the reduced screen-space path after zooming', () => {
+        const { shape, source } = denseLine(10000)
+        const window = new CanvasWindow(500, 500)
+
+        shape.adjust(window)
+
+        const initialDrawStops = drawStops(shape)
+
+        window.zoom(.5, { x: window.width / 2, y: window.height / 2 })
+        shape.adjust(window)
+
+        expect(drawStops(shape))
+            .not.toEqual(initialDrawStops)
+
+        const zoomedDrawStops = drawStops(shape)
+
+        window.fit(0, 0, 1000, 500)
+        shape.adjust(window)
+
+        expect(drawStops(shape))
+            .not.toEqual(zoomedDrawStops)
+        expect(shape.canvas)
+            .toHaveLength(source.length)
+        expect(shape.absolute)
+            .toEqual(source)
     })
 
     it('Should rebuild canvas stops after leaving to the axis', () => {

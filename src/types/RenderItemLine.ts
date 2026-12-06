@@ -27,6 +27,8 @@ export default class RenderItemLine extends RenderItemBase {
 
     canvas: Point[] = []
 
+    private drawCanvas: Point[] | null = null
+
     width = 1
 
     dash: number[] = []
@@ -112,14 +114,11 @@ export default class RenderItemLine extends RenderItemBase {
             return
 
         const stops = this.from && morph < 1 ? this.current(morph) : this.absolute
+        const mappingStartedAt = performance.now()
         const { canvas, isSortedX } = mapLineStops(window, stops, this.canvas)
 
         this.canvas = canvas
         this.isSortedX = isSortedX
-
-        this.pathTracer.updateCurve(this.canvas, morph < 1)
-
-        this.area.adjust(window, morph)
 
         const clip = this.currentClip(morph)
 
@@ -127,8 +126,104 @@ export default class RenderItemLine extends RenderItemBase {
             window.mapBox(clip, this.canvasClip)
         }
 
+        const visible = isSortedX ? this.getVisibleStops(window) : null
+        const shouldReduce = morph >= 1
+                               && visible != null
+                               && canvas.length > visible.width * 4
+
+        if (shouldReduce) {
+            console.log(`Map line stops:\t\t${ performance.now() - mappingStartedAt } ms elapsed\n`)
+
+            const reductionStartedAt = performance.now()
+
+            this.drawCanvas = this.reduceStops(canvas, visible.start, visible.end)
+
+            console.log(`Reduce line stops:\t\t${ performance.now() - reductionStartedAt } ms elapsed\n`)
+        } else
+            this.drawCanvas = canvas
+
+        const curveStartedAt = performance.now()
+
+        this.pathTracer.updateCurve(this.drawCanvas, morph < 1)
+
+        if (shouldReduce)
+            console.log(`Build line curve:\t\t${ performance.now() - curveStartedAt } ms elapsed\n`)
+
+        this.area.adjust(window, morph)
+
         this.adjustedWindow = morph >= 1 ? Rectangle.copy(window) : null
         this.isBoundsCached = false
+    }
+
+    private getVisibleStops(window: CanvasWindow) {
+        const viewportLeft = window.baseWidth > 0 ? 0 : window.x
+        const viewportWidth = window.baseWidth > 0 ? window.baseWidth : window.width
+        const viewportRight = viewportLeft + viewportWidth
+        const left = Math.max(this.clip ? this.canvasClip.x : viewportLeft, viewportLeft)
+        const right = Math.min(
+            this.clip ? this.canvasClip.x + this.canvasClip.width : viewportRight,
+            viewportRight
+        )
+
+        if (right < left)
+            return { start: 0, end: 0, width: 0 }
+
+        const start = this.findStop(left, false)
+        const end = this.findStop(right, true)
+
+        return {
+            start: Math.max(start - 1, 0),
+            end: Math.min(end + 1, this.canvas.length),
+            width: Math.max(right - left, 1)
+        }
+    }
+
+    private findStop(x: number, after: boolean) {
+        let low = 0
+        let high = this.canvas.length
+
+        while (low < high) {
+            const middle = Math.floor((low + high) / 2)
+            const isBefore = after ? this.canvas[middle].x <= x : this.canvas[middle].x < x
+
+            if (isBefore)
+                low = middle + 1
+            else
+                high = middle
+        }
+
+        return low
+    }
+
+    private reduceStops(stops: Point[], start: number, end: number) {
+        const reduced: Point[] = []
+        let bucketStart = start
+
+        while (bucketStart < end) {
+            const x = Math.floor(stops[bucketStart].x)
+            let bucketEnd = bucketStart + 1
+            let minY = bucketStart
+            let maxY = bucketStart
+
+            while (bucketEnd < end && Math.floor(stops[bucketEnd].x) === x) {
+                if (stops[bucketEnd].y < stops[minY].y)
+                    minY = bucketEnd
+
+                if (stops[bucketEnd].y > stops[maxY].y)
+                    maxY = bucketEnd
+
+                bucketEnd++
+            }
+
+            const indexes = [...new Set([bucketStart, minY, maxY, bucketEnd - 1])].sort((a, b) => a - b)
+
+            for (const index of indexes)
+                reduced.push(stops[index])
+
+            bucketStart = bucketEnd
+        }
+
+        return reduced
     }
 
     private isAdjusted(window: CanvasWindow) {
@@ -166,24 +261,29 @@ export default class RenderItemLine extends RenderItemBase {
 
         this.applyStyle(ctx, fill, bounds, item.gradientBounds)
 
-        const { canvas, pathTracer } = this
-        const drawnStopCount = progress < 1 ? pathTracer.placeProgress(canvas, progress) : canvas.length
-        const hasPartialStop = drawnStopCount < canvas.length
+        const drawCanvas = this.drawCanvas ?? this.canvas
+        const { pathTracer } = this
+
+        if (drawCanvas.length === 0)
+            return
+
+        const drawnStopCount = progress < 1 ? pathTracer.placeProgress(drawCanvas, progress) : drawCanvas.length
+        const hasPartialStop = drawnStopCount < drawCanvas.length
 
         if (drawnStopCount === 1 && !hasPartialStop) {
-            ctx.arc(canvas[0].x, canvas[0].y, Math.max(this.width, POINT_MIN_RADIUS), 0, FULL_ANGLE)
+            ctx.arc(drawCanvas[0].x, drawCanvas[0].y, Math.max(this.width, POINT_MIN_RADIUS), 0, FULL_ANGLE)
             ctx.fill()
 
             return
         }
 
         const path: LinePath = {
-            left: canvas[0].x,
-            right: (hasPartialStop ? pathTracer.partialStop : canvas[drawnStopCount - 1]).x,
+            left: drawCanvas[0].x,
+            right: (hasPartialStop ? pathTracer.partialStop : drawCanvas[drawnStopCount - 1]).x,
             lastPointIndex: hasPartialStop ? drawnStopCount : drawnStopCount - 1,
             clip: this.clip ? this.canvasClip : undefined,
-            trace: target => pathTracer.trace(target, canvas, drawnStopCount, hasPartialStop),
-            traceSlice: (target, slice) => pathTracer.traceSlice(target, canvas, drawnStopCount, slice)
+            trace: target => pathTracer.trace(target, drawCanvas, drawnStopCount, hasPartialStop),
+            traceSlice: (target, slice) => pathTracer.traceSlice(target, drawCanvas, drawnStopCount, slice)
         }
 
         if (this.area.baseline == null)
@@ -192,7 +292,7 @@ export default class RenderItemLine extends RenderItemBase {
             this.renderArea(ctx, fill, bounds, path)
 
         if (progress >= 1)
-            this.markers.render(ctx, canvas, this.width)
+            this.markers.render(ctx, this.canvas, this.width)
     }
 
     private applyStyle(
