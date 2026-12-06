@@ -1,6 +1,8 @@
 import { BrowserContext, BrowserType, chromium, firefox, Page, webkit } from 'playwright'
 import * as fs from 'fs'
 import * as path from 'path'
+import { performance } from 'perf_hooks'
+import { ChartType } from '../src/static/Enums'
 import { createGenerator } from './generator'
 import { isFailure, isNoiseMessage } from './failures'
 
@@ -21,12 +23,40 @@ declare const OCharts: any
 const DURATION = +(process.env.DURATION || 600) * 1000
 const OUT = process.env.OUT || path.join(__dirname, 'results.jsonl')
 const STRICT = !!process.env.STRICT
+const COVER_CHART_TYPES = process.env.COVER_CHART_TYPES === 'true'
 const BROWSERS: Record<string, BrowserType> = { chromium, firefox, webkit }
 const BROWSER = process.env.BROWSER || 'chromium'
+const CHART_TYPES = [
+    ChartType.Plot,
+    ChartType.Pie,
+    ChartType.Gauge,
+    ChartType.TreeMap,
+    ChartType.SegmentedBar,
+    ChartType.TreeBar
+]
 
 const seed = +(process.env.SEED || Date.now() % 1e9)
 const G = createGenerator(seed)
 const { gen, rnd, ri, pick, chance } = G
+const timings = {
+    'case generation': 0,
+    'page setup': 0,
+    'waits/text checks': 0,
+    'UI actions': 0,
+    'settings/lifecycle': 0,
+    'cleanup/context refresh': 0,
+    total: 0
+}
+
+const measure = async <T>(name: keyof typeof timings, action: () => Promise<T>): Promise<T> => {
+    const started = performance.now()
+
+    try {
+        return await action()
+    } finally {
+        timings[name] += performance.now() - started
+    }
+}
 
 async function main() {
     const browser = await BROWSERS[BROWSER].launch()
@@ -66,12 +96,16 @@ async function main() {
     await newPage()
 
     while (Date.now() < end) {
+        const totalStarted = performance.now()
         iter++
 
+        const generationStarted = performance.now()
         const caseSeed = G.seed
-        const g = gen()
+        const forcedType = COVER_CHART_TYPES ? CHART_TYPES[iter - 1] : undefined
+        const g = gen(forcedType)
         const g2 = chance(0.3) ? gen() : null
         const steps: string[] = []
+        timings['case generation'] += performance.now() - generationStarted
         const t0 = Date.now()
 
         let fatal: string | null = null
@@ -79,37 +113,41 @@ async function main() {
         try {
             consoleLog = []
 
-            await page.evaluate(() => {
-                window.__issues = []
-                window.__text = []
+            await measure('page setup', async () => {
+                await page.evaluate(() => {
+                    window.__issues = []
+                    window.__text = []
+                })
+
+                await page.evaluate(({ settings, size }) => {
+                    const el = document.getElementById('chart')!
+
+                    el.style.width = size[0] + 'px'
+                    el.style.height = size[1] + 'px'
+
+                    const dark = settings.dark
+
+                    settings.isDarkThemeFunction = () => dark
+
+                    if (settings.contextMenu)
+                        settings.contextMenu.forEach((button: any) => button.action = () => {})
+
+                    window.__chart = OCharts.chart(el, settings)
+                }, g)
+                          .catch(e => {
+                              throw new Error('create: ' + e.message)
+                          })
             })
 
-            await page.evaluate(({ settings, size }) => {
-                const el = document.getElementById('chart')!
+            await measure('waits/text checks', async () => {
+                await page.waitForTimeout(ri(50, iter % 5 === 0 ? 1200 : 300))
+                await page.evaluate(() => window.__collectTextIssues())
+            })
 
-                el.style.width = size[0] + 'px'
-                el.style.height = size[1] + 'px'
-
-                const dark = settings.dark
-
-                settings.isDarkThemeFunction = () => dark
-
-                if (settings.contextMenu)
-                    settings.contextMenu.forEach((button: any) => button.action = () => {})
-
-                window.__chart = OCharts.chart(el, settings)
-            }, g)
-                      .catch(e => {
-                          throw new Error('create: ' + e.message)
-                      })
-
-            await page.waitForTimeout(ri(50, 1200))
-            await page.evaluate(() => window.__collectTextIssues())
-
-            const box = await page.locator('#chart canvas')
-                                  .first()
-                                  .boundingBox({ timeout: 1000 })
-                                  .catch(() => null)
+            let box = await measure('page setup', async () => page.locator('#chart canvas')
+                                                                  .first()
+                                                                  .boundingBox({ timeout: 1000 })
+                                                                  .catch(() => null))
             const nActions = ri(3, 25)
 
             for (let k = 0; k < nActions && box; k++) {
@@ -117,10 +155,13 @@ async function main() {
                 const y = box.y + rnd() * box.height
                 const a = pick([
                     'move', 'move', 'move', 'click', 'rclick', 'wheel', 'drag', 'dblclick', 'leave', 'resize', 'key',
-                    'legendsweep', 'menu'
+                    'legendsweep', 'menu', 'viewportresize'
                 ])
 
                 steps.push(a)
+
+                const actionStarted = performance.now()
+                let actionWait = 0
 
                 switch (a) {
                     case 'move':
@@ -187,6 +228,21 @@ async function main() {
                         break
                     }
 
+                    case 'viewportresize': {
+                        const s = { width: ri(320, 1920), height: ri(240, 1200) }
+
+                        steps.push(`${ s.width }x${ s.height }`)
+
+                        await page.setViewportSize(s)
+
+                        box = await page.locator('#chart canvas')
+                                         .first()
+                                         .boundingBox({ timeout: 1000 })
+                                         .catch(() => null)
+
+                        break
+                    }
+
                     case 'legendsweep':
                         for (let yy = box.y + box.height - 5; yy > box.y + box.height - 60; yy -= 12)
                             for (let xx = box.x + 5; xx < box.x + box.width; xx += 40)
@@ -196,60 +252,72 @@ async function main() {
 
                         break
 
-                    case 'menu':
+                    case 'menu': {
                         await page.mouse.click(box.x + box.width - 15, box.y + 15)
+                        const menuWaitStarted = performance.now()
                         await page.waitForTimeout(100)
+                        actionWait = performance.now() - menuWaitStarted
                         await page.mouse.click(box.x + box.width - 40, box.y + 60)
 
                         break
+                    }
                 }
 
-                await page.waitForTimeout(ri(0, 150))
+                timings['UI actions'] += performance.now() - actionStarted - actionWait
+                timings['waits/text checks'] += actionWait
+
+                await measure('waits/text checks', async () => page.waitForTimeout(ri(0, 50)))
             }
 
             if (g2) {
                 steps.push('applySettings')
 
-                await page.evaluate(({ settings }) => {
-                    const dark = settings.dark
+                await measure('settings/lifecycle', async () => {
+                    await page.evaluate(({ settings }) => {
+                        const dark = settings.dark
 
-                    settings.isDarkThemeFunction = () => dark
+                        settings.isDarkThemeFunction = () => dark
 
-                    window.__chart.applySettings(settings)
-                }, g2)
+                        window.__chart.applySettings(settings)
+                    }, g2)
+                })
 
-                await page.waitForTimeout(ri(50, 600))
+                await measure('waits/text checks', async () => page.waitForTimeout(ri(50, 600)))
 
                 if (box)
-                    await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2, { steps: 4 })
+                    await measure('settings/lifecycle', async () => page.mouse.move(box.x + box.width / 2, box.y + box.height / 2, { steps: 4 }))
             }
 
-            if (chance(0.2)) {
-                steps.push('render+destroy')
+            await measure('settings/lifecycle', async () => {
+                if (chance(0.2)) {
+                    steps.push('render+destroy')
 
-                await page.evaluate(() => {
-                    window.__chart.render()
-                    window.__chart.destroy()
-                    window.__chart.render()
-                    window.__chart.applySettings({})
-                })
-            } else {
-                await page.evaluate(() => window.__chart.destroy())
-            }
-
-            await page.evaluate(() => {
-                document.querySelectorAll('dialog, body > div:not(#chart)')
-                        .forEach(e => e.remove())
+                    await page.evaluate(() => {
+                        window.__chart.render()
+                        window.__chart.destroy()
+                        window.__chart.render()
+                        window.__chart.applySettings({})
+                    })
+                } else {
+                    await page.evaluate(() => window.__chart.destroy())
+                }
             })
 
-            await page.waitForTimeout(30)
+            await measure('cleanup/context refresh', async () => {
+                await page.evaluate(() => {
+                    document.querySelectorAll('dialog, body > div:not(#chart)')
+                            .forEach(e => e.remove())
+                })
 
-            const leftovers = await page.evaluate(() => document.getElementById('chart')!.children.length)
+                await page.waitForTimeout(30)
 
-            if (leftovers)
-                await page.evaluate(n => {
-                    window.__issues.push({ kind: 'leak', msg: `${ n } children left in container after destroy` })
-                }, leftovers)
+                const leftovers = await page.evaluate(() => document.getElementById('chart')!.children.length)
+
+                if (leftovers)
+                    await page.evaluate(n => {
+                        window.__issues.push({ kind: 'leak', msg: `${ n } children left in container after destroy` })
+                    }, leftovers)
+            })
         } catch (e) {
             fatal = String((e as Error).message || e)
                 .split('\n')
@@ -285,19 +353,26 @@ async function main() {
                 failures++
         }
 
-        if (fatal || iter % 40 === 0)
-            await newPage()
-        else
-            await page.evaluate(() => {
-                document.getElementById('chart')!.innerHTML = ''
-            })
-                      .catch(async () => await newPage())
+        await measure('cleanup/context refresh', async () => {
+            if (fatal || iter % 40 === 0)
+                await newPage()
+            else
+                await page.evaluate(() => {
+                    document.getElementById('chart')!.innerHTML = ''
+                })
+                          .catch(async () => await newPage())
+        })
+
+        timings.total += performance.now() - totalStarted
 
         if (iter % 20 === 0)
             console.log(`iter ${ iter } ${ Math.round((end - Date.now()) / 1000) }s left`)
     }
 
     await browser.close()
+
+    for (const [name, elapsed] of Object.entries(timings))
+        console.log(`${ name }:\t\t${ elapsed.toFixed(2) } ms elapsed\n`)
 
     console.log(`done: ${ iter } iterations, ${ failures } failing, startSeed ${ seed }, browser ${ BROWSER }, log ${ OUT }`)
 
@@ -310,4 +385,4 @@ main()
         console.error(e)
 
         process.exitCode = 1
-    })
+    })
