@@ -4,7 +4,7 @@ import { gradientContext } from './RectangleGradientTestData'
 const COLOR = '#336699'
 
 describe('Restoring rectangle gradient', () => {
-    it('Should restore context after unit gradient', () => {
+    it('Should not restore context after applying a canvas gradient', () => {
         const { ctx, canvas } = gradientContext()
         const gradient = new RectangleGradient()
 
@@ -12,10 +12,10 @@ describe('Restoring rectangle gradient', () => {
         gradient.restore(canvas)
 
         expect(ctx.restore)
-            .toHaveBeenCalledTimes(1)
+            .not.toHaveBeenCalled()
     })
 
-    it('Should not restore context after canvas gradient', () => {
+    it('Should not restore context after repeated canvas gradients', () => {
         const { ctx, canvas } = gradientContext()
         const gradient = new RectangleGradient()
 
@@ -25,10 +25,10 @@ describe('Restoring rectangle gradient', () => {
         gradient.restore(canvas)
 
         expect(ctx.restore)
-            .toHaveBeenCalledTimes(1)
+            .not.toHaveBeenCalled()
     })
 
-    it('Should restore context only once per apply', () => {
+    it('Should remain a no-op when called more than once', () => {
         const { ctx, canvas } = gradientContext()
         const gradient = new RectangleGradient()
 
@@ -37,7 +37,7 @@ describe('Restoring rectangle gradient', () => {
         gradient.restore(canvas)
 
         expect(ctx.restore)
-            .toHaveBeenCalledTimes(1)
+            .not.toHaveBeenCalled()
     })
 
     it('Should do nothing before apply', () => {

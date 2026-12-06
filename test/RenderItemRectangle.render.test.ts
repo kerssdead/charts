@@ -28,6 +28,10 @@ const render = (height: number, isGradient: boolean = true) => {
     const item = new RenderItem(shape)
 
     item.color = '#336699'
+    item.gradientBounds = {
+        top: Math.min(200, 200 + height / 10),
+        bottom: Math.max(200, 200 + height / 10)
+    }
     shape.isFill = true
     shape.isGradient = isGradient
     shape.absolute = { x: 1000, y: 2000, width: 500, height }
@@ -39,18 +43,18 @@ const render = (height: number, isGradient: boolean = true) => {
 }
 
 describe('Rendering rectangle', () => {
-    it('Should map unit gradient onto rectangle height', () => {
+    it('Should create gradient over positive rectangle bounds', () => {
         const ctx = render(1000)
 
-        expect([ctx.translate.mock.calls[0], ctx.scale.mock.calls[0], ctx.lineWidth])
-            .toEqual([[0, 200], [100, 100], .01])
+        expect([ctx.createLinearGradient.mock.calls[0], ctx.translate.mock.calls, ctx.scale.mock.calls, ctx.lineWidth])
+            .toEqual([[0, 200, 0, 300], [], [], 1])
     })
 
-    it('Should map unit gradient from top edge for negative height', () => {
+    it('Should create gradient over sorted bounds for negative height', () => {
         const ctx = render(-1000)
 
-        expect([ctx.translate.mock.calls[0], ctx.scale.mock.calls[0]])
-            .toEqual([[0, 100], [100, 100]])
+        expect(ctx.createLinearGradient.mock.calls[0])
+            .toEqual([0, 100, 0, 200])
     })
 
     it('Should reuse gradient between frames', () => {
@@ -59,6 +63,7 @@ describe('Rendering rectangle', () => {
         const item = new RenderItem(shape)
 
         item.color = '#123456'
+        item.gradientBounds = { top: 0, bottom: 500 }
         shape.isGradient = true
 
         for (const height of [1000, 500, 250]) {
@@ -77,6 +82,7 @@ describe('Rendering rectangle', () => {
         const item = new RenderItem(shape)
 
         item.color = '#336699'
+        item.gradientBounds = { top: 0, bottom: 500 }
         shape.isGradient = true
         shape.absolute = { x: 1000, y: 2000, width: 500, height: 1000 }
         shape.align = { x: HorizontalAlignment.Left, y: VerticalAlignment.Top }
@@ -91,7 +97,7 @@ describe('Rendering rectangle', () => {
             ctx.createLinearGradient.mock.calls.at(-1),
             ctx.fillStyle
         ])
-            .toEqual([1, 1, [0, 200, 0, 300], ctx.createLinearGradient.mock.results.at(-1)?.value])
+            .toEqual([0, 0, [0, 0, 0, 500], ctx.createLinearGradient.mock.results.at(-1)?.value])
     })
 
     it('Should grow height from origin while initializing', () => {
@@ -128,11 +134,11 @@ describe('Rendering rectangle', () => {
             .toEqual([50, 200, 25, 100])
     })
 
-    it('Should restore context after gradient fill', () => {
+    it('Should not save or restore context for canvas gradient fill', () => {
         const ctx = render(1000)
 
         expect([ctx.save.mock.calls.length, ctx.restore.mock.calls.length])
-            .toEqual([1, 1])
+            .toEqual([0, 0])
     })
 
     it('Should not transform context without gradient', () => {

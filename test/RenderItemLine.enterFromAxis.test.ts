@@ -77,6 +77,7 @@ describe('Rendering line', () => {
         const item = new RenderItem(target)
 
         item.color = '#336699'
+        item.gradientBounds = { top: 0, bottom: WINDOW.height }
         target.isGradient = true
         target.adjust(WINDOW)
 
