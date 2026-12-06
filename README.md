@@ -11,8 +11,8 @@ TypeScript canvas charts: plot, pie, gauge, treemap, segmented bar, tree bar and
 Add the styles and the script via [jsDelivr](https://www.jsdelivr.com/). The script defines the global `OCharts`.
 
 ```html
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/kerssdead/charts@2.1.222/dist/main.css">
-<script src="https://cdn.jsdelivr.net/gh/kerssdead/charts@2.1.222/dist/ocharts.js"></script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/kerssdead/charts@2.2.9/dist/main.css">
+<script src="https://cdn.jsdelivr.net/gh/kerssdead/charts@2.2.9/dist/ocharts.js"></script>
 ```
 
 ### Bundler
