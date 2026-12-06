@@ -141,8 +141,8 @@ export default class RenderItemArc extends RenderItemBase implements LeaderOrigi
             ctx.fillStyle = ctx.strokeStyle = this.gradient.get(
                 ctx,
                 fill,
-                shape.y - this.canvas.radius,
-                shape.y + this.canvas.radius
+                item.gradientBounds.top,
+                item.gradientBounds.bottom
             )
 
         if (isFullCircle(shape.end - shape.start))

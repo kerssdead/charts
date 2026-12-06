@@ -164,7 +164,7 @@ export default class RenderItemLine extends RenderItemBase {
         const progress = item.animation.init
         const fill = item.fill
 
-        this.applyStyle(ctx, fill, bounds)
+        this.applyStyle(ctx, fill, bounds, item.gradientBounds)
 
         const { canvas, pathTracer } = this
         const drawnStopCount = progress < 1 ? pathTracer.placeProgress(canvas, progress) : canvas.length
@@ -195,13 +195,23 @@ export default class RenderItemLine extends RenderItemBase {
             this.markers.render(ctx, canvas, this.width)
     }
 
-    private applyStyle(ctx: CanvasRenderingContext2D, fill: string | undefined, bounds: Bounds) {
+    private applyStyle(
+        ctx: CanvasRenderingContext2D,
+        fill: string | undefined,
+        bounds: Bounds,
+        gradientBounds: { top: number, bottom: number }
+    ) {
         ctx.lineWidth = this.width
         ctx.lineJoin = LineJoin.Round
         ctx.setLineDash(this.dash)
 
-        if (this.isGradient && fill && bounds.bottom > bounds.top)
-            ctx.fillStyle = ctx.strokeStyle = this.gradient.get(ctx, fill, bounds.top, bounds.bottom)
+        if (this.isGradient && fill && gradientBounds.bottom > gradientBounds.top)
+            ctx.fillStyle = ctx.strokeStyle = this.gradient.get(
+                ctx,
+                fill,
+                gradientBounds.top,
+                gradientBounds.bottom
+            )
     }
 
     private renderArea(ctx: CanvasRenderingContext2D, fill: string | undefined, bounds: Bounds, path: LinePath) {

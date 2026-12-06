@@ -202,7 +202,10 @@ export default class RenderItemRectangle extends RenderItemBase {
             ctx.fillStyle = capFadeGradient(ctx, item.fill, this.fadeEdge, box)
             ctx.fill()
         } else {
-            this.paint(ctx, item, y, height)
+            const top = item.gradientBounds.top
+            const height = item.gradientBounds.bottom - top
+
+            this.paint(ctx, item, top, height)
         }
 
         if (isClipped)

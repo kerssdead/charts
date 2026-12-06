@@ -21,6 +21,8 @@ const SOLID_LINE: number[] = []
 const SCREEN_AREA = Rectangle.empty()
 
 export default class RenderItem {
+    gradientBounds: { top: number; bottom: number } = { top: 0, bottom: 0 }
+
     key: string | null = null
 
     axisValue: number | null = null
@@ -87,6 +89,8 @@ export default class RenderItem {
     }
 
     render(ctx: CanvasRenderingContext2D, { window, screen, now, theme }: RenderFrame) {
+        this.gradientBounds = { top: 0, bottom: screen.height }
+
         if (!this.animateFrame(now))
             return
 

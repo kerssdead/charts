@@ -1,4 +1,4 @@
-import { unitVerticalGradient, verticalGradient } from '@/helpers/Canvas'
+import { verticalGradient } from '@/helpers/Canvas'
 
 export default class RectangleGradient {
     private lastColor: string | null = null
@@ -21,16 +21,8 @@ export default class RectangleGradient {
 
         this.rememberLast(color, top, height)
 
-        const scale = Math.abs(height)
-
-        ctx.save()
-        this.isContextSaved = true
-
-        ctx.translate(0, Math.min(top, top + height))
-        ctx.scale(scale, scale)
-
-        ctx.lineWidth /= scale
-        ctx.fillStyle = ctx.strokeStyle = unitVerticalGradient(ctx, color)
+        this.stableGradient = verticalGradient(ctx, color, top, top + height)
+        ctx.fillStyle = ctx.strokeStyle = this.stableGradient
     }
 
     restore(ctx: CanvasRenderingContext2D) {
