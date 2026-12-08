@@ -80,7 +80,6 @@ export default class ChartMenu {
                         ratio: this.ratio,
                         title,
                         exclude: this.button?.bounds,
-                        theme: this.theme,
                         prepare: this.drawClean
                     })
                 }, ContextMenu.fadeDuration)

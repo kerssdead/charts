@@ -1,12 +1,4 @@
 import Export from '@/export/Export'
-import { LIGHT_THEME } from '@/Theme'
-
-const THEME = {
-    ...LIGHT_THEME,
-    canvasBackground: '#000000',
-    canvasBackgroundInt: 0,
-    background: '#ffffff'
-}
 
 const createPixelData = (width: number, emptyRanges: [number, number][]) => {
     const bytes = new Uint8ClampedArray(width * 4).fill(255)
@@ -28,6 +20,7 @@ let readError: Error | null = null
 const ctx = {
     drawImage: jest.fn(),
     setTransform: jest.fn(),
+    clearRect: jest.fn(),
     fillStyle: '',
     fillRect: jest.fn(),
     getImageData: jest.fn(() => {
@@ -58,7 +51,6 @@ function exportAsPng(title: string = 'Chart', prepare?: () => void) {
     Export.asPng(new FakeCanvas() as unknown as HTMLCanvasElement, {
         ratio: 1,
         title,
-        theme: THEME,
         exclude: { x: 1, y: 0, width: 2, height: 1 } as DOMRect,
         prepare
     })

@@ -57,7 +57,7 @@ export default class Queue {
             hasRemovable: false
         }
         const painter: LayerPainter = {
-            background: ctx => Queue.paintBackground(ctx, screen, theme),
+            background: ctx => Queue.paintBackground(ctx, screen),
             items: (ctx, start, end) => Queue.paintItems(ctx, steps.slice(start, end), pass),
             band: (ctx, start, end) => Queue.paintItems(ctx, steps.slice(start, end), pass, 1)
         }
@@ -92,10 +92,9 @@ export default class Queue {
         this.version++
     }
 
-    private static paintBackground(ctx: CanvasRenderingContext2D, screen: CanvasWindow, theme: ThemePalette) {
+    private static paintBackground(ctx: CanvasRenderingContext2D, screen: CanvasWindow) {
         ctx.globalAlpha = 1
-        ctx.fillStyle = theme.canvasBackground
-        ctx.fillRect(0, 0, screen.width, screen.height)
+        ctx.clearRect(0, 0, screen.width, screen.height)
     }
 
     private static paintItems(

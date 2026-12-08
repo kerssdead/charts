@@ -31,7 +31,7 @@ type Content = {
 }
 
 export default class HeatMapProcess extends ChartProcess<HeatMapData> {
-    private readonly ramp = createRamp(this.data, this.theme.canvasBackground)
+    private readonly ramp = createRamp(this.data, '#00000000')
 
     private readonly colors = createColors(this.ramp)
 

@@ -35,7 +35,7 @@ describe('Getting chart menu buttons', () => {
         jest.clearAllMocks()
     })
 
-    it('Should pass the theme to PNG export', () => {
+    it('Should export PNG without passing a theme', () => {
         jest.useFakeTimers()
 
         const menu = new ChartMenu({} as HTMLCanvasElement, {} as Queue, jest.fn(), jest.fn())
@@ -50,7 +50,12 @@ describe('Getting chart menu buttons', () => {
         expect(Export.asPng)
             .toHaveBeenCalledWith(
                 expect.anything(),
-                expect.objectContaining({ theme: DARK_THEME })
+                expect.objectContaining({
+                    ratio: 1,
+                    title: 'Chart',
+                    exclude: undefined,
+                    prepare: expect.any(Function)
+                })
             )
     })
 
@@ -102,7 +107,6 @@ describe('Getting chart menu buttons', () => {
                 ratio: 2,
                 title: 'Chart',
                 exclude: undefined,
-                theme: DARK_THEME,
                 prepare: drawClean
             })
     })

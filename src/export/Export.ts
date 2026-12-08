@@ -1,4 +1,3 @@
-import { ThemePalette } from '@/Theme'
 import { getContext, isPixelBusy } from '@/helpers/Canvas'
 import { Tag } from '@/static/Enums'
 import ChartItem from '@/types/ChartItem'
@@ -26,11 +25,10 @@ type PngOptions = {
     ratio: number
     title: string
     exclude?: DOMRect
-    theme: ThemePalette
     prepare?: () => void
 }
 
-const copyCanvas = (canvas: HTMLCanvasElement, { ratio, exclude, theme }: PngOptions) => {
+const copyCanvas = (canvas: HTMLCanvasElement, { ratio, exclude }: PngOptions) => {
     const source = document.createElement(Tag.Canvas)
     source.width = canvas.width
     source.height = canvas.height
@@ -41,8 +39,7 @@ const copyCanvas = (canvas: HTMLCanvasElement, { ratio, exclude, theme }: PngOpt
 
     if (exclude) {
         ctx.setTransform(ratio, 0, 0, ratio, 0, 0)
-        ctx.fillStyle = theme.canvasBackground
-        ctx.fillRect(exclude.x, exclude.y, exclude.width, exclude.height)
+        ctx.clearRect(exclude.x, exclude.y, exclude.width, exclude.height)
     }
 
     return { source, ctx }
@@ -72,15 +69,12 @@ const getEmptyEdgeWidth = (pixels: Uint32Array, size: Size, background: number) 
     return Math.min(left, right)
 }
 
-const cropHorizontally = (source: HTMLCanvasElement, trim: number, background: string) => {
+const cropHorizontally = (source: HTMLCanvasElement, trim: number) => {
     const destination = document.createElement(Tag.Canvas)
     destination.width = source.width - trim * 2
     destination.height = source.height
 
     const ctx = getContext(destination)
-
-    ctx.fillStyle = background
-    ctx.fillRect(0, 0, destination.width, destination.height)
 
     ctx.drawImage(source, -trim, 0)
 
@@ -89,7 +83,7 @@ const cropHorizontally = (source: HTMLCanvasElement, trim: number, background: s
 
 export default class Export {
     static asPng(canvas: HTMLCanvasElement, options: PngOptions) {
-        const { ratio, title, theme, prepare } = options
+        const { ratio, title, prepare } = options
 
         requestAnimationFrame(() => {
             prepare?.()
@@ -100,11 +94,11 @@ export default class Export {
             if (!pixels)
                 return
 
-            const emptyWidth = getEmptyEdgeWidth(pixels, canvas, theme.canvasBackgroundInt)
+            const emptyWidth = getEmptyEdgeWidth(pixels, canvas, 0)
             const margin = Math.round(PNG_MARGIN * ratio)
             const trim = emptyWidth > margin ? emptyWidth - margin : emptyWidth
 
-            cropHorizontally(source, trim, theme.background).toBlob(blob => {
+            cropHorizontally(source, trim).toBlob(blob => {
                 if (blob)
                     Export.saveAs(
                         (title || TextResources.defaultImageName) + '.png',

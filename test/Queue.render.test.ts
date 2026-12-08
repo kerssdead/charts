@@ -8,7 +8,7 @@ import { ItemFlag as f } from '@/static/ItemFlag'
 
 const WINDOW = new CanvasWindow(100, 100)
 
-const context = () => ({ setTransform: jest.fn(), fillRect: jest.fn() }) as unknown as CanvasRenderingContext2D
+const context = () => ({ setTransform: jest.fn(), clearRect: jest.fn(), fillRect: jest.fn() }) as unknown as CanvasRenderingContext2D
 
 function item(key: string, layer: number, rendered: string[]) {
     const result = new RenderItem(new RenderItemRectangle())
@@ -49,9 +49,10 @@ describe('Rendering queue', () => {
             .toEqual(['kept'])
     })
 
-    it('Should clear the canvas with the theme background', () => {
+    it('Should clear the canvas to transparency', () => {
         const ctx = {
             setTransform: jest.fn(),
+            clearRect: jest.fn(),
             fillRect: jest.fn(),
             fillStyle: ''
         } as unknown as CanvasRenderingContext2D
@@ -59,8 +60,10 @@ describe('Rendering queue', () => {
 
         queue.render(0, WINDOW, WINDOW, DARK_THEME)
 
-        expect(ctx.fillStyle)
-            .toBe(DARK_THEME.canvasBackground)
+        expect(ctx.clearRect)
+            .toHaveBeenCalledWith(0, 0, WINDOW.width, WINDOW.height)
+        expect(ctx.fillRect)
+            .not.toHaveBeenCalled()
     })
 
     it('Should report animation of initializing items', () => {
