@@ -25,10 +25,8 @@ export default class PointerWheel {
         const delta = event.deltaY * (event.deltaMode === WheelEvent.DOM_DELTA_LINE ? WHEEL_LINE_HEIGHT : 1)
 
         if (!event.ctrlKey && !event.metaKey) {
-            if (delta !== 0)
-                this.scroll(event, point, delta)
-
-            return
+            if (delta === 0 || this.scroll(event, point, delta) !== null)
+                return
         }
 
         if (!this.handlers.isZoomEnabled())
@@ -42,12 +40,12 @@ export default class PointerWheel {
             this.handlers.onChange()
     }
 
-    private scroll(event: WheelEvent, point: Point, delta: number) {
+    private scroll(event: WheelEvent, point: Point, delta: number): boolean | null {
         const isScrolled = this.handlers.scrollBy(point, delta)
         const isLatched = event.timeStamp - this.lastWheel <= WHEEL_LATCH
 
         if (isScrolled == null || !isScrolled && !isLatched)
-            return
+            return isScrolled
 
         event.preventDefault()
 
@@ -55,5 +53,7 @@ export default class PointerWheel {
 
         if (isScrolled)
             this.handlers.onChange()
+
+        return isScrolled
     }
 }

@@ -117,14 +117,32 @@ describe('Handling the mouse wheel', () => {
             .not.toHaveBeenCalled()
     })
 
-    it('Should leave the event alone when nothing can be scrolled', () => {
+    it('Should zoom when nothing can be scrolled', () => {
         const { handlers, target } = createWheel()
-        const scrollEvent = wheel({ deltaY: 100 })
+        const zoomEvent = wheel({ deltaY: 100 })
 
         handlers.scrollBy.mockReturnValue(null)
 
+        target.handle(zoomEvent, POINT)
+
+        expect(handlers.zoom)
+            .toHaveBeenCalledWith(expect.any(Number), POINT)
+        expect(handlers.onChange)
+            .toHaveBeenCalled()
+        expect(zoomEvent.defaultPrevented)
+            .toBe(true)
+    })
+
+    it('Should not zoom at a panel scroll boundary on the first event', () => {
+        const { handlers, target } = createWheel()
+        const scrollEvent = wheel({ deltaY: 100 })
+
+        handlers.scrollBy.mockReturnValue(false)
+
         target.handle(scrollEvent, POINT)
 
+        expect(handlers.zoom)
+            .not.toHaveBeenCalled()
         expect(scrollEvent.defaultPrevented)
             .toBe(false)
     })
