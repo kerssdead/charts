@@ -6,7 +6,7 @@ import RectangleDimensions from '@/types/RectangleDimensions'
 import Rectangle from '@/helpers/Rectangle'
 import { createCanvas, getContext } from '@/helpers/Canvas'
 import { sampleLevels } from '@/helpers/FieldSampling'
-import FieldRenderData from '@/types/FieldRenderData'
+import FieldRenderData, { ViewportField } from '@/types/FieldRenderData'
 import FieldMorph from '@/helpers/FieldMorph'
 import FieldReveal from '@/helpers/FieldReveal'
 import { diffuse } from '@/helpers/FieldBlur'
@@ -28,6 +28,8 @@ export default class RenderItemField extends RenderItemBase {
 
     private readonly canvasBox = Rectangle.empty()
 
+    private readonly mapBox = Rectangle.empty()
+
     private readonly life = new FieldLife()
 
     private readonly morphing = new FieldMorph()
@@ -48,22 +50,93 @@ export default class RenderItemField extends RenderItemBase {
 
     private paintedFrame = -1
 
-    adjust(window: CanvasWindow, morph = 1) {
+    private paintedSource: FieldRenderData | null = null
+
+    private visibleField: FieldRenderData | null = null
+
+    private activeViewport: ViewportField | undefined
+
+    adjust(window: CanvasWindow, morph = 1, viewport?: RectangleDimensions) {
         this.morph = morph
 
-        window.mapBox(this.box, this.canvasBox)
+        window.mapBox(this.box, this.mapBox)
+
+        const field = this.field,
+            fieldViewport = field?.viewport
+
+        if (!field || !fieldViewport || !viewport || this.mapBox.width <= 0 || this.mapBox.height <= 0) {
+            this.setVisibleField(field)
+            this.copyBox(this.mapBox)
+
+            return
+        }
+
+        const left = Math.max(this.mapBox.x, viewport.x),
+            top = Math.max(this.mapBox.y, viewport.y),
+            right = Math.min(this.mapBox.x + this.mapBox.width, viewport.x + viewport.width),
+            bottom = Math.min(this.mapBox.y + this.mapBox.height, viewport.y + viewport.height)
+
+        if (right <= left || bottom <= top) {
+            fieldViewport.current = undefined
+            this.setVisibleField(field)
+            this.copyBox(Rectangle.empty())
+
+            return
+        }
+
+        const fullView = Math.abs(left - this.mapBox.x) < 1
+                          && Math.abs(top - this.mapBox.y) < 1
+                          && Math.abs(right - this.mapBox.x - this.mapBox.width) < 1
+                          && Math.abs(bottom - this.mapBox.y - this.mapBox.height) < 1
+
+        if (fullView) {
+            fieldViewport.current = undefined
+            this.setVisibleField(field)
+            this.copyBox(this.mapBox)
+
+            return
+        }
+
+        const bounds = {
+                x: (left - this.mapBox.x) / this.mapBox.width * fieldViewport.extent.width,
+                y: (top - this.mapBox.y) / this.mapBox.height * fieldViewport.extent.height,
+                width: (right - left) / this.mapBox.width * fieldViewport.extent.width,
+                height: (bottom - top) / this.mapBox.height * fieldViewport.extent.height
+            },
+            columns = clamp(Math.ceil((right - left) / BITMAP_DOWNSCALE), 1, BITMAP_MAX_SIZE),
+            rows = clamp(Math.ceil((bottom - top) / BITMAP_DOWNSCALE), 1, BITMAP_MAX_SIZE)
+
+        if (this.shouldRefreshViewport(bounds, columns, rows, fieldViewport.current)) {
+            fieldViewport.current = fieldViewport.create(bounds, columns, rows)
+            this.setVisibleField(field, fieldViewport.current)
+        }
+
+        const current = fieldViewport.current
+
+        if (!current) {
+            this.setVisibleField(field)
+            this.copyBox(this.mapBox)
+
+            return
+        }
+
+        this.canvasBox.x = this.mapBox.x + current.bounds.x / fieldViewport.extent.width * this.mapBox.width
+        this.canvasBox.y = this.mapBox.y + current.bounds.y / fieldViewport.extent.height * this.mapBox.height
+        this.canvasBox.width = current.bounds.width / fieldViewport.extent.width * this.mapBox.width
+        this.canvasBox.height = current.bounds.height / fieldViewport.extent.height * this.mapBox.height
     }
 
     render(ctx: CanvasRenderingContext2D, item: RenderItem) {
         const { x, y, width, height } = this.canvasBox
+        const field = this.visibleField ?? this.field
 
-        if (!this.field || width < 1 || height < 1)
+        if (!field || width < 1 || height < 1)
             return
 
         const layer = this.paint(
             clamp(Math.ceil(width / BITMAP_DOWNSCALE), 1, BITMAP_MAX_SIZE),
             clamp(Math.ceil(height / BITMAP_DOWNSCALE), 1, BITMAP_MAX_SIZE),
-            this.field,
+            field,
             item.animation.init
         )
 
@@ -111,7 +184,7 @@ export default class RenderItemField extends RenderItemBase {
     private paint(width: number, height: number, source: FieldRenderData, reveal: number) {
         const canvas = this.layer ??= createCanvas()
 
-        if (canvas.width !== width || canvas.height !== height) {
+        if (canvas.width !== width || canvas.height !== height || source !== this.paintedSource) {
             canvas.width = width
             canvas.height = height
 
@@ -119,6 +192,7 @@ export default class RenderItemField extends RenderItemBase {
             this.reveal.measure(this.levels, source.lut.length)
             this.image = getContext(canvas).createImageData(width, height)
             this.paintedReveal = NaN
+            this.paintedSource = source
         }
 
         const isPainted = reveal === this.paintedReveal
@@ -160,5 +234,35 @@ export default class RenderItemField extends RenderItemBase {
             return { levels: this.levels, lut }
 
         return { levels: levelsOf({ ...source, values: diffuse(diffusion, reveal, source) }), lut }
+    }
+
+    private shouldRefreshViewport(bounds: RectangleDimensions, columns: number, rows: number, current: ViewportField | undefined) {
+        if (!current)
+            return true
+
+        const xThreshold = Math.max(current.bounds.width / current.columns * 16, current.bounds.width * .04),
+            yThreshold = Math.max(current.bounds.height / current.rows * 16, current.bounds.height * .04)
+
+        return Math.abs(bounds.x - current.bounds.x) >= xThreshold
+               || Math.abs(bounds.y - current.bounds.y) >= yThreshold
+               || Math.abs(bounds.width - current.bounds.width) >= xThreshold
+               || Math.abs(bounds.height - current.bounds.height) >= yThreshold
+               || Math.abs(columns - current.columns) >= Math.max(2, current.columns * .1)
+               || Math.abs(rows - current.rows) >= Math.max(2, current.rows * .1)
+    }
+
+    private setVisibleField(field: FieldRenderData | null, viewport?: ViewportField) {
+        if (this.activeViewport === viewport && this.visibleField?.viewport === field?.viewport)
+            return
+
+        this.activeViewport = viewport
+        this.visibleField = field && viewport ? { ...field, ...viewport } : field
+    }
+
+    private copyBox(box: RectangleDimensions) {
+        this.canvasBox.x = box.x
+        this.canvasBox.y = box.y
+        this.canvasBox.width = box.width
+        this.canvasBox.height = box.height
     }
 }

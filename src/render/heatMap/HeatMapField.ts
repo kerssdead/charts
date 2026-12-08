@@ -1,6 +1,7 @@
 import HeatMapData, { isPointData } from '@/types/data/HeatMapData'
 import HeatMapCell from '@/types/HeatMapCell'
 import { Diffusion, diffuse } from '@/helpers/FieldBlur'
+import { FieldViewport, ViewportField } from '@/types/FieldRenderData'
 import { clamp } from '@/helpers/Geometry'
 import { DEFAULT_RADIUS_CELLS, DEFAULT_RESOLUTION } from '@/render/heatMap/HeatMapConstants'
 import { getCellsByIndex, getExtent, getLabeledGrid, getPointsExtent, GridCell, isInside } from '@/render/heatMap/HeatMapGrid'
@@ -15,6 +16,7 @@ export type Field = {
     extent: Extent | null
     cells?: (GridCell | undefined)[]
     diffusion?: Diffusion
+    viewport?: FieldViewport
 }
 
 export function getField(data: HeatMapData, imageExtent: Extent | null): Field {
@@ -43,8 +45,37 @@ function getPointField(data: HeatMapData, knownExtent: Extent | null): Field {
     const values = diffuse(diffusion, 1, { columns, rows })
 
     const max = values.reduce((highest, value) => Math.max(highest, value), 0)
+    const viewport = data.image ? createViewport(data, extent, columns, rows, max) : undefined
 
-    return { columns, rows, values, min: 0, max, extent, diffusion }
+    return { columns, rows, values, min: 0, max, extent, diffusion, viewport }
+}
+
+function createViewport(data: HeatMapData, extent: Extent, baseColumns: number, baseRows: number, baseMax: number): FieldViewport {
+    const points = data.values.map(point => ({ x: Number(point.x), y: Number(point.y), value: point.value })),
+        baseCellArea = extent.width / baseColumns * extent.height / baseRows
+
+    return {
+        extent,
+        create(bounds, columns, rows): ViewportField {
+            const localExtent = { width: bounds.width, height: bounds.height },
+                stepX = localExtent.width / columns,
+                stepY = localExtent.height / rows,
+                radius = data.radius && data.radius > 0 ? data.radius : stepX * DEFAULT_RADIUS_CELLS,
+                localPoints = points
+                    .filter(({ x, y }) => x >= bounds.x && x <= bounds.x + bounds.width && y >= bounds.y && y <= bounds.y + bounds.height)
+                    .map(({ x, y, value }) => ({ x: x - bounds.x, y: y - bounds.y, value })),
+                sources = getSources(localPoints, { columns, rows, stepX, stepY }, localExtent),
+                diffusion = { sources, sigmaX: radius / stepX, sigmaY: radius / stepY },
+                scale = baseCellArea / (stepX * stepY),
+                values = diffuse(diffusion, 1, { columns, rows })
+
+            if (scale !== 1)
+                for (let index = 0; index < values.length; index++)
+                    values[index] *= scale
+
+            return { bounds, columns, rows, values, min: 0, max: baseMax || 1, diffusion }
+        }
+    }
 }
 
 type GridSteps = {
@@ -54,7 +85,7 @@ type GridSteps = {
     stepY: number
 }
 
-function getSources(points: HeatMapCell[], { columns, rows, stepX, stepY }: GridSteps, extent: Extent) {
+function getSources(points: Pick<HeatMapCell, 'x' | 'y' | 'value'>[], { columns, rows, stepX, stepY }: GridSteps, extent: Extent) {
     const sources = new Float32Array(columns * rows)
 
     for (const point of points) {

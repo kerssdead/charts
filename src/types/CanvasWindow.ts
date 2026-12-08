@@ -13,6 +13,14 @@ export default class CanvasWindow {
 
     private base: RectangleDimensions
 
+    get baseX() {
+        return this.base.x
+    }
+
+    get baseY() {
+        return this.base.y
+    }
+
     get baseWidth() {
         return this.base.width
     }

@@ -95,7 +95,7 @@ export default class RenderItem {
             return
 
         const clip = this.scrollPanel?.clip
-        const bounds = this.adjustShape(window)
+        const bounds = this.adjustShape(window, screen)
 
         if (bounds && !boundsOverlap(bounds, clip ?? RenderItem.getScreenArea(screen)))
             return
@@ -126,8 +126,18 @@ export default class RenderItem {
         return this.animation.init > 0
     }
 
-    private adjustShape(window: CanvasWindow) {
-        this.shape.adjust(this.scrollPanel?.body ?? this.panel?.window ?? window, this.animation.morph)
+    private adjustShape(window: CanvasWindow, screen: CanvasWindow) {
+        const panel = this.panel,
+            viewport = panel
+                        ? {
+                            x: window.baseX + window.baseWidth * panel.rect.x,
+                            y: window.baseY + window.baseHeight * panel.rect.y,
+                            width: window.baseWidth * panel.rect.width,
+                            height: window.baseHeight * panel.rect.height
+                        }
+                        : { x: screen.x, y: screen.y, width: screen.width, height: screen.height }
+
+        this.shape.adjust(this.scrollPanel?.body ?? panel?.window ?? window, this.animation.morph, viewport)
 
         return this.shape.getBounds()
     }

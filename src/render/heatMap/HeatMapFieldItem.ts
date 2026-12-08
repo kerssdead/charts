@@ -39,6 +39,8 @@ export default class HeatMapFieldItem {
 
     private describe(field: Field, u: number, v: number) {
         const { formatValue, tooltip } = this.context
+        const viewport = field.viewport?.current,
+            visibleField = viewport ?? field
 
         if (field.cells) {
             const column = clamp(Math.floor(u * field.columns), 0, field.columns - 1)
@@ -49,10 +51,10 @@ export default class HeatMapFieldItem {
         }
 
         const { extent } = field
-        const x = extent && roundCoordinate(u * extent.width)
-        const y = extent && roundCoordinate(v * extent.height)
+        const x = extent && roundCoordinate((viewport?.bounds.x ?? 0) + u * (viewport?.bounds.width ?? extent.width))
+        const y = extent && roundCoordinate((viewport?.bounds.y ?? 0) + v * (viewport?.bounds.height ?? extent.height))
         const position = extent && `x ${ x }, y ${ y }`
 
-        return tooltip(position ?? undefined, formatValue(sampleField(field, u, v)))
+        return tooltip(position ?? undefined, formatValue(sampleField(visibleField, u, v)))
     }
 }

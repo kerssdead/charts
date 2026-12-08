@@ -3,6 +3,7 @@ import Point from '@/types/Point'
 import RenderItem from '@/types/RenderItem'
 import { ThemePalette } from '@/Theme'
 import ItemData from '@/types/ItemData'
+import RectangleDimensions from '@/types/RectangleDimensions'
 
 export type Bounds = {
     left: number
@@ -12,7 +13,7 @@ export type Bounds = {
 }
 
 export default abstract class RenderItemBase {
-    abstract adjust(window: CanvasWindow, morph?: number): void
+    abstract adjust(window: CanvasWindow, morph?: number, viewport?: RectangleDimensions): void
 
     abstract render(ctx: CanvasRenderingContext2D, item: RenderItem): void
 
