@@ -41,14 +41,14 @@ const normalize = (text: string) => {
         .slice(0, 200)
 }
 
-const getFailures = (record: FuzzRecord) => {
+const getFailures = (record: FuzzRecord, strict: boolean) => {
     const failures: FuzzIssue[] = []
 
     if (record.fatal)
         failures.push({ kind: 'fatal', msg: record.fatal })
 
     record.issues
-        .filter(issue => isFailure(issue, STRICT))
+        .filter(issue => isFailure(issue, strict))
         .forEach(issue => failures.push(issue))
 
     record.console
@@ -80,10 +80,11 @@ const collectBugs = () => {
         if (!fs.existsSync(file))
             continue
 
-        const browser = dir.replace(/^fuzz-results-/, '')
+        const strict = STRICT || dir.startsWith('fuzz-strict-results-')
+        const browser = dir.replace(/^fuzz-(?:strict-)?results-/, '')
 
         for (const record of readRecords(file))
-            for (const failure of getFailures(record)) {
+            for (const failure of getFailures(record, strict)) {
                 const kind = failure.kind === 'console' ? '' : failure.kind
                 const text = normalize(failure.msg)
                 const signature = createHash('sha1')

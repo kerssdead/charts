@@ -93,7 +93,7 @@ jobs:
         retention-days: 30
 
   report:
-    needs: fuzz
+    needs: [ fuzz, fuzz-strict ]
     if: ${{ !cancelled() }}
     runs-on: ubuntu-latest
 
@@ -113,7 +113,7 @@ jobs:
 
     - uses: actions/download-artifact@v4
       with:
-        pattern: fuzz-results-*
+        pattern: fuzz*-results-*
         path: fuzz/results
 
     - name: Create issues

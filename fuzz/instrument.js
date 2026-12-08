@@ -1,6 +1,9 @@
 window.__issues = []
 window.__text = []
 window.__frame = 0
+window.__fuzzProfile = new URLSearchParams(location.search).has('profile')
+                  ? { frameMs: 0, frameMax: 0, frameCount: 0, textCheckMs: 0, textPairs: 0 }
+                  : null
 
 ;(function () {
     const seen = new WeakSet()
@@ -32,10 +35,19 @@ window.__frame = 0
     window.requestAnimationFrame = cb => raf(ts => {
         window.__frame++
         window.__text = window.__text.filter(t => t.frame >= window.__frame - 1)
+        const started = window.__fuzzProfile ? performance.now() : 0
         try { cb(ts) } catch (e) {
             if (e && typeof e === 'object') seen.add(e)
             rec('rafthrow', String(e && e.stack || e))
             throw e
+        } finally {
+            if (window.__fuzzProfile) {
+                const elapsed = performance.now() - started
+
+                window.__fuzzProfile.frameMs += elapsed
+                window.__fuzzProfile.frameMax = Math.max(window.__fuzzProfile.frameMax, elapsed)
+                window.__fuzzProfile.frameCount++
+            }
         }
     })
 
@@ -46,6 +58,7 @@ window.__frame = 0
     window.addEventListener('unhandledrejection', e => rec('rejection', String(e.reason && e.reason.stack || e.reason)))
 
     window.__collectTextIssues = () => {
+        const started = window.__fuzzProfile ? performance.now() : 0
         const res = []
         const cur = window.__text.filter(t => t.frame === window.__frame)
         for (const t of cur) {
@@ -54,6 +67,8 @@ window.__frame = 0
             if (t.y < -2 || t.y > t.ch + 20) res.push(`text "${t.s.slice(0, 40)}" y=${t.y.toFixed(0)} canvasH=${t.ch}`)
         }
         for (let i = 0; i < cur.length; i++) for (let j = i + 1; j < cur.length; j++) {
+            if (window.__fuzzProfile) window.__fuzzProfile.textPairs++
+
             const a = cur[i], b = cur[j]
             if (!a.s.trim() || !b.s.trim() || a.alpha < 0.5 || b.alpha < 0.5) continue
             if (a.s === b.s && Math.abs(a.x0 - b.x0) < 1 && Math.abs(a.y - b.y) < 1) continue
@@ -61,5 +76,8 @@ window.__frame = 0
             if (ov > 3 && Math.abs(a.y - b.y) < 6) res.push(`overlap "${a.s.slice(0, 25)}" & "${b.s.slice(0, 25)}" by ${ov.toFixed(0)}px y=${a.y.toFixed(0)}`)
         }
         for (const m of new Set(res.slice(0, 6))) rec(m.startsWith('overlap') ? 'textoverlap' : 'textoutside', m)
+
+        if (window.__fuzzProfile)
+            window.__fuzzProfile.textCheckMs += performance.now() - started
     }
 })()

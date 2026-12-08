@@ -14,6 +14,8 @@ declare global {
 
         __chart: any
 
+        __fuzzProfile: { frameMs: number, frameMax: number, frameCount: number, textCheckMs: number, textPairs: number } | null
+
         __collectTextIssues: () => void
     }
 }
@@ -24,6 +26,7 @@ const DURATION = +(process.env.DURATION || 600) * 1000
 const OUT = process.env.OUT || path.join(__dirname, 'results.jsonl')
 const STRICT = !!process.env.STRICT
 const COVER_CHART_TYPES = process.env.COVER_CHART_TYPES === 'true'
+const MAX_ITERATIONS = +(process.env.MAX_ITERATIONS || Infinity)
 const BROWSERS: Record<string, BrowserType> = { chromium, firefox, webkit }
 const BROWSER = process.env.BROWSER || 'chromium'
 const CHART_TYPES = [
@@ -41,7 +44,8 @@ const { gen, rnd, ri, pick, chance } = G
 const timings = {
     'case generation': 0,
     'page setup': 0,
-    'waits/text checks': 0,
+    'timed waits': 0,
+    'text checks': 0,
     'UI actions': 0,
     'settings/lifecycle': 0,
     'cleanup/context refresh': 0,
@@ -57,6 +61,9 @@ const measure = async <T>(name: keyof typeof timings, action: () => Promise<T>):
         timings[name] += performance.now() - started
     }
 }
+
+const profileTotals = { frameMs: 0, frameMax: 0, frameCount: 0, textCheckMs: 0, textPairs: 0 }
+const profileActions: Record<string, { elapsed: number, count: number }> = {}
 
 async function main() {
     const browser = await BROWSERS[BROWSER].launch()
@@ -90,12 +97,12 @@ async function main() {
 
         page.on('pageerror', error => consoleLog.push('pageerror: ' + (error.stack || error.message)))
 
-        await page.goto('file://' + path.join(__dirname, 'page.html'))
+        await page.goto('file://' + path.join(__dirname, 'page.html') + (process.env.PROFILE === '1' ? '?profile' : ''))
     }
 
     await newPage()
 
-    while (Date.now() < end) {
+    while (Date.now() < end && iter < MAX_ITERATIONS) {
         const totalStarted = performance.now()
         iter++
 
@@ -117,6 +124,9 @@ async function main() {
                 await page.evaluate(() => {
                     window.__issues = []
                     window.__text = []
+
+                    if (window.__fuzzProfile)
+                        Object.assign(window.__fuzzProfile, { frameMs: 0, frameMax: 0, frameCount: 0, textCheckMs: 0, textPairs: 0 })
                 })
 
                 await page.evaluate(({ settings, size }) => {
@@ -139,8 +149,9 @@ async function main() {
                           })
             })
 
-            await measure('waits/text checks', async () => {
-                await page.waitForTimeout(ri(50, iter % 5 === 0 ? 1200 : 300))
+            await measure('timed waits', async () => page.waitForTimeout(ri(50, iter % 5 === 0 ? 1200 : 300)))
+
+            await measure('text checks', async () => {
                 await page.evaluate(() => window.__collectTextIssues())
             })
 
@@ -244,8 +255,8 @@ async function main() {
                     }
 
                     case 'legendsweep':
-                        for (let yy = box.y + box.height - 5; yy > box.y + box.height - 60; yy -= 12)
-                            for (let xx = box.x + 5; xx < box.x + box.width; xx += 40)
+                        for (let yy = box.y + box.height - 5; yy > box.y + box.height - 60; yy -= 15)
+                            for (let xx = box.x + 5; xx < box.x + box.width; xx += Math.max(40, Math.ceil(box.width / 16)))
                                 await page.mouse.move(xx, yy)
 
                         await page.mouse.click(box.x + box.width / 2, box.y + box.height - 15)
@@ -263,10 +274,19 @@ async function main() {
                     }
                 }
 
-                timings['UI actions'] += performance.now() - actionStarted - actionWait
-                timings['waits/text checks'] += actionWait
+                const actionElapsed = performance.now() - actionStarted - actionWait
 
-                await measure('waits/text checks', async () => page.waitForTimeout(ri(0, 50)))
+                timings['UI actions'] += actionElapsed
+                timings['timed waits'] += actionWait
+
+                if (process.env.PROFILE === '1') {
+                    const actionProfile = profileActions[a] ??= { elapsed: 0, count: 0 }
+
+                    actionProfile.elapsed += actionElapsed
+                    actionProfile.count++
+                }
+
+                await measure('timed waits', async () => page.waitForTimeout(ri(0, 50)))
             }
 
             if (g2) {
@@ -282,7 +302,7 @@ async function main() {
                     }, g2)
                 })
 
-                await measure('waits/text checks', async () => page.waitForTimeout(ri(50, 600)))
+                await measure('timed waits', async () => page.waitForTimeout(ri(50, 600)))
 
                 if (box)
                     await measure('settings/lifecycle', async () => page.mouse.move(box.x + box.width / 2, box.y + box.height / 2, { steps: 4 }))
@@ -336,7 +356,21 @@ async function main() {
         const consoleMessages = consoleLog.slice(0, 10)
         const dt = Date.now() - t0
 
-        if (fatal || issues.length || consoleMessages.length || dt > 20000) {
+        try {
+            const profile = await page.evaluate(() => window.__fuzzProfile)
+
+            if (profile) {
+                profileTotals.frameMs += profile.frameMs
+                profileTotals.frameMax = Math.max(profileTotals.frameMax, profile.frameMax)
+                profileTotals.frameCount += profile.frameCount
+                profileTotals.textCheckMs += profile.textCheckMs
+                profileTotals.textPairs += profile.textPairs
+            }
+        } catch {
+            // The page may have closed after a fatal browser error.
+        }
+
+        if (process.env.PROFILE === '1' || fatal || issues.length || consoleMessages.length || dt > 20000) {
             fs.appendFileSync(OUT, JSON.stringify({
                 iter,
                 caseSeed,
@@ -365,6 +399,9 @@ async function main() {
 
         timings.total += performance.now() - totalStarted
 
+        if (process.env.PROFILE === '1')
+            console.log(`profile iteration ${ iter } steps: ${ steps.join(', ') }`)
+
         if (iter % 20 === 0)
             console.log(`iter ${ iter } ${ Math.round((end - Date.now()) / 1000) }s left`)
     }
@@ -373,6 +410,15 @@ async function main() {
 
     for (const [name, elapsed] of Object.entries(timings))
         console.log(`${ name }:\t\t${ elapsed.toFixed(2) } ms elapsed\n`)
+
+    if (process.env.PROFILE === '1') {
+        console.log(`frame callbacks (${ profileTotals.frameCount }):\t\t${ profileTotals.frameMs.toFixed(2) } ms elapsed\n`)
+        console.log(`slowest frame callback:\t\t${ profileTotals.frameMax.toFixed(2) } ms elapsed\n`)
+        console.log(`text checks (${ profileTotals.textPairs } pairs):\t\t${ profileTotals.textCheckMs.toFixed(2) } ms elapsed\n`)
+
+        for (const [action, profile] of Object.entries(profileActions))
+            console.log(`${ action } actions (${ profile.count }):\t\t${ profile.elapsed.toFixed(2) } ms elapsed\n`)
+    }
 
     console.log(`done: ${ iter } iterations, ${ failures } failing, startSeed ${ seed }, browser ${ BROWSER }, log ${ OUT }`)
 
