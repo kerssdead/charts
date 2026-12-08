@@ -18,7 +18,25 @@ const WHEEL_LATCH = 400
 export default class PointerWheel {
     private lastWheel: DOMHighResTimeStamp = -Infinity
 
+    private zoomFrame: number | null = null
+
+    private zoomDelta = 0
+
+    private zoomPoint: Point | null = null
+
+    private zoomTime: DOMHighResTimeStamp | null = null
+
     constructor(private readonly handlers: WheelHandlers) {
+    }
+
+    cancelZoom() {
+        if (this.zoomFrame != null)
+            cancelAnimationFrame(this.zoomFrame)
+
+        this.zoomFrame = null
+        this.zoomDelta = 0
+        this.zoomPoint = null
+        this.zoomTime = null
     }
 
     handle(event: WheelEvent, point: Point) {
@@ -36,8 +54,37 @@ export default class PointerWheel {
 
         const step = clamp(-delta / WHEEL_NOTCH, -1, 1) * ZOOM_DEFAULT_STEP
 
-        if (this.handlers.zoom(step, point))
+        if (step === 0)
+            return
+
+        this.zoomDelta += Math.log1p(step)
+        this.zoomPoint = point
+
+        if (this.zoomFrame == null)
+            this.zoomFrame = requestAnimationFrame(time => this.animateZoom(time))
+    }
+
+    private animateZoom(time: DOMHighResTimeStamp) {
+        this.zoomFrame = null
+
+        const elapsed = this.zoomTime == null ? 16.7 : Math.min(time - this.zoomTime, 50)
+        const progress = 1 - Math.exp(-elapsed / 75)
+        const delta = this.zoomDelta * progress
+
+        this.zoomDelta -= delta
+        this.zoomTime = time
+
+        if (Math.abs(delta) > 0 && this.zoomPoint && this.handlers.zoom(Math.expm1(delta), this.zoomPoint))
             this.handlers.onChange()
+
+        if (Math.abs(this.zoomDelta) < .001) {
+            this.zoomDelta = 0
+            this.zoomPoint = null
+            this.zoomTime = null
+            return
+        }
+
+        this.zoomFrame = requestAnimationFrame(nextTime => this.animateZoom(nextTime))
     }
 
     private scroll(event: WheelEvent, point: Point, delta: number): boolean | null {

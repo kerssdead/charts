@@ -95,6 +95,7 @@ export default class Pointer {
     detach() {
         this.abort.abort()
         this.abort = new AbortController()
+        this.wheel.cancelZoom()
 
         this.dragAbort?.abort()
         this.dragAbort = null

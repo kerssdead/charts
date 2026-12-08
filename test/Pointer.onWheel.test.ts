@@ -3,6 +3,24 @@ import { canvas, event, handlers, installPointerEnvironment, pointer } from './P
 
 installPointerEnvironment()
 
+const animationFrames: FrameRequestCallback[] = []
+
+beforeEach(() => {
+    animationFrames.length = 0
+    globalThis.requestAnimationFrame = jest.fn(callback => {
+        animationFrames.push(callback)
+
+        return animationFrames.length
+    })
+})
+
+const flushAnimationFrames = () => {
+    let time = 0
+
+    while (animationFrames.length > 0)
+        animationFrames.shift()!(time += 16.7)
+}
+
 describe('Pointer wheel', () => {
     it('Should zoom with move enabled and ctrl pressed', () => {
         const result = handlers()
@@ -15,6 +33,7 @@ describe('Pointer wheel', () => {
             offsetX: 50,
             offsetY: 50,
         }, true))
+        flushAnimationFrames()
 
         expect(result.onChange)
             .toHaveBeenCalled()

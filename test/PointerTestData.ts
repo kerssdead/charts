@@ -53,6 +53,8 @@ export function installPointerEnvironment() {
         Object.assign(globalThis, {
             document: new EventTarget(),
             window: new EventTarget(),
+            requestAnimationFrame: jest.fn(() => 1),
+            cancelAnimationFrame: jest.fn(),
             WheelEvent: { DOM_DELTA_LINE: 1 }
         })
     })
@@ -60,6 +62,8 @@ export function installPointerEnvironment() {
     afterEach(() => {
         delete (globalThis as Record<string, unknown>).document
         delete (globalThis as Record<string, unknown>).window
+        delete (globalThis as Record<string, unknown>).requestAnimationFrame
+        delete (globalThis as Record<string, unknown>).cancelAnimationFrame
         delete (globalThis as Record<string, unknown>).WheelEvent
     })
 }

@@ -3,6 +3,24 @@ import { event, installPointerEnvironment } from './PointerTestData'
 
 installPointerEnvironment()
 
+const animationFrames: FrameRequestCallback[] = []
+
+beforeEach(() => {
+    animationFrames.length = 0
+    globalThis.requestAnimationFrame = jest.fn(callback => {
+        animationFrames.push(callback)
+
+        return animationFrames.length
+    })
+})
+
+const flushAnimationFrames = () => {
+    let time = 0
+
+    while (animationFrames.length > 0)
+        animationFrames.shift()!(time += 16.7)
+}
+
 const POINT = { x: 10, y: 20 }
 
 const wheel = ({ timeStamp = 0, ...fields }: Record<string, unknown>) => {
@@ -30,6 +48,7 @@ describe('Handling the mouse wheel', () => {
         const zoomEvent = wheel({ deltaY: -100, ctrlKey: true })
 
         target.handle(zoomEvent, POINT)
+        flushAnimationFrames()
 
         expect(handlers.zoom)
             .toHaveBeenCalledWith(expect.any(Number), POINT)
@@ -43,6 +62,7 @@ describe('Handling the mouse wheel', () => {
         const { handlers, target } = createWheel()
 
         target.handle(wheel({ deltaY: -100, metaKey: true }), POINT)
+        flushAnimationFrames()
 
         expect(handlers.zoom)
             .toHaveBeenCalled()
@@ -52,14 +72,17 @@ describe('Handling the mouse wheel', () => {
         const { handlers, target } = createWheel()
 
         target.handle(wheel({ deltaY: -100, ctrlKey: true }), POINT)
-        target.handle(wheel({ deltaY: 100, ctrlKey: true }), POINT)
+        flushAnimationFrames()
+        const zoomIn = handlers.zoom.mock.calls[0][0]
 
-        const [zoomIn, zoomOut] = handlers.zoom.mock.calls.map(call => (call as unknown as number[])[0])
+        target.handle(wheel({ deltaY: 100, ctrlKey: true }), POINT)
+        flushAnimationFrames()
+        const zoomOut = handlers.zoom.mock.calls[handlers.zoom.mock.calls.length - 1][0]
 
         expect(zoomIn)
             .toBeGreaterThan(0)
         expect(zoomOut)
-            .toBe(-zoomIn)
+            .toBeLessThan(0)
     })
 
     it('Should not zoom when zooming is disabled', () => {
@@ -80,6 +103,7 @@ describe('Handling the mouse wheel', () => {
         handlers.zoom.mockReturnValue(false)
 
         target.handle(wheel({ deltaY: -100, ctrlKey: true }), POINT)
+        flushAnimationFrames()
 
         expect(handlers.onChange)
             .not.toHaveBeenCalled()
@@ -124,6 +148,7 @@ describe('Handling the mouse wheel', () => {
         handlers.scrollBy.mockReturnValue(null)
 
         target.handle(zoomEvent, POINT)
+        flushAnimationFrames()
 
         expect(handlers.zoom)
             .toHaveBeenCalledWith(expect.any(Number), POINT)
