@@ -209,7 +209,7 @@ describe('Getting pie data', () => {
                 ...Array.from({ length: count }, (_, index) => sector(`small-sector-${index}`, 1.75))
             ]
             const process = create({ values, startAngle: 36 }, {}, { x: 5000 / width, y: 5000 / height })
-            const items = new Map(QueueItemsBuilder.build(process.getData(), true).map(item => [item.key ?? '', item]))
+            const items = new Map(QueueItemsBuilder.build(process.getData()).map(item => [item.key ?? '', item]))
             const window = new CanvasWindow(width, height)
             const paths: { id: string, points: { x: number, y: number }[] }[] = []
 
