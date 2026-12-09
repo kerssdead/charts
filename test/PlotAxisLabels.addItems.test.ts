@@ -5,18 +5,23 @@ import RenderItemText from '@/types/RenderItemText'
 import QueueItemsBuilder from '@/builders/QueueItemsBuilder'
 import PlotAxisLabels from '@/render/plot/PlotAxisLabels'
 import { PlotAxisType, PlotScaleType, PlotType, TextAlignment } from '@/static/Enums'
+import Units from '@/helpers/Units'
+import PlotLayout from '@/render/plot/PlotLayout'
+import { stringWidth } from '@/helpers/Text'
+import { COORDS_MAX_X } from '@/static/constants/Index'
 
 jest.mock('@/helpers/Text', () => ({
     ...jest.requireActual('@/helpers/Text'),
     stringWidth: (text: string | undefined, font: number = 14) => (text?.length ?? 0) * font / 2
 }))
 
-const getLabels = (all: PlotSeries[], data: Partial<PlotData> = {}) => {
+const getLabels = (all: PlotSeries[], data: Partial<PlotData> = {}, units = UNITS) => {
     const plot = createPlot(all, data)
-    const labels = new PlotAxisLabels(plot.data, UNITS, plot.layout, plot.seriesGroups)
+    const layout = units === UNITS ? plot.layout : new PlotLayout(plot.data, units, plot.seriesGroups)
+    const labels = new PlotAxisLabels(plot.data, units, layout, plot.seriesGroups)
     const items = buildItems((builder: QueueItemsBuilder) => labels.addItems(builder))
 
-    return { ...plot, items, texts: new Map(items.map(item => [item.key ?? '', item.shape as RenderItemText])) }
+    return { ...plot, layout, items, texts: new Map(items.map(item => [item.key ?? '', item.shape as RenderItemText])) }
 }
 
 const keysOf = (items: { key: string | null }[], prefix: string) => {
@@ -111,6 +116,43 @@ describe('Adding plot axis labels', () => {
             .toBe(2)
         expect(keysOf(items, 'x-category-').length)
             .toBe(2)
+    })
+
+    it('Should keep long mixed-chart categories clear of zero value labels in narrow panels', () => {
+        const category = 'Long category name 0 here'
+        const units = new Units({ x: 5000 / 112, y: 5000 / 102 })
+        const { layout, texts } = getLabels([
+            createSeries(PlotType.Bar, [], { values: [{ x: 'Cat 0', y: .01 }, { x: category, y: .01 }] }),
+            createSeries(PlotType.Line, [], { values: [{ x: category, y: .01 }] })
+        ], { xType: PlotAxisType.Text, yTitle: 'Y axis title' }, units)
+        const categoryText = texts.get('x-category-0')
+        const plotWidth = Math.max(units.toPxX(COORDS_MAX_X - layout.margin.left - layout.margin.right), 0)
+        const labels = [...texts.entries()].filter(([, text]) => text.value === category || text.value === '0')
+        const overlaps = labels.flatMap(([firstKey, first], i) => labels.slice(i + 1).flatMap(([secondKey, second]) => {
+            if (first.value === second.value)
+                return []
+
+            const firstHalf = first.value.length * first.fontSize / 4
+            const secondHalf = second.value.length * second.fontSize / 4
+            const firstX = first.absolute.x / (5000 / 112)
+            const secondX = second.absolute.x / (5000 / 112)
+            const horizontalOverlap = Math.min(firstX + firstHalf, secondX + secondHalf)
+                                      - Math.max(firstX - firstHalf, secondX - secondHalf)
+
+            return horizontalOverlap > 3 && Math.abs(first.absolute.y - second.absolute.y) / (5000 / 102) < 6
+                   ? [{ firstKey, secondKey, horizontalOverlap }]
+                   : []
+        }))
+
+        if (plotWidth > 0) {
+            expect(categoryText && stringWidth(categoryText.value, categoryText.fontSize) <= plotWidth)
+                .toBe(true)
+        } else {
+            expect(categoryText)
+                .toBeUndefined()
+        }
+        expect(overlaps)
+            .toEqual([])
     })
 
     it('Should put x labels at ticks of continuous scale', () => {

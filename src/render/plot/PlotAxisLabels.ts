@@ -87,8 +87,12 @@ export default class PlotAxisLabels {
         )
 
         categories.forEach(({ label, index, position }, i) => {
-            if (i % every === 0)
-                this.bottomLabel(items, label, { x: position, y: band.bottom }, `x-category-${ index }`)
+            if (i % every === 0) {
+                const text = categoryScale.isContinuous ? label : this.labelSpacing.fitInPlot(label)
+
+                if (text)
+                    this.bottomLabel(items, text, { x: position, y: band.bottom }, `x-category-${ index }`)
+            }
         })
     }
 
