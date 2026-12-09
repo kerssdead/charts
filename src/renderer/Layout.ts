@@ -139,11 +139,17 @@ export default class Layout {
         }
     }
 
-    getEmpty() {
+    getEmpty(pixel?: Point) {
+        const width = pixel ? COORDS_MAX_X / pixel.x - PANEL_TITLE_PADDING * 2 : undefined
+        const font = width == null
+                     ? PANEL_TITLE_FONT
+                     : clamp(width / stringWidth(TextResources.noData, 1), PANEL_TITLE_MIN_FONT, PANEL_TITLE_FONT)
+        const text = width == null ? TextResources.noData : truncate(TextResources.noData, width, font)
+
         return (items: QueueItemsBuilder) => {
-            items.text(TextResources.noData)
+            items.text(text)
                  .position(CANVAS_CENTER.x, CANVAS_CENTER.y)
-                 .size(PANEL_TITLE_FONT)
+                 .size(font)
                  .align(TextAlignment.Center)
                  .key('empty')
                  .init(AnimationTiming.title, 0, true)

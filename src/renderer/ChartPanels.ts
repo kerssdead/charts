@@ -99,7 +99,8 @@ export default class ChartPanels {
         panel.scroll = process.getScroll()
         panel.keepScroll(build.previousPanels[index])
 
-        const data = this.getPanelData(process, this.layout.getPanelTitle(chart.title, pixel))
+        const title = panel.window.height > 0 ? this.layout.getPanelTitle(chart.title, pixel) : QueueItemsBuilder.empty
+        const data = this.getPanelData(process, title, this.layout.getEmpty(pixel))
         const fixed = this.add(data.fixed, build)
         const content = this.add(data.content, build)
 
@@ -112,9 +113,9 @@ export default class ChartPanels {
             this.queue.add([ChartPanels.getScrollbar(panel)])
     }
 
-    private getPanelData(process: ChartProcess<Data>, title: QueueAction): PanelData {
+    private getPanelData(process: ChartProcess<Data>, title: QueueAction, empty: QueueAction): PanelData {
         if (process.isEmpty())
-            return { fixed: [title], content: [this.layout.getEmpty()] }
+            return { fixed: [title], content: [empty] }
 
         return { fixed: [...process.getFixedData(), title], content: process.getData() }
     }

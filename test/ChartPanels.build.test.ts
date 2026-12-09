@@ -10,6 +10,7 @@ import { createSeries } from './PlotTestData'
 import ViewState from '@/charts/ViewState'
 import { Layer } from '@/static/constants/Index'
 import { LIGHT_THEME } from '@/Theme'
+import { stringWidth } from '@/helpers/Text'
 
 jest.mock('@/helpers/Text', () => ({
     ...jest.requireActual('@/helpers/Text'),
@@ -162,6 +163,42 @@ describe('Building chart panels', () => {
 
         expect(empty)
             .toBeDefined()
+    })
+
+    it('Should avoid overlapping the empty state with a truncated title in zero-height panels', () => {
+        const layout = new Layout()
+
+        layout.width = 120
+        layout.height = 80
+        layout.update({ title: undefined })
+
+        const queue = new Queue({} as CanvasRenderingContext2D)
+        const panels = new ChartPanels(queue, layout)
+        const chartSettings = {
+            columns: 4,
+            charts: [
+                { type: ChartType.Pie, title: 'Chart 0', data: { values: [new Sector({ id: 'p', value: 1, color: '#ff0000' })] } },
+                { type: ChartType.Gauge, title: 'Chart 1', data: { values: [new Sector({ id: 'g', value: 1, color: '#ff0000' })] } },
+                { type: ChartType.TreeMap, title: 'Chart 2', data: { values: [{ label: 'Item 0', value: 0 }] } },
+                { type: ChartType.SegmentedBar, title: 'Chart 3', data: { values: [], stops: [] } },
+                { type: ChartType.TreeBar, title: 'Chart 4', data: { values: [] } }
+            ]
+        } as unknown as ChartSettings
+        const viewState = new ViewState()
+
+        viewState.apply(chartSettings)
+        panels.build({ settings: chartSettings, viewState, isInitialized: true, onChange: () => {}, theme: LIGHT_THEME })
+
+        const title = queue.items.find(item => item.key === '2-panel-title')
+        const empty = queue.items.find(item => item.key === '2-empty')?.shape as RenderItemText
+        const panel = panels.list[2]
+
+        expect(title)
+            .toBeUndefined()
+        expect(empty.value)
+            .toBe('…')
+        expect(stringWidth(empty.value, empty.fontSize))
+            .toBeLessThanOrEqual(panel.window.width)
     })
 
     it('Should not animate the first appearance in static mode', () => {
