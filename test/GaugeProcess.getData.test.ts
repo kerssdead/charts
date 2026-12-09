@@ -11,6 +11,7 @@ import { createState } from './ViewStateTestData'
 import { DARK_THEME } from './TestTheme'
 import { TRACK_ALPHA } from '@/render/gauge/GaugeConstants'
 import { withAlpha } from '@/helpers/Color'
+import { stringWidth } from '@/helpers/Text'
 
 jest.mock('@/helpers/Text', () => ({
     ...jest.requireActual('@/helpers/Text'),
@@ -133,6 +134,28 @@ describe('Getting gauge data', () => {
             .toBe(true)
         expect(getItems({ values: [sector('A', 1)], disableStepLabels: true }).has('gauge-step-0'))
             .toBe(false)
+    })
+
+    it('Should separate overlapping range labels in narrow gauges', () => {
+        const pixel = { x: 5000 / 128, y: 5000 / 464 }
+        const items = getItems(
+            { values: [sector('A', 100000)], min: 0, max: 200000 },
+            pixel,
+            { ...SETTINGS, decimals: 0 }
+        )
+        const min = getText(items, 'gauge-min')
+        const max = getText(items, 'gauge-max')
+        expect([min.value, max.value])
+            .toEqual(['0', '200,000'])
+        const minX = min.absolute.x / pixel.x
+        const maxX = max.absolute.x / pixel.x
+        const minHalfWidth = stringWidth(min.value, min.fontSize) / 2
+        const maxHalfWidth = stringWidth(max.value, max.fontSize) / 2
+        const overlap = Math.min(minX + minHalfWidth, maxX + maxHalfWidth)
+                        - Math.max(minX - minHalfWidth, maxX - maxHalfWidth)
+
+        expect(overlap)
+            .toBeLessThanOrEqual(3)
     })
 
     it('Should put single value inside ring when it fits', () => {

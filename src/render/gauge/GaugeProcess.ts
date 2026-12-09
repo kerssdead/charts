@@ -189,9 +189,16 @@ export default class GaugeProcess extends ChartProcess<GaugeData> {
 
         const minLabel = { key: 'gauge-min', text: this.formatValue(this.min) }
         const maxLabel = { key: 'gauge-max', text: this.formatValue(this.max) }
+        const width = this.units.toPxX(COORDS_MAX_X)
+        const padding = this.units.toPxX(CANVAS_PADDING)
+        const minWidth = stringWidth(minLabel.text, RANGE_FONT_SIZE)
+        const maxWidth = stringWidth(maxLabel.text, RANGE_FONT_SIZE)
+        const rangeLabelOffset = Math.max(ringMiddleRadius, (minWidth + maxWidth) / 4 + 2)
+        const minX = Math.max(this.units.toPxX(x) - rangeLabelOffset, minWidth / 2 + padding)
+        const maxX = Math.min(this.units.toPxX(x) + rangeLabelOffset, width - maxWidth / 2 - padding)
 
-        this.addText(items, minLabel, { x: x - ringMiddleRadius, y }, RANGE_FONT_SIZE)
-        this.addText(items, maxLabel, { x: x + ringMiddleRadius, y }, RANGE_FONT_SIZE)
+        this.addText(items, minLabel, { x: this.units.x(minX), y }, RANGE_FONT_SIZE)
+        this.addText(items, maxLabel, { x: this.units.x(maxX), y }, RANGE_FONT_SIZE)
     }
 
     private addStepLabels(items: QueueItemsBuilder) {
