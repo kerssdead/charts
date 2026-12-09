@@ -4,6 +4,9 @@ export function truncate(label: string, maxWidth: number, font?: number) {
     if (stringWidth(label, font) <= maxWidth)
         return label
 
+    if (stringWidth('…', font) > maxWidth)
+        return ''
+
     const chars = Array.from(label)
 
     let low = 0

@@ -87,6 +87,18 @@ describe('Getting panel title', () => {
             .toBe('panel-title')
     })
 
+    it('Should omit panel title ellipsis when canvas is narrower than the glyph', () => {
+        const layout = new Layout()
+        const items = new QueueItemsBuilder()
+
+        layout.getPanelTitle('Chart 0', { x: 2500, y: 2500 })(items)
+
+        const [item] = items.build()
+
+        expect(item.shape.value)
+            .toBe('')
+    })
+
     it('Should not build a panel title without a title', () => {
         const layout = new Layout()
 

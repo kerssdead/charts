@@ -13,8 +13,8 @@ describe('Truncating text', () => {
             .toBe('Hello…')
     })
 
-    it('Should leave only ellipsis when nothing fits', () => {
+    it('Should omit ellipsis when it does not fit', () => {
         expect(truncate('Hello', 5))
-            .toBe('…')
+            .toBe('')
     })
 })
