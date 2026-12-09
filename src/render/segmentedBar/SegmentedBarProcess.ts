@@ -189,8 +189,10 @@ export default class SegmentedBarProcess extends ChartProcess<SegmentedBarData> 
 
         const padding = this.units.x(PADDING_X)
         const x = alignment === TextAlignment.Left ? padding : COORDS_MAX_X - padding
+        const available = alignment === TextAlignment.Left ? COORDS_MAX_X - x : x
+        const label = truncate(text, this.units.toPxX(Math.min(COORDS_MAX_X * LABEL_MAX_SHARE, available)), LABEL_FONT_SIZE)
 
-        items.text(text)
+        items.text(label)
              .position(x, COORDS_MAX_Y / 2)
              .size(LABEL_FONT_SIZE)
              .align(alignment)

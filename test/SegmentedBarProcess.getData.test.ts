@@ -90,6 +90,17 @@ describe('Getting segmented bar data', () => {
         expect(items.has('segmented-bar-part-wide-label')).toBe(true)
     })
 
+    it('Should keep a long side label inside the canvas right edge', () => {
+        const label = 'Supercalifragilisticexpialidocious0'
+        const items = getItems({
+            leftLabel: label
+        }, SETTINGS, { x: COORDS_MAX_X / 200, y: COORDS_MAX_Y / 600 })
+        const text = items.get('segmented-bar-left-label')?.shape as RenderItemText
+        const right = text.absolute.x / (COORDS_MAX_X / 200) + stringWidth(text.value, text.fontSize)
+
+        expect(right).toBeLessThanOrEqual(200)
+    })
+
     it('Should prevent long labels from overlapping neighboring segments in a narrow panel', () => {
         const dominantValues: Record<number, number> = {
             4: 380587107967.5853,
