@@ -10,7 +10,6 @@ import { createSeries } from './PlotTestData'
 import ViewState from '@/charts/ViewState'
 import { Layer } from '@/static/constants/Index'
 import { LIGHT_THEME } from '@/Theme'
-import { stringWidth } from '@/helpers/Text'
 
 jest.mock('@/helpers/Text', () => ({
     ...jest.requireActual('@/helpers/Text'),
@@ -165,7 +164,7 @@ describe('Building chart panels', () => {
             .toBeDefined()
     })
 
-    it('Should avoid overlapping the empty state with a truncated title in zero-height panels', () => {
+    it('Should omit titles and empty states in zero-height panels', () => {
         const layout = new Layout()
 
         layout.width = 120
@@ -190,15 +189,14 @@ describe('Building chart panels', () => {
         panels.build({ settings: chartSettings, viewState, isInitialized: true, onChange: () => {}, theme: LIGHT_THEME })
 
         const title = queue.items.find(item => item.key === '2-panel-title')
-        const empty = queue.items.find(item => item.key === '2-empty')?.shape as RenderItemText
         const panel = panels.list[2]
 
         expect(title)
             .toBeUndefined()
-        expect(empty.value)
-            .toBe('…')
-        expect(stringWidth(empty.value, empty.fontSize))
-            .toBeLessThanOrEqual(panel.window.width)
+        expect(queue.items.find(item => item.key === '2-empty'))
+            .toBeUndefined()
+        expect(panel.window.height)
+            .toBe(0)
     })
 
     it('Should not animate the first appearance in static mode', () => {
