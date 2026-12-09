@@ -132,7 +132,9 @@ export default class Legend extends Overlay {
         this.area = area
         this.entries = entries
 
-        this.button = this.settings.disableInteractions || height < ITEM_HEIGHT
+        this.button = this.settings.disableInteractions
+                      || width < this.buttonWidth + PADDING_X * 2
+                      || height < ITEM_HEIGHT
                       ? undefined
                       : Rectangle.rect(
                           area.x + area.width - PADDING_X - this.buttonWidth,

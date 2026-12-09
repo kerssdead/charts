@@ -58,6 +58,17 @@ const update = (
 }
 
 describe('Updating legend', () => {
+    it('Should keep the reset label inside a tiny canvas for fuzzer case -1537046865', () => {
+        const queue = new Queue({} as CanvasRenderingContext2D)
+        const target = create(LegendPlace.Right)
+
+        target.resize(2, 375)
+        update(target, queue)
+
+        expect(queue.items.some(item => item.shape instanceof RenderItemText && item.shape.value === 'Reset'))
+            .toBe(false)
+    })
+
     it('Should keep the reset label inside the canvas for fuzzer case -1537046865', () => {
         const queue = new Queue({} as CanvasRenderingContext2D)
         const target = create(LegendPlace.Right)
