@@ -48,19 +48,24 @@ export function getColumns(
     contentRight: number,
     chartWidth: number
 ): Column[] {
+    const availableWidth = Math.max(contentRight - PADDING, 0)
+    const gap = Math.min(COLUMN_GAP, availableWidth / Math.max(columns.length - 1, 1))
+    const maxColumnWidth = Math.max(availableWidth - gap * (columns.length - 1), 0)
+    const widths = columns.map(column => Math.min(Math.max(
+        stringWidth(column.title + TextResources.sortAscending, HEADER_FONT_SIZE),
+        maxOf(entries, ({ node }) => {
+            return stringWidth(TreeBarRowText.formatCell(node.cells?.[column.key]), CELL_FONT_SIZE)
+        })
+    ), chartWidth * COLUMN_MAX_SHARE))
+    const scale = Math.min(maxColumnWidth / (widths.reduce((sum, width) => sum + width, 0) || 1), 1)
     let right = contentRight
 
-    return [...columns].reverse().map(column => {
-        const width = Math.min(Math.max(
-            stringWidth(column.title + TextResources.sortAscending, HEADER_FONT_SIZE),
-            maxOf(entries, ({ node }) => {
-                return stringWidth(TreeBarRowText.formatCell(node.cells?.[column.key]), CELL_FONT_SIZE)
-            })
-        ), chartWidth * COLUMN_MAX_SHARE)
+    return [...columns].reverse().map((column, index) => {
+        const width = widths[columns.length - index - 1] * scale
 
         const result = { ...column, left: right - width, right, width }
 
-        right -= width + COLUMN_GAP
+        right -= width + gap
 
         return result
     }).reverse()

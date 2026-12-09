@@ -124,6 +124,19 @@ describe('Getting tree bar data', () => {
             .toBeLessThanOrEqual(text.clipWidth! / (5000 / 320))
     })
 
+    it('Should keep cell values within narrow charts with multiple columns', () => {
+        const columns = Array.from({ length: 4 }, (_, index) => ({ key: `col${ index }`, title: '0' }))
+        const data = {
+            values: [row('a', [0], { cells: { col0: '0', col1: '0', col2: '0', col3: '0' } })],
+            columns
+        } as TreeBarData
+        const items = getItems(new TreeBarProcess(data, { x: 100, y: 100 }, SETTINGS, { state: createState(data) }))
+        const cellTexts = columns.map(column => items.get(`tree-bar-row-a-cell-${ column.key }`)?.shape as RenderItemText)
+
+        expect(cellTexts.every(text => text.absolute.x >= 0 && text.absolute.x <= 5000))
+            .toBe(true)
+    })
+
     it('Should sort siblings by column and keep missing values last', () => {
         const cells = (value?: number | string): Partial<TreeBarRow> => {
             return { cells: value === undefined ? {} : { amount: value } }
