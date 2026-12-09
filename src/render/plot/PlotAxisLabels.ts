@@ -54,10 +54,11 @@ export default class PlotAxisLabels {
         const labelDistance = this.units.toPxY(categoryScale.minLabelDistance)
         const every = Math.max(1, Math.ceil(Y_LABEL_HEIGHT / labelDistance))
 
-        layout.getCategoryLabels(section).forEach((category, i) => {
-            if (i % every === 0)
-                this.leftLabel(items, category, categoryScale.getLabelCoordinate(i), `y-category-${ i }`)
-        })
+        if (layout.margin.left < COORDS_MAX_X - layout.margin.right)
+            layout.getCategoryLabels(section).forEach((category, i) => {
+                if (i % every === 0)
+                    this.leftLabel(items, category, categoryScale.getLabelCoordinate(i), `y-category-${ i }`)
+            })
     }
 
     private addVerticalLabels(items: QueueItemsBuilder) {

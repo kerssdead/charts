@@ -123,11 +123,12 @@ describe('Adding plot axis labels', () => {
         const units = new Units({ x: 5000 / 112, y: 5000 / 102 })
         const { layout, texts } = getLabels([
             createSeries(PlotType.Bar, [], { values: [{ x: 'Cat 0', y: .01 }, { x: category, y: .01 }] }),
-            createSeries(PlotType.Line, [], { values: [{ x: category, y: .01 }] })
+            createSeries(PlotType.Line, [], { values: [{ x: category, y: .01 }] }),
+            createSeries(PlotType.AttentionLine, [], { values: [{ x: 'Cat 0', y: .01 }] })
         ], { xType: PlotAxisType.Text, yTitle: 'Y axis title' }, units)
         const categoryText = texts.get('x-category-0')
         const plotWidth = Math.max(units.toPxX(COORDS_MAX_X - layout.margin.left - layout.margin.right), 0)
-        const labels = [...texts.entries()].filter(([, text]) => text.value === category || text.value === '0')
+        const labels = [...texts.entries()].filter(([, text]) => text.value === category || text.value === 'Cat 0' || text.value === '0')
         const overlaps = labels.flatMap(([firstKey, first], i) => labels.slice(i + 1).flatMap(([secondKey, second]) => {
             if (first.value === second.value)
                 return []
@@ -153,6 +154,34 @@ describe('Adding plot axis labels', () => {
         }
         expect(overlaps)
             .toEqual([])
+    })
+
+    it('Should keep horizontal categories clear of zero values in narrow mixed panels', () => {
+        const units = new Units({ x: 5000 / 112, y: 5000 / 102 })
+        const series = (type: PlotType, points: { x: string, y: number | string }[] = []) => {
+            return createSeries(type, [], { values: points })
+        }
+        const { layout, texts } = getLabels([
+            series(PlotType.Bar, [{ x: 'Cat 0', y: .01 }]),
+            series(PlotType.Line, [{ x: 'Long category name 0 here', y: .01 }]),
+            series(PlotType.Area),
+            series(PlotType.Line, [{ x: 'Long category name 0 here', y: .01 }]),
+            series(PlotType.Area, [{ x: 'Long category name 1 here', y: .01 }]),
+            series(PlotType.Column, [{ x: 'Long category name 1 here', y: .01 }]),
+            series(PlotType.AttentionLine, [{ x: '0', y: .01 }]),
+            series(PlotType.AttentionLine, [{ x: 'Long category name 1 here', y: '0.01' }]),
+            series(PlotType.StackingColumn, [{ x: 'Long category name 1 here', y: .01 }]),
+            series(PlotType.Bar, [{ x: 'Long category name 0 here', y: .01 }]),
+            series(PlotType.Column, [{ x: 'Cat 1', y: .01 }]),
+            series(PlotType.Column, [{ x: '1', y: .01 }]),
+            series(PlotType.Column),
+            series(PlotType.Column, [{ x: 'Cat 1', y: .01 }]),
+            series(PlotType.AttentionLine, [{ x: 'Cat 0', y: .01 }])
+        ], { xType: PlotAxisType.Text, yTitle: 'Y axis title' }, units)
+        expect(layout.margin.left)
+            .toBeGreaterThanOrEqual(COORDS_MAX_X - layout.margin.right)
+        expect(texts.has('y-category-0'))
+            .toBe(false)
     })
 
     it('Should put x labels at ticks of continuous scale', () => {
