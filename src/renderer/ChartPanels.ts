@@ -99,7 +99,7 @@ export default class ChartPanels {
         panel.scroll = process.getScroll()
         panel.keepScroll(build.previousPanels[index])
 
-        const title = panel.window.height > 0 ? this.layout.getPanelTitle(chart.title, pixel) : QueueItemsBuilder.empty
+        const title = panel.window.height > 0 ? this.layout.getPanelTitle(chart.title, pixel, panel) : QueueItemsBuilder.empty
         const empty = panel.window.height > 0 ? this.layout.getEmpty(pixel) : QueueItemsBuilder.empty
         const data = this.getPanelData(process, title, empty)
         const fixed = this.add(data.fixed, build)

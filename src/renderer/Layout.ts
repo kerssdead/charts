@@ -45,6 +45,8 @@ export default class Layout {
 
     private title?: string
 
+    private menu?: MenuButton
+
     private titleInset: number = TITLE_PADDING
 
     private hasMenuRow = false
@@ -66,6 +68,7 @@ export default class Layout {
 
     update({ title, legend, menu, reserveMenuRow = false }: LayoutContent) {
         this.title = title
+        this.menu = menu
         this.hasMenuRow = reserveMenuRow && !!menu
 
         legend?.resize(this.width, this.height, this.titleHeight)
@@ -122,11 +125,24 @@ export default class Layout {
         }
     }
 
-    getPanelTitle(title: string | undefined, pixel: Point) {
+    getPanelTitle(title: string | undefined, pixel: Point, panel?: Panel) {
         if (!title)
             return QueueItemsBuilder.empty
 
-        const width = COORDS_MAX_X / pixel.x - PANEL_TITLE_PADDING * 2
+        let width = COORDS_MAX_X / pixel.x - PANEL_TITLE_PADDING * 2
+
+        if (panel && this.menu?.bounds) {
+            const titleTop = panel.window.y - PANEL_TITLE_HEIGHT
+            const titleBottom = panel.window.y
+            const bounds = this.menu.bounds
+
+            if (bounds.top < titleBottom && bounds.bottom > titleTop) {
+                const right = bounds.left - panel.window.x - panel.window.width / 2 - PANEL_TITLE_PADDING
+
+                width = Math.min(width, Math.max(right * 2, 0))
+            }
+        }
+
         const font = clamp(width / stringWidth(title, 1), PANEL_TITLE_MIN_FONT, PANEL_TITLE_FONT)
 
         return (items: QueueItemsBuilder) => {

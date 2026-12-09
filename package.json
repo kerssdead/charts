@@ -1,6 +1,6 @@
 {
   "name": "charts",
-  "version": "2.2.16",
+  "version": "2.2.17",
   "description": "Typescript Canvas Charts",
   "main": "./dist/ocharts.js",
   "module": "./dist/ocharts.esm.js",

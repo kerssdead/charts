@@ -1,5 +1,6 @@
 import Layout from '@/renderer/Layout'
 import MenuButton from '@/renderer/MenuButton'
+import Panel from '@/types/Panel'
 import QueueItemsBuilder from '@/builders/QueueItemsBuilder'
 
 jest.mock('@/helpers/Text', () => ({ stringWidth: (text: string, font: number = 14) => text.length * font / 2 }))
@@ -96,6 +97,23 @@ describe('Getting panel title', () => {
         const [item] = items.build()
 
         expect(item.shape.value)
+            .toBe('')
+    })
+
+    it('Should hide a panel title when it overlaps the menu button', () => {
+        const layout = new Layout()
+        const menu = { resize: () => {}, bounds: { left: 164, right: 192, top: 8, bottom: 32 } } as unknown as MenuButton
+
+        layout.width = 200
+        layout.height = 600
+        layout.update({ title: undefined, menu })
+
+        const panel = { window: { x: 106, y: 48, width: 100 } } as unknown as Panel
+        const items = new QueueItemsBuilder()
+
+        layout.getPanelTitle('Chart 2', { x: 50, y: 50 }, panel)(items)
+
+        expect(items.build()[0].shape.value)
             .toBe('')
     })
 
