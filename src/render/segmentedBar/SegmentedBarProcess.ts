@@ -11,6 +11,7 @@ import { HorizontalAlignment, TextAlignment, VerticalAlignment } from '@/static/
 import { contrastTextColor, withAlpha } from '@/helpers/Color'
 import { clamp } from '@/helpers/Geometry'
 import { sum } from '@/helpers/Collections'
+import { truncate } from '@/helpers/TextFit'
 import ChartProcess, { ProcessContext } from '@/render/ChartProcess'
 import * as SegmentedBarLayout from '@/render/segmentedBar/SegmentedBarLayout'
 import * as SegmentedBarParts from '@/render/segmentedBar/SegmentedBarParts'
@@ -128,15 +129,19 @@ export default class SegmentedBarProcess extends ChartProcess<SegmentedBarData> 
              .tooltip(this.valueTooltip(sector, sector.label, this.getPartValueText(sector)))
              .data(SegmentedBarProcess.getItemData(sector))
 
-        if (sector.label && visibleWidth > padding)
-            items.text(sector.label)
-                 .position(box.x + padding, box.y + box.height / 2)
-                 .size(PART_FONT_SIZE)
-                 .align(TextAlignment.Left)
-                 .color(contrastTextColor(sector.color))
-                 .layer(Layer.Data)
-                 .key(`${ key }-label`)
-                 .clip(visibleWidth - padding)
+        if (sector.label && visibleWidth > padding) {
+            const label = truncate(sector.label, this.units.toPxX(visibleWidth - padding), PART_FONT_SIZE)
+
+            if (label)
+                items.text(label)
+                     .position(box.x + padding, box.y + box.height / 2)
+                     .size(PART_FONT_SIZE)
+                     .align(TextAlignment.Left)
+                     .color(contrastTextColor(sector.color))
+                     .layer(Layer.Data)
+                     .key(`${ key }-label`)
+                     .clip(visibleWidth - padding)
+        }
     }
 
     private addStop(items: QueueItemsBuilder, stop: SegmentedBarStop) {

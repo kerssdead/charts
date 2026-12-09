@@ -6,7 +6,9 @@ import RenderItemRectangle from '@/types/RenderItemRectangle'
 import SegmentedBarData from '@/types/data/SegmentedBarData'
 import Sector from '@/types/Sector'
 import SegmentedBarStop from '@/types/SegmentedBarStop'
-import { COORDS_MAX_X } from '@/static/constants/Index'
+import RenderItemText from '@/types/RenderItemText'
+import { COORDS_MAX_X, COORDS_MAX_Y } from '@/static/constants/Index'
+import { stringWidth } from '@/helpers/Text'
 import ProcessSettings from '@/types/ProcessSettings'
 import { createState } from './ViewStateTestData'
 import { DARK_THEME } from './TestTheme'
@@ -24,10 +26,10 @@ const SETTINGS: ProcessSettings = { valuePostfix: undefined, theme: LIGHT_THEME 
 
 const BAR = { x: 7 * PIXEL.x, width: COORDS_MAX_X - 14 * PIXEL.x }
 
-function getItems(data: Partial<SegmentedBarData>, settings = SETTINGS) {
+function getItems(data: Partial<SegmentedBarData>, settings = SETTINGS, pixel = PIXEL) {
     const process = new SegmentedBarProcess(
         { values: [], stops: [], ...data } as SegmentedBarData,
-        PIXEL,
+        pixel,
         settings,
         { state: createState() }
     )
@@ -86,6 +88,37 @@ describe('Getting segmented bar data', () => {
 
         expect(items.has('segmented-bar-part-narrow-label')).toBe(false)
         expect(items.has('segmented-bar-part-wide-label')).toBe(true)
+    })
+
+    it('Should prevent long labels from overlapping neighboring segments in a narrow panel', () => {
+        const dominantValues: Record<number, number> = {
+            4: 380587107967.5853,
+            7: 791803561151.0277,
+            20: 286854919046.1636,
+            35: 799580728169.5306
+        }
+        const values = Array.from({ length: 60 }, (_, index) => {
+            return new Sector({
+                id: `${ index }`,
+                label: `Supercalifragilisticexpialidocious${ index }`,
+                value: dominantValues[index] ?? 0.000001,
+                color: '#ff0000'
+            })
+        })
+        const items = getItems({ values }, SETTINGS, { x: COORDS_MAX_X / 66, y: COORDS_MAX_Y / 300 })
+        const labels = [...items.entries()]
+            .filter(([key]) => key.endsWith('-label'))
+            .map(([, item]) => item.shape as RenderItemText)
+            .sort((a, b) => a.absolute.x - b.absolute.x)
+        const overlaps = labels.flatMap((first, index) => labels.slice(index + 1).map(second => {
+            const firstLeft = first.absolute.x / (COORDS_MAX_X / 66)
+            const secondLeft = second.absolute.x / (COORDS_MAX_X / 66)
+
+            return firstLeft + stringWidth(first.value, first.fontSize) - secondLeft
+        }))
+
+        expect(overlaps.some(overlap => overlap > 3))
+            .toBe(false)
     })
 
     it('Should pick label color with higher contrast on part color', () => {
