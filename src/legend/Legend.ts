@@ -16,6 +16,7 @@ import { Layer } from '@/static/constants/Index'
 import { LegendPlace } from '@/static/Enums'
 import ChartSettings from '@/types/ChartSettings'
 import HoverMap from '@/types/HoverMap'
+import { clamp } from '@/helpers/Geometry'
 import LegendMotion from '@/legend/LegendMotion'
 import LegendValues from '@/legend/LegendValues'
 import ViewState from '@/charts/ViewState'
@@ -131,11 +132,11 @@ export default class Legend extends Overlay {
         this.area = area
         this.entries = entries
 
-        this.button = this.settings.disableInteractions
+        this.button = this.settings.disableInteractions || height < ITEM_HEIGHT
                       ? undefined
                       : Rectangle.rect(
                           area.x + area.width - PADDING_X - this.buttonWidth,
-                          area.y + PADDING_Y,
+                          clamp(area.y + PADDING_Y, 0, Math.max(height - ITEM_HEIGHT, 0)),
                           this.buttonWidth,
                           ITEM_HEIGHT
                       )

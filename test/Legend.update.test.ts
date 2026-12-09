@@ -8,6 +8,7 @@ import ChartOptions from '@/types/ChartOptions'
 import ViewState from '@/charts/ViewState'
 import Queue from '@/render/Queue'
 import Frame from '@/renderer/Frame'
+import RenderItemText from '@/types/RenderItemText'
 
 jest.mock('@/helpers/Text', () => ({
     ...jest.requireActual('@/helpers/Text'),
@@ -57,6 +58,30 @@ const update = (
 }
 
 describe('Updating legend', () => {
+    it('Should keep the reset label inside the canvas for fuzzer case -1537046865', () => {
+        const queue = new Queue({} as CanvasRenderingContext2D)
+        const target = create(LegendPlace.Right)
+
+        target.resize(400, 375, 418)
+        update(target, queue)
+
+        const reset = queue.items.find(item => item.shape instanceof RenderItemText && item.shape.value === 'Reset')
+
+        expect(reset)
+            .toBeDefined()
+        const label = reset?.shape as RenderItemText
+        const y = label.absolute.y / 5000 * 375 + label.fontSize * .3
+
+        expect(y)
+            .toBeLessThanOrEqual(375)
+
+        target.resize(400, 10)
+        update(target, queue)
+
+        expect(queue.items.some(item => item.shape instanceof RenderItemText && item.shape.value === 'Reset'))
+            .toBe(false)
+    })
+
     it('Should build legend items after resizing', () => {
         const queue = new Queue({} as CanvasRenderingContext2D)
         const legend = create()
