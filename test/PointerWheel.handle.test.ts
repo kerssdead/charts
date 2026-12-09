@@ -34,7 +34,7 @@ const wheel = ({ timeStamp = 0, ...fields }: Record<string, unknown>) => {
 const createWheel = (isZoomEnabled = true) => {
     const handlers = {
         isZoomEnabled: jest.fn(() => isZoomEnabled),
-        zoom: jest.fn(() => true),
+        zoom: jest.fn((_step: number, _point: { x: number, y: number }) => true),
         scrollBy: jest.fn((): boolean | null => true),
         onChange: jest.fn()
     }

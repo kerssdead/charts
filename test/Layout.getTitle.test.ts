@@ -2,6 +2,7 @@ import Layout from '@/renderer/Layout'
 import MenuButton from '@/renderer/MenuButton'
 import Panel from '@/types/Panel'
 import QueueItemsBuilder from '@/builders/QueueItemsBuilder'
+import RenderItemText from '@/types/RenderItemText'
 
 jest.mock('@/helpers/Text', () => ({ stringWidth: (text: string, font: number = 14) => text.length * font / 2 }))
 
@@ -96,7 +97,7 @@ describe('Getting panel title', () => {
 
         const [item] = items.build()
 
-        expect(item.shape.value)
+        expect((item.shape as RenderItemText).value)
             .toBe('')
     })
 
@@ -113,7 +114,7 @@ describe('Getting panel title', () => {
 
         layout.getPanelTitle('Chart 2', { x: 50, y: 50 }, panel)(items)
 
-        expect(items.build()[0].shape.value)
+        expect((items.build()[0].shape as RenderItemText).value)
             .toBe('')
     })
 
