@@ -37,7 +37,7 @@ export default class MenuButton extends Overlay {
     }
 
     update({ queue, mouse, now, theme, isInstant }: Frame) {
-        if (!this.bounds || !this.size || this.size.width <= 0 || this.size.height <= 0) {
+        if (!this.bounds || !this.size || this.size.width <= 0 || this.size.height < HEIGHT) {
             this.clear(queue)
 
             return false

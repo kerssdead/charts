@@ -93,4 +93,13 @@ describe('Updating menu button', () => {
         expect(queue.items)
             .toEqual([])
     })
+
+    it('Should hide the button when the canvas is shorter than it', () => {
+        const { button, queue } = create(200, 2, 0)
+
+        update(button, queue, null)
+
+        expect(queue.items.length)
+            .toBe(0)
+    })
 })
