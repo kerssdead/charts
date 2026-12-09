@@ -18,6 +18,7 @@ import { createState } from './ViewStateTestData'
 import { DARK_THEME } from './TestTheme'
 import { MUTED_ALPHA } from '@/render/treeBar/TreeBarConstants'
 import { withAlpha } from '@/helpers/Color'
+import { stringWidth } from '@/helpers/Text'
 
 jest.mock('@/helpers/Text', () => ({
     ...jest.requireActual('@/helpers/Text'),
@@ -105,6 +106,22 @@ describe('Getting tree bar data', () => {
             .toEqual(['Ipsum'])
         expect(process.getScroll().height)
             .toBe(32 + 15 * 3 + 6 * 2)
+    })
+
+    it('Should truncate row labels to the available width on narrow charts', () => {
+        const label = 'Supercalifragilisticexpialidocious0'
+        const process = new TreeBarProcess(
+            { values: [row('a', [1], { label, cells: { col0: '0' } })], columns: [{ key: 'col0', title: '' }] } as TreeBarData,
+            { x: 5000 / 320, y: 5000 / 247 },
+            SETTINGS,
+            { state: createState() }
+        )
+        const text = getItems(process).get('tree-bar-row-a-label-0')?.shape as RenderItemText
+
+        expect(text.value)
+            .not.toBe(label)
+        expect(stringWidth(text.value, 12))
+            .toBeLessThanOrEqual(text.clipWidth! / (5000 / 320))
     })
 
     it('Should sort siblings by column and keep missing values last', () => {

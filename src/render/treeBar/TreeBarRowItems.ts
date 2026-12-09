@@ -5,6 +5,7 @@ import ItemData from '@/types/ItemData'
 import Point from '@/types/Point'
 import RectangleDimensions from '@/types/RectangleDimensions'
 import Units from '@/helpers/Units'
+import { truncate } from '@/helpers/TextFit'
 import { ThemePalette } from '@/Theme'
 import { withAlpha } from '@/helpers/Color'
 import { getTreeBarTotal, TreeBarEntry } from '@/types/data/TreeBarData'
@@ -171,9 +172,10 @@ export default class TreeBarRowItems {
         const width = PADDING + this.geometry.nameWidth - x
 
         lines.forEach((line, index) => {
-            const text = items.text(line.text)
+            const fontSize = TreeBarRowText.getLineFontSize(line)
+            const text = items.text(truncate(line.text, width, fontSize))
                               .position(this.x(x), this.y(center + (index - (lines.length - 1) / 2) * LINE_HEIGHT))
-                              .size(TreeBarRowText.getLineFontSize(line))
+                              .size(fontSize)
                               .align(TextAlignment.Left)
                               .clip(this.x(width))
                               .appearDelay(ROW_APPEAR_DELAY)
