@@ -273,9 +273,43 @@ describe('Getting tree bar data', () => {
         const labels = texts(getItems(process), '-label-0')
 
         expect(labels[0])
-            .toBe('r3')
+            .toBe('r14')
         expect(labels.length)
             .toBeLessThan(50)
+    })
+
+    it('Should not render cell text below the canvas after scrolling and resizing expanded rows', () => {
+        const children = Array.from({ length: 40 }, (_, index) => {
+            return row(`child-${ index }`, [1], { cells: { col0: 'n/a' } })
+        })
+        const values = [row('root', [1], { expanded: true, children, cells: { col0: 'n/a' } })]
+        const data = { values, columns: [{ key: 'col0', title: 'Value' }] } as TreeBarData
+        const panel = new Panel(0, { x: 0, y: 0, width: 1, height: 1 })
+        const initialWindow = new CanvasWindow(830, 225)
+        const initialProcess = new TreeBarProcess(data, { x: 5000 / 830, y: 5000 / 225 }, SETTINGS, {
+            state: createState(data),
+            panel
+        })
+
+        panel.scroll = initialProcess.getScroll()
+        panel.update(initialWindow)
+        panel.scrollTo(100)
+
+        const height = 1000
+        const pixel = { x: 5000 / 1000, y: 5000 / height }
+        const process = new TreeBarProcess(data, pixel, SETTINGS, { state: createState(data), panel })
+
+        panel.scroll = process.getScroll()
+        panel.update(new CanvasWindow(1000, height))
+
+        const cellTexts = [...getItems(process).entries()]
+            .filter(([key]) => key.endsWith('-cell-col0'))
+            .map(([, item]) => item.shape as RenderItemText)
+
+        expect(cellTexts.length)
+            .toBeGreaterThan(0)
+        expect(cellTexts.every(text => text.absolute.y / pixel.y - panel.offset <= height))
+            .toBe(true)
     })
 
     it('Should load row images with the chart cross-origin mode', () => {

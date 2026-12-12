@@ -125,16 +125,12 @@ export default class TreeBarProcess extends ChartProcess<TreeBarData> {
 
         const visibleTop = panel.scroll.top + panel.target
         const visibleBottom = panel.baseHeight + panel.target
-        const buffer = Math.max(visibleBottom - visibleTop, 0)
 
-        const top = visibleTop - buffer
-        const bottom = visibleBottom + buffer
-
-        panel.setContentWindow(top, bottom)
+        panel.setContentWindow(visibleTop, visibleBottom)
 
         return {
-            start: this.findRowIndex(row => row.y + row.height > top),
-            end: this.findRowIndex(row => row.y >= bottom)
+            start: this.findRowIndex(row => row.y + row.height / 2 >= visibleTop),
+            end: this.findRowIndex(row => row.y + row.height / 2 >= visibleBottom)
         }
     }
 
