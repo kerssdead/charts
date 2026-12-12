@@ -10,6 +10,7 @@ import { createSeries } from './PlotTestData'
 import ViewState from '@/charts/ViewState'
 import { Layer } from '@/static/constants/Index'
 import { LIGHT_THEME } from '@/Theme'
+import RenderItemText from '@/types/RenderItemText'
 
 jest.mock('@/helpers/Text', () => ({
     ...jest.requireActual('@/helpers/Text'),
@@ -162,6 +163,29 @@ describe('Building chart panels', () => {
 
         expect(empty)
             .toBeDefined()
+    })
+
+    it.each([1, 2])('Should hide empty state text when a tree bar panel is only %ipx wide', width => {
+        const layout = new Layout()
+
+        layout.width = width
+        layout.height = 1
+        layout.update({ title: undefined })
+
+        const queue = new Queue({} as CanvasRenderingContext2D)
+        const panels = new ChartPanels(queue, layout)
+        const chartSettings = {
+            charts: [{ type: ChartType.TreeBar, data: { values: [] } }]
+        } as unknown as ChartSettings
+        const viewState = new ViewState()
+
+        viewState.apply(chartSettings)
+        panels.build({ settings: chartSettings, viewState, isInitialized: true, onChange: () => {}, theme: LIGHT_THEME })
+
+        const empty = queue.items.find(item => item.key === 'empty')?.shape as RenderItemText
+
+        expect(empty.value)
+            .toBe('')
     })
 
     it('Should omit titles and empty states in zero-height panels', () => {
