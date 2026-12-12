@@ -8,6 +8,7 @@ on:
 
 jobs:
   build:
+    name: Unit tests
     runs-on: ubuntu-latest
 
     strategy:
@@ -31,12 +32,27 @@ jobs:
     - name: Type check tests
       run: npx tsc --noEmit -p test
 
-    - name: Lint
-      run: npm run lint
-
-    - name: ESLint
-      run: npx eslint src test e2e
-
     - name: Test
       run: |
         npm run test
+
+  lint:
+    runs-on: ubuntu-latest
+
+    strategy:
+      matrix:
+        node-version: [24.x]
+
+    steps:
+    - uses: actions/checkout@v4
+
+    - name: Setup NodeJS
+      uses: actions/setup-node@v4
+      with:
+        node-version: ${{ matrix.node-version }}
+
+    - name: Install
+      run: npm ci
+
+    - name: ESLint
+      run: npx eslint src test e2e
