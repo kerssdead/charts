@@ -278,6 +278,44 @@ describe('Getting tree bar data', () => {
             .toBeLessThan(50)
     })
 
+    it('Should not draw row labels below the canvas while scroll animation trails its target', () => {
+        const values = Array.from({ length: 20 }, (_, index) => row(`row-${ index }`, [1]))
+        const data = { values } as TreeBarData
+        const panel = new Panel(0, { x: 0, y: 0, width: 1, height: 1 })
+        const process = new TreeBarProcess(data, PIXEL, SETTINGS, { state: createState(data), panel })
+        const ctx = {
+            font: '',
+            direction: 'inherit',
+            textAlign: '',
+            textBaseline: '',
+            save: jest.fn(),
+            restore: jest.fn(),
+            translate: jest.fn(),
+            rotate: jest.fn(),
+            rect: jest.fn(),
+            clip: jest.fn(),
+            fillText: jest.fn()
+        }
+
+        panel.scroll = process.getScroll()
+        panel.update(new CanvasWindow(1000, 400))
+        panel.target = 100
+
+        const labels = [...getItems(process).values()]
+            .filter(item => item.key?.endsWith('-label-0'))
+            .map(item => item.shape as RenderItemText)
+
+        for (const label of labels) {
+            label.adjust(panel.body, 1, panel.window)
+            label.render(ctx as unknown as CanvasRenderingContext2D)
+        }
+
+        expect(ctx.fillText.mock.calls.length)
+            .toBeGreaterThan(0)
+        expect(ctx.fillText.mock.calls.every(([, , y]) => y <= panel.window.height))
+            .toBe(true)
+    })
+
     it('Should not render cell text below the canvas after scrolling and resizing expanded rows', () => {
         const children = Array.from({ length: 40 }, (_, index) => {
             return row(`child-${ index }`, [1], { cells: { col0: 'n/a' } })

@@ -8,6 +8,7 @@ import { stringWidth } from '@/helpers/Text'
 import { getFontFamily } from '@/static/Typography'
 import { ThemePalette } from '@/Theme'
 import LeaderTarget, { LeaderBox } from '@/types/interfaces/LeaderTarget'
+import RectangleDimensions from '@/types/RectangleDimensions'
 
 export type Orbit = {
     x: number
@@ -64,6 +65,8 @@ export default class RenderItemText extends RenderItemBase implements LeaderTarg
     private halfWidth: number | null = null
 
     private window!: CanvasWindow
+
+    private viewport!: RectangleDimensions
 
     constructor(public value: string) {
         super()
@@ -135,10 +138,11 @@ export default class RenderItemText extends RenderItemBase implements LeaderTarg
         return true
     }
 
-    adjust(window: CanvasWindow, morph = 1) {
+    adjust(window: CanvasWindow, morph = 1, viewport?: RectangleDimensions) {
         const position = this.current(morph)
 
         this.window = window
+        this.viewport = viewport ?? { x: window.x, y: window.y, width: window.width, height: window.height }
         this.canvas.angle = this.currentAngle(morph)
         this.canvas.radius = window.scaleX(this.orbit?.radiusX ?? 0)
         this.canvasClipWidth = window.scaleX(this.clipWidth ?? 0)
@@ -189,6 +193,9 @@ export default class RenderItemText extends RenderItemBase implements LeaderTarg
     }
 
     render(ctx: CanvasRenderingContext2D) {
+        if (this.isOutsideViewport())
+            return
+
         ctx.font = this.font
         ctx.direction = TextDirection.LeftToRight
         ctx.textAlign = this.alignment
@@ -226,5 +233,20 @@ export default class RenderItemText extends RenderItemBase implements LeaderTarg
         } else {
             ctx.fillText(this.value, this.canvas.x, this.canvas.y)
         }
+    }
+
+    private isOutsideViewport() {
+        const { y, height } = this.viewport
+        const center = this.orbit ? this.orbitBox().y : this.canvas.y
+        const halfHeight = this.rotate === 0 || this.orbit
+                           ? this.fontSize / 2
+                           : Math.abs(Math.sin(this.rotate)) * this.textHalfWidth
+                             + Math.abs(Math.cos(this.rotate)) * this.fontSize / 2
+        const top = this.baseline === TextBaseline.Top && !this.orbit ? center : center - halfHeight
+        const bottom = this.baseline === TextBaseline.Top && !this.orbit
+                       ? center + this.fontSize
+                       : center + halfHeight
+
+        return top < y || bottom > y + height
     }
 }
