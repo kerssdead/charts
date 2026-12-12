@@ -111,8 +111,10 @@ export default class PlotAxisLabels {
     }
 
     private leftLabel(items: QueueItemsBuilder, text: string, y: number, key: string) {
-        return items.text(text)
-                    .position(this.layout.margin.left - this.units.x(LEFT_GAP), y)
+        const label = this.labelSpacing.clampLeftLabel(text, this.layout.margin.left - this.units.x(LEFT_GAP))
+
+        return items.text(label.text)
+                    .position(label.x, y)
                     .size(AXIS_LABEL_FONT)
                     .align(TextAlignment.Right)
                     .key(key)

@@ -1,5 +1,6 @@
 import PlotLabelSpacing from '@/render/plot/PlotLabelSpacing'
 import Units from '@/helpers/Units'
+import { stringWidth } from '@/helpers/Text'
 
 jest.mock('@/helpers/Text', () => ({
     ...jest.requireActual('@/helpers/Text'),
@@ -22,5 +23,18 @@ describe('Clamping plot label', () => {
     it('Should keep label left of canvas edge', () => {
         expect(spacing.clampLabel('abcd', 5000))
             .toBe(4988)
+    })
+
+    it('Should clamp and truncate left labels beyond a narrow canvas', () => {
+        const units = new Units({ x: 5000 / 240, y: 5000 / 240 })
+        const labelSpacing = new PlotLabelSpacing(units, 0, 5000)
+        const label = labelSpacing.clampLeftLabel('Long category name 1 here '.repeat(3), units.x(336))
+
+        expect(units.toPxX(label.x))
+            .toBeLessThanOrEqual(240)
+        expect(label.text)
+            .not.toBe('Long category name 1 here '.repeat(3))
+        expect(stringWidth(label.text, 14))
+            .toBeLessThanOrEqual(240)
     })
 })

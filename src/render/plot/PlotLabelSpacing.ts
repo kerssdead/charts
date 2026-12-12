@@ -3,7 +3,7 @@ import { scientific, short, stringWidth } from '@/helpers/Text'
 import { truncate } from '@/helpers/TextFit'
 import { clamp } from '@/helpers/Geometry'
 import { COORDS_MAX_X } from '@/static/constants/Index'
-import { X_LABEL_FONT, X_LABEL_SPACING } from '@/render/plot/PlotConstants'
+import { AXIS_LABEL_FONT, X_LABEL_FONT, X_LABEL_SPACING } from '@/render/plot/PlotConstants'
 
 export default class PlotLabelSpacing {
     constructor(
@@ -50,6 +50,13 @@ export default class PlotLabelSpacing {
         const half = this.units.x(stringWidth(text, X_LABEL_FONT) / 2)
 
         return clamp(x, this.leftBoundary + half, COORDS_MAX_X - half)
+    }
+
+    clampLeftLabel(text: string, x: number) {
+        const right = clamp(x, 0, COORDS_MAX_X)
+        const width = this.units.toPxX(right)
+
+        return { text: truncate(text, width, AXIS_LABEL_FONT), x: right }
     }
 
     private isOverlapping(labels: string[], positions: number[], every: number) {
