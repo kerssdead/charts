@@ -11,11 +11,16 @@ type FuzzRecord = {
     fatal: string | null
     issues: FuzzIssue[]
     console: string[]
-    steps: string[]
+    steps: FuzzStep[]
     dt: number
     g: unknown
     g2: unknown
+    deviceScaleFactor?: number
+    minimized?: Record<string, FuzzRepro>
 }
+
+type FuzzStep = string | { action: string, waitMs?: number, x?: number, y?: number, toX?: number, toY?: number, key?: string, size?: number[] | { width: number, height: number } }
+type FuzzRepro = { g: unknown, g2: unknown, steps: FuzzStep[], initialWait: number, deviceScaleFactor: number }
 
 type Bug = {
     signature: string
@@ -39,6 +44,26 @@ const normalize = (text: string) => {
         .replace(/file:\/\/\S+/g, '<file>')
         .replace(/\d+(\.\d+)?/g, 'N')
         .slice(0, 200)
+}
+
+const getTitle = (kind: string, message: string, record: FuzzRecord) => {
+    const settings = (record.g as { settings?: { type?: string } } | null)?.settings
+    const chart = settings?.type ? `${ settings.type } chart` : 'Chart'
+    const overlap = message.match(/^overlap "(.+?)" & "(.+?)"/)
+    const outside = message.match(/^text "(.+?)"/)
+
+    if (kind === 'textoverlap')
+        return `${ chart } labels overlap${ overlap ? `: ${ overlap[1] } / ${ overlap[2] }` : '' }`.slice(0, 120)
+
+    if (kind === 'textoutside')
+        return `${ chart } text overflows${ outside ? `: ${ outside[1] }` : '' }`.slice(0, 120)
+
+    const titles: Record<string, string> = {
+        leak: `${ chart } leaves elements after destroy`,
+        slow: `${ chart } iteration takes too long`
+    }
+
+    return (titles[kind] || `${ chart } error: ${ firstLine(message).replace(/^(?:Error|pageerror):\s*/i, '') }`).slice(0, 120)
 }
 
 const getFailures = (record: FuzzRecord, strict: boolean) => {
@@ -102,7 +127,7 @@ const collectBugs = () => {
 
                 bugs.set(signature, {
                     signature,
-                    title: `Fuzzer: ${ (kind ? kind + ': ' : '') + text }`.slice(0, 120),
+                    title: getTitle(kind, failure.msg, record),
                     message: failure.msg,
                     browsers: new Set([browser]),
                     count: 1,
@@ -131,34 +156,67 @@ const getKnownSignatures = () => {
 }
 
 const buildBody = (bug: Bug) => {
-    const { sample } = bug
-    const settings = JSON.stringify({ g: sample.g, g2: sample.g2 }, null, 2)
-    const runUrl = process.env.GITHUB_SERVER_URL && process.env.GITHUB_RUN_ID
-        ? `${ process.env.GITHUB_SERVER_URL }/${ process.env.GITHUB_REPOSITORY }/actions/runs/${ process.env.GITHUB_RUN_ID }`
-        : ''
+    const sample = bug.sample.minimized?.[bug.signature] || bug.sample
+    const initial = sample.g as { settings?: unknown, size?: unknown } | null
+    const applied = sample.g2 as { settings?: unknown } | null
+    const settings = JSON.stringify({
+        settings: initial?.settings ?? sample.g,
+        size: initial?.size,
+        appliedSettings: applied?.settings,
+        deviceScaleFactor: 'deviceScaleFactor' in sample ? sample.deviceScaleFactor : undefined
+    })
+    const steps = [
+        ...('initialWait' in sample && sample.initialWait ? [`wait ${ sample.initialWait } ms`] : []),
+        ...sample.steps.map(step => {
+            if (typeof step === 'string')
+                return step
+
+            let description: string
+
+            switch (step.action) {
+                case 'resize':
+                    description = `resize chart to ${(step.size as number[]).join('x')}`
+                    break
+                case 'viewportresize': {
+                    const size = step.size as { width: number, height: number }
+
+                    description = `resize browser to ${ size.width }x${ size.height }`
+                    break
+                }
+                case 'click':
+                case 'dblclick':
+                case 'rclick':
+                    description = `${ step.action } at (${ Math.round(step.x || 0) }, ${ Math.round(step.y || 0) })`
+                    break
+                case 'move':
+                    description = `move pointer to (${ Math.round(step.x || 0) }, ${ Math.round(step.y || 0) })`
+                    break
+                case 'drag':
+                    description = `drag from (${ Math.round(step.x || 0) }, ${ Math.round(step.y || 0) }) to (${ Math.round(step.toX || 0) }, ${ Math.round(step.toY || 0) })`
+                    break
+                case 'key':
+                    description = `press ${ step.key }`
+                    break
+                default:
+                    description = step.action
+            }
+
+            return step.waitMs ? `${ description }, wait ${ step.waitMs } ms` : description
+        })
+    ]
 
     return [
         '<!-- fuzz-signature: ' + bug.signature + ' -->',
         '',
-        'Found by the fuzzer.',
+        `Browser: ${ [...bug.browsers].join(', ') }`,
         '',
-        `- Browsers: ${ [...bug.browsers].join(', ') }`,
-        `- Occurrences in run: ${ bug.count }`,
-        `- Case seed: \`${ sample.caseSeed }\` (iteration ${ sample.iter })`,
-        `- Steps: ${ sample.steps.join(', ') || 'none' }`,
-        runUrl ? `- Run: ${ runUrl }` : '',
+        'Steps to reproduce:',
+        steps.length ? steps.map((step, index) => `${ index + 1 }. ${ step }`).join('\n') : '1. Render the chart.',
         '',
-        '```',
-        bug.message.slice(0, 3000),
-        '```',
-        '',
-        '<details><summary>Settings</summary>',
-        '',
+        'Chart settings:',
         '```json',
-        settings.length > MAX_SETTINGS_LENGTH ? settings.slice(0, MAX_SETTINGS_LENGTH) + '\n... truncated' : settings,
-        '```',
-        '',
-        '</details>'
+        settings.length > MAX_SETTINGS_LENGTH ? settings.slice(0, MAX_SETTINGS_LENGTH) + '... truncated' : settings,
+        '```'
     ].join('\n')
 }
 

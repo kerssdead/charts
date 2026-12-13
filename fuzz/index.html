@@ -208,13 +208,41 @@
             }
         }
 
-        async function act(G, action, width, height, steps) {
+        function makeAction(G, action, width, height) {
             const { rnd, ri, pick } = G
             const x = rnd() * width, y = rnd() * height
+            const step = { action, x, y }
 
             switch (action) {
                 case 'move':
-                    await move(x, y, ri(1, 5))
+                    step.moveSteps = ri(1, 5)
+                    break
+                case 'wheel':
+                    step.deltaY = pick([-500, -100, 100, 500])
+                    break
+                case 'drag': {
+                    step.dx = ri(-300, 300)
+                    step.dy = ri(-200, 200)
+                    break
+                }
+                case 'key':
+                    step.key = pick(['Escape', 'Tab', 'Enter'])
+                    break
+                case 'resize': {
+                    step.size = [ri(1, 1500), ri(1, 1000)]
+                    break
+                }
+            }
+
+            return step
+        }
+
+        async function act(step, width, height) {
+            const { x = 0, y = 0 } = step
+
+            switch (step.action) {
+                case 'move':
+                    await move(x, y, step.moveSteps || 1)
                     break
 
                 case 'click':
@@ -235,11 +263,11 @@
 
                 case 'wheel':
                     await move(x, y)
-                    fire('wheel', x, y, { ctrlKey: true, deltaY: pick([-500, -100, 100, 500]) })
+                    fire('wheel', x, y, { ctrlKey: true, deltaY: step.deltaY })
                     break
 
                 case 'drag': {
-                    const dx = ri(-300, 300), dy = ri(-200, 200)
+                    const { dx = 0, dy = 0 } = step
 
                     fire('pointerdown', x, y, { button: 0, buttons: 1 })
 
@@ -260,13 +288,11 @@
                     break
 
                 case 'key':
-                    document.dispatchEvent(new KeyboardEvent('keydown', { key: pick(['Escape', 'Tab', 'Enter']), bubbles: true }))
+                    document.dispatchEvent(new KeyboardEvent('keydown', { key: step.key || 'Escape', bubbles: true }))
                     break
 
                 case 'resize': {
-                    const size = [ri(1, 1500), ri(1, 1000)]
-
-                    steps.push('resize' + size)
+                    const size = step.size
 
                     $('chart').style.width = size[0] + 'px'
                     $('chart').style.height = size[1] + 'px'
@@ -293,12 +319,13 @@
             return issue.msg.includes('setPointerCapture') || issue.msg.includes('user gesture') || issue.msg.includes('User activation')
         }
 
-        async function runCase(G) {
-            const { gen, ri, pick, chance } = G
-            const caseSeed = G.seed
-            const g = gen()
-            const g2 = chance(0.3) ? gen() : null
-            const steps = []
+        async function runCase(G, fixture) {
+            const { gen, ri, pick, chance } = G || {}
+            const caseSeed = fixture ? fixture.caseSeed : G.seed
+            const g = fixture ? structuredClone(fixture.g) : gen()
+            const g2 = fixture ? structuredClone(fixture.g2) : chance(0.3) ? gen() : null
+            const steps = fixture ? structuredClone(fixture.steps) : []
+            const initialWait = fixture ? fixture.initialWait : ri(50, 1200)
             const before = new Set(document.body.children)
             const element = $('chart')
 
@@ -321,42 +348,67 @@
 
                 chart = OCharts.chart(element, settings)
 
-                await sleep(ri(50, 1200))
+                await sleep(initialWait)
 
                 window.__collectTextIssues()
 
                 const box = canvas()?.getBoundingClientRect()
-                const actions = ri(3, 25)
+                if (fixture) {
+                    for (const step of steps) {
+                        if (step.action === 'applySettings' && g2)
+                            chart.applySettings({ ...g2.settings, isDarkThemeFunction: () => g2.settings.dark })
+                        else if (step.action === 'render+destroy') {
+                            chart.render()
+                            chart.destroy()
+                            chart.render()
+                            chart.applySettings({})
+                        } else if (step.action === 'destroy')
+                            chart.destroy()
+                        else if (box)
+                            await act(step, box.width, box.height)
 
-                for (let k = 0; k < actions && box; k++) {
-                    const action = pick(['move', 'move', 'move', 'click', 'rclick', 'wheel', 'drag', 'dblclick', 'leave', 'resize', 'key', 'legendsweep', 'menu'])
-
-                    steps.push(action)
-
-                    await act(G, action, box.width, box.height, steps)
-                    await sleep(ri(0, 150))
-                }
-
-                if (g2) {
-                    steps.push('applySettings')
-
-                    chart.applySettings({ ...g2.settings, isDarkThemeFunction: () => g2.settings.dark })
-
-                    await sleep(ri(50, 600))
-
-                    if (box)
-                        await move(box.width / 2, box.height / 2, 4)
-                }
-
-                if (chance(0.2)) {
-                    steps.push('render+destroy')
-
-                    chart.render()
-                    chart.destroy()
-                    chart.render()
-                    chart.applySettings({})
+                        await sleep(step.waitMs || 0)
+                    }
                 } else {
-                    chart.destroy()
+                    const actions = ri(3, 25)
+
+                    for (let k = 0; k < actions && box; k++) {
+                        const action = pick(['move', 'move', 'move', 'click', 'rclick', 'wheel', 'drag', 'dblclick', 'leave', 'resize', 'key', 'legendsweep', 'menu'])
+                        const step = makeAction(G, action, box.width, box.height)
+
+                        step.waitMs = ri(0, 150)
+                        steps.push(step)
+
+                        await act(step, box.width, box.height)
+                        await sleep(step.waitMs)
+                    }
+
+                    if (g2) {
+                        const step = { action: 'applySettings', waitMs: ri(50, 600) }
+
+                        steps.push(step)
+                        chart.applySettings({ ...g2.settings, isDarkThemeFunction: () => g2.settings.dark })
+                        await sleep(step.waitMs)
+
+                        if (box) {
+                            const moveStep = { action: 'move', x: box.width / 2, y: box.height / 2, moveSteps: 4 }
+
+                            steps.push(moveStep)
+                            await move(moveStep.x, moveStep.y, moveStep.moveSteps)
+                        }
+                    }
+
+                    if (chance(0.2)) {
+                        steps.push({ action: 'render+destroy' })
+
+                        chart.render()
+                        chart.destroy()
+                        chart.render()
+                        chart.applySettings({})
+                    } else {
+                        steps.push({ action: 'destroy' })
+                        chart.destroy()
+                    }
                 }
 
                 await sleep(30)
@@ -380,14 +432,142 @@
             if (fatal)
                 issues.unshift({ kind: 'fatal', msg: fatal })
 
-            return { caseSeed, issues, steps, g, g2 }
+            if (fixture) {
+                try { chart?.destroy() } catch {}
+            }
+
+            return { caseSeed, initialWait, issues, steps, g, g2 }
         }
 
         function signature(issue) {
             return issue.kind + ' ' + issue.msg.split('\n').slice(0, 2).join(' ').replace(/-?\d+(\.\d+)?/g, '#')
         }
 
-        function record(result) {
+        function* shrinkCandidates(value, path = []) {
+            if (Array.isArray(value)) {
+                for (let size = Math.ceil(value.length / 2); size > 0; size = Math.floor(size / 2))
+                    for (let start = 0; start + size <= value.length; start++)
+                        yield { path, value: start, count: size, arrayRange: true }
+
+                for (let index = 0; index < value.length; index++)
+                    yield* shrinkCandidates(value[index], [...path, index])
+            } else if (value && typeof value === 'object') {
+                for (const key of Object.keys(value))
+                    if (!['action', 'caseSeed', 'g', 'steps', 'initialWait'].includes(key))
+                        yield { path: [...path, key], remove: true }
+
+                for (const key of Object.keys(value))
+                    yield* shrinkCandidates(value[key], [...path, key])
+            } else if (typeof value === 'number') {
+                for (const candidate of [0, 1, -1])
+                    if (candidate !== value)
+                        yield { path, value: candidate }
+            } else if (typeof value === 'string' && path[path.length - 1] !== 'action') {
+                for (const candidate of ['', 'a', '0'])
+                    if (candidate !== value)
+                        yield { path, value: candidate }
+            } else if (typeof value === 'boolean' && value) {
+                yield { path, value: false }
+            }
+        }
+
+        function validRepro(repro) {
+            const object = value => value && typeof value === 'object' && !Array.isArray(value)
+            const size = value => Array.isArray(value) && value.length === 2 && value.every(n => Number.isFinite(n) && n >= 0)
+            const actions = ['move', 'click', 'dblclick', 'rclick', 'wheel', 'drag', 'leave', 'key', 'resize', 'legendsweep', 'menu', 'applySettings', 'render+destroy', 'destroy']
+
+            if (!object(repro.g) || !object(repro.g.settings) || !size(repro.g.size) || !Array.isArray(repro.steps)
+                || !Number.isFinite(repro.initialWait) || repro.initialWait < 0)
+                return false
+
+            if (repro.g2 && (!object(repro.g2) || !object(repro.g2.settings)))
+                return false
+
+            return repro.steps.every(step => {
+                if (!object(step) || !actions.includes(step.action)
+                    || (step.waitMs !== undefined && (!Number.isFinite(step.waitMs) || step.waitMs < 0)))
+                    return false
+
+                if (![step.x, step.y, step.dx, step.dy, step.deltaY].every(value => value === undefined || Number.isFinite(value)))
+                    return false
+
+                if (step.moveSteps !== undefined && (!Number.isInteger(step.moveSteps) || step.moveSteps < 1))
+                    return false
+
+                if (step.action === 'resize')
+                    return size(step.size)
+
+                if (step.action === 'key')
+                    return ['Escape', 'Tab', 'Enter'].includes(step.key)
+
+                return true
+            })
+        }
+
+        async function minimize(result, target, deadline) {
+            let current = structuredClone({
+                caseSeed: result.caseSeed,
+                initialWait: result.initialWait,
+                g: result.g,
+                g2: result.g2,
+                steps: result.steps
+            })
+            let attempts = 0
+
+            const preservesFailure = async candidate => {
+                if (++attempts > 250 || Date.now() >= deadline || !validRepro(candidate))
+                    return false
+
+                try {
+                    return (await runCase(null, candidate)).issues.some(issue => signature(issue) === target)
+                } catch {
+                    return false
+                }
+            }
+
+            if (!(await preservesFailure(current)))
+                return current
+
+            let changed = true
+
+            while (changed && attempts < 250 && Date.now() < deadline) {
+                changed = false
+
+                for (const shrink of shrinkCandidates(current)) {
+                    const candidate = structuredClone(current)
+
+                    if (shrink.arrayRange) {
+                        const array = shrink.path.reduce((value, key) => value[key], candidate)
+
+                        array.splice(shrink.value, shrink.count)
+                    } else {
+                        const parentPath = shrink.path.slice(0, -1)
+                        const key = shrink.path[shrink.path.length - 1]
+                        const parent = parentPath.reduce((value, part) => value[part], candidate)
+
+                        if (shrink.remove) {
+                            if (Array.isArray(parent))
+                                parent.splice(key, 1)
+                            else
+                                delete parent[key]
+                        } else if (shrink.path.length) {
+                            parent[key] = shrink.value
+                        }
+                    }
+
+                    if (await preservesFailure(candidate)) {
+                        current = candidate
+                        changed = true
+
+                        break
+                    }
+                }
+            }
+
+            return current
+        }
+
+        async function record(result) {
             if (!result.issues.length)
                 return
 
@@ -395,6 +575,7 @@
 
             $('failed').textContent = results.length
             $('download').disabled = false
+            const fresh = new Map()
 
             for (const issue of result.issues) {
                 const key = signature(issue)
@@ -404,6 +585,21 @@
                     bug.count++
                 else
                     bugs.set(key, { count: 1, issue, result })
+
+                if (!bug)
+                    fresh.set(key, issue)
+            }
+
+            if (fresh.size) {
+                result.minimized = {}
+                const deadline = Date.now() + 15000
+
+                for (const [key] of fresh) {
+                    if (Date.now() >= deadline)
+                        break
+
+                    result.minimized[key] = await minimize(result, key, deadline)
+                }
             }
 
             renderBugs()
@@ -430,10 +626,11 @@
                 actions.className = 'actions'
 
                 const replay = document.createElement('button')
+                const minimized = bug.result.minimized?.[signature(bug.issue)]
 
                 replay.textContent = 'Replay'
-                replay.title = `Run seed ${ bug.result.caseSeed } once`
-                replay.onclick = () => start(bug.result.caseSeed, true)
+                replay.title = `${ minimized ? 'Replay minimized case' : 'Replay original case' } from seed ${ bug.result.caseSeed }`
+                replay.onclick = () => start(bug.result.caseSeed, true, minimized || bug.result)
 
                 const copy = document.createElement('button')
 
@@ -448,7 +645,7 @@
             $('empty').hidden = bugs.size > 0
         }
 
-        async function start(seed, once = false) {
+        async function start(seed, once = false, fixture = null) {
             if (running)
                 return
 
@@ -464,7 +661,7 @@
             let cases = +$('cases').textContent
 
             while (running && Date.now() < end) {
-                record(await runCase(G))
+                await record(await runCase(G, fixture))
 
                 $('cases').textContent = ++cases
                 $('left').textContent = end === Infinity ? '∞' : Math.max(0, Math.round((end - Date.now()) / 1000)) + 's'
