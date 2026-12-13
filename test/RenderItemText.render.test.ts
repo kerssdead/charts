@@ -138,6 +138,20 @@ describe('Rendering text', () => {
             .not.toHaveBeenCalled()
     })
 
+    it('Should skip text that crosses the canvas bottom after a resize', () => {
+        const target = new RenderItemText('A')
+        const ctx = context()
+        const window = new CanvasWindow(1200, 1200)
+
+        target.absolute = { x: 2500, y: 1198 * 5000 / 1200 }
+        target.baseline = TextBaseline.Middle
+        target.adjust(window)
+        target.render(ctx as unknown as CanvasRenderingContext2D)
+
+        expect(ctx.fillText)
+            .not.toHaveBeenCalled()
+    })
+
     it('Should draw rotated text around the canvas position', () => {
         const target = text()
 
