@@ -28,7 +28,11 @@ export default class PlotAxisLabels {
         private readonly layout: PlotLayout,
         private readonly seriesGroups: PlotSeriesGroups
     ) {
-        this.labelSpacing = new PlotLabelSpacing(units, layout.margin.left, COORDS_MAX_X - layout.margin.right)
+        this.labelSpacing = new PlotLabelSpacing(
+            units,
+            layout.margin.left + units.x(X_LABEL_SPACING * 2),
+            COORDS_MAX_X - layout.margin.right
+        )
     }
 
     addItems(items: QueueItemsBuilder) {

@@ -15,9 +15,15 @@ jest.mock('@/helpers/Text', () => ({
     stringWidth: (text: string | undefined, font: number = 14) => (text?.length ?? 0) * font / 2
 }))
 
-const getLabels = (all: PlotSeries[], data: Partial<PlotData> = {}, units = UNITS) => {
+const getLabels = (
+    all: PlotSeries[],
+    data: Partial<PlotData> = {},
+    units = UNITS,
+    prepare?: (layout: PlotLayout) => void
+) => {
     const plot = createPlot(all, data)
     const layout = units === UNITS ? plot.layout : new PlotLayout(plot.data, units, plot.seriesGroups)
+    prepare?.(layout)
     const labels = new PlotAxisLabels(plot.data, units, layout, plot.seriesGroups)
     const items = buildItems((builder: QueueItemsBuilder) => labels.addItems(builder))
 
@@ -229,5 +235,47 @@ describe('Adding plot axis labels', () => {
             expect(texts.get(key)?.absolute.x)
                 .toBe(categoryScale.getLabelCoordinate(index))
         }
+    })
+
+    it('Should keep the date label clear of the zero label in a short stacked plot', () => {
+        const units = Units.fromSize(586, 164)
+        const values = [
+            421071.113, 124276453629, 4062963649, 463278004201, 1000000, 1000, 34675773466, 1000000,
+            999388.613, -386140.8, 34675773466, 1000000, 2.232568371e-7, 1000000, 1000000,
+            1000000, 1000000, 1000000, 1000000, 1000000, 1000000, 4.477208329e-7, 1000000,
+            1000000, 1000000, 34675773466, 2.232568371e-7, 1.231867704e-8, 0.000703571, -617328
+        ]
+        const series = Array.from({ length: 30 }, (_, i) => createSeries(
+            PlotType.StackingColumn,
+            [],
+            { values: [{ x: '2025-01-01T00:00:00.000Z', y: values[i] }] }
+        ))
+        const { layout, texts } = getLabels(series, {
+            xType: PlotAxisType.Date,
+            simple: false,
+            shortLabels: true
+        }, units, layout => {
+            Object.defineProperty(layout.vertical.categoryScale, 'isContinuous', { value: false })
+            jest.spyOn(layout.vertical.categoryScale, 'getLabelCoordinate').mockReturnValue(layout.margin.left)
+            layout.vertical.band.bottom = layout.vertical.valueScale.getCoordinate(0) - units.y(4)
+        })
+        const zero = texts.get('y-label-0')
+        const date = [...texts.values()].find(text => text.value.startsWith('1/1/2025'))
+
+        if (!zero || !date)
+            throw new Error('Expected the zero and date labels')
+
+        const zeroLeft = zero.absolute.x - units.x(stringWidth(zero.value, zero.fontSize))
+        const dateLeft = date.absolute.x - units.x(stringWidth(date.value, date.fontSize) / 2)
+        const dateRight = date.absolute.x + units.x(stringWidth(date.value, date.fontSize) / 2)
+        const overlap = units.toPxX(Math.min(zero.absolute.x, dateRight) - Math.max(zeroLeft, dateLeft))
+        const sameRow = Math.abs(units.toPxY(zero.absolute.y - date.absolute.y)) < 6
+
+        expect(sameRow && overlap > 3)
+            .toBe(false)
+        expect(units.toPxX(dateLeft - zero.absolute.x))
+            .toBeGreaterThanOrEqual(24)
+        expect(layout.vertical.valueScale.getCoordinate(0))
+            .toBe(zero.absolute.y)
     })
 })
