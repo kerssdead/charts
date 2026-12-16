@@ -3,7 +3,9 @@ import { createHash } from 'crypto'
 import * as fs from 'fs'
 import * as os from 'os'
 import * as path from 'path'
+import { getErrorDetails } from './errorLog'
 import { FuzzIssue, isFailure, isNoiseMessage } from './failures'
+import { createIssueArgs, ReportIssue, reportBugs } from './reporting'
 
 type FuzzRecord = {
     iter: number
@@ -140,19 +142,29 @@ const collectBugs = () => {
 }
 
 const gh = (args: string[]) => {
-    return execFileSync('gh', args, { encoding: 'utf8' })
+    try {
+        return execFileSync('gh', args, { encoding: 'utf8' })
+    } catch (error) {
+        const failure = error as Error & { stderr?: Buffer | string, stdout?: Buffer | string }
+        const details = [failure.stderr, failure.stdout, failure.message]
+            .filter(Boolean)
+            .map(String)
+            .join('\n')
+
+        throw new Error(`gh ${ args[0] } failed: ${ details }`)
+    }
 }
 
-const getKnownSignatures = () => {
+const getKnownIssues = () => {
     const issues = JSON.parse(gh([
         'issue', 'list',
         '--label', LABEL,
         '--state', 'all',
         '--limit', '1000',
-        '--json', 'body'
-    ])) as { body: string }[]
+        '--json', 'body,number,state'
+    ])) as ReportIssue[]
 
-    return new Set(issues.flatMap(issue => [...issue.body.matchAll(/fuzz-signature: (\w+)/g)].map(match => match[1])))
+    return issues
 }
 
 const buildBody = (bug: Bug) => {
@@ -225,15 +237,7 @@ const createIssue = (bug: Bug) => {
 
     fs.writeFileSync(file, buildBody(bug))
 
-    const created = JSON.parse(gh([
-        'api', 'repos/{owner}/{repo}/issues',
-        '-f', `title=${ bug.title }`,
-        '-F', `body=@${ file }`,
-        '-f', 'type=Bug',
-        '-f', `labels[]=${ LABEL }`
-    ])) as { html_url: string }
-
-    return created.html_url
+    return gh(createIssueArgs(bug.title, file, LABEL)).trim()
 }
 
 const main = () => {
@@ -247,17 +251,23 @@ const main = () => {
     if (!DRY_RUN)
         gh(['label', 'create', LABEL, '--force', '--description', 'Found by the fuzzer'])
 
-    const known = DRY_RUN ? new Set<string>() : getKnownSignatures()
+    const issues = DRY_RUN ? [] : getKnownIssues()
+    const failures = reportBugs(bugs.values(), issues, {
+        reopen: number => gh(['issue', 'reopen', String(number)]),
+        create: bug => DRY_RUN ? `would create ${ bug.signature }: ${ bug.title }` : `created ${ createIssue(bug) }`,
+        log: message => console.log(message),
+        logError: message => console.error(message)
+    })
 
-    for (const bug of bugs.values()) {
-        if (known.has(bug.signature)) {
-            console.log(`known ${ bug.signature }: ${ bug.title }`)
-
-            continue
-        }
-
-        console.log(DRY_RUN ? `would create ${ bug.signature }: ${ bug.title }` : `created ${ createIssue(bug) }`)
+    if (failures) {
+        console.error(`${ failures } issue reports could not be completed`)
+        process.exitCode = 1
     }
 }
 
-main()
+try {
+    main()
+} catch (error) {
+    console.error(`Fuzz report failed: ${ getErrorDetails(error) }`)
+    process.exitCode = 1
+}

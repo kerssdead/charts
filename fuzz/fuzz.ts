@@ -1,10 +1,11 @@
-import { BrowserContext, BrowserType, chromium, firefox, Page, webkit } from 'playwright'
+import { Browser, BrowserContext, BrowserType, chromium, firefox, Page, webkit } from 'playwright'
 import { createHash } from 'crypto'
 import * as fs from 'fs'
 import * as path from 'path'
 import { performance } from 'perf_hooks'
 import { ChartType } from '../src/static/Enums'
 import { createGenerator } from './generator'
+import { appendFatalRecord, getErrorDetails } from './errorLog'
 import { isFailure, isNoiseMessage } from './failures'
 
 declare global {
@@ -30,6 +31,7 @@ const COVER_CHART_TYPES = process.env.COVER_CHART_TYPES === 'true'
 const MAX_ITERATIONS = +(process.env.MAX_ITERATIONS || Infinity)
 const BROWSERS: Record<string, BrowserType> = { chromium, firefox, webkit }
 const BROWSER = process.env.BROWSER || 'chromium'
+let runningBrowser: Browser | null = null
 const MAX_MINIMIZE_ATTEMPTS = 250
 const MAX_MINIMIZE_MS = 15000
 const CHART_TYPES = [
@@ -169,7 +171,11 @@ const profileTotals = { frameMs: 0, frameMax: 0, frameCount: 0, textCheckMs: 0, 
 const profileActions: Record<string, { elapsed: number, count: number }> = {}
 
 async function main() {
+    fs.mkdirSync(path.dirname(OUT), { recursive: true })
+    fs.writeFileSync(OUT, '')
+
     const browser = await BROWSERS[BROWSER].launch()
+    runningBrowser = browser
     const end = Date.now() + DURATION
 
     let iter = 0
@@ -179,11 +185,9 @@ async function main() {
     let consoleLog: string[] = []
     let currentDeviceScaleFactor = 1
 
-    fs.writeFileSync(OUT, '')
-
     const newPage = async (requestedDeviceScaleFactor?: number) => {
         if (ctx)
-            await ctx.close().catch(() => {})
+            await ctx.close()
 
         currentDeviceScaleFactor = requestedDeviceScaleFactor ?? pick([1, 2, 1.5])
 
@@ -202,6 +206,8 @@ async function main() {
         })
 
         page.on('pageerror', error => consoleLog.push('pageerror: ' + (error.stack || error.message)))
+        page.on('requestfailed', request => consoleLog.push(`requestfailed: ${ request.method() } ${ request.url() } ${ request.failure()?.errorText || '' }`))
+        page.on('crash', () => consoleLog.push('page crashed'))
 
         await page.goto('file://' + path.join(__dirname, 'page.html') + (process.env.PROFILE === '1' ? '?profile' : ''))
     }
@@ -234,7 +240,7 @@ async function main() {
             await page.waitForTimeout(repro.initialWait)
             await page.evaluate(() => window.__collectTextIssues())
 
-            let box = await page.locator('#chart canvas').first().boundingBox({ timeout: 1000 }).catch(() => null)
+            let box = await page.locator('#chart canvas').first().boundingBox({ timeout: 1000 })
 
             for (const step of repro.steps) {
                 const x = step.x ?? 0
@@ -286,7 +292,7 @@ async function main() {
                         const size = step.size as { width: number, height: number }
 
                         await page.setViewportSize(size)
-                        box = await page.locator('#chart canvas').first().boundingBox({ timeout: 1000 }).catch(() => null)
+                        box = await page.locator('#chart canvas').first().boundingBox({ timeout: 1000 })
                         break
                     }
                     case 'legendsweep':
@@ -340,14 +346,16 @@ async function main() {
             if (leftovers)
                 await page.evaluate(n => window.__issues.push({ kind: 'leak', msg: `${ n } children left in container after destroy` }), leftovers)
         } catch (e) {
-            fatal = String((e as Error).message || e).split('\n').slice(0, 6).join('\n')
+            fatal = getErrorDetails(e)
         }
 
         let issues: { kind: string, msg: string }[] = []
 
         try {
             issues = await page.evaluate(() => window.__issues)
-        } catch {}
+        } catch (error) {
+            fatal = fatal || `Could not read replay issues: ${ getErrorDetails(error) }`
+        }
 
         const failures = [
             ...(fatal ? [{ kind: 'fatal', msg: fatal }] : []),
@@ -371,8 +379,8 @@ async function main() {
 
             try {
                 return (await replay(candidate)).some(failure => failureKey(failure.kind, failure.msg) === target)
-            } catch {
-                return false
+            } catch (error) {
+                throw new Error(`Could not replay minimized case: ${ getErrorDetails(error) }`)
             }
         }
 
@@ -477,8 +485,7 @@ async function main() {
 
             let box = await measure('page setup', async () => page.locator('#chart canvas')
                                                                   .first()
-                                                                  .boundingBox({ timeout: 1000 })
-                                                                  .catch(() => null))
+                                                                  .boundingBox({ timeout: 1000 }))
             const nActions = ri(3, 25)
 
             for (let k = 0; k < nActions && box; k++) {
@@ -576,7 +583,6 @@ async function main() {
                         box = await page.locator('#chart canvas')
                                          .first()
                                          .boundingBox({ timeout: 1000 })
-                                         .catch(() => null)
 
                         break
                     }
@@ -672,21 +678,19 @@ async function main() {
                     }, leftovers)
             })
         } catch (e) {
-            fatal = String((e as Error).message || e)
-                .split('\n')
-                .slice(0, 6)
-                .join('\n')
+            fatal = getErrorDetails(e)
         }
 
         let issues: { kind: string, msg: string }[] = []
 
         try {
             issues = await page.evaluate(() => window.__issues)
-        } catch {
+        } catch (error) {
             issues = []
+            fatal = fatal || `Could not read case issues: ${ getErrorDetails(error) }`
         }
 
-        const consoleMessages = consoleLog.slice(0, 10)
+        const consoleMessages = consoleLog.slice()
         const dt = Date.now() - t0
 
         try {
@@ -699,8 +703,8 @@ async function main() {
                 profileTotals.textCheckMs += profile.textCheckMs
                 profileTotals.textPairs += profile.textPairs
             }
-        } catch {
-            // The page may have closed after a fatal browser error.
+        } catch (error) {
+            fatal = fatal || `Could not read fuzzer profile: ${ getErrorDetails(error) }`
         }
 
         if (process.env.PROFILE === '1' || fatal || issues.length || consoleMessages.length || dt > 20000) {
@@ -708,7 +712,7 @@ async function main() {
                 iter,
                 caseSeed,
                 fatal,
-                issues: issues.slice(0, 30),
+                issues,
                 console: consoleMessages,
                 steps,
                 dt,
@@ -732,13 +736,26 @@ async function main() {
                         break
 
                     const [signature] = target
-                    const result = await minimize({ g, g2, steps, initialWait, deviceScaleFactor: caseDeviceScaleFactor }, signature, deadline)
 
-                    record.minimized[signature] = result.repro
-                    console.log(`minimized ${ signature }: ${ result.attempts } replays${ result.complete ? '' : ' (limit reached)' }`)
+                    try {
+                        const result = await minimize({ g, g2, steps, initialWait, deviceScaleFactor: caseDeviceScaleFactor }, signature, deadline)
+
+                        record.minimized[signature] = result.repro
+                        console.log(`minimized ${ signature }: ${ result.attempts } replays${ result.complete ? '' : ' (limit reached)' }`)
+                    } catch (error) {
+                        fatal = fatal || `Could not minimize ${ signature }: ${ getErrorDetails(error) }`
+                        record.fatal = fatal
+                        console.error(fatal)
+                    }
                 }
 
-                await newPage(caseDeviceScaleFactor)
+                try {
+                    await newPage(caseDeviceScaleFactor)
+                } catch (error) {
+                    fatal = fatal || `Could not restore browser page: ${ getErrorDetails(error) }`
+                    record.fatal = fatal
+                    console.error(fatal)
+                }
             }
 
             fs.appendFileSync(OUT, JSON.stringify(record) + '\n')
@@ -754,7 +771,9 @@ async function main() {
                 await page.evaluate(() => {
                     document.getElementById('chart')!.innerHTML = ''
                 })
-                          .catch(async () => await newPage())
+                          .catch(error => {
+                              throw new Error(`Could not clean up fuzzer page: ${ getErrorDetails(error) }`)
+                          })
         })
 
         timings.total += performance.now() - totalStarted
@@ -767,6 +786,7 @@ async function main() {
     }
 
     await browser.close()
+    runningBrowser = null
 
     for (const [name, elapsed] of Object.entries(timings))
         console.log(`${ name }:\t\t${ elapsed.toFixed(2) } ms elapsed\n`)
@@ -787,8 +807,16 @@ async function main() {
 }
 
 main()
-    .catch(e => {
-        console.error(e)
-
+    .catch(async e => {
+        appendFatalRecord(OUT, seed, e)
         process.exitCode = 1
+
+        if (runningBrowser) {
+            try {
+                await runningBrowser.close()
+                runningBrowser = null
+            } catch (closeError) {
+                console.error(`Could not close browser after fuzzer error: ${ getErrorDetails(closeError) }`)
+            }
+        }
     })
