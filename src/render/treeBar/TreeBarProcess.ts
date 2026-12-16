@@ -172,6 +172,10 @@ export default class TreeBarProcess extends ChartProcess<TreeBarData> {
 
     private addTicks(items: QueueItemsBuilder) {
         const { barArea, maxTickValue } = this.geometry
+
+        if (!barArea.width)
+            return
+
         const bodyBottom = this.y(Math.min(this.height, this.units.toPxY(COORDS_MAX_Y)))
 
         for (const tick of this.ticks) {
