@@ -3,6 +3,7 @@ import CanvasWindow from '@/types/CanvasWindow'
 export const WINDOW = new CanvasWindow(500, 500)
 
 export const context = (ratio = 1) => ({
+    canvas: { width: 500, height: 500 },
     lineWidth: 1,
     fillStyle: '',
     strokeStyle: '',

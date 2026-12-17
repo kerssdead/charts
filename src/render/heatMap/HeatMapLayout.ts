@@ -88,7 +88,7 @@ export function getArea(bounds: RectangleDimensions, extent: Extent | null): Rec
     }
 }
 
-export function getResolution(resolution: HeatMapResolution, extent: Extent): { columns: number; rows: number; } {
+export function getResolution(resolution: HeatMapResolution, extent: Extent): { columns: number; rows: number } {
     const toCount = (value: number) => {
         return Number.isNaN(value) ? DEFAULT_RESOLUTION : clamp(Math.round(value), 1, MAX_RESOLUTION)
     }

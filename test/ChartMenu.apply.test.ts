@@ -35,7 +35,7 @@ describe('Applying chart menu settings', () => {
         expect(applied(menu))
             .toBeDefined()
 
-        applied(menu, { disableMenu: true })
+        menu.apply({ ...settings, disableMenu: true }, () => false, DARK_THEME)
 
         expect(menu.button)
             .toBeUndefined()
@@ -72,7 +72,7 @@ describe('Applying chart menu settings', () => {
     it('Should not create the button when interactions are disabled', () => {
         const menu = createMenu()
 
-        applied(menu, { disableInteractions: true })
+        menu.apply({ ...settings, disableInteractions: true }, () => false, DARK_THEME)
 
         expect(menu.button)
             .toBeUndefined()
@@ -81,7 +81,7 @@ describe('Applying chart menu settings', () => {
     it('Should not create the button when no chart has a menu', () => {
         const menu = createMenu()
 
-        applied(menu, { charts: [] })
+        menu.apply({ ...settings, charts: [] }, () => false, DARK_THEME)
 
         expect(menu.button)
             .toBeUndefined()

@@ -54,7 +54,7 @@ test('Issue #552 should keep labels in a multi-chart dashboard from overlapping'
         await page.evaluate(() => (window as any).__collectTextIssues())
         const overlaps = await page.evaluate(() => {
             return (window as any).__issues
-                .filter((issue: { kind: string, msg: string }) => issue.kind === 'textoverlap')
+                .filter((issue: { kind: string; msg: string }) => issue.kind === 'textoverlap')
                 .map((issue: { msg: string }) => issue.msg)
         })
 

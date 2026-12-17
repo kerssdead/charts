@@ -170,7 +170,7 @@ export default class RenderItemText extends RenderItemBase implements LeaderTarg
         return this.orbitBox()
     }
 
-    orbitBox(): { x: number; y: number; halfWidth: number; halfHeight: number; } {
+    orbitBox(): { x: number; y: number; halfWidth: number; halfHeight: number } {
         const halfWidth = this.textHalfWidth
         const halfHeight = this.fontSize / 2
         const { angle, orbitHalfWidth, radius } = this.canvas
@@ -206,16 +206,19 @@ export default class RenderItemText extends RenderItemBase implements LeaderTarg
 
         if (this.rotate !== 0) {
             this.renderRotated(ctx)
+
             return
         }
 
         if (this.orbit) {
             this.renderOrbit(ctx)
+
             return
         }
 
         if (this.clipWidth === null) {
             ctx.fillText(this.value, this.canvas.x, this.canvas.y)
+
             return
         }
 

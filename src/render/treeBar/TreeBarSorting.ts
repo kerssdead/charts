@@ -57,8 +57,8 @@ export function getVisibleEntries(
 
 export function getSortIndicator(
     columnKey: string,
-    sortColumn: string | undefined,
-    isDescending: boolean | undefined,
+    sortColumn?: string,
+    isDescending: boolean | undefined = false,
 ): string {
     if (sortColumn !== columnKey) {
         return ''

@@ -215,7 +215,7 @@ export default class RenderItemArc extends RenderItemBase implements LeaderOrigi
         }
     }
 
-    getBounds(): { left: number; top: number; right: number; bottom: number; } {
+    getBounds(): { left: number; top: number; right: number; bottom: number } {
         const radius = Math.abs(this.canvas.radius)
 
         return {
@@ -230,7 +230,7 @@ export default class RenderItemArc extends RenderItemBase implements LeaderOrigi
         return null
     }
 
-    getFocusPoint(): { x: number; y: number; } {
+    getFocusPoint(): { x: number; y: number } {
         const { x, y, radius, innerRadius, startAngle, endAngle, pull } = this.canvas
         const middle = (startAngle + endAngle) / 2
         const distance = pull + (radius + innerRadius) / 2

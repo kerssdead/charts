@@ -101,6 +101,7 @@ function traceInnerSector(
 ): void {
     if (isApex) {
         ctx.lineTo(shape.x + inner * Math.cos(shape.middle), shape.y + inner * Math.sin(shape.middle))
+
         return
     }
 

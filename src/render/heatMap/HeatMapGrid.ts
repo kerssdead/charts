@@ -105,7 +105,7 @@ export function getCellsByIndex({ columns, rows, cells }: Grid): (GridCell | und
     return cellsByIndex
 }
 
-export function getValueRange(cells: GridCell[]): { min: number; max: number; } {
+export function getValueRange(cells: GridCell[]): { min: number; max: number } {
     let min = Infinity
     let max = -Infinity
 

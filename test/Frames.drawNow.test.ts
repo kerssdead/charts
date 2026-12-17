@@ -11,7 +11,12 @@ describe('Drawing a frame now', () => {
         frames.drawNow()
 
         expect(queue.render)
-            .toHaveBeenCalledWith(expect.any(Number), WINDOW, SCREEN, LIGHT_THEME, false)
+            .toHaveBeenCalledWith(expect.objectContaining({
+                now: expect.any(Number),
+                window: WINDOW,
+                screen: SCREEN,
+                theme: LIGHT_THEME,
+            }), false)
     })
 
     it('Should cancel the pending frame', () => {

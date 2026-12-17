@@ -1,6 +1,12 @@
-import { onImageLoad } from '@/helpers/Images'
-
-import { createRenderer, createSettings, mockContextMenu, mockFrames, mockPointer, mockTooltip } from './RendererTestData'
+import {
+    createRenderer,
+    createSettings,
+    mockContextMenu,
+    mockFrames,
+    mockOnImageLoad,
+    mockPointer,
+    mockTooltip,
+} from './RendererTestData'
 
 describe('Suspending renderer', () => {
     it('Should detach inputs and clear transient overlays', () => {
@@ -22,7 +28,7 @@ describe('Suspending renderer', () => {
     it('Should stop listening to image loads', () => {
         const removeImageListener = jest.fn()
 
-        jest.mocked(onImageLoad).mockReturnValueOnce(removeImageListener)
+        mockOnImageLoad.mockReturnValueOnce(removeImageListener)
 
         const { renderer } = createRenderer()
 

@@ -65,7 +65,17 @@ export function hasFixedHeader(chart: ChartItem): boolean {
 }
 
 export function getValuesWithChildren(chart: ChartItem): Value[] {
-    return getChartDefinition(chart.type).getValuesWithChildren?.(chart.data) ?? chart.data.values
+    const data: unknown = chart.data
+
+    if (!data || typeof data !== 'object') {
+        return []
+    }
+
+    const definition = getChartDefinition(chart.type)
+    const values: unknown = Reflect.get(data, 'values')
+
+    return definition.getValuesWithChildren?.(data as Data)
+        ?? (Array.isArray(values) ? values as Value[] : [])
 }
 
 export function createProcess(

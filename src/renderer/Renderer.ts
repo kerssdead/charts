@@ -156,7 +156,9 @@ export default class Renderer {
 
     private rebuildAnimated() {
         if (this.settings.staticMode) {
-            this.rebuild({ isInitialized: true }); return
+            this.rebuild({ isInitialized: true })
+
+            return
         }
 
         const { queue, panels } = this.scene

@@ -17,7 +17,7 @@ function warnNumericOnce(input: number, replacement: string | undefined) {
 
 export function parseEnumInput<E extends string>(
     values: Record<string, E>,
-    input: EnumInput<E> | undefined,
+    input?: EnumInput<E>,
 ): E | undefined {
     if (typeof input === 'number') {
         const value = Object.values(values)[input] as E | undefined

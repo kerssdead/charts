@@ -5,7 +5,7 @@ import type ChartSettings from '@/types/ChartSettings'
 
 const MAX_ENTRIES = 8
 
-function describeValue(value: { label?: string, value?: number | null }, settings: ChartSettings) {
+function describeValue(value: { label?: string; value?: number | null }, settings: ChartSettings) {
     const hasValue = typeof value.value === 'number' && Number.isFinite(value.value)
 
     return [value.label, hasValue ? Formatter.value(value.value ?? 0, settings.valuePostfix, settings.decimals) : '']

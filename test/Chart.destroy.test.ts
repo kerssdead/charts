@@ -51,10 +51,11 @@ describe('Destroying chart', () => {
     it('Should not suspend afterwards', () => {
         const { canvas, observer, create } = installChartEnvironment()
         const chart = create()
+        const target = canvas()
 
         chart.destroy()
         rendererCalls.length = 0
-        canvas()?.remove()
+        target.remove()
         observer().callback([])
 
         expect(rendererCalls)

@@ -1,11 +1,11 @@
 import { applyFallbackHostSize } from '@/helpers/HostSize'
 import Styles from '@/static/constants/Styles'
 
-interface HostState { clientWidth: number, clientHeight: number, isConnected: boolean }
+interface HostState { clientWidth: number; clientHeight: number; isConnected: boolean }
 
 const apply = (
     { clientWidth, clientHeight, isConnected }: HostState,
-    settings: { width?: string, height?: string } = {},
+    settings: { width?: string; height?: string } = {},
 ) => {
     const element = { style: {}, clientWidth, clientHeight, isConnected } as HTMLElement
 

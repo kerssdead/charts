@@ -144,7 +144,9 @@ export default class Chart {
             this.normalizeAndApply(settings)
 
             if (this.externalCanvas) {
-                this.startHeadless(this.externalCanvas); return
+                this.startHeadless(this.externalCanvas)
+
+                return
             }
 
             const element = this.element

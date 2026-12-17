@@ -56,7 +56,7 @@ export default class GaugeProcess extends ChartProcess<GaugeData> {
         const formatValue = (value: number) => this.formatValue(value)
         const legendAvailableWidth = this.units.toPxX(COORDS_MAX_X) - this.units.toPxX(CANVAS_PADDING) * 2
 
-        this.enabledSectors = data.values.filter(sector => !this.state.isDisabled(sector) && sector.value !== null)
+        this.enabledSectors = data.values.filter(sector => !this.state.isDisabled(sector))
         this.legendLines = GaugeLegend.getLegendLines(
             GaugeLegend.getLegendItems(this.enabledSectors, value => this.formatValueWithRangeMark(value)),
             legendAvailableWidth,
@@ -71,11 +71,11 @@ export default class GaugeProcess extends ChartProcess<GaugeData> {
     }
 
     private get min() {
-        return this.data.min
+        return (this.data as Partial<GaugeData>).min ?? 0
     }
 
     private get max() {
-        return this.data.max
+        return (this.data as Partial<GaugeData>).max ?? 100
     }
 
     private get hasSingleValue() {
@@ -244,7 +244,10 @@ export default class GaugeProcess extends ChartProcess<GaugeData> {
         const { x, y } = this.sizing.centerInCoords
 
         const singleSector = this.enabledSectors[0]
-        const valueText = this.formatValueWithRangeMark(singleSector.value ?? 0)
+        const value: unknown = Reflect.get(singleSector, 'value')
+        const valueText = typeof value === 'number'
+            ? this.formatValueWithRangeMark(value)
+            : this.formatValue(0)
 
         const rangeLabelWidth = Math.max(
             stringWidth(this.formatValue(this.min), RANGE_FONT_SIZE),

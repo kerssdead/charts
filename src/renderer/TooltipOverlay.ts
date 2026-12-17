@@ -38,7 +38,7 @@ export default class TooltipOverlay extends Overlay {
 
     private scan: TooltipScan | null = null
 
-    private state: { point: Point, html: string } | null = null
+    private state: { point: Point; html: string } | null = null
 
     private fade = new HoverProgress()
 

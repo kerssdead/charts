@@ -22,9 +22,9 @@ function getTitle(title: string, width: number, menuLeft?: number) {
     const items = new QueueItemsBuilder()
 
     layout.getTitle()(items)
-    const title = getRenderItemText(items.build()[0].shape)
+    const item = getRenderItemText(items.build()[0].shape)
 
-    return { text: title.value, font: title.fontSize }
+    return { text: item.value, font: item.fontSize }
 }
 
 describe('Getting chart title', () => {

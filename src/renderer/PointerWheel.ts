@@ -85,6 +85,7 @@ export default class PointerWheel {
             this.zoomDelta = 0
             this.zoomPoint = null
             this.zoomTime = null
+
             return
         }
 

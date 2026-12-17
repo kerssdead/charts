@@ -76,9 +76,10 @@ export default class Legend extends Overlay {
             return reserved
         }
 
-        const side = SIDES[this.settings.legendPlace]
+        const side: unknown = Reflect.get(SIDES, this.settings.legendPlace)
+        const reservedSide = typeof side === 'string' && side in reserved ? side as keyof Paddings : 'bottom'
 
-        reserved[side] = this.isVertical ? area.width : area.height
+        reserved[reservedSide] = this.isVertical ? area.width : area.height
 
         return reserved
     }

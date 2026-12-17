@@ -79,7 +79,7 @@ const PointHelper = {
         stops: Point[],
         point: Point,
         maxDistance: number,
-        { isSortedX, isInside }: { isSortedX: boolean, isInside: (stop: Point) => boolean },
+        { isSortedX, isInside }: { isSortedX: boolean; isInside: (stop: Point) => boolean },
     ): number {
         if (stops.length === 0) {
             return -1

@@ -19,6 +19,7 @@ const TableColumnHighlight = {
 
             if (!cell) {
                 hide()
+
                 return
             }
 

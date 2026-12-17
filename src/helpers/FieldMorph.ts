@@ -47,7 +47,7 @@ export default class FieldMorph {
         }
     }
 
-    private getValueAt(field: FieldRenderData, { u, v }: { u: number, v: number }, progress: number) {
+    private getValueAt(field: FieldRenderData, { u, v }: { u: number; v: number }, progress: number) {
         const to = sampleField(field, u, v)
 
         if (!this.from || progress >= 1) {

@@ -53,7 +53,7 @@ export default class PlotLabelSpacing {
         return clamp(x, this.leftBoundary + half, COORDS_MAX_X - half)
     }
 
-    clampLeftLabel(text: string, x: number): { text: string; x: number; } {
+    clampLeftLabel(text: string, x: number): { text: string; x: number } {
         const right = clamp(x, 0, COORDS_MAX_X)
         const width = this.units.toPxX(right)
 

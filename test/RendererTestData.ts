@@ -1,4 +1,5 @@
 import ViewState from '@/charts/ViewState'
+import { onImageLoad } from '@/helpers/Images'
 import noop from '@/helpers/Noop'
 import Legend from '@/legend/Legend'
 import ChartMenu from '@/renderer/ChartMenu'
@@ -22,6 +23,8 @@ export let mockFrameCallbacks: {
     getOverlays: () => unknown[]
     rebuildForTheme: () => void
 } | null = null
+
+export const mockOnImageLoad = onImageLoad as jest.Mock
 
 jest.mock('@/helpers/Canvas', () => ({
     ...jest.requireActual('@/helpers/Canvas'),
@@ -133,15 +136,23 @@ const lastResult = (mock: unknown) => {
     return (mock as jest.Mock).mock.results.at(-1)?.value
 }
 
+const callsOf = (mock: unknown) => {
+    return (mock as jest.Mock).mock.calls as unknown[][]
+}
+
 export const mockMenu = () => lastResult(ChartMenu)
+export const mockMenuCalls = () => callsOf(ChartMenu)
 export const mockPanels = () => lastResult(ChartPanels)
 export const mockPanelsQueue = () => (ChartPanels as unknown as jest.Mock).mock.calls.at(-1)[0]
 export const mockTooltip = () => lastResult(TooltipOverlay)
 export const mockFocusRing = () => lastResult(FocusRing)
 export const mockContextMenu = () => lastResult(ContextMenuOverlay)
+export const mockContextMenuCalls = () => callsOf(ContextMenuOverlay)
 const mockInput = () => lastResult(InputRouter)
+export const mockInputCalls = () => callsOf(InputRouter)
 export const mockPointer = () => mockInput().pointer
 export const mockLegend = () => lastResult(Legend)
+export const mockLegendCalls = () => (Legend as unknown as jest.Mock).mock.calls
 export const mockFrames = () => lastResult(Frames)
 
 export const createSettings = (overrides: Partial<ChartSettings> = {}) => {

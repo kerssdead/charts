@@ -88,7 +88,7 @@ export default class RenderItemImage extends RenderItemBase {
             return
         }
 
-        const img = image as { naturalWidth?: number, naturalHeight?: number, width?: number, height?: number }
+        const img = image as { naturalWidth?: number; naturalHeight?: number; width?: number; height?: number }
         const naturalWidth = img.naturalWidth ?? img.width ?? 0
         const naturalHeight = img.naturalHeight ?? img.height ?? 0
         const scale = Math.max(size / naturalWidth, size / naturalHeight)

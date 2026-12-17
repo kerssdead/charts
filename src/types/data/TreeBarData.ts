@@ -33,7 +33,7 @@ export function flattenTreeBarRows(
     ])
 }
 
-export function getAllTreeBarRows(rows: TreeBarRow[] | undefined): TreeBarRow[] {
+export function getAllTreeBarRows(rows?: TreeBarRow[]): TreeBarRow[] {
     return flattenTreeBarRows(rows).map(({ node }) => node)
 }
 
@@ -46,8 +46,12 @@ export function colorTreeBarRows(rows: TreeBarRow[] | undefined, color: string):
     for (const row of rows ?? []) {
         row.color ||= color
 
-        for (const part of row.parts) {
-            part.color ||= row.color
+        for (const part of (row as Partial<TreeBarRow>).parts ?? []) {
+            const partColor: unknown = Reflect.get(part, 'color')
+
+            if (!partColor) {
+                part.color = row.color
+            }
         }
 
         colorTreeBarRows(row.children, row.color)

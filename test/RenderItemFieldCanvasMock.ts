@@ -1,5 +1,5 @@
 interface Bitmap {
-    canvas: { width: number, height: number }
+    canvas: { width: number; height: number }
     image: { data: Uint8ClampedArray }
     put: jest.Mock
 }
@@ -16,7 +16,7 @@ export const canvasModule = () => {
 
             return canvas
         },
-        getContext: (canvas: { width: number, height: number }) => {
+        getContext: (canvas: { width: number; height: number }) => {
             const bitmap = bitmaps.find(item => item.canvas === canvas)
 
             if (!bitmap) {

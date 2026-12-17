@@ -267,7 +267,9 @@ export default class RenderItem {
         const length = this.animation.appearDuration || duration
 
         if (!this.shape.appear(mapY)) {
-            this.animation.startInit(length, false); return
+            this.animation.startInit(length, false)
+
+            return
         }
 
         this.morphIn(length, this.animation.appearDelay)
@@ -275,7 +277,9 @@ export default class RenderItem {
 
     disappear(duration: number, mapY?: (y: number) => number): void {
         if (!this.shape.disappear(this.animation.morph, mapY)) {
-            this.animation.startInit(duration, true); return
+            this.animation.startInit(duration, true)
+
+            return
         }
 
         this.morphOut(duration)
@@ -283,7 +287,9 @@ export default class RenderItem {
 
     enterFromAxis(y: number, duration: number): void {
         if (!this.shape.enterFromAxis(y)) {
-            this.animation.startInit(duration, false); return
+            this.animation.startInit(duration, false)
+
+            return
         }
 
         this.morphIn(duration)
@@ -291,7 +297,9 @@ export default class RenderItem {
 
     leaveToAxis(y: number, duration: number): void {
         if (!this.shape.leaveToAxis(y, this.animation.morph)) {
-            this.animation.startInit(duration, true); return
+            this.animation.startInit(duration, true)
+
+            return
         }
 
         this.morphOut(duration)

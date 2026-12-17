@@ -30,7 +30,7 @@ function createValuePreparer() {
         value.labelIndex = count
         const id: unknown = Reflect.get(value, 'id')
 
-        if (id === null || id === undefined) {
+        if (id === null || id === undefined || id === '') {
             value.id = `${ label }-${ String(count) }`
         }
 
@@ -41,13 +41,14 @@ function createValuePreparer() {
 export function prepareSectors(data: Data): void {
     const prepare = createValuePreparer()
 
-    data.values = data.values.map(value => prepare(value instanceof Value ? value : new Sector(value)))
+    data.values = ((data as Partial<Data>).values ?? [])
+        .map(value => prepare(value instanceof Value ? value : new Sector(value)))
 }
 
 export function prepareSeries(data: PlotData): void {
     const prepare = createValuePreparer()
 
-    data.values = data.values.map(value => {
+    data.values = ((data as Partial<PlotData>).values ?? []).map(value => {
         const series = value instanceof Value ? value : new PlotSeries(value)
 
         series.type = parseEnumInput(PlotType, series.type) ?? PlotType.Line
@@ -64,8 +65,9 @@ export function prepareSegmentedBar(data: SegmentedBarData, numberLocale: string
         return stop instanceof Value ? stop : new SegmentedBarStop(stop, numberLocale)
     }
 
-    data.values = data.values.map(value => prepare(value instanceof Value ? value : new Sector(value), false))
-    data.stops = data.stops.map(stop => prepare(toStop(stop), false))
+    data.values = ((data as Partial<SegmentedBarData>).values ?? [])
+        .map(value => prepare(value instanceof Value ? value : new Sector(value), false))
+    data.stops = ((data as Partial<SegmentedBarData>).stops ?? []).map(stop => prepare(toStop(stop), false))
 }
 
 export function prepareTreeBarRows(data: TreeBarData, numberLocale: string | undefined): void {
@@ -74,7 +76,7 @@ export function prepareTreeBarRows(data: TreeBarData, numberLocale: string | und
     const prepareRow = (value: TreeBarRow): TreeBarRow => {
         const row = prepare(value instanceof TreeBarRow ? value : new TreeBarRow(value))
 
-        row.parts = row.parts.map(part => {
+        row.parts = ((row as Partial<TreeBarRow>).parts ?? []).map(part => {
             return prepare(part instanceof Value ? part : new Sector(part), false)
         })
         row.children = row.children?.map(prepareRow)
@@ -82,12 +84,12 @@ export function prepareTreeBarRows(data: TreeBarData, numberLocale: string | und
         return row
     }
 
-    data.values = data.values.map(prepareRow)
+    data.values = ((data as Partial<TreeBarData>).values ?? []).map(prepareRow)
     data.numberLocale = numberLocale
 }
 
 export function prepareHeatMapCells(data: HeatMapData): void {
-    data.values = data.values.map(value => {
+    data.values = ((data as Partial<HeatMapData>).values ?? []).map(value => {
         const cell = value instanceof Value ? value : new HeatMapCell(value)
 
         if (!isPointData(data)) {
@@ -102,7 +104,7 @@ export function prepareHeatMapCells(data: HeatMapData): void {
         cell.label ??= defaultLabel
         const id: unknown = Reflect.get(cell, 'id')
 
-        if (id === null || id === undefined) {
+        if (id === null || id === undefined || id === '') {
             cell.id = `${ String(cell.x) }|${ String(cell.y) }`
         }
 

@@ -27,7 +27,7 @@ export default class CustomTooltip {
             return null
         }
 
-        let last: { data: ItemData, html: string } | null = null
+        let last: { data: ItemData; html: string } | null = null
 
         return data => {
             if (last?.data !== data) {

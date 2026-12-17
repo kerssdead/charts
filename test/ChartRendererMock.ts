@@ -6,7 +6,7 @@ export const rendererSettings: ChartSettings[] = []
 
 export const rendererErrorHandlers: ((error: unknown) => void)[] = []
 
-export const rendererFailures: { apply?: Error, destroy?: Error } = {}
+export const rendererFailures: { apply?: Error; destroy?: Error } = {}
 
 export const mockRendererModule = {
     __esModule: true,

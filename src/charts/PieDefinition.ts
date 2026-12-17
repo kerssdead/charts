@@ -1,6 +1,7 @@
 import type ChartDefinition from '@/charts/ChartDefinition'
 import { getValueRows } from '@/export/TableRows'
 import { withShares } from '@/export/TableTotals'
+import { getArrayOrEmpty } from '@/helpers/Collections'
 import { mergeSectors } from '@/helpers/ValueMerging'
 import { normalizeValues } from '@/helpers/ValueNormalization'
 import { prepareSectors } from '@/helpers/ValuePreparation'
@@ -16,9 +17,9 @@ const PieDefinition: ChartDefinition<PieData> = {
     },
     mergeSameLabelValues: mergeSectors,
     applyViewState: (data, state) => {
-        state.pinned.apply(data.values, sector => sector.pinned)
+        state.pinned.apply(getArrayOrEmpty(data.values), sector => sector.pinned)
     },
-    getPaletteValues: data => data.values,
+    getPaletteValues: data => getArrayOrEmpty(data.values),
     getTableRows: (data, isDisabled) => getValueRows(data.values, isDisabled),
     summarizeTable: table => withShares(table, TextResources.value),
     hasLegend: () => true,

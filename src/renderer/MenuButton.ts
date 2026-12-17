@@ -24,7 +24,7 @@ export default class MenuButton extends Overlay {
 
     bounds?: DOMRect
 
-    private size?: { width: number, height: number }
+    private size?: { width: number; height: number }
 
     private readonly hover = new HoverProgress()
 

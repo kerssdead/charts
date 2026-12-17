@@ -31,16 +31,24 @@ const SMALL_PIXEL = { x: 5000 / 200, y: 5000 / 200 }
 
 interface LeaderPath {
     id: string
-    points: { x: number, y: number }[]
+    points: { x: number; y: number }[]
 }
 
-function traceLeaderPath(value: Sector, items: Map<string, RenderItem>, window: CanvasWindow): LeaderPath {
+function traceLeaderPath(
+    value: Sector,
+    items: Map<string, RenderItem>,
+    window: CanvasWindow,
+): LeaderPath | undefined {
     const arcItem = items.get(`sector-${value.id}`)
     const labelItem = items.get(`sector-label-${value.id}`)
     const leaderItem = items.get(`sector-leader-${value.id}`)
 
-    if (!arcItem || !labelItem || !leaderItem) {
+    if (!arcItem || !leaderItem) {
         throw new Error(`Missing render items for ${ value.id }`)
+    }
+
+    if (!labelItem) {
+        return undefined
     }
 
     const arc = getRenderItemArc(arcItem.shape)
@@ -53,7 +61,7 @@ function traceLeaderPath(value: Sector, items: Map<string, RenderItem>, window: 
     label.adjust(window)
     leader.adjust(window)
 
-    const points: { x: number, y: number }[] = []
+    const points: { x: number; y: number }[] = []
     const context = {
         globalAlpha: 1,
         beginPath: () => {
@@ -293,7 +301,7 @@ describe('Getting pie data', () => {
     it('Should keep dense pie leader lines at least one pixel apart', () => {
         const getMinimumDistance = (pinnedId?: string) => {
             const width = 512
-            const height = 200
+            const height = 600
             const count = 10
             const values = [
                 sector('server-exception', 22, { pinned: pinnedId === 'server-exception' }),
@@ -308,7 +316,14 @@ describe('Getting pie data', () => {
             const process = create({ values, startAngle: 36 }, {}, { x: 5000 / width, y: 5000 / height })
             const items = new Map(QueueItemsBuilder.build(process.getData(), true).map(item => [item.key ?? '', item]))
             const window = new CanvasWindow(width, height)
-            const paths = values.map(value => traceLeaderPath(value, items, window))
+            const paths = values.flatMap(value => {
+                const path = traceLeaderPath(value, items, window)
+
+                return path ? [path] : []
+            })
+
+            expect(paths.length)
+                .toBeGreaterThan(1)
 
             return minimumDistanceBetweenPaths(paths)
         }

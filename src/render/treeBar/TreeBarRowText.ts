@@ -34,6 +34,6 @@ export function getTextOffset(node: TreeBarRow): number {
     return TOGGLE_WIDTH + (node.image ? IMAGE_SIZE + IMAGE_GAP : 0)
 }
 
-export function formatCell(value: string | number | undefined): string {
+export function formatCell(value?: string | number): string {
     return typeof value === 'number' ? short(value, false) : value ?? ''
 }

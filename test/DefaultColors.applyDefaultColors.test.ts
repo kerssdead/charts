@@ -61,7 +61,7 @@ describe('Applying default colors', () => {
         applyDefaultColors(settings)
 
         const data = settings.charts[0].data as unknown as {
-            values: { color: string }[],
+            values: { color: string }[]
             stops: { color: string }[]
         }
 

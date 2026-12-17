@@ -107,7 +107,7 @@ function applyStyle(
     ctx: CanvasRenderingContext2D,
     state: LinePaintState,
     fill: string | undefined,
-    gradientBounds: { top: number, bottom: number },
+    gradientBounds: { top: number; bottom: number },
 ): void {
     ctx.lineWidth = state.width
     ctx.lineJoin = LineJoin.Round

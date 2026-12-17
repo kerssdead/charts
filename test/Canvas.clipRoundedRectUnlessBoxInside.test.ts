@@ -11,7 +11,7 @@ const context = () => ({
     beginPath: jest.fn(),
 })
 
-const clip = (box: { x: number, y: number, width: number, height: number }) => {
+const clip = (box: { x: number; y: number; width: number; height: number }) => {
     const ctx = context()
     const isClipped = clipRoundedRectUnlessBoxInside(ctx as unknown as CanvasRenderingContext2D, CLIP, 20, box)
 

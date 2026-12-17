@@ -125,7 +125,9 @@ export default class CanvasHost {
         }
 
         if (!this.isVisible) {
-            this.events.onDetach(); return
+            this.events.onDetach()
+
+            return
         }
 
         this.events.onAttach()

@@ -4,7 +4,7 @@ import type PlotSeries from '@/types/PlotSeries'
 
 import { isDisabledByFlag } from './ViewStateTestData'
 
-const series = (type: PlotType, disabled = false, values: { x: string, y: number }[] = []) => {
+const series = (type: PlotType, disabled = false, values: { x: string; y: number }[] = []) => {
     return { type, disabled, values } as unknown as PlotSeries
 }
 

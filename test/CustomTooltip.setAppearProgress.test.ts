@@ -8,7 +8,7 @@ describe('Setting custom tooltip appear progress', () => {
         const tooltip = new CustomTooltip(canvas)
         const style = () => {
             const floating = tooltip as unknown as {
-                floating: { element: { style: { opacity: string, transform: string } } }
+                floating: { element: { style: { opacity: string; transform: string } } }
             }
 
             return floating.floating.element.style

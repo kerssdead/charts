@@ -16,12 +16,12 @@ export default class SortState {
         this.currentColumn = column
     }
 
-    update(column: string | undefined, isDescending: boolean | undefined): void {
+    update(column: string | undefined, isDescending: boolean | undefined = false): void {
         if (column === undefined) {
             return
         }
 
         this.currentColumn = column
-        this.isCurrentDescending = !!isDescending
+        this.isCurrentDescending = isDescending
     }
 }

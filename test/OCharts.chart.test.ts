@@ -13,9 +13,9 @@ const mockChart = jest.fn()
 
 jest.mock('@/Chart', () => ({
     __esModule: true,
-    default(...args: unknown[]) {
+    default: jest.fn(function (...args: unknown[]) {
         mockChart(...args)
-    },
+    }),
 }))
 
 const load = () => {

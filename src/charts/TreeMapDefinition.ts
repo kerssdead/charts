@@ -1,6 +1,7 @@
 import type ChartDefinition from '@/charts/ChartDefinition'
 import { getValueRows } from '@/export/TableRows'
 import { withShares } from '@/export/TableTotals'
+import { getArrayOrEmpty } from '@/helpers/Collections'
 import { mergeTreeValues } from '@/helpers/ValueMerging'
 import { normalizeTreeValues } from '@/helpers/ValueNormalization'
 import { prepareSectors } from '@/helpers/ValuePreparation'
@@ -14,10 +15,10 @@ const TreeMapDefinition: ChartDefinition<TreeData> = {
     prepareData: prepareSectors,
     normalizeData: normalizeTreeValues,
     mergeSameLabelValues: mergeTreeValues,
-    getPaletteValues: data => data.values,
+    getPaletteValues: data => getArrayOrEmpty(data.values),
     getTableRows: (data, isDisabled) => getValueRows(data.values, isDisabled, getTreeSum),
     summarizeTable: table => withShares(table, TextResources.value),
-    hasLegend: data => data.values.length > 1,
+    hasLegend: data => getArrayOrEmpty(data.values).length > 1,
     hasMenu: true,
     hasFixedHeader: false,
 }

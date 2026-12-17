@@ -63,7 +63,15 @@ export const installChartEnvironment = () => {
                 listener()
             })
         },
-        canvas: () => host.elements.find(element => element.tagName === (Tag.Canvas as string)),
+        canvas: () => {
+            const canvas = host.elements.find(element => element.tagName === (Tag.Canvas as string))
+
+            if (!canvas) {
+                throw new Error('Chart canvas was not created')
+            }
+
+            return canvas
+        },
         create: (settings: ChartOptions = chartSettings()) => new Chart(host as unknown as HTMLElement, settings),
     }
 }

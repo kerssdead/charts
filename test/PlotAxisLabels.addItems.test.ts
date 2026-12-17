@@ -171,7 +171,7 @@ describe('Adding plot axis labels', () => {
 
     it('Should keep horizontal categories clear of zero values in narrow mixed panels', () => {
         const units = new Units({ x: 5000 / 112, y: 5000 / 102 })
-        const series = (type: PlotType, points: { x: string, y: number | string }[] = []) => {
+        const series = (type: PlotType, points: { x: string; y: number | string }[] = []) => {
             return createSeries(type, [], { values: points })
         }
         const { layout, texts } = getLabels([

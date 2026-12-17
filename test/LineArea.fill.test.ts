@@ -3,7 +3,7 @@ import LineArea from '@/helpers/LineArea'
 
 import { layerContext, WINDOW } from './RenderItemLineTestData'
 
-const mockLayer: { current: unknown, requests: number[][] } = { current: null, requests: [] }
+const mockLayer: { current: unknown; requests: number[][] } = { current: null, requests: [] }
 
 jest.mock('@/helpers/Canvas', () => ({
     ...jest.requireActual('@/helpers/Canvas'),
@@ -17,7 +17,7 @@ jest.mock('@/helpers/Canvas', () => ({
 const BOUNDS = { left: 9.5, top: 9.5, right: 50.5, bottom: 40.5 }
 
 const fill = (left: number, right: number, ratio = 1) => {
-    const ctx = { getTransform: () => ({ a: ratio }), drawImage: jest.fn() }
+    const ctx = { canvas: { width: 500, height: 500 }, getTransform: () => ({ a: ratio }), drawImage: jest.fn() }
     const layer = layerContext()
     const area = new LineArea()
 

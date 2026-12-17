@@ -28,7 +28,7 @@ describe('Finding the closest stop', () => {
     })
 
     it('Should skip stops outside the clip', () => {
-        const isInside = (stop: { x: number, y: number }) => stop.x > 10
+        const isInside = (stop: { x: number; y: number }) => stop.x > 10
 
         expect(PointHelper.findClosestStop(STOPS, { x: 15, y: 0 }, 7, { isSortedX: true, isInside }))
             .toBe(2)

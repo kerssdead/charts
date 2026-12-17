@@ -7,7 +7,7 @@ const listeners: [string, () => void][] = []
 
 const observerCallbacks: (() => void)[] = []
 
-let observer: { observe: jest.Mock, disconnect: jest.Mock, targets: unknown[] } | null = null
+let observer: { observe: jest.Mock; disconnect: jest.Mock; targets: unknown[] } | null = null
 
 const installEnvironment = (offset = 8) => {
     const body = installFakeDocument()

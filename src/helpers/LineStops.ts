@@ -25,7 +25,7 @@ function getViewport(window: CanvasWindow) {
 }
 
 function getVisibleBounds(
-    viewport: { left: number, right: number },
+    viewport: { left: number; right: number },
     isClipped: boolean,
     clip: RectangleDimensions,
 ) {
@@ -93,7 +93,7 @@ export function reduceStops(stops: Point[], start: number, end: number): Point[]
     return reduced
 }
 
-function getStopBucket(stops: Point[], start: number, end: number): { end: number, indexes: number[] } {
+function getStopBucket(stops: Point[], start: number, end: number): { end: number; indexes: number[] } {
     const x = Math.floor(stops[start].x)
     let bucketEnd = start + 1
     let minY = start

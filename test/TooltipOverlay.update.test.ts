@@ -38,7 +38,7 @@ const item = (tooltipText: string | undefined) => {
 
 const frame = (
     queue: Queue,
-    mouse: { x: number, y: number } | null,
+    mouse: { x: number; y: number } | null,
     context: unknown = null,
     theme: ThemePalette = LIGHT_THEME,
 ) => {
@@ -54,7 +54,7 @@ const frame = (
     } as unknown as Frame
 }
 
-const frameAt = (queue: Queue, mouse: { x: number, y: number } | null, now: number) => {
+const frameAt = (queue: Queue, mouse: { x: number; y: number } | null, now: number) => {
     const result = frame(queue, mouse)
 
     result.now = now

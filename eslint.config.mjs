@@ -88,6 +88,37 @@ export default [
                 ignoreUrls: true,
                 ignoreStrings: true,
             }],
+            '@stylistic/arrow-parens': ['error', 'as-needed'],
+            '@stylistic/arrow-spacing': 'error',
+            '@stylistic/space-before-function-paren': ['error', {
+                anonymous: 'always',
+                named: 'never',
+                asyncArrow: 'always',
+            }],
+            '@stylistic/comma-spacing': ['error', {
+                before: false,
+                after: true,
+            }],
+            '@stylistic/space-before-blocks': 'error',
+            '@stylistic/padding-line-between-statements': [
+                'error',
+                {
+                    blankLine: 'always',
+                    prev: '*',
+                    next: 'return',
+                },
+            ],
+            '@stylistic/type-annotation-spacing': 'error',
+            '@stylistic/member-delimiter-style': ['error', {
+                multiline: {
+                    delimiter: 'none',
+                    requireLast: false,
+                },
+                singleline: {
+                    delimiter: 'semi',
+                    requireLast: false,
+                },
+            }],
 
             // Readability and maintainability
 

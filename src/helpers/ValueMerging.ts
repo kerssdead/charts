@@ -1,4 +1,4 @@
-import { groupBy } from '@/helpers/Collections'
+import { getArrayOrEmpty, groupBy } from '@/helpers/Collections'
 import type Value from '@/types/base/Value'
 import type GaugeData from '@/types/data/GaugeData'
 import type PieData from '@/types/data/PieData'
@@ -11,7 +11,9 @@ import type PlotSeries from '@/types/PlotSeries'
 import Sector from '@/types/Sector'
 
 export function mergeSectors(data: PieData | GaugeData): void {
-    if (!data.enableMerging) {
+    const enableMerging: unknown = Reflect.get(data, 'enableMerging')
+
+    if (enableMerging === false) {
         return
     }
 
@@ -19,7 +21,9 @@ export function mergeSectors(data: PieData | GaugeData): void {
 }
 
 export function mergeTreeValues(data: TreeData): void {
-    if (!data.enableMerging) {
+    const enableMerging: unknown = Reflect.get(data, 'enableMerging')
+
+    if (enableMerging === false) {
         return
     }
 
@@ -79,9 +83,11 @@ function toSectors(value: TreeValue): Value[] {
 }
 
 function addPoints(target: PlotSeries, source: PlotSeries) {
+    target.values = getArrayOrEmpty<PlotPoint>(target.values)
+
     const pointsByX = new Map(target.values.map(point => [point.x.toString(), point]))
 
-    for (const point of source.values) {
+    for (const point of getArrayOrEmpty<PlotPoint>(source.values)) {
         const x = point.x.toString()
         const pointAtSameX = pointsByX.get(x)
 

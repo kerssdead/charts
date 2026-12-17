@@ -1,7 +1,7 @@
 import Theme, { ColorTheme } from '@/Theme'
 
 describe('Initializing theme', () => {
-    let media: { matches: boolean, addEventListener: jest.Mock, removeEventListener: jest.Mock }
+    let media: { matches: boolean; addEventListener: jest.Mock; removeEventListener: jest.Mock }
 
     beforeEach(() => {
         media = { matches: false, addEventListener: jest.fn(), removeEventListener: jest.fn() }

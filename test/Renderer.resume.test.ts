@@ -1,6 +1,4 @@
-import { onImageLoad } from '@/helpers/Images'
-
-import { createRenderer, createSettings, mockFrames, mockPointer } from './RendererTestData'
+import { createRenderer, createSettings, mockFrames, mockOnImageLoad, mockPointer } from './RendererTestData'
 
 describe('Resuming renderer', () => {
     it('Should attach inputs and resume frames', () => {
@@ -29,7 +27,7 @@ describe('Resuming renderer', () => {
         renderer.resume()
 
         const frames = mockFrames()
-        const [onLoad] = jest.mocked(onImageLoad).mock.calls.at(-1) ?? []
+        const [onLoad] = mockOnImageLoad.mock.calls.at(-1) ?? []
 
         frames.request.mockClear()
         onLoad?.()

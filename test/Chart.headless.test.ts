@@ -13,6 +13,7 @@ type DrawCall = typeof DRAW_CALLS[number]
 interface MockCanvas {
     width: number
     height: number
+    style: { touchAction: string }
     calls: Record<DrawCall, number>
     getContext: () => CanvasRenderingContext2D
 }
@@ -56,7 +57,6 @@ function heatMapData(image: string) {
 }
 
 function createMockContext(canvas: MockCanvas): CanvasRenderingContext2D {
-    const noop = () => noop()
     const createImageData = (width: number, height: number) => ({
         width,
         height,
@@ -88,6 +88,7 @@ function createMockCanvas(width = 0, height = 0): MockCanvas {
     const canvas: MockCanvas = {
         width,
         height,
+        style: { touchAction: '' },
         calls: { fill: 0, stroke: 0, fillRect: 0, fillText: 0, drawImage: 0 },
         getContext: () => createMockContext(canvas),
     }

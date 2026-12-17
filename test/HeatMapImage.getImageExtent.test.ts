@@ -10,7 +10,7 @@ type Listener = () => void
 const load = () => {
     jest.resetModules()
 
-    const images = jest.requireMock<{ getImage: jest.Mock, onImageLoad: jest.Mock }>('@/helpers/Images')
+    const images = jest.requireMock<{ getImage: jest.Mock; onImageLoad: jest.Mock }>('@/helpers/Images')
     const listeners: Listener[] = []
 
     images.getImage.mockReturnValue(null)

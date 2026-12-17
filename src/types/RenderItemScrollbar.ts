@@ -37,7 +37,7 @@ export default class RenderItemScrollbar extends RenderItemBase {
         ctx.fill()
     }
 
-    getBounds(): { left: number; top: number; right: number; bottom: number; } | null {
+    getBounds(): { left: number; top: number; right: number; bottom: number } | null {
         if (!this.thumb) {
             return null
         }

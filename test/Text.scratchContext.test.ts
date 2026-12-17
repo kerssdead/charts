@@ -19,7 +19,9 @@ describe('Getting scratch context', () => {
         const ctx = { font: '' }
         const getContext = jest.fn(() => ctx)
 
-        Object.assign(globalThis, { document: { createElement: () => ({ getContext }) } })
+        Object.assign(globalThis, {
+            document: { createElement: () => ({ style: {}, setAttribute: jest.fn(), getContext }) },
+        })
 
         const { scratchContext } = load()
 
@@ -32,7 +34,13 @@ describe('Getting scratch context', () => {
     })
 
     it('Should create a one pixel canvas', () => {
-        const canvas = { width: 300, height: 150, getContext: () => ({ font: '' }) }
+        const canvas = {
+            width: 300,
+            height: 150,
+            style: {},
+            setAttribute: jest.fn(),
+            getContext: () => ({ font: '' }),
+        }
 
         Object.assign(globalThis, { document: { createElement: () => canvas } })
 
@@ -43,7 +51,9 @@ describe('Getting scratch context', () => {
     })
 
     it('Should fail when the canvas has no context', () => {
-        Object.assign(globalThis, { document: { createElement: () => ({ getContext: () => null }) } })
+        Object.assign(globalThis, {
+            document: { createElement: () => ({ style: {}, setAttribute: jest.fn(), getContext: () => null }) },
+        })
 
         expect(() => load().scratchContext())
             .toThrow()

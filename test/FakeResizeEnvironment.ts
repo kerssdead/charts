@@ -10,8 +10,8 @@ interface Listener {
 
 export interface FakeResizeEntry {
     target: unknown
-    contentRect?: { width: number, height: number }
-    devicePixelContentBoxSize?: { inlineSize: number, blockSize: number }[]
+    contentRect?: { width: number; height: number }
+    devicePixelContentBoxSize?: { inlineSize: number; blockSize: number }[]
 }
 
 export class FakeResizeObserver {

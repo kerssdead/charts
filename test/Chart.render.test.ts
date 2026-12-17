@@ -98,7 +98,15 @@ const create = (initial: ChartOptions) => {
     return new Chart(host as unknown as HTMLElement, initial)
 }
 
-const canvas = () => host.elements.find(element => element.tagName === (Tag.Canvas as string))
+const canvas = () => {
+    const canvas = host.elements.find(element => element.tagName === (Tag.Canvas as string))
+
+    if (!canvas) {
+        throw new Error('Chart canvas was not created')
+    }
+
+    return canvas
+}
 
 describe('Rendering chart', () => {
     it('Should render through the renderer', () => {
@@ -149,6 +157,7 @@ describe('Suspending chart', () => {
     })
 
     it('Should resume the renderer when the canvas is attached again', () => {
+        create(settings())
         const target = canvas()
 
         target.remove()

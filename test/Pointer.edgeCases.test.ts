@@ -62,6 +62,8 @@ describe('Pointer edge cases', () => {
     it('Should not report the same position twice', () => {
         const result = handlers()
 
+        pointer(result)
+
         canvas.dispatchEvent(event(Events.PointerMove, {
             isPrimary: true,
             pointerId: 1,

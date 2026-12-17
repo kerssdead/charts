@@ -3,7 +3,7 @@ import RenderItemLine from '@/types/RenderItemLine'
 
 const WINDOW = new CanvasWindow(500, 500)
 
-const getBounds = (stops: { x: number, y: number }[], areaBaseline: number | null = null) => {
+const getBounds = (stops: { x: number; y: number }[], areaBaseline: number | null = null) => {
     const shape = new RenderItemLine()
 
     shape.absolute = stops

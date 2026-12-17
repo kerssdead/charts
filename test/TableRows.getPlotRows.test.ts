@@ -114,6 +114,7 @@ describe('Getting plot rows for decomposition', () => {
         function getDate(days: number) {
             const result = new Date(Date.now())
             result.setDate(result.getDate() + days)
+
             return result.toISOString()
         }
 

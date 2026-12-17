@@ -5,7 +5,7 @@ import RenderItemLine from '@/types/RenderItemLine'
 
 import { AREA_STOPS, CLIP, context, layerContext, STOPS, WINDOW } from './RenderItemLineTestData'
 
-const mockLayer: { current: unknown, requests: number[][] } = { current: null, requests: [] }
+const mockLayer: { current: unknown; requests: number[][] } = { current: null, requests: [] }
 
 jest.mock('@/helpers/Canvas', () => ({
     ...jest.requireActual('@/helpers/Canvas'),
@@ -16,7 +16,7 @@ jest.mock('@/helpers/Canvas', () => ({
     },
 }))
 
-const render = (stops: { x: number, y: number }[], progress: number) => {
+const render = (stops: { x: number; y: number }[], progress: number) => {
     const ctx = context()
     const shape = new RenderItemLine()
     const item = new RenderItem(shape)
@@ -29,7 +29,7 @@ const render = (stops: { x: number, y: number }[], progress: number) => {
     return ctx
 }
 
-const renderArea = (stops: { x: number, y: number }[], areaBaseline: number | null, progress = 1) => {
+const renderArea = (stops: { x: number; y: number }[], areaBaseline: number | null, progress = 1) => {
     const ctx = context()
     const layer = layerContext()
     const shape = new RenderItemLine()
@@ -70,7 +70,7 @@ const renderSmooth = (areaBaseline: number | null, progress: number) => {
     return { ctx, layer, shape }
 }
 
-const renderClipped = (stops: { x: number, y: number }[], clip: typeof CLIP | null) => {
+const renderClipped = (stops: { x: number; y: number }[], clip: typeof CLIP | null) => {
     const ctx = context()
     const shape = new RenderItemLine()
     const item = new RenderItem(shape)

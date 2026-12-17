@@ -24,7 +24,11 @@ describe('Getting palette values from chart definitions', () => {
     })
 
     it('Should return no ungrouped values for segmented bar without stops', () => {
-        expect(getChartDefinition(ChartType.SegmentedBar).getUngroupedPaletteValues(emptyData))
+        const getValues = getChartDefinition(ChartType.SegmentedBar).getUngroupedPaletteValues
+
+        expect(getValues)
+            .toBeDefined()
+        expect(getValues?.(emptyData))
             .toEqual([])
     })
 
@@ -33,7 +37,11 @@ describe('Getting palette values from chart definitions', () => {
 
         const data = { stops } as unknown as Data
 
-        expect(getChartDefinition(ChartType.SegmentedBar).getUngroupedPaletteValues(data))
+        const getValues = getChartDefinition(ChartType.SegmentedBar).getUngroupedPaletteValues
+
+        expect(getValues)
+            .toBeDefined()
+        expect(getValues?.(data))
             .toBe(stops)
     })
 

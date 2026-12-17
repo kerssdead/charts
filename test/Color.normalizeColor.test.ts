@@ -1,4 +1,4 @@
-import { adjustColor,normalizeColor } from '@/helpers/Color'
+import { adjustColor, normalizeColor } from '@/helpers/Color'
 
 const VARIABLES: Record<string, string> = { '--accent': ' #ff0000 ', '--unset': '' }
 
@@ -24,7 +24,7 @@ describe('Normalizing color', () => {
     beforeEach(() => {
         (globalThis as any).document = {
             documentElement: {},
-            createElement: () => ({ getContext: () => context }),
+            createElement: () => ({ style: {}, setAttribute: jest.fn(), getContext: () => context }),
         };
         (globalThis as any).getComputedStyle = () => ({ getPropertyValue: (name: string) => VARIABLES[name] ?? '' })
     })
@@ -53,7 +53,7 @@ describe('Normalizing unset variable', () => {
     beforeEach(() => {
         (globalThis as any).document = {
             documentElement: {},
-            createElement: () => ({ getContext: () => context }),
+            createElement: () => ({ style: {}, setAttribute: jest.fn(), getContext: () => context }),
         };
         (globalThis as any).getComputedStyle = () => ({ getPropertyValue: () => '' })
     })
@@ -75,7 +75,7 @@ describe('Normalizing named colors', () => {
     beforeEach(() => {
         (globalThis as any).document = {
             documentElement: {},
-            createElement: () => ({ getContext: () => context }),
+            createElement: () => ({ style: {}, setAttribute: jest.fn(), getContext: () => context }),
         }
     })
 
@@ -119,7 +119,7 @@ describe('Adjusting color', () => {
     beforeEach(() => {
         (globalThis as any).document = {
             documentElement: {},
-            createElement: () => ({ getContext: () => context }),
+            createElement: () => ({ style: {}, setAttribute: jest.fn(), getContext: () => context }),
         }
     })
 

@@ -4,7 +4,7 @@ const DIFFUSION = { sources: new Float32Array(25), sigmaX: 1, sigmaY: 1 }
 
 const FIELD = { columns: 5, rows: 5, values: new Float32Array(25), min: 0, max: 10, lut: new Uint32Array(1) }
 
-const hover = (life: FieldLife, target: { u: number, v: number } | null, until: number) => {
+const hover = (life: FieldLife, target: { u: number; v: number } | null, until: number) => {
     for (let now = 0; now <= until; now += 16) {
         life.tick(now, target)
     }

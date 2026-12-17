@@ -4,8 +4,8 @@ import type { ItemFlag as f } from '@/static/ItemFlag'
 
 export interface FakeStop {
     focusOrder: number | null
-    focusPoint: { x: number, y: number } | null
-    focusBounds: { left: number, top: number, right: number, bottom: number } | null
+    focusPoint: { x: number; y: number } | null
+    focusBounds: { left: number; top: number; right: number; bottom: number } | null
     onClick: jest.Mock
     panel: unknown
     is: (flag: f) => boolean

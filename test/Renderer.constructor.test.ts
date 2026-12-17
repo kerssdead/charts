@@ -1,29 +1,30 @@
-import { onImageLoad } from '@/helpers/Images'
-import Legend from '@/legend/Legend'
-import ChartMenu from '@/renderer/ChartMenu'
-import ContextMenuOverlay from '@/renderer/ContextMenuOverlay'
-import InputRouter from '@/renderer/InputRouter'
 import Sector from '@/types/Sector'
 
 import {
     createRenderer,
     createSettings,
     mockContextMenu,
+    mockContextMenuCalls,
     mockFrameCallbacks,
     mockFrames,
     mockFrameScene,
+    mockInputCalls,
+    mockLegendCalls,
     mockMenu,
+    mockMenuCalls,
+    mockOnImageLoad,
     mockPanels,
     mockPointer,
 } from './RendererTestData'
 
-const lastArgs = (mock: unknown) => (mock as jest.Mock).mock.calls.at(-1)
+const lastArgs = (calls: unknown[][]) => calls.at(-1) ?? []
 
 describe('Creating renderer', () => {
     it('Should open the input menu from the menu button', () => {
         createRenderer()
 
-        lastArgs(ChartMenu)[2]({ x: 1, y: 2 })
+        const openMenu = lastArgs(mockMenuCalls())[2] as (point: { x: number; y: number }) => void
+        openMenu({ x: 1, y: 2 })
 
         expect(mockPointer().openMenu)
             .toHaveBeenCalledWith({ x: 1, y: 2 })
@@ -32,7 +33,8 @@ describe('Creating renderer', () => {
     it('Should draw clean frame when the menu asks for it', () => {
         createRenderer()
 
-        lastArgs(ChartMenu)[3]()
+        const drawClean = lastArgs(mockMenuCalls())[3] as () => void
+        drawClean()
 
         expect(mockFrames().drawClean)
             .toHaveBeenCalled()
@@ -41,7 +43,8 @@ describe('Creating renderer', () => {
     it('Should close the context from the context menu', () => {
         createRenderer()
 
-        lastArgs(ContextMenuOverlay)[1]()
+        const closeContext = lastArgs(mockContextMenuCalls())[1] as () => void
+        closeContext()
 
         expect(mockPointer().closeContext)
             .toHaveBeenCalled()
@@ -51,7 +54,8 @@ describe('Creating renderer', () => {
         const { onError } = createRenderer()
         const error = new Error('failed')
 
-        lastArgs(ContextMenuOverlay)[2](() => {
+        const guardAction = lastArgs(mockContextMenuCalls())[2] as (action: () => void) => void
+        guardAction(() => {
             throw error
         })
 
@@ -67,9 +71,11 @@ describe('Creating renderer', () => {
     })
 
     it('Should render when input changes', () => {
-        createRenderer()
+        const { renderer } = createRenderer()
+        renderer.apply(createSettings())
 
-        lastArgs(InputRouter)[2].onChange()
+        const handlers = lastArgs(mockInputCalls())[2] as { onChange: () => void }
+        handlers.onChange()
 
         expect(mockFrames().request)
             .toHaveBeenCalled()
@@ -81,7 +87,7 @@ describe('Creating renderer', () => {
 
         renderer.apply(settings)
 
-        expect(lastArgs(InputRouter)[1].settings)
+        expect((lastArgs(mockInputCalls())[1] as { settings: unknown }).settings)
             .toBe(settings)
         expect(mockFrameScene?.settings)
             .toBe(settings)
@@ -107,11 +113,12 @@ describe('Creating renderer', () => {
     })
 
     it('Should render when an image is loaded', () => {
-        createRenderer()
+        const { renderer } = createRenderer()
+        renderer.apply(createSettings())
 
-        const onLoad = (onImageLoad as jest.Mock).mock.calls.at(-1)[0]
+        const onLoad = mockOnImageLoad.mock.calls.at(-1)?.[0] as (() => void) | undefined
 
-        onLoad()
+        onLoad?.()
 
         expect(mockFrames().request)
             .toHaveBeenCalled()
@@ -134,7 +141,8 @@ describe('Creating renderer', () => {
         renderer.resize(600, 300, 1)
         renderer.apply(createSettings({ enableLegend: true }))
         mockPanels().build.mockClear()
-        lastArgs(Legend)[2]()
+        const onChange = lastArgs(mockLegendCalls())[2] as () => void
+        onChange()
 
         expect(mockPanels().build)
             .toHaveBeenCalledWith(expect.objectContaining({ isInitialized: true }))

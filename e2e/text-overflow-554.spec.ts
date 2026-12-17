@@ -10,15 +10,15 @@ import type { FuzzCase } from '../fuzz/generator'
 import { createGenerator } from '../fuzz/generator'
 
 type Step =
-    | { action: 'resize', size: number[], waitMs?: number }
-    | { action: 'move', x: number, y: number, moveSteps?: number, waitMs?: number }
-    | { action: 'leave', waitMs?: number }
-    | { action: 'key', key: string, waitMs?: number }
-    | { action: 'click', x: number, y: number, waitMs?: number }
-    | { action: 'dblclick', x: number, y: number, waitMs?: number }
-    | { action: 'drag', x: number, y: number, toX: number, toY: number, waitMs?: number }
-    | { action: 'legendsweep', waitMs?: number }
-    | { action: 'applySettings', waitMs?: number }
+    | { action: 'resize'; size: number[]; waitMs?: number }
+    | { action: 'move'; x: number; y: number; moveSteps?: number; waitMs?: number }
+    | { action: 'leave'; waitMs?: number }
+    | { action: 'key'; key: string; waitMs?: number }
+    | { action: 'click'; x: number; y: number; waitMs?: number }
+    | { action: 'dblclick'; x: number; y: number; waitMs?: number }
+    | { action: 'drag'; x: number; y: number; toX: number; toY: number; waitMs?: number }
+    | { action: 'legendsweep'; waitMs?: number }
+    | { action: 'applySettings'; waitMs?: number }
 
 async function resizeChart(page: Page, size: number[]): Promise<void> {
     await page.evaluate(chartSize => {
@@ -42,7 +42,7 @@ async function drag(page: Page, step: Extract<Step, { action: 'drag' }>): Promis
 
 async function sweepLegend(
     page: Page,
-    box: { x: number, y: number, width: number, height: number },
+    box: { x: number; y: number; width: number; height: number },
 ): Promise<void> {
     const stepX = Math.max(40, Math.ceil(box.width / 16))
 
@@ -67,11 +67,12 @@ async function applySettings(page: Page, settings: FuzzCase['settings']): Promis
 async function performStep(
     page: Page,
     step: Step,
-    box: { x: number, y: number, width: number, height: number },
+    box: { x: number; y: number; width: number; height: number },
     settings: FuzzCase['settings'],
 ): Promise<void> {
     if (step.action === 'applySettings') {
         await applySettings(page, settings)
+
         return
     }
 
@@ -81,7 +82,7 @@ async function performStep(
 async function performInteractionStep(
     page: Page,
     step: Exclude<Step, { action: 'applySettings' }>,
-    box: { x: number, y: number, width: number, height: number },
+    box: { x: number; y: number; width: number; height: number },
 ): Promise<void> {
     switch (step.action) {
         case 'resize':
@@ -186,10 +187,10 @@ test('Issue #554 should keep text inside the canvas after resizing and applying 
                 const frame = (window as any).__frame
 
                 return (window as any).__text
-                    .filter((text: { frame: number, y: number, ch: number, alpha: number }) => {
+                    .filter((text: { frame: number; y: number; ch: number; alpha: number }) => {
                         return text.frame === frame && text.alpha >= 0.05 && (text.y < 0 || text.y > text.ch)
                     })
-                    .map((text: { s: string, y: number, ch: number }) => {
+                    .map((text: { s: string; y: number; ch: number }) => {
                         return `${ text.s }: ${ String(text.y) } > ${ String(text.ch) }`
                     })
             })

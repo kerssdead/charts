@@ -62,6 +62,10 @@ describe('Building buttons from dropdown items', () => {
         } }])
             .find(item => item.isDivider)
 
+        if (!button) {
+            throw new Error('Expected a divider button')
+        }
+
         expect(() => {
             button.action()
         })

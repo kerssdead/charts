@@ -8,7 +8,7 @@ const manifest = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'ut
     module: string
     types: string
     exports: {
-        '.': { types: string, import: string, default: string }
+        '.': { types: string; import: string; default: string }
         './dist/*': string
     }
     files: string[]

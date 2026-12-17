@@ -2,7 +2,7 @@ import { Events } from '@/static/Enums'
 import Theme from '@/Theme'
 
 describe('Detaching theme', () => {
-    let media: { matches: boolean, addEventListener: jest.Mock, removeEventListener: jest.Mock }
+    let media: { matches: boolean; addEventListener: jest.Mock; removeEventListener: jest.Mock }
 
     beforeEach(() => {
         media = { matches: false, addEventListener: jest.fn(), removeEventListener: jest.fn() }

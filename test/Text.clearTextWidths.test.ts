@@ -5,7 +5,9 @@ describe('Clearing text widths', () => {
 
     beforeAll(() => {
         Object.assign(globalThis, {
-            document: { createElement: () => ({ getContext: () => ({ font: '', measureText }) }) },
+            document: {
+                createElement: () => ({ style: {}, setAttribute: jest.fn(), getContext: () => ({ font: '', measureText }) }),
+            },
         })
     })
 

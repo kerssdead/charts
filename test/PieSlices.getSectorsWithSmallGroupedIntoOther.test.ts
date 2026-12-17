@@ -3,7 +3,7 @@ import Sector from '@/types/Sector'
 
 import { isDisabledByFlag } from './ViewStateTestData'
 
-const isSmall = (sector: Sector) => sector.value < 10
+const isSmall = (sector: Sector) => sector.value !== null && sector.value < 10
 
 const group = (sectors: Sector[]) => {
     return getSectorsWithSmallGroupedIntoOther(sectors, isDisabledByFlag, isSmall, '#888888')

@@ -1,5 +1,4 @@
 import noop from '@/helpers/Noop'
-import Legend from '@/legend/Legend'
 
 import {
     createRenderer,
@@ -10,6 +9,7 @@ import {
     mockFrames,
     mockFrameScene,
     mockLegend,
+    mockLegendCalls,
     mockMenu,
     mockPanels,
     mockPointer,
@@ -129,8 +129,8 @@ describe('Applying renderer settings', () => {
 
         expect(mockLegend().applySettings)
             .toHaveBeenCalledWith(settings)
-        expect(Legend)
-            .toHaveBeenCalledTimes(1)
+        expect(mockLegendCalls())
+            .toHaveLength(1)
     })
 
     it('Should remove the legend when it is disabled', () => {

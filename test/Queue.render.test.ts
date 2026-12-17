@@ -34,7 +34,7 @@ describe('Rendering queue', () => {
 
         queue.add([item('top', 2, rendered), item('bottom', 0, rendered), item('middle', 1, rendered)])
 
-        queue.render(0, WINDOW, WINDOW, LIGHT_THEME)
+        queue.render({ now: 0, window: WINDOW, screen: WINDOW, theme: LIGHT_THEME })
 
         expect(rendered)
             .toEqual(['bottom', 'middle', 'top'])
@@ -48,7 +48,7 @@ describe('Rendering queue', () => {
         temp.set(f.Removable, true)
 
         queue.add([temp, item('kept', 0, rendered)])
-        queue.render(0, WINDOW, WINDOW, LIGHT_THEME)
+        queue.render({ now: 0, window: WINDOW, screen: WINDOW, theme: LIGHT_THEME })
 
         expect(queue.items.map(i => i.key))
             .toEqual(['kept'])
@@ -63,7 +63,7 @@ describe('Rendering queue', () => {
         } as unknown as CanvasRenderingContext2D
         const queue = new Queue(ctx)
 
-        queue.render(0, WINDOW, WINDOW, DARK_THEME)
+        queue.render({ now: 0, window: WINDOW, screen: WINDOW, theme: DARK_THEME })
 
         expect(ctx.clearRect)
             .toHaveBeenCalledWith(0, 0, WINDOW.width, WINDOW.height)
@@ -79,7 +79,7 @@ describe('Rendering queue', () => {
 
         queue.add([animated])
 
-        expect(queue.render(0, WINDOW, WINDOW, LIGHT_THEME))
+        expect(queue.render({ now: 0, window: WINDOW, screen: WINDOW, theme: LIGHT_THEME }))
             .toBe(true)
     })
 
@@ -99,7 +99,7 @@ describe('Rendering queue', () => {
         }
 
         queue.add([fixed, scrolled])
-        queue.render(0, WINDOW, screen, LIGHT_THEME)
+        queue.render({ now: 0, window: WINDOW, screen, theme: LIGHT_THEME })
 
         expect(windows)
             .toEqual([screen, WINDOW])

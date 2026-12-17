@@ -1,5 +1,6 @@
 import type ChartDefinition from '@/charts/ChartDefinition'
 import { getValueRows } from '@/export/TableRows'
+import { getArrayOrEmpty } from '@/helpers/Collections'
 import { normalizeSegmentedBar } from '@/helpers/ValueNormalization'
 import { prepareSegmentedBar } from '@/helpers/ValuePreparation'
 import SegmentedBarProcess from '@/render/segmentedBar/SegmentedBarProcess'
@@ -11,8 +12,8 @@ const SegmentedBarDefinition: ChartDefinition<SegmentedBarData> = {
     },
     prepareData: prepareSegmentedBar,
     normalizeData: normalizeSegmentedBar,
-    getPaletteValues: data => data.values,
-    getUngroupedPaletteValues: data => data.stops,
+    getPaletteValues: data => getArrayOrEmpty(data.values),
+    getUngroupedPaletteValues: data => getArrayOrEmpty(data.stops),
     getTableRows: (data, isDisabled) => getValueRows(data.values, isDisabled),
     hasLegend: () => false,
     hasMenu: false,

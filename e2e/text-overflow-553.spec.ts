@@ -10,13 +10,13 @@ import type { FuzzCase } from '../fuzz/generator'
 import { createGenerator } from '../fuzz/generator'
 
 type Step =
-    | { action: 'drag', x: number, y: number, toX: number, toY: number, waitMs: number }
-    | { action: 'click', x: number, y: number, waitMs: number }
-    | { action: 'leave', waitMs: number }
-    | { action: 'legendsweep', waitMs: number }
-    | { action: 'wheel', x: number, y: number, deltaY: number, waitMs: number }
-    | { action: 'viewportresize', size: { width: number, height: number }, waitMs: number }
-    | { action: 'applySettings', waitMs: number }
+    | { action: 'drag'; x: number; y: number; toX: number; toY: number; waitMs: number }
+    | { action: 'click'; x: number; y: number; waitMs: number }
+    | { action: 'leave'; waitMs: number }
+    | { action: 'legendsweep'; waitMs: number }
+    | { action: 'wheel'; x: number; y: number; deltaY: number; waitMs: number }
+    | { action: 'viewportresize'; size: { width: number; height: number }; waitMs: number }
+    | { action: 'applySettings'; waitMs: number }
 
 interface BoundingBox {
     x: number
@@ -66,6 +66,7 @@ async function runStep(page: Page, step: Step, box: BoundingBox, settings: FuzzC
             break
         case 'viewportresize':
             await page.setViewportSize(step.size)
+
             return getCanvasBox(page)
         case 'applySettings':
             await page.evaluate(settings => {
@@ -85,10 +86,10 @@ async function getTextOverflows(page: Page): Promise<string[]> {
         const frame = (window as any).__frame
 
         return (window as any).__text
-            .filter((text: { frame: number, y: number, ch: number, alpha: number }) => {
+            .filter((text: { frame: number; y: number; ch: number; alpha: number }) => {
                 return text.frame === frame && text.alpha >= 0.05 && (text.y < 0 || text.y > text.ch)
             })
-            .map((text: { s: string, y: number, ch: number }) => {
+            .map((text: { s: string; y: number; ch: number }) => {
                 return `${ text.s }: ${ String(text.y) } > ${ String(text.ch) }`
             })
     })

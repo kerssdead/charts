@@ -26,7 +26,7 @@ export function getImageExtent({ url, crossOrigin, owner, onLoad }: ImageRequest
     const image = getImage(url, crossOrigin)
 
     if (image) {
-        const img = image as { naturalWidth?: number, naturalHeight?: number, width?: number, height?: number }
+        const img = image as { naturalWidth?: number; naturalHeight?: number; width?: number; height?: number }
         const width = img.naturalWidth ?? img.width ?? 0
         const height = img.naturalHeight ?? img.height ?? 0
 

@@ -50,7 +50,7 @@ export default class Panel {
 
     private scrollTime: DOMHighResTimeStamp | null = null
 
-    private contentWindow: { top: number, bottom: number } | null = null
+    private contentWindow: { top: number; bottom: number } | null = null
 
     constructor(readonly index: number, readonly rect: RectangleDimensions) {
     }

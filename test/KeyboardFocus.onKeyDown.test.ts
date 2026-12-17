@@ -160,7 +160,7 @@ describe('Handling key down in keyboard focus', () => {
     })
 
     describe('Revealing the focused stop', () => {
-        const scrollable = (bounds: { top: number, bottom: number }) => {
+        const scrollable = (bounds: { top: number; bottom: number }) => {
             const panel = new Panel(0, { x: 0, y: 0, width: 1, height: 1 })
 
             panel.scroll = { top: 0, height: 100 }

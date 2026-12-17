@@ -1,7 +1,7 @@
 import CellLabelsLayer from '@/helpers/CellLabelsLayer'
 import type CellsRenderData from '@/types/CellsRenderData'
 
-interface Layer { width: number, height: number }
+interface Layer { width: number; height: number }
 
 interface LayerContext {
     setTransform: jest.Mock
@@ -9,10 +9,10 @@ interface LayerContext {
     font: string
     globalAlpha: number
     fillStyle: string
-    fills: { text: string, x: number, y: number, alpha: number, color: string }[]
+    fills: { text: string; x: number; y: number; alpha: number; color: string }[]
 }
 
-const layers: { canvas: Layer, ctx: LayerContext }[] = []
+const layers: { canvas: Layer; ctx: LayerContext }[] = []
 
 jest.mock('@/helpers/Canvas', () => ({
     createCanvas: () => {
@@ -53,7 +53,7 @@ const target = (ratio = 1) => ({ getTransform: () => ({ a: ratio }), drawImage: 
 const render = (
     layer: CellLabelsLayer,
     data = TWO,
-    { ctx = target(), getAlpha = (() => 1), isChanging = false, box = BOX } = {},
+    { ctx = target(), getAlpha = ((_index: number): number => 1), isChanging = false, box = BOX } = {},
 ) => {
     layer.render(ctx as unknown as CanvasRenderingContext2D, data, { box, getAlpha, isChanging })
 

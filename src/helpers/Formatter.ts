@@ -8,9 +8,13 @@ const getNumberFormats = localeCached(() => new Map<number, Intl.NumberFormat>()
 const getDateFormats = localeCached(() => new Map<string, Intl.DateTimeFormat>())
 
 const Formatter = {
-    number(value: number | undefined, decimals: number = DEFAULT_DECIMALS): string {
-        if (typeof value !== 'number') {
+    number(value?: number, decimals: number = DEFAULT_DECIMALS): string {
+        if (value === undefined) {
             return ''
+        }
+
+        if (typeof value !== 'number') {
+            return String(value)
         }
 
         const numberFormats = getNumberFormats()
@@ -52,7 +56,7 @@ const Formatter = {
     format(
         value: number | Date | string | undefined,
         type: PlotAxisType,
-        postfix?: string  ,
+        postfix?: string,
         decimals?: number,
     ): string {
         let result = String(value ?? '')
@@ -66,7 +70,7 @@ const Formatter = {
         return result + (postfix ?? '')
     },
 
-    value(value: number | Date | string | undefined, postfix?: string  , decimals?: number): string {
+    value(value: number | Date | string | undefined, postfix?: string, decimals?: number): string {
         return Formatter.format(value, PlotAxisType.Number, postfix, decimals)
     },
 

@@ -33,7 +33,12 @@ describe('Drawing frames', () => {
         expect(rebuildForTheme)
             .not.toHaveBeenCalled()
         expect(queue.render)
-            .toHaveBeenCalledWith(100, WINDOW, SCREEN, LIGHT_THEME, false)
+            .toHaveBeenCalledWith(expect.objectContaining({
+                now: 100,
+                window: WINDOW,
+                screen: SCREEN,
+                theme: LIGHT_THEME,
+            }), false)
     })
 
     it('Should skip rendering when nothing changed since the previous frame', () => {
@@ -107,7 +112,12 @@ describe('Drawing frames', () => {
         runFrame(116)
 
         expect(queue.render)
-            .toHaveBeenLastCalledWith(116, WINDOW, SCREEN, DARK_THEME, false)
+            .toHaveBeenLastCalledWith(expect.objectContaining({
+                now: 116,
+                window: WINDOW,
+                screen: SCREEN,
+                theme: DARK_THEME,
+            }), false)
     })
 
     it('Should render when the window moves or resizes', () => {

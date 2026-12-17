@@ -20,7 +20,7 @@ function endsWithDivider(buttons: ButtonOptions[]) {
     return !!buttons[buttons.length - 1]?.isDivider
 }
 
-export function fromDropdownItems(items: DropdownItem[] | undefined, data?: ItemData): ButtonOptions[] {
+export function fromDropdownItems(items?: DropdownItem[], data?: ItemData): ButtonOptions[] {
     const buttons: ButtonOptions[] = []
 
     for (const item of items ?? []) {

@@ -35,6 +35,10 @@ export function firstMappedValue<K, V>(keys: K[], map: Map<K, V>): V | undefined
     return undefined
 }
 
+export function getArrayOrEmpty<T>(value: unknown): T[] {
+    return Array.isArray(value) ? value as T[] : []
+}
+
 export function deepClone<T>(value: T): T {
     if (Array.isArray(value)) {
         const copy: unknown[] = new Array(value.length)

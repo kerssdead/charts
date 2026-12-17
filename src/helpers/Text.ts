@@ -45,7 +45,7 @@ export function clearTextWidths(): void {
     textWidths.clear()
 }
 
-export function stringWidth(text: string | undefined, font: number = DEFAULT_FONT_SIZE): number {
+export function stringWidth(text?: string, font: number = DEFAULT_FONT_SIZE): number {
     if (!text) {
         return 0
     }
@@ -104,7 +104,7 @@ const HTML_ESCAPES: Record<string, string> = {
     '\'': '&#39;',
 }
 
-export function escapeHtml(value: unknown): string {
+export function escapeHtml(value?: unknown): string {
     return toText(value).replace(/[&<>"']/g, char => HTML_ESCAPES[char])
 }
 

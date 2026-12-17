@@ -53,7 +53,7 @@ const create = (legendPlace: LegendPlace = LegendPlace.Bottom, onChange?: () => 
 const update = (
     legend: Legend,
     queue: Queue,
-    mouse: { x: number, y: number } | null = null,
+    mouse: { x: number; y: number } | null = null,
     theme: ThemePalette = LIGHT_THEME,
 ) => {
     return legend.update({ queue, mouse, now: 0, theme, isInstant: false } as unknown as Frame)
@@ -153,7 +153,7 @@ describe('Updating legend', () => {
     it('Should update backgrounds without rebuilding when the hover changes', () => {
         const queue = new Queue({} as CanvasRenderingContext2D)
         const legend = create()
-        const frame = (mouse: { x: number, y: number } | null, now: number) => {
+        const frame = (mouse: { x: number; y: number } | null, now: number) => {
             return { queue, mouse, now, theme: LIGHT_THEME, isInstant: true } as unknown as Frame
         }
         const colors = () => queue.items.map(item => item.color)

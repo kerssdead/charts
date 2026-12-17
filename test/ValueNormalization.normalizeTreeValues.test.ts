@@ -6,7 +6,7 @@ describe('Normalizing tree values', () => {
     it('Should normalize tree values and their sectors', () => {
         const data = {
             values: [new Sector({ value: '4', color: '#abc', sectors: [new Sector({ value: '1,5' })] })],
-        } as TreeData
+        } as unknown as TreeData
 
         normalizeTreeValues(data, 'de-DE')
 
@@ -15,7 +15,7 @@ describe('Normalizing tree values', () => {
     })
 
     it('Should accept tree values without sectors', () => {
-        const data = { values: [new Sector({ value: '4' })] } as TreeData
+        const data = { values: [new Sector({ value: '4' })] } as unknown as TreeData
 
         normalizeTreeValues(data)
 

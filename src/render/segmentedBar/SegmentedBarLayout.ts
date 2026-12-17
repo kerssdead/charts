@@ -11,7 +11,7 @@ import {
 import { COORDS_MAX_X, COORDS_MAX_Y } from '@/static/constants/Index'
 import type RectangleDimensions from '@/types/RectangleDimensions'
 
-export function getLabelSpace(units: Units, text: string | undefined): number {
+export function getLabelSpace(units: Units, text?: string): number {
     if (!text) {
         return 0
     }
@@ -23,8 +23,8 @@ export function getLabelSpace(units: Units, text: string | undefined): number {
 
 export function getBarBox(
     units: Units,
-    leftLabel: string | undefined,
-    rightLabel: string | undefined,
+    leftLabel?: string,
+    rightLabel?: string,
 ): RectangleDimensions {
     const padding = units.x(PADDING_X)
     const left = padding + getLabelSpace(units, leftLabel)

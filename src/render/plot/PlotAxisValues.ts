@@ -39,7 +39,7 @@ export function getAxisValues(
     yMax: number | undefined,
     hasOnlyBarSeries: boolean,
     yScale = PlotScaleType.Linear,
-): { yAxisValues: number[]; xAxisValues: number[]; } {
+): { yAxisValues: number[]; xAxisValues: number[] } {
     const stacks = new Map<string, number>()
     const yValues: number[] = []
     const xValues: number[] = []

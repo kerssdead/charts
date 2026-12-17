@@ -1,7 +1,7 @@
 import Queue from '@/render/Queue'
 import type RenderItem from '@/types/RenderItem'
 
-const item = (canHover: boolean, hoverGroup: string | undefined, animates = false) => {
+const item = (canHover: boolean, hoverGroup?: string, animates = false) => {
     return {
         layer: 0,
         hoverGroup,

@@ -16,13 +16,13 @@ export default class ChartEnvironment {
             return
         }
 
-        const fonts = document.fonts
+        const fonts = document.fonts as FontFaceSet | undefined
         const stopListeningToMotionPreference = onReducedMotionChange(this.onMotionPreferenceChange)
 
-        fonts.addEventListener(FontEvents.LoadingDone, this.onFontsLoaded)
+        fonts?.addEventListener(FontEvents.LoadingDone, this.onFontsLoaded)
 
         this.removeListeners = () => {
-            fonts.removeEventListener(FontEvents.LoadingDone, this.onFontsLoaded)
+            fonts?.removeEventListener(FontEvents.LoadingDone, this.onFontsLoaded)
             stopListeningToMotionPreference()
         }
     }

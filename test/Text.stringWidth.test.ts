@@ -7,7 +7,9 @@ describe('Calculating string width', () => {
     const context = { font: '', measureText }
 
     beforeAll(() => {
-        (globalThis as any).document = { createElement: () => ({ getContext: () => context }) }
+        (globalThis as any).document = {
+            createElement: () => ({ style: {}, setAttribute: jest.fn(), getContext: () => context }),
+        }
     })
 
     afterAll(() => {

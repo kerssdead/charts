@@ -18,6 +18,12 @@ export default class ChartFailure {
 
         const isHandled = ChartFailure.isHandled(error, onError)
 
+        const isActive: unknown = this.isActive
+
+        if (isActive === false) {
+            return
+        }
+
         if (!isHandled && this.element && typeof document !== 'undefined') {
             this.message = createErrorMessage()
             this.element.appendChild(this.message)

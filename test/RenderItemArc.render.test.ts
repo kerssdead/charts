@@ -179,7 +179,7 @@ describe('Rendering arc', () => {
 
         target.render(ctx as unknown as CanvasRenderingContext2D, item)
 
-        const shape = (target as unknown as { drawnShape: { start: number, end: number } }).drawnShape
+        const shape = (target as unknown as { drawnShape: { start: number; end: number } }).drawnShape
 
         expect(shape.start)
             .toBeCloseTo(.25, 3)

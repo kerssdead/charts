@@ -6,7 +6,7 @@ interface FakeHighlight {
 
     hidden: boolean
 
-    style: { left?: string, width?: string, height?: string }
+    style: { left?: string; width?: string; height?: string }
 
     classList: { add(name: string): void }
 

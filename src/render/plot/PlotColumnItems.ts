@@ -6,7 +6,7 @@ import { CORNER_RADIUS } from '@/render/plot/PlotConstants'
 import type PlotItemStyle from '@/render/plot/PlotItemStyle'
 import type PlotLayout from '@/render/plot/PlotLayout'
 import type PlotSeriesGroups from '@/render/plot/PlotSeriesGroups'
-import { Axis,HorizontalAlignment, VerticalAlignment } from '@/static/Enums'
+import { Axis, HorizontalAlignment, VerticalAlignment } from '@/static/Enums'
 import { getY } from '@/types/PlotPoint'
 import type PlotSeries from '@/types/PlotSeries'
 

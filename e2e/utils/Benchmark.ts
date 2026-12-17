@@ -5,7 +5,7 @@ import type { Page } from '@playwright/test'
 
 import type { Metrics } from './Metrics'
 
-interface FrameSummary { avg: number, p95: number }
+interface FrameSummary { avg: number; p95: number }
 
 interface BenchmarkResult {
     create: number
@@ -78,9 +78,13 @@ export async function measureScenario(page: Page, scenario: string): Promise<Met
         runs.push(await runOnce(page, scenario))
     }
 
-    const keys = Object.keys(runs[0]) as (keyof Metrics)[]
-
-    return Object.fromEntries(
-        keys.map(key => [key, median(runs.map(run => run[key]))]),
-    ) as Metrics
+    return {
+        create: median(runs.map(run => run.create)),
+        initFrameAvg: median(runs.map(run => run.initFrameAvg)),
+        hoverFrameAvg: median(runs.map(run => run.hoverFrameAvg)),
+        hoverExtra: median(runs.map(run => run.hoverExtra)),
+        idleFrames: median(runs.map(run => run.idleFrames)),
+        update: median(runs.map(run => run.update)),
+        updateFrameAvg: median(runs.map(run => run.updateFrameAvg)),
+    }
 }

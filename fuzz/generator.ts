@@ -1,4 +1,4 @@
-import { ChartType, LegendPlace, PlotAxisType, PlotType } from '../src/static/Enums'
+import { ChartType, LegendPlace, PlotAxisType, PlotType } from '../src/static/enums/ChartEnums'
 
 type Json = Record<string, any>
 

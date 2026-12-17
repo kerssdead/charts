@@ -81,7 +81,7 @@ describe('Adding plot axis lines', () => {
         expect(items.some(item => {
             const { key } = item
 
-            return key.startsWith('axis-y') || key.startsWith('grid-y')
+            return key?.startsWith('axis-y') === true || key?.startsWith('grid-y') === true
         }))
             .toBe(false)
     })
@@ -95,7 +95,7 @@ describe('Adding plot axis lines', () => {
         expect(items.some(item => {
             const { key } = item
 
-            return key.startsWith('axis-y') || key.startsWith('grid-y')
+            return key?.startsWith('axis-y') === true || key?.startsWith('grid-y') === true
         }))
             .toBe(false)
     })
@@ -109,7 +109,7 @@ describe('Adding plot axis lines', () => {
         expect(items.some(item => {
             const { key } = item
 
-            return key.startsWith('axis-x') || key.startsWith('grid-x')
+            return key?.startsWith('axis-x') === true || key?.startsWith('grid-x') === true
         }))
             .toBe(false)
     })

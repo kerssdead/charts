@@ -6,7 +6,7 @@ import TextResources from '@/static/TextResources'
 import type { FakeElement } from './FakeDocument'
 import { installFakeDocument } from './FakeDocument'
 
-function installClipboard(clipboard: Partial<Clipboard> | undefined) {
+function installClipboard(clipboard?: Partial<Clipboard>  ) {
     Object.defineProperty(globalThis, 'navigator', { value: { clipboard }, configurable: true })
 }
 

@@ -22,7 +22,7 @@ afterEach(() => {
     delete (globalThis as any).WheelEvent
 })
 
-function create(enableMove: boolean | undefined) {
+function create(enableMove?: boolean  ) {
     const scrollBy = jest.fn(() => true)
 
     const pointer = new Pointer(canvas as unknown as HTMLCanvasElement, () => new CanvasWindow(100, 100), {

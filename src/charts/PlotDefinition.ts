@@ -1,6 +1,7 @@
 import type ChartDefinition from '@/charts/ChartDefinition'
 import { getPlotRows } from '@/export/TableRows'
 import { withRowTotals } from '@/export/TableTotals'
+import { getArrayOrEmpty } from '@/helpers/Collections'
 import { mergeSeries } from '@/helpers/ValueMerging'
 import { normalizeSeries } from '@/helpers/ValueNormalization'
 import { prepareSeries } from '@/helpers/ValuePreparation'
@@ -12,7 +13,7 @@ const PlotDefinition: ChartDefinition<PlotData> = {
     prepareData: prepareSeries,
     normalizeData: normalizeSeries,
     mergeSameLabelValues: mergeSeries,
-    getPaletteValues: data => data.values,
+    getPaletteValues: data => getArrayOrEmpty(data.values),
     getTableRows: getPlotRows,
     summarizeTable: withRowTotals,
     hasLegend: () => true,

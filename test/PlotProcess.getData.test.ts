@@ -7,7 +7,7 @@ import type PlotData from '@/types/data/PlotData'
 import PlotSeries from '@/types/PlotSeries'
 import type ProcessSettings from '@/types/ProcessSettings'
 import RenderItemRectangle from '@/types/RenderItemRectangle'
-import type RenderItemText from '@/types/RenderItemText'
+import RenderItemText from '@/types/RenderItemText'
 import { resolveTooltip } from '@/types/Tooltip'
 
 import { createState } from './ViewStateTestData'
@@ -26,7 +26,9 @@ function getTexts(data: Partial<PlotData>) {
     const process = new PlotProcess(plotData, PIXEL, SETTINGS, { state: createState(plotData) })
     const items = QueueItemsBuilder.build(process.getData())
 
-    return new Map(items.filter(item => item.key).map(item => [item.key ?? '', getRenderItemText(item.shape)]))
+    return new Map(items
+        .filter(item => item.key && item.shape instanceof RenderItemText)
+        .map(item => [item.key ?? '', getRenderItemText(item.shape)]))
 }
 
 function leftEdge(text: RenderItemText) {

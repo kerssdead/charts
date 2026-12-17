@@ -1,3 +1,4 @@
+import { getArrayOrEmpty } from '@/helpers/Collections'
 import { normalizeColor } from '@/helpers/Color'
 import { parseEnumInput } from '@/helpers/EnumInput'
 import Formatter from '@/helpers/Formatter'
@@ -10,6 +11,9 @@ import { isPointData } from '@/types/data/HeatMapData'
 import type PlotData from '@/types/data/PlotData'
 import type SegmentedBarData from '@/types/data/SegmentedBarData'
 import type TreeData from '@/types/data/TreeData'
+import type { TreeValue } from '@/types/data/TreeData'
+import type PlotPoint from '@/types/PlotPoint'
+import type PlotSeries from '@/types/PlotSeries'
 import type TreeBarRow from '@/types/TreeBarRow'
 
 function toNumber<T>(value: T, numberLocale: string | undefined) {
@@ -27,8 +31,8 @@ function toNumber<T>(value: T, numberLocale: string | undefined) {
 }
 
 export function normalizeValues(
-    values: Value[] | undefined,
-    numberLocale: string | undefined,
+    values?: Value[],
+    numberLocale?: string,
     scope?: Element,
 ): void {
     for (const value of values ?? []) {
@@ -40,14 +44,26 @@ export function normalizeValues(
     }
 }
 
-export function normalizeSeries(data: PlotData, numberLocale: string | undefined, scope?: Element): void {
+export function normalizeSeries(data: PlotData, numberLocale?: string, scope?: Element): void {
     data.xType = parseEnumInput(PlotAxisType, data.xType) ?? PlotAxisType.Number
     data.xScale = parseEnumInput(PlotScaleType, data.xScale)
     data.yScale = parseEnumInput(PlotScaleType, data.yScale)
 
     normalizeValues(data.values, numberLocale, scope)
 
-    for (const series of data.values) {
+    for (const series of getArrayOrEmpty<PlotSeries>(data.values)) {
+        const sourcePoints: unknown = Reflect.get(series, 'values')
+
+        if (!Array.isArray(sourcePoints)) {
+            continue
+        }
+
+        series.values = (sourcePoints as PlotPoint[]).filter(point => {
+            const x: unknown = Reflect.get(point, 'x')
+
+            return x !== undefined && x !== null
+        })
+
         for (const point of series.values) {
             point.y = toNumber(point.y, numberLocale) ?? null
 
@@ -65,8 +81,8 @@ function normalizeDates(data: PlotData) {
         return
     }
 
-    for (const series of data.values) {
-        for (const point of series.values) {
+    for (const series of getArrayOrEmpty<PlotSeries>(data.values)) {
+        for (const point of getArrayOrEmpty<PlotPoint>(series.values)) {
             const date = Formatter.toDate(point.x)
 
             if (!Number.isNaN(date.getTime())) {
@@ -76,17 +92,17 @@ function normalizeDates(data: PlotData) {
     }
 }
 
-export function normalizeTreeValues(data: TreeData, numberLocale: string | undefined, scope?: Element): void {
+export function normalizeTreeValues(data: TreeData, numberLocale?: string, scope?: Element): void {
     normalizeValues(data.values, numberLocale, scope)
 
-    for (const value of data.values) {
+    for (const value of getArrayOrEmpty<TreeValue>(data.values)) {
         normalizeValues(value.sectors, numberLocale, scope)
     }
 }
 
 export function normalizeSegmentedBar(
     data: SegmentedBarData,
-    numberLocale: string | undefined,
+    numberLocale?: string,
     scope?: Element,
 ): void {
     normalizeValues(data.values, numberLocale, scope)
@@ -94,8 +110,8 @@ export function normalizeSegmentedBar(
 }
 
 export function normalizeTreeBarRows(
-    rows: TreeBarRow[] | undefined,
-    numberLocale: string | undefined,
+    rows?: TreeBarRow[],
+    numberLocale?: string,
     scope?: Element,
 ): void {
     normalizeValues(rows, numberLocale, scope)
@@ -106,7 +122,7 @@ export function normalizeTreeBarRows(
     }
 }
 
-export function normalizeHeatMap(data: HeatMapData, numberLocale: string | undefined, scope?: Element): void {
+export function normalizeHeatMap(data: HeatMapData, numberLocale?: string, scope?: Element): void {
     normalizeValues(data.values, numberLocale, scope)
 
     if (data.color) {
@@ -123,7 +139,9 @@ export function normalizeHeatMap(data: HeatMapData, numberLocale: string | undef
     data.opacity = toNumber(data.opacity, numberLocale) ?? undefined
 
     if (isPointData(data)) {
-        normalizeHeatMapPoints(data, numberLocale); return
+        normalizeHeatMapPoints(data, numberLocale)
+
+        return
     }
 
     const cells = new Map(data.values.filter(cell => Number.isFinite(cell.value))

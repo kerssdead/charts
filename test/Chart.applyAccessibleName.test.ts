@@ -1,6 +1,6 @@
 import { Attribute, Tag } from '@/static/Enums'
 
-import { chartSettings,installChartEnvironment, removeChartEnvironment } from './ChartTestData'
+import { chartSettings, installChartEnvironment, removeChartEnvironment } from './ChartTestData'
 
 jest.mock('@/renderer/Renderer', () => jest.requireActual('./ChartRendererMock').mockRendererModule)
 

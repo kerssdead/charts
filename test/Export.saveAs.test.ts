@@ -15,8 +15,8 @@ afterEach(() => {
 describe('Saving files with a file picker', () => {
     it('Should write the blob to the picked file', async () => {
         const writable = {
-            write: jest.fn().mockResolvedValue(),
-            close: jest.fn().mockResolvedValue(),
+            write: jest.fn().mockImplementation(() => Promise.resolve()),
+            close: jest.fn().mockImplementation(() => Promise.resolve()),
         }
         const fileHandle = { createWritable: jest.fn().mockResolvedValue(writable) }
 

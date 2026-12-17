@@ -26,7 +26,7 @@ const create = (width: number, height: number, top: number) => {
 const update = (
     button: MenuButton,
     queue: Queue,
-    mouse: { x: number, y: number } | null,
+    mouse: { x: number; y: number } | null,
     theme: ThemePalette = LIGHT_THEME,
 ) => {
     return button.update({ queue, mouse, now: 0, theme, isInstant: false } as unknown as Frame)

@@ -12,10 +12,10 @@ const WINDOW = new CanvasWindow(5000, 5000)
 
 const X_STOPS = [10, 50, 100, 150, 190]
 
-interface Line { item: RenderItem, alphas: number[] }
+interface Line { item: RenderItem; alphas: number[] }
 
 interface TargetContext {
-    canvas: { width: number, height: number }
+    canvas: { width: number; height: number }
     setTransform: jest.Mock
     fillRect: jest.Mock
     drawImage: jest.Mock
@@ -106,7 +106,7 @@ const setup = () => {
 
     const render = (now: number, pointer: Point | null = null) => {
         queue.animate(pointer, now)
-        queue.render(now, WINDOW, WINDOW, LIGHT_THEME, true)
+        queue.render({ now, window: WINDOW, screen: WINDOW, theme: LIGHT_THEME }, true)
     }
 
     const counts = () => lines.map(({ item }) => (item.render as jest.Mock).mock.calls.length)

@@ -1,4 +1,4 @@
-import { ErrorType } from '../src/static/Enums'
+import { ErrorType } from '../src/static/enums/ChartEnums'
 
 export type FuzzIssue = { kind: string, msg: string }
 

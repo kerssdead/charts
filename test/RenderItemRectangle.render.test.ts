@@ -1,4 +1,4 @@
-import { Axis, FadeEdge,HorizontalAlignment, VerticalAlignment } from '@/static/Enums'
+import { Axis, FadeEdge, HorizontalAlignment, VerticalAlignment } from '@/static/Enums'
 import CanvasWindow from '@/types/CanvasWindow'
 import RenderItem from '@/types/RenderItem'
 import RenderItemRectangle from '@/types/RenderItemRectangle'
