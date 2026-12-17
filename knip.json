@@ -5,6 +5,9 @@
         "fuzz/instrument.js",
         "src/styles/*.scss"
     ],
+    "ignoreDependencies": [
+        "@types/wicg-file-system-access"
+    ],
     "ignoreMembers": [
         "UseCredentials"
     ]

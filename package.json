@@ -1,6 +1,6 @@
 {
   "name": "charts",
-  "version": "2.2.33",
+  "version": "2.2.34",
   "description": "Typescript Canvas Charts",
   "main": "./dist/ocharts.js",
   "module": "./dist/ocharts.esm.js",
@@ -64,6 +64,7 @@
     "@stylistic/eslint-plugin": "^5.10.0",
     "@types/jest": "^29.5.14",
     "@types/node": "^26.6.6",
+    "@types/wicg-file-system-access": "^2023.10.7",
     "dts-bundle-generator": "^10.0.0",
     "eslint": "^9.39.5",
     "eslint-plugin-simple-import-sort": "^12.1.1",
