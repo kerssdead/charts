@@ -1,5 +1,5 @@
-import { lerp } from '@/helpers/Geometry'
 import { hexToRgb } from '@/helpers/Color'
+import { lerp } from '@/helpers/Geometry'
 
 const ALPHA_SHIFT = 24
 
@@ -9,22 +9,22 @@ const CHANNEL_MASK = 0xff
 
 const CHANNEL_SHIFTS = [0, 8, 16, 24]
 
-export function packColor(color: string) {
+export function packColor(color: string): number {
     const { r, g, b } = hexToRgb(color) ?? { r: 0, g: 0, b: 0 }
-    const alpha = color.length > 7 ? parseInt(color.slice(7, 9), 16) : CHANNEL_MASK
+    const alpha = color.length > 7 ? Number.parseInt(color.slice(7, 9), 16) : CHANNEL_MASK
 
     return new Uint32Array(new Uint8ClampedArray([r, g, b, alpha]).buffer)[0]
 }
 
-export function getPackedAlpha(color: number) {
+export function getPackedAlpha(color: number): number {
     return color >>> ALPHA_SHIFT
 }
 
-export function scalePackedAlpha(color: number, factor: number) {
+export function scalePackedAlpha(color: number, factor: number): number {
     return ((color & COLOR_MASK) | (Math.round(getPackedAlpha(color) * factor) << ALPHA_SHIFT)) >>> 0
 }
 
-export function blendPacked(from: number, to: number, progress: number) {
+export function blendPacked(from: number, to: number, progress: number): number {
     const start = getPackedAlpha(from) === 0 ? to & COLOR_MASK : from
     const end = getPackedAlpha(to) === 0 ? from & COLOR_MASK : to
 

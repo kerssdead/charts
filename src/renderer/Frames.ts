@@ -1,18 +1,18 @@
-import AnimationFrame from '@/renderer/AnimationFrame'
-import InputRouter from '@/renderer/InputRouter'
-import Overlay from '@/renderer/Overlay'
-import Legend from '@/legend/Legend'
-import Scene from '@/renderer/Scene'
-import ChartSettings from '@/types/ChartSettings'
-import Frame from '@/renderer/Frame'
-import Panel from '@/types/Panel'
-import RectangleDimensions from '@/types/RectangleDimensions'
-import Rectangle from '@/helpers/Rectangle'
-import { ThemePalette } from '@/Theme'
 import { guard } from '@/helpers/Errors'
 import { prefersReducedMotion } from '@/helpers/Motion'
+import Rectangle from '@/helpers/Rectangle'
+import type Legend from '@/legend/Legend'
+import AnimationFrame from '@/renderer/AnimationFrame'
+import type Frame from '@/renderer/Frame'
+import type InputRouter from '@/renderer/InputRouter'
+import type Overlay from '@/renderer/Overlay'
+import type Scene from '@/renderer/Scene'
+import type { ThemePalette } from '@/Theme'
+import type ChartSettings from '@/types/ChartSettings'
+import type Panel from '@/types/Panel'
+import type RectangleDimensions from '@/types/RectangleDimensions'
 
-type FrameCallbacks = {
+interface FrameCallbacks {
     getOverlays: () => Overlay[]
     rebuildForTheme: () => void
     renewCanvas: () => void
@@ -20,12 +20,12 @@ type FrameCallbacks = {
     onError: (error: unknown) => void
 }
 
-type PanelState = {
+interface PanelState {
     window: RectangleDimensions
     body: RectangleDimensions
 }
 
-type FrameRenderState = {
+interface FrameRenderState {
     version: number
     theme: ThemePalette
     window: RectangleDimensions
@@ -51,24 +51,30 @@ export default class Frames {
     constructor(
         private readonly scene: Scene,
         private readonly input: InputRouter,
-        private readonly callbacks: FrameCallbacks
+        private readonly callbacks: FrameCallbacks,
     ) {
-        this.animationFrame = new AnimationFrame(timestamp => guard(() => this.draw(timestamp), callbacks.onError))
+        this.animationFrame = new AnimationFrame(timestamp => {
+            guard(() => {
+                this.draw(timestamp)
+            }, callbacks.onError)
+        })
     }
 
-    request() {
-        if (!this.isSuspended)
+    request(): void {
+        if (!this.isSuspended) {
             this.animationFrame.request()
+        }
     }
 
-    cancel() {
+    cancel(): void {
         this.animationFrame.cancel()
         this.cancelSettle()
     }
 
-    drawNow() {
-        if (this.isSuspended)
+    drawNow(): void {
+        if (this.isSuspended) {
             return
+        }
 
         this.animationFrame.cancel()
         this.lastRender = null
@@ -76,7 +82,7 @@ export default class Frames {
         this.draw(performance.now())
     }
 
-    drawClean() {
+    drawClean(): void {
         this.isClean = true
 
         this.animationFrame.cancel()
@@ -87,21 +93,22 @@ export default class Frames {
         this.request()
     }
 
-    suspend() {
+    suspend(): void {
         this.isSuspended = true
 
         this.cancel()
     }
 
-    resume() {
+    resume(): void {
         this.isSuspended = false
 
         this.request()
     }
 
     private syncTheme() {
-        if (this.scene.theme.sync())
+        if (this.scene.theme.sync()) {
             this.callbacks.rebuildForTheme()
+        }
     }
 
     private shouldDrawInstant(settings: ChartSettings) {
@@ -127,34 +134,49 @@ export default class Frames {
             context: input.pointer.context,
             now: timestamp,
             theme,
-            isInstant
+            isInstant,
         }
 
         let isAnimating = this.animateScene(frame, movingLegend)
-
-        if (this.shouldRender(isInstant, isAnimating, theme)) {
-            const canReuseLayers = !isInstant && !this.isSceneChanged(theme)
-
-            isAnimating = queue.render(timestamp, window, screen, theme, canReuseLayers) || isAnimating
-
-            this.lastRender = {
-                version: queue.version,
-                theme,
-                window: Rectangle.copy(window),
-                screen: Rectangle.copy(screen),
-                panels: this.getPanelStates()
-            }
-        }
-
-        if (isAnimating)
-            this.cancelSettle()
-        else if (this.wasAnimating && !settings.staticMode)
-            this.scheduleSettle()
+        isAnimating = this.renderScene(frame, isInstant, isAnimating)
+        this.updateSettleState(isAnimating, settings.staticMode)
 
         this.wasAnimating = isAnimating
 
-        if (isAnimating && !settings.staticMode)
+        if (isAnimating && !settings.staticMode) {
             this.request()
+        }
+    }
+
+    private renderScene(
+        frame: Frame,
+        isInstant: boolean,
+        isAnimating: boolean,
+    ): boolean {
+        if (!this.shouldRender(isInstant, isAnimating, frame.theme)) {
+            return isAnimating
+        }
+
+        const canReuseLayers = !isInstant && !this.isSceneChanged(frame.theme)
+        isAnimating = this.scene.queue.render(frame, canReuseLayers) || isAnimating
+
+        this.lastRender = {
+            version: this.scene.queue.version,
+            theme: frame.theme,
+            window: Rectangle.copy(frame.window),
+            screen: Rectangle.copy(frame.screen),
+            panels: this.getPanelStates(),
+        }
+
+        return isAnimating
+    }
+
+    private updateSettleState(isAnimating: boolean, isStatic: boolean): void {
+        if (isAnimating) {
+            this.cancelSettle()
+        } else if (this.wasAnimating && !isStatic) {
+            this.scheduleSettle()
+        }
     }
 
     private scheduleSettle() {
@@ -172,8 +194,9 @@ export default class Frames {
     }
 
     private cancelSettle() {
-        if (this.settleTimer == null)
+        if ((this.settleTimer === null)) {
             return
+        }
 
         clearTimeout(this.settleTimer)
         this.settleTimer = null
@@ -185,8 +208,9 @@ export default class Frames {
 
         isAnimating = this.updateOverlays(frame) || isAnimating
 
-        if (movingLegend)
+        if (movingLegend) {
             layout.fit(movingLegend.getAnimatedReservedPaddings(frame.now))
+        }
 
         return panels.animate(frame.now, frame.window) || isAnimating
     }
@@ -202,8 +226,7 @@ export default class Frames {
         const last = this.lastRender
         const { queue, layout } = this.scene
 
-        return last == null
-               || last.version !== queue.version
+        return (last?.version !== queue.version)
                || last.theme !== theme
                || !Rectangle.same(last.window, layout.window)
                || !Rectangle.same(last.screen, layout.screen)
@@ -213,7 +236,7 @@ export default class Frames {
     private getPanelStates(): PanelState[] {
         return this.scene.panels.list.map(panel => ({
             window: Rectangle.copy(panel.window),
-            body: Rectangle.copy(panel.body)
+            body: Rectangle.copy(panel.body),
         }))
     }
 
@@ -230,8 +253,9 @@ export default class Frames {
     private updateOverlays(frame: Frame) {
         let isAnimating = false
 
-        for (const overlay of this.callbacks.getOverlays())
+        for (const overlay of this.callbacks.getOverlays()) {
             isAnimating = overlay.update(frame) || isAnimating
+        }
 
         return isAnimating
     }

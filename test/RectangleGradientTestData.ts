@@ -8,7 +8,7 @@ export const gradientContext = () => {
         save: jest.fn(),
         restore: jest.fn(),
         translate: jest.fn(),
-        scale: jest.fn()
+        scale: jest.fn(),
     }
 
     return { ctx, canvas: ctx as unknown as CanvasRenderingContext2D, createLinearGradient }

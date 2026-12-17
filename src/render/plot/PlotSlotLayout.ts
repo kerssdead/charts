@@ -1,4 +1,4 @@
-import PlotPoint from '@/types/PlotPoint'
+import type PlotPoint from '@/types/PlotPoint'
 
 export default interface PlotSlotLayout {
     readonly step: number

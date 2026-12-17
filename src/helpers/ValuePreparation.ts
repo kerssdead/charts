@@ -1,24 +1,26 @@
-import { LineDrawMode, PlotType } from '@/static/Enums'
 import { parseEnumInput } from '@/helpers/EnumInput'
+import { LineDrawMode, PlotType } from '@/static/Enums'
+import TextResources from '@/static/TextResources'
 import Value from '@/types/base/Value'
+import type HeatMapData from '@/types/data/HeatMapData'
+import { isPointData } from '@/types/data/HeatMapData'
+import type PlotData from '@/types/data/PlotData'
+import type SegmentedBarData from '@/types/data/SegmentedBarData'
+import type TreeBarData from '@/types/data/TreeBarData'
+import HeatMapCell from '@/types/HeatMapCell'
+import type Data from '@/types/interfaces/Data'
 import PlotSeries from '@/types/PlotSeries'
 import Sector from '@/types/Sector'
-import TextResources from '@/static/TextResources'
 import SegmentedBarStop from '@/types/SegmentedBarStop'
-import SegmentedBarData from '@/types/data/SegmentedBarData'
 import TreeBarRow from '@/types/TreeBarRow'
-import TreeBarData from '@/types/data/TreeBarData'
-import PlotData from '@/types/data/PlotData'
-import HeatMapCell from '@/types/HeatMapCell'
-import HeatMapData, { isPointData } from '@/types/data/HeatMapData'
-import Data from '@/types/interfaces/Data'
 
 function createValuePreparer() {
     const counts = new Map<string, number>()
 
     return <T extends Value>(value: T, hasDefaultLabel = true) => {
-        if (hasDefaultLabel)
-            value.label ||= TextResources.noLabel
+        if (hasDefaultLabel && (value.label === undefined || value.label === '')) {
+            value.label = TextResources.noLabel
+        }
 
         const label = value.label ?? ''
         const count = counts.get(label) ?? 0
@@ -26,19 +28,23 @@ function createValuePreparer() {
         counts.set(label, count + 1)
 
         value.labelIndex = count
-        value.id ??= `${ label }-${ count }`
+        const id: unknown = Reflect.get(value, 'id')
+
+        if (id === null || id === undefined) {
+            value.id = `${ label }-${ String(count) }`
+        }
 
         return value
     }
 }
 
-export function prepareSectors(data: Data) {
+export function prepareSectors(data: Data): void {
     const prepare = createValuePreparer()
 
     data.values = data.values.map(value => prepare(value instanceof Value ? value : new Sector(value)))
 }
 
-export function prepareSeries(data: PlotData) {
+export function prepareSeries(data: PlotData): void {
     const prepare = createValuePreparer()
 
     data.values = data.values.map(value => {
@@ -51,7 +57,7 @@ export function prepareSeries(data: PlotData) {
     })
 }
 
-export function prepareSegmentedBar(data: SegmentedBarData, numberLocale: string | undefined) {
+export function prepareSegmentedBar(data: SegmentedBarData, numberLocale: string | undefined): void {
     const prepare = createValuePreparer()
 
     const toStop = (stop: SegmentedBarStop) => {
@@ -59,16 +65,16 @@ export function prepareSegmentedBar(data: SegmentedBarData, numberLocale: string
     }
 
     data.values = data.values.map(value => prepare(value instanceof Value ? value : new Sector(value), false))
-    data.stops = (data.stops ?? []).map(stop => prepare(toStop(stop), false))
+    data.stops = data.stops.map(stop => prepare(toStop(stop), false))
 }
 
-export function prepareTreeBarRows(data: TreeBarData, numberLocale: string | undefined) {
+export function prepareTreeBarRows(data: TreeBarData, numberLocale: string | undefined): void {
     const prepare = createValuePreparer()
 
     const prepareRow = (value: TreeBarRow): TreeBarRow => {
         const row = prepare(value instanceof TreeBarRow ? value : new TreeBarRow(value))
 
-        row.parts = (row.parts ?? []).map(part => {
+        row.parts = row.parts.map(part => {
             return prepare(part instanceof Value ? part : new Sector(part), false)
         })
         row.children = row.children?.map(prepareRow)
@@ -80,7 +86,7 @@ export function prepareTreeBarRows(data: TreeBarData, numberLocale: string | und
     data.numberLocale = numberLocale
 }
 
-export function prepareHeatMapCells(data: HeatMapData) {
+export function prepareHeatMapCells(data: HeatMapData): void {
     data.values = data.values.map(value => {
         const cell = value instanceof Value ? value : new HeatMapCell(value)
 
@@ -89,8 +95,16 @@ export function prepareHeatMapCells(data: HeatMapData) {
             cell.y = String(cell.y)
         }
 
-        cell.label ??= isPointData(data) ? `x ${ cell.x }, y ${ cell.y }` : `${ cell.y } / ${ cell.x }`
-        cell.id ??= `${ cell.x }|${ cell.y }`
+        const defaultLabel = isPointData(data)
+            ? `x ${ String(cell.x) }, y ${ String(cell.y) }`
+            : `${ String(cell.y) } / ${ String(cell.x) }`
+
+        cell.label ??= defaultLabel
+        const id: unknown = Reflect.get(cell, 'id')
+
+        if (id === null || id === undefined) {
+            cell.id = `${ String(cell.x) }|${ String(cell.y) }`
+        }
 
         return cell
     })

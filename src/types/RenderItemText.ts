@@ -1,16 +1,17 @@
-import CanvasWindow from '@/types/CanvasWindow'
-import RenderItemBase from '@/types/interfaces/RenderItemBase'
-import Point from '@/types/Point'
-import { TextAlignment, TextBaseline, TextDirection } from '@/static/Enums'
-import RenderItemArc from '@/types/RenderItemArc'
 import { boxEdgeDistance, clamp, lerp } from '@/helpers/Geometry'
 import { stringWidth } from '@/helpers/Text'
+import { TextAlignment, TextBaseline, TextDirection } from '@/static/Enums'
 import { getFontFamily } from '@/static/Typography'
-import { ThemePalette } from '@/Theme'
-import LeaderTarget, { LeaderBox } from '@/types/interfaces/LeaderTarget'
-import RectangleDimensions from '@/types/RectangleDimensions'
+import type { ThemePalette } from '@/Theme'
+import type CanvasWindow from '@/types/CanvasWindow'
+import type { LeaderBox } from '@/types/interfaces/LeaderTarget'
+import type LeaderTarget from '@/types/interfaces/LeaderTarget'
+import RenderItemBase from '@/types/interfaces/RenderItemBase'
+import type Point from '@/types/Point'
+import type RectangleDimensions from '@/types/RectangleDimensions'
+import type RenderItemArc from '@/types/RenderItemArc'
 
-export type Orbit = {
+export interface Orbit {
     x: number
     y: number
     radiusX: number
@@ -20,7 +21,7 @@ export type Orbit = {
 const CLIP_FACTOR = {
     [TextAlignment.Left]: 0,
     [TextAlignment.Center]: .5,
-    [TextAlignment.Right]: 1
+    [TextAlignment.Right]: 1,
 }
 
 type TextCanvas = Point & {
@@ -43,7 +44,7 @@ export default class RenderItemText extends RenderItemBase implements LeaderTarg
     baseline: TextBaseline = TextBaseline.Alphabetic
 
     private get font() {
-        return `${this.fontSize}px ${getFontFamily()}`
+        return `${String(this.fontSize)}px ${getFontFamily()}`
     }
 
     from: Point | null = null
@@ -72,7 +73,7 @@ export default class RenderItemText extends RenderItemBase implements LeaderTarg
         super()
     }
 
-    defaultColor(theme: ThemePalette) {
+    defaultColor(theme: ThemePalette): string {
         return theme.text
     }
 
@@ -85,14 +86,15 @@ export default class RenderItemText extends RenderItemBase implements LeaderTarg
     }
 
     private currentOrbitHalfWidth(morph: number) {
-        if (this.fromOrbitHalfWidth == null || morph >= 1)
+        if ((this.fromOrbitHalfWidth === null) || morph >= 1) {
             return this.textHalfWidth
+        }
 
         return lerp(this.fromOrbitHalfWidth, this.textHalfWidth, morph)
     }
 
-    currentAngle(morph = 1) {
-        return this.fromAngle == null || morph >= 1 ? this.angle : lerp(this.fromAngle, this.angle, morph)
+    currentAngle(morph = 1): number {
+        return (this.fromAngle === null) || morph >= 1 ? this.angle : lerp(this.fromAngle, this.angle, morph)
     }
 
     current(morph = 1): Point {
@@ -101,22 +103,24 @@ export default class RenderItemText extends RenderItemBase implements LeaderTarg
 
             return {
                 x: this.orbit.x + this.orbit.radiusX * Math.cos(angle),
-                y: this.orbit.y + this.orbit.radiusY * Math.sin(angle)
+                y: this.orbit.y + this.orbit.radiusY * Math.sin(angle),
             }
         }
 
-        if (!this.from || morph >= 1)
+        if (!this.from || morph >= 1) {
             return { x: this.absolute.x, y: this.absolute.y }
+        }
 
         return {
             x: lerp(this.from.x, this.absolute.x, morph),
-            y: lerp(this.from.y, this.absolute.y, morph)
+            y: lerp(this.from.y, this.absolute.y, morph),
         }
     }
 
-    morphFrom(previous: RenderItemBase, morph: number) {
-        if (!(previous instanceof RenderItemText))
+    morphFrom(previous: RenderItemBase, morph: number): boolean {
+        if (!(previous instanceof RenderItemText)) {
             return false
+        }
 
         this.from = previous.current(morph)
         this.fromAngle = previous.orbit ? previous.currentAngle(morph) : null
@@ -125,20 +129,20 @@ export default class RenderItemText extends RenderItemBase implements LeaderTarg
         return true
     }
 
-    enterFromAxis(y: number) {
+    enterFromAxis(y: number): boolean {
         this.from = { x: this.absolute.x, y }
 
         return true
     }
 
-    leaveToAxis(y: number, morph: number) {
+    leaveToAxis(y: number, morph: number): boolean {
         this.from = this.current(morph)
         this.absolute.y = y
 
         return true
     }
 
-    adjust(window: CanvasWindow, morph = 1, viewport?: RectangleDimensions) {
+    adjust(window: CanvasWindow, morph = 1, viewport?: RectangleDimensions): void {
         const position = this.current(morph)
 
         this.window = window
@@ -150,8 +154,9 @@ export default class RenderItemText extends RenderItemBase implements LeaderTarg
         this.canvas.x = window.mapX(position.x)
         this.canvas.y = window.mapY(position.y) + (this.rotate === 0 ? this.baselineShift : 0)
 
-        if (this.orbit)
+        if (this.orbit) {
             this.canvas.orbitHalfWidth = this.currentOrbitHalfWidth(morph)
+        }
 
         if (this.follow) {
             this.canvas.x += this.follow.pop.x
@@ -165,7 +170,7 @@ export default class RenderItemText extends RenderItemBase implements LeaderTarg
         return this.orbitBox()
     }
 
-    orbitBox() {
+    orbitBox(): { x: number; y: number; halfWidth: number; halfHeight: number; } {
         const halfWidth = this.textHalfWidth
         const halfHeight = this.fontSize / 2
         const { angle, orbitHalfWidth, radius } = this.canvas
@@ -176,15 +181,15 @@ export default class RenderItemText extends RenderItemBase implements LeaderTarg
             x: clamp(
                 this.canvas.x + distance * Math.cos(angle) + pieEdgeShift,
                 this.window.x + halfWidth,
-                this.window.x + this.window.width - halfWidth
+                this.window.x + this.window.width - halfWidth,
             ),
             y: clamp(
                 this.canvas.y + distance * Math.sin(angle),
                 this.window.y + halfHeight,
-                this.window.y + this.window.height - halfHeight
+                this.window.y + this.window.height - halfHeight,
             ),
             halfWidth,
-            halfHeight
+            halfHeight,
         }
     }
 
@@ -192,60 +197,84 @@ export default class RenderItemText extends RenderItemBase implements LeaderTarg
         return this.follow ? [this.follow] : []
     }
 
-    render(ctx: CanvasRenderingContext2D) {
-        if (this.isOutsideViewport())
+    render(ctx: CanvasRenderingContext2D): void {
+        if (this.isOutsideViewport()) {
             return
+        }
 
+        this.setTextStyle(ctx)
+
+        if (this.rotate !== 0) {
+            this.renderRotated(ctx)
+            return
+        }
+
+        if (this.orbit) {
+            this.renderOrbit(ctx)
+            return
+        }
+
+        if (this.clipWidth === null) {
+            ctx.fillText(this.value, this.canvas.x, this.canvas.y)
+            return
+        }
+
+        this.renderClipped(ctx)
+    }
+
+    private setTextStyle(ctx: CanvasRenderingContext2D): void {
         ctx.font = this.font
         ctx.direction = TextDirection.LeftToRight
         ctx.textAlign = this.alignment
         ctx.textBaseline = this.baseline
+    }
 
-        if (this.rotate !== 0) {
-            ctx.save()
+    private renderRotated(ctx: CanvasRenderingContext2D): void {
+        ctx.save()
 
-            ctx.translate(this.canvas.x, this.canvas.y)
-            ctx.rotate(this.rotate)
+        ctx.translate(this.canvas.x, this.canvas.y)
+        ctx.rotate(this.rotate)
 
-            ctx.fillText(this.value, 0, this.baselineShift)
+        ctx.fillText(this.value, 0, this.baselineShift)
 
-            ctx.restore()
-        } else if (this.orbit) {
-            const { x, y } = this.orbitBox()
+        ctx.restore()
+    }
 
-            ctx.textAlign = TextAlignment.Center
-            ctx.textBaseline = TextBaseline.Middle
-            ctx.fillText(this.value, x, y)
-        } else if (this.clipWidth != null) {
-            ctx.save()
+    private renderOrbit(ctx: CanvasRenderingContext2D): void {
+        const { x, y } = this.orbitBox()
 
-            ctx.rect(
-                this.canvas.x - this.canvasClipWidth * CLIP_FACTOR[this.alignment],
-                this.canvas.y - this.fontSize,
-                this.canvasClipWidth,
-                this.fontSize * 2
-            )
-            ctx.clip()
+        ctx.textAlign = TextAlignment.Center
+        ctx.textBaseline = TextBaseline.Middle
+        ctx.fillText(this.value, x, y)
+    }
 
-            ctx.fillText(this.value, this.canvas.x, this.canvas.y)
+    private renderClipped(ctx: CanvasRenderingContext2D): void {
+        ctx.save()
 
-            ctx.restore()
-        } else {
-            ctx.fillText(this.value, this.canvas.x, this.canvas.y)
-        }
+        ctx.rect(
+            this.canvas.x - this.canvasClipWidth * CLIP_FACTOR[this.alignment],
+            this.canvas.y - this.fontSize,
+            this.canvasClipWidth,
+            this.fontSize * 2,
+        )
+        ctx.clip()
+
+        ctx.fillText(this.value, this.canvas.x, this.canvas.y)
+
+        ctx.restore()
     }
 
     private isOutsideViewport() {
         const { y, height } = this.viewport
         const center = this.orbit ? this.orbitBox().y : this.canvas.y
         const halfHeight = this.rotate === 0 || this.orbit
-                           ? this.fontSize / 2
-                           : Math.abs(Math.sin(this.rotate)) * this.textHalfWidth
+            ? this.fontSize / 2
+            : Math.abs(Math.sin(this.rotate)) * this.textHalfWidth
                              + Math.abs(Math.cos(this.rotate)) * this.fontSize / 2
         const top = this.baseline === TextBaseline.Top && !this.orbit ? center : center - halfHeight
         const bottom = this.baseline === TextBaseline.Top && !this.orbit
-                       ? center + this.fontSize
-                       : center + halfHeight
+            ? center + this.fontSize
+            : center + halfHeight
 
         return top < y || bottom > y + height
     }

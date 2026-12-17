@@ -1,24 +1,25 @@
-import HeatMapProcess from '@/render/heatMap/HeatMapProcess'
 import QueueItemsBuilder from '@/builders/QueueItemsBuilder'
-import RenderItemImage from '@/types/RenderItemImage'
-import RenderItemText from '@/types/RenderItemText'
-import RenderItemCells from '@/types/RenderItemCells'
-import { getPackedAlpha } from '@/helpers/PackedColor'
-import HeatMapData from '@/types/data/HeatMapData'
 import Formatter from '@/helpers/Formatter'
 import { getImage } from '@/helpers/Images'
+import { getPackedAlpha } from '@/helpers/PackedColor'
+import HeatMapProcess from '@/render/heatMap/HeatMapProcess'
 import { LIGHT_THEME } from '@/Theme'
-import { createState } from './ViewStateTestData'
+import type HeatMapData from '@/types/data/HeatMapData'
+import type RenderItemCells from '@/types/RenderItemCells'
+import type RenderItemImage from '@/types/RenderItemImage'
+import type RenderItemText from '@/types/RenderItemText'
+
 import { labeled, points } from './HeatMapTestData'
+import { createState } from './ViewStateTestData'
 
 jest.mock('@/helpers/Text', () => ({
     ...jest.requireActual('@/helpers/Text'),
-    stringWidth: (text: string | undefined, font: number = 14) => (text?.length ?? 0) * font / 2
+    stringWidth: (text: string | undefined, font = 14) => (text?.length ?? 0) * font / 2,
 }))
 
 jest.mock('@/helpers/Images', () => ({
     getImage: jest.fn(),
-    onImageLoad: jest.fn(() => jest.fn())
+    onImageLoad: jest.fn(() => jest.fn()),
 }))
 
 const PIXEL = { x: 5, y: 5 }
@@ -28,7 +29,7 @@ const create = (data: HeatMapData) => {
         data,
         PIXEL,
         { valuePostfix: undefined, theme: LIGHT_THEME },
-        { state: createState(data) }
+        { state: createState(data) },
     )
 }
 
@@ -51,7 +52,7 @@ describe('Getting heat map data', () => {
                 'heat-y-label-0',
                 'heat-scale',
                 'heat-scale-min',
-                'heat-scale-max'
+                'heat-scale-max',
             ]))
         expect(keys)
             .not.toContain('heat-field')
@@ -70,16 +71,16 @@ describe('Getting heat map data', () => {
         const items = getItems(labeled(CELLS()))
 
         expect((items.get('heat-scale-min')?.shape as RenderItemText).value)
-            .toBe(Formatter.value(1, undefined, undefined))
+            .toBe(Formatter.value(1))
         expect((items.get('heat-scale-max')?.shape as RenderItemText).value)
-            .toBe(Formatter.value(5, undefined, undefined))
+            .toBe(Formatter.value(5))
     })
 
     it('Should write the range of the field when smooth', () => {
         const items = getItems(labeled(CELLS(), { smooth: true }))
 
         expect((items.get('heat-scale-max')?.shape as RenderItemText).value)
-            .toBe(Formatter.value(5, undefined, undefined))
+            .toBe(Formatter.value(5))
     })
 
     it('Should leave out axes when they are disabled', () => {
@@ -161,7 +162,11 @@ describe('Getting heat map data', () => {
     })
 
     it('Should draw more cells than the stack can spread', () => {
-        const many = Array.from({ length: 200000 }, (_, index) => ['c' + (index % 500), 'r' + Math.floor(index / 500), index])
+        const many = Array.from({ length: 200000 }, (_, index) => [
+            `c${ String(index % 500) }`,
+            `r${ String(Math.floor(index / 500)) }`,
+            index,
+        ])
 
         expect(() => create(labeled(many as [string, string, number][])).getData())
             .not.toThrow()

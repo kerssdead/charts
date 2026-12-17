@@ -1,3 +1,3 @@
-type ItemData = { [key: string]: string }
+type ItemData = Record<string, string>
 
 export default ItemData

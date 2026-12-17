@@ -1,3 +1,4 @@
+import noop from '@/helpers/Noop'
 import { Events } from '@/static/Enums'
 
 type Listener = (event?: unknown) => void
@@ -36,6 +37,7 @@ export class FakeElement {
     disabled = false
 
     focus() {
+        noop()
     }
 
     showModal: (() => void) | undefined
@@ -58,7 +60,7 @@ export class FakeElement {
 
     readonly classList = {
         add: (name: string) => this.classes.add(name),
-        contains: (name: string) => this.classes.has(name)
+        contains: (name: string) => this.classes.has(name),
     }
 
     constructor(tagName: string) {
@@ -74,7 +76,7 @@ export class FakeElement {
     }
 
     get text(): string {
-        return this.textContent + this.children.map(child => typeof child == 'string' ? child : child.text).join('')
+        return this.textContent + this.children.map(child => typeof child === 'string' ? child : child.text).join('')
     }
 
     get isConnected() {
@@ -118,8 +120,9 @@ export class FakeElement {
     }
 
     dispatch(type: string, event?: unknown) {
-        for (const listener of this.listeners.get(type) ?? [])
+        for (const listener of this.listeners.get(type) ?? []) {
             listener(event)
+        }
     }
 
     click() {
@@ -134,7 +137,7 @@ export class FakeElement {
     findByClass(name: string): FakeElement[] {
         return this.elements.flatMap(child => [
             ...(child.classes.has(name) ? [child] : []),
-            ...child.findByClass(name)
+            ...child.findByClass(name),
         ])
     }
 }
@@ -144,7 +147,7 @@ export function installFakeDocument() {
 
     Object.assign(globalThis, {
         document: { body, createElement: (tagName: string) => new FakeElement(tagName) },
-        getComputedStyle: () => ({ fontFamily: '' })
+        getComputedStyle: () => ({ fontFamily: '' }),
     })
 
     return body

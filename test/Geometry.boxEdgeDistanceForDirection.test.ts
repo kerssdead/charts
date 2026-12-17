@@ -20,16 +20,18 @@ describe('Getting box edge distance for direction', () => {
     })
 
     it('Should match distance for the same angle', () => {
-        for (const angle of [.1, Math.PI / 4, 1.4, 2.5, -2])
+        for (const angle of [.1, Math.PI / 4, 1.4, 2.5, -2]) {
             expect(boxEdgeDistanceForDirection(direction(angle), HALF_WIDTH, HALF_HEIGHT, DISTANCE))
                 .toBe(boxEdgeDistance(angle, HALF_WIDTH, HALF_HEIGHT, DISTANCE))
+        }
     })
 
     it('Should not depend on direction signs', () => {
         const distance = boxEdgeDistanceForDirection({ x: .6, y: .8 }, HALF_WIDTH, HALF_HEIGHT, DISTANCE)
 
-        for (const mirrored of [{ x: -.6, y: .8 }, { x: .6, y: -.8 }, { x: -.6, y: -.8 }])
+        for (const mirrored of [{ x: -.6, y: .8 }, { x: .6, y: -.8 }, { x: -.6, y: -.8 }]) {
             expect(boxEdgeDistanceForDirection(mirrored, HALF_WIDTH, HALF_HEIGHT, DISTANCE))
                 .toBe(distance)
+        }
     })
 })

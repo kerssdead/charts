@@ -1,15 +1,15 @@
-import { getMargins } from '@/render/heatMap/HeatMapLayout'
 import {
     AXIS_LABEL_HEIGHT,
     LABEL_GAP,
     PADDING,
     SCALE_HEIGHT,
-    TITLE_FONT
+    TITLE_FONT,
 } from '@/render/heatMap/HeatMapConstants'
+import { getMargins } from '@/render/heatMap/HeatMapLayout'
 
 jest.mock('@/helpers/Text', () => ({
     ...jest.requireActual('@/helpers/Text'),
-    stringWidth: (text: string | undefined, font: number = 14) => (text?.length ?? 0) * font / 2
+    stringWidth: (text: string | undefined, font = 14) => (text?.length ?? 0) * font / 2,
 }))
 
 const BASE_BOTTOM = PADDING + SCALE_HEIGHT + LABEL_GAP

@@ -1,5 +1,5 @@
 import { normalizeSegmentedBar } from '@/helpers/ValueNormalization'
-import SegmentedBarData from '@/types/data/SegmentedBarData'
+import type SegmentedBarData from '@/types/data/SegmentedBarData'
 import Sector from '@/types/Sector'
 import SegmentedBarStop from '@/types/SegmentedBarStop'
 
@@ -7,7 +7,7 @@ describe('Normalizing segmented bar', () => {
     it('Should normalize values and stops', () => {
         const data = {
             values: [new Sector({ value: '1,5' })],
-            stops: [new SegmentedBarStop({ value: 2, color: '#abc' })]
+            stops: [new SegmentedBarStop({ value: 2, color: '#abc' })],
         } as SegmentedBarData
 
         normalizeSegmentedBar(data, 'de-DE')
@@ -19,7 +19,7 @@ describe('Normalizing segmented bar', () => {
     it('Should accept missing stops', () => {
         const data = { values: [new Sector({ value: '1' })] } as SegmentedBarData
 
-        normalizeSegmentedBar(data, undefined)
+        normalizeSegmentedBar(data)
 
         expect(data.values[0].value)
             .toBe(1)

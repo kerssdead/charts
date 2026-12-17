@@ -1,6 +1,6 @@
-import { ThemePalette } from '@/Theme'
+import type { ThemePalette } from '@/Theme'
 
-type RendererTheme = {
+interface RendererTheme {
     getPalette: () => ThemePalette
     sync: () => boolean
 }

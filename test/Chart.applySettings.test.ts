@@ -1,9 +1,11 @@
-import { getFontFamily, setFontFamily, SYSTEM_FONT_FAMILY } from '@/static/Typography'
-import { getLocale, setLocalization } from '@/static/Localization'
 import Chart from '@/Chart'
-import ChartOptions from '@/types/ChartOptions'
-import TextResources from '@/static/TextResources'
+import noop from '@/helpers/Noop'
 import { Tag } from '@/static/Enums'
+import { getLocale, setLocalization } from '@/static/Localization'
+import TextResources from '@/static/TextResources'
+import { getFontFamily, setFontFamily, SYSTEM_FONT_FAMILY } from '@/static/Typography'
+import type ChartOptions from '@/types/ChartOptions'
+
 import { FakeElement, installFakeDocument } from './FakeDocument'
 
 const BROKEN_TITLE = 'Broken'
@@ -16,26 +18,37 @@ jest.mock('@/renderer/Renderer', () => ({
         constructor(
             _canvas: unknown,
             _viewState: unknown,
-            theme: { getPalette: () => { isDark: boolean } }
+            theme: { getPalette: () => { isDark: boolean } },
         ) {
             mockThemeGetters.push(theme.getPalette)
         }
 
         apply(settings: { title?: string }) {
-            if (settings.title === 'Broken')
+            if (settings.title === 'Broken') {
                 throw new Error('Broken')
+            }
         }
 
-        destroy() {}
+        destroy() {
+            noop()
+        }
 
-        suspend() {}
+        suspend() {
+            noop()
+        }
 
-        resume() {}
+        resume() {
+            noop()
+        }
 
-        render() {}
+        render() {
+            noop()
+        }
 
-        resize() {}
-    }
+        resize() {
+            noop()
+        }
+    },
 }))
 
 const settings = (title: string, onError?: ChartOptions['onError']) => {
@@ -46,7 +59,11 @@ let host: FakeElement
 
 beforeEach(() => {
     const body = installFakeDocument()
-    const media = { matches: false, addEventListener() {}, removeEventListener() {} }
+    const media = { matches: false, addEventListener() {
+        noop()
+    }, removeEventListener() {
+        noop()
+    } }
 
     host = new FakeElement(Tag.Div)
     body.appendChild(host)
@@ -56,13 +73,19 @@ beforeEach(() => {
         window: { devicePixelRatio: 1, matchMedia: () => media },
         matchMedia: () => media,
         ResizeObserver: class {
-            observe() {}
+            observe() {
+                noop()
+            }
 
-            disconnect() {}
-        }
+            disconnect() {
+                noop()
+            }
+        },
     })
 
-    jest.spyOn(console, 'error').mockImplementation(() => {})
+    jest.spyOn(console, 'error').mockImplementation(() => {
+        noop()
+    })
 })
 
 afterEach(() => {
@@ -111,7 +134,9 @@ describe('Applying settings', () => {
     it('Should recover without an error message when onError applies fixed settings', () => {
         const chart: Chart = create(settings('Working'))
 
-        chart.applySettings(settings(BROKEN_TITLE, () => chart.applySettings(settings('Fixed'))))
+        chart.applySettings(settings(BROKEN_TITLE, () => {
+            chart.applySettings(settings('Fixed'))
+        }))
 
         expect(children())
             .toEqual([Tag.Canvas, Tag.Span])
@@ -120,7 +145,9 @@ describe('Applying settings', () => {
     it('Should not show an error message when onError destroys the chart', () => {
         const chart: Chart = create(settings('Working'))
 
-        chart.applySettings(settings(BROKEN_TITLE, () => chart.destroy()))
+        chart.applySettings(settings(BROKEN_TITLE, () => {
+            chart.destroy()
+        }))
 
         expect(children())
             .toEqual([])
@@ -131,15 +158,15 @@ describe('Applying settings', () => {
         const chart = create({
             title: 'Working',
             data: { values: [] },
-            isDarkThemeFunction: () => isDark
-        } as unknown as ChartOptions)
+            isDarkThemeFunction: () => isDark,
+        })
 
         isDark = true
         chart.applySettings({
             title: 'Working',
             data: { values: [] },
-            isDarkThemeFunction: () => isDark
-        } as unknown as ChartOptions)
+            isDarkThemeFunction: () => isDark,
+        })
 
         expect(mockThemeGetters.at(-1)?.().isDark)
             .toBe(true)

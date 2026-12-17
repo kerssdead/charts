@@ -1,8 +1,8 @@
-import RenderItem from '@/types/RenderItem'
-import RenderItemRectangle from '@/types/RenderItemRectangle'
-import CanvasWindow from '@/types/CanvasWindow'
 import { HorizontalAlignment, VerticalAlignment } from '@/static/Enums'
 import { ItemFlag as f } from '@/static/ItemFlag'
+import CanvasWindow from '@/types/CanvasWindow'
+import RenderItem from '@/types/RenderItem'
+import RenderItemRectangle from '@/types/RenderItemRectangle'
 
 const INSIDE = { x: 50, y: 50 }
 

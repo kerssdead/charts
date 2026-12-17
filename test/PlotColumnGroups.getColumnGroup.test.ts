@@ -1,11 +1,12 @@
-import { ColumnGroup, getColumnGroup } from '@/render/plot/PlotColumnGroups'
+import type { ColumnGroup } from '@/render/plot/PlotColumnGroups'
+import { getColumnGroup } from '@/render/plot/PlotColumnGroups'
 import PlotSeries from '@/types/PlotSeries'
 
-const column = {} as PlotSeries
+const column = new PlotSeries({})
 
 const groups = new Map<string, ColumnGroup>([
     ['a', { columns: [column, column], hasStacking: false }],
-    ['b', { columns: [column], hasStacking: true }]
+    ['b', { columns: [column], hasStacking: true }],
 ])
 
 describe('Getting plot column group', () => {

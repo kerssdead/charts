@@ -1,14 +1,14 @@
+import type { LinePath } from '@/helpers/LineArea'
 import { strokeLinePath } from '@/helpers/LineStroke'
-import { LinePath } from '@/helpers/LineArea'
 
-type Style = { globalAlpha?: number, strokeStyle?: unknown, dash?: number[] }
+interface Style { globalAlpha?: number, strokeStyle?: unknown, dash?: number[] }
 
 const context = ({ globalAlpha = 1, strokeStyle = '#ff0000', dash = [] }: Style = {}) => ({
     globalAlpha,
     strokeStyle,
     beginPath: jest.fn(),
     stroke: jest.fn(),
-    getLineDash: () => dash
+    getLineDash: () => dash,
 })
 
 const path = (lastPointIndex: number): LinePath & { trace: jest.Mock, traceSlice: jest.Mock } => ({
@@ -16,7 +16,7 @@ const path = (lastPointIndex: number): LinePath & { trace: jest.Mock, traceSlice
     right: 100,
     lastPointIndex,
     trace: jest.fn(),
-    traceSlice: jest.fn()
+    traceSlice: jest.fn(),
 })
 
 const stroke = (lastPointIndex: number, style: Style = {}) => {

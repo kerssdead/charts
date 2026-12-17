@@ -1,5 +1,5 @@
 import HeatMapDefinition from '@/charts/HeatMapDefinition'
-import HeatMapData from '@/types/data/HeatMapData'
+import type HeatMapData from '@/types/data/HeatMapData'
 
 describe('Applying the own color of a heat map', () => {
     it('Should take the base color when the data has none', () => {

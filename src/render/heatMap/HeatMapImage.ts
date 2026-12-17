@@ -1,13 +1,13 @@
 import { getImage, onImageLoad } from '@/helpers/Images'
-import { ImageCrossOrigin } from '@/static/Enums'
-import { Extent } from '@/render/heatMap/HeatMapLayout'
+import type { Extent } from '@/render/heatMap/HeatMapLayout'
+import type { ImageCrossOrigin } from '@/static/Enums'
 
-type Waiting = {
+interface Waiting {
     crossOrigin: ImageCrossOrigin | undefined
     owners: Map<object, () => void>
 }
 
-export type ImageRequest = {
+export interface ImageRequest {
     url: string
     crossOrigin: ImageCrossOrigin | undefined
     owner: object
@@ -27,14 +27,15 @@ export function getImageExtent({ url, crossOrigin, owner, onLoad }: ImageRequest
 
     if (image) {
         const img = image as { naturalWidth?: number, naturalHeight?: number, width?: number, height?: number }
-        const width = img.naturalWidth ?? Number(img.width ?? 0)
-        const height = img.naturalHeight ?? Number(img.height ?? 0)
+        const width = img.naturalWidth ?? img.width ?? 0
+        const height = img.naturalHeight ?? img.height ?? 0
 
         return { width, height }
     }
 
-    if (onLoad)
+    if (onLoad) {
         wait(url, crossOrigin, owner, onLoad)
+    }
 
     return null
 }
@@ -50,12 +51,13 @@ function wait(url: string, crossOrigin: ImageCrossOrigin | undefined, owner: obj
 }
 
 function check() {
-    for (const [url, { crossOrigin }] of waiting)
+    for (const [url, { crossOrigin }] of waiting) {
         if (!getImage(url, crossOrigin)) {
             flushTimer ??= setTimeout(flush, FLUSH_DELAY)
 
             return
         }
+    }
 
     flush()
 }
@@ -64,8 +66,9 @@ function flush() {
     stopListening?.()
     stopListening = null
 
-    if (flushTimer)
+    if (flushTimer) {
         clearTimeout(flushTimer)
+    }
 
     flushTimer = null
 
@@ -73,5 +76,9 @@ function flush() {
 
     waiting.clear()
 
-    queueMicrotask(() => callbacks.forEach(callback => callback()))
+    queueMicrotask(() => {
+        callbacks.forEach(callback => {
+            callback()
+        })
+    })
 }

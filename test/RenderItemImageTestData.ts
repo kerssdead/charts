@@ -1,5 +1,5 @@
-import RenderItemImage from '@/types/RenderItemImage'
 import CanvasWindow from '@/types/CanvasWindow'
+import RenderItemImage from '@/types/RenderItemImage'
 
 export const WINDOW = new CanvasWindow(1000, 1000)
 
@@ -19,6 +19,6 @@ export const context = () => {
         save: jest.fn(),
         clip: jest.fn(),
         drawImage: jest.fn(),
-        restore: jest.fn()
+        restore: jest.fn(),
     }
 }

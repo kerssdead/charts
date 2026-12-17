@@ -1,7 +1,8 @@
 import Export from '@/export/Export'
-import ChartItem from '@/types/ChartItem'
-import PlotData from '@/types/data/PlotData'
 import { ChartType } from '@/static/Enums'
+import type ChartItem from '@/types/ChartItem'
+import type PlotData from '@/types/data/PlotData'
+import PlotSeries from '@/types/PlotSeries'
 
 const getCsv = async (charts: ChartItem[]) => {
     const saveAs = jest.spyOn(Export, 'saveAs').mockResolvedValue()
@@ -19,30 +20,30 @@ describe('Saving charts as CSV', () => {
     it('Should leave cells of missing values empty', async () => {
         const data = {
             values: [
-                { label: 'A', values: [{ x: 1, y: 1 }, { x: 2, y: 2 }] },
-                { label: 'B', values: [{ x: 1, y: null }] }
-            ]
+                new PlotSeries({ label: 'A', values: [{ x: 1, y: 1 }, { x: 2, y: 2 }] }),
+                new PlotSeries({ label: 'B', values: [{ x: 1, y: null }] }),
+            ],
         } as PlotData
 
-        expect(await getCsv([{ type: ChartType.Plot, data } as ChartItem]))
+        expect(await getCsv([{ type: ChartType.Plot, data }]))
             .toBe('"","1","2"\n"A","1","2"\n"B","",""\n"","1","2"')
     })
 
     it('Should escape csv formulas in series labels', async () => {
         const data = {
-            values: [{ label: '=SUM(A1)', values: [{ x: 1, y: 1 }] }]
+            values: [new PlotSeries({ label: '=SUM(A1)', values: [{ x: 1, y: 1 }] })],
         } as PlotData
 
-        expect(await getCsv([{ type: ChartType.Plot, data } as ChartItem]))
+        expect(await getCsv([{ type: ChartType.Plot, data }]))
             .toContain("'=SUM(A1)")
     })
 
     it('Should double quotes in series labels', async () => {
         const data = {
-            values: [{ label: 'He"ader', values: [{ x: 1, y: 1 }] }]
+            values: [new PlotSeries({ label: 'He"ader', values: [{ x: 1, y: 1 }] })],
         } as PlotData
 
-        expect(await getCsv([{ type: ChartType.Plot, data } as ChartItem]))
+        expect(await getCsv([{ type: ChartType.Plot, data }]))
             .toContain('"He""ader"')
     })
 

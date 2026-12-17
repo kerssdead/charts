@@ -1,12 +1,13 @@
 import RenderItem from '@/types/RenderItem'
 import RenderItemRectangle from '@/types/RenderItemRectangle'
+
 import {
     createRenderer,
     createSettings,
     mockFrames,
     mockMenu,
     mockPanels,
-    mockPanelsQueue
+    mockPanelsQueue,
 } from './RendererTestData'
 
 describe('Resizing renderer', () => {

@@ -1,4 +1,5 @@
 import { ErrorType } from '@/static/Enums'
+
 import { isNoiseMessage } from '../fuzz/failures'
 
 describe('Fuzz failure filtering', () => {

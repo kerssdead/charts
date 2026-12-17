@@ -1,19 +1,16 @@
 import QueueItemsBuilder from '@/builders/QueueItemsBuilder'
 import Units from '@/helpers/Units'
-import RenderItemRectangle from '@/types/RenderItemRectangle'
-import RenderItemLine from '@/types/RenderItemLine'
-import RenderItemText from '@/types/RenderItemText'
 import { addBarCapMarks } from '@/render/plot/PlotCapMarks'
 import { FadeEdge, TextBaseline } from '@/static/Enums'
 
 jest.mock('@/helpers/Text', () => ({
     ...jest.requireActual('@/helpers/Text'),
-    stringWidth: (text: string | undefined, font: number = 14) => (text?.length ?? 0) * font / 2
+    stringWidth: (text: string | undefined, font = 14) => (text?.length ?? 0) * font / 2,
 }))
 
 const UNITS = new Units({ x: 1, y: 1 })
 
-const addMarks = (height: number, end: number = 1000) => {
+const addMarks = (height: number, end = 1000) => {
     let marks!: ReturnType<typeof addBarCapMarks>
 
     QueueItemsBuilder.build((items: QueueItemsBuilder) => {
@@ -25,21 +22,27 @@ const addMarks = (height: number, end: number = 1000) => {
 
 describe('Adding bar cap marks', () => {
     it('Should fade the end of the bar', () => {
-        const fade = addMarks(20).fade.shape as RenderItemRectangle
+        const fade = addMarks(20).fade.shape
 
         expect([fade.absolute, fade.fadeEdge])
             .toEqual([{ x: 988, y: 100, width: 12, height: 20 }, FadeEdge.Right])
     })
 
     it('Should place a rightward caret after the bar end', () => {
-        const caret = addMarks(20).caret.shape as RenderItemLine
+        const caret = addMarks(20).caret.shape
 
         expect(caret.absolute)
             .toEqual([{ x: 1003, y: 106 }, { x: 1007, y: 110 }, { x: 1003, y: 114 }])
     })
 
     it('Should show the short real value after the caret when it fits', () => {
-        const value = addMarks(20).value?.shape as RenderItemText
+        const valueItem = addMarks(20).value
+
+        if (!valueItem) {
+            throw new Error('Expected a value label')
+        }
+
+        const value = valueItem.shape
 
         expect([value.value, value.absolute, value.baseline])
             .toEqual(['1.2K', { x: 1009, y: 110 }, TextBaseline.Middle])

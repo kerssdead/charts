@@ -1,15 +1,16 @@
-import PlotSeries from '@/types/PlotSeries'
-import PlotPoint, { getPointKeys } from '@/types/PlotPoint'
-import QueueRectangleItemBuilder from '@/builders/QueueRectangleItemBuilder'
-import QueueItemBaseBuilder from '@/builders/QueueItemBaseBuilder'
-import QueueLineItemBuilder from '@/builders/QueueLineItemBuilder'
-import { AnimationTiming, DEFAULT_LINE_WIDTH, Layer } from '@/static/constants/Index'
-import PlotLayout from '@/render/plot/PlotLayout'
-import PlotSeriesGroups from '@/render/plot/PlotSeriesGroups'
+import type QueueItemBaseBuilder from '@/builders/QueueItemBaseBuilder'
+import type QueueLineItemBuilder from '@/builders/QueueLineItemBuilder'
+import type QueueRectangleItemBuilder from '@/builders/QueueRectangleItemBuilder'
+import type { CapMarks } from '@/render/plot/PlotCapMarks'
 import { AREA_LAYER, CAP_LAYER, LINE_LAYER } from '@/render/plot/PlotConstants'
-import { CapMarks } from '@/render/plot/PlotCapMarks'
-import { ThemePalette } from '@/Theme'
+import type PlotLayout from '@/render/plot/PlotLayout'
+import type PlotSeriesGroups from '@/render/plot/PlotSeriesGroups'
+import { AnimationTiming, DEFAULT_LINE_WIDTH, Layer } from '@/static/constants/Index'
 import { PlotType } from '@/static/Enums'
+import type { ThemePalette } from '@/Theme'
+import type PlotPoint from '@/types/PlotPoint'
+import { getPointKeys } from '@/types/PlotPoint'
+import type PlotSeries from '@/types/PlotSeries'
 
 const CAP_CARET_WIDTH = 2
 
@@ -22,32 +23,38 @@ export default class PlotItemStyle {
         private readonly layout: PlotLayout,
         private readonly seriesGroups: PlotSeriesGroups,
         readonly getValueTooltip: ValueTooltip,
-        private readonly theme: ThemePalette
+        private readonly theme: ThemePalette,
     ) {
     }
 
-    styleRect(rect: QueueRectangleItemBuilder, series: PlotSeries, slot: number, valueIndex: number) {
+    styleRect(
+        rect: QueueRectangleItemBuilder,
+        series: PlotSeries,
+        slot: number,
+        valueIndex: number,
+    ): QueueRectangleItemBuilder {
         const value = series.values[valueIndex]
         const item = rect.fill()
-                         .gradient()
-                         .color(series.color)
-                         .layer(Layer.Data)
-                         .key(this.getKey(series, 'rect', this.getPointKey(series, valueIndex)))
-                         .interact()
-                         .init(AnimationTiming.plotInit, slot * this.initStagger)
-                         .tooltip(() => this.getValueTooltip(series, value))
-                         .data(value.data)
-                         .contextMenu()
+            .gradient()
+            .color(series.color)
+            .layer(Layer.Data)
+            .key(this.getKey(series, 'rect', this.getPointKey(series, valueIndex)))
+            .interact()
+            .init(AnimationTiming.plotInit, slot * this.initStagger)
+            .tooltip(() => this.getValueTooltip(series, value))
+            .data(value.data)
+            .contextMenu()
 
         this.groupHover(item, series)
 
-        if (this.seriesGroups.isDisabled(series))
+        if (this.seriesGroups.isDisabled(series)) {
             item.ghost()
+        }
 
         return item
     }
 
-    styleLine(line: QueueLineItemBuilder, series: PlotSeries, suffix: string) {
+    styleLine(line: QueueLineItemBuilder, series: PlotSeries, suffix: string): void {
         line.width(series.width ?? DEFAULT_LINE_WIDTH)
             .color(series.color)
             .layer(series.type === PlotType.Area ? AREA_LAYER : LINE_LAYER)
@@ -58,7 +65,7 @@ export default class PlotItemStyle {
         this.groupHover(line, series)
     }
 
-    styleCapMarks({ fade, caret, value }: CapMarks, series: PlotSeries, slot: number, valueIndex: number) {
+    styleCapMarks({ fade, caret, value }: CapMarks, series: PlotSeries, slot: number, valueIndex: number): void {
         const pointKey = this.getPointKey(series, valueIndex)
         const delay = AnimationTiming.plotInit + slot * this.initStagger
 
@@ -68,14 +75,14 @@ export default class PlotItemStyle {
             .init(AnimationTiming.plotCapInit, delay, true)
 
         caret.width(CAP_CARET_WIDTH)
-             .color(series.color)
-             .layer(CAP_LAYER)
-             .key(this.getKey(series, 'cap-caret', pointKey))
-             .init(AnimationTiming.plotCapInit, delay, true)
+            .color(series.color)
+            .layer(CAP_LAYER)
+            .key(this.getKey(series, 'cap-caret', pointKey))
+            .init(AnimationTiming.plotCapInit, delay, true)
 
         value?.layer(CAP_LAYER)
-              .key(this.getKey(series, 'cap-value', pointKey))
-              .init(AnimationTiming.plotCapInit, delay, true)
+            .key(this.getKey(series, 'cap-value', pointKey))
+            .init(AnimationTiming.plotCapInit, delay, true)
     }
 
     private get initStagger() {
@@ -86,8 +93,9 @@ export default class PlotItemStyle {
     }
 
     private groupHover(item: QueueItemBaseBuilder, series: PlotSeries) {
-        if (this.seriesGroups.enabledSeries.length > 1)
+        if (this.seriesGroups.enabledSeries.length > 1) {
             item.hoverGroup(this.getKey(series))
+        }
     }
 
     private getPointKey(series: PlotSeries, valueIndex: number) {

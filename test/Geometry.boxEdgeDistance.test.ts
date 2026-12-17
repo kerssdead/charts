@@ -52,8 +52,9 @@ describe('Getting box edge distance', () => {
     it('Should be symmetric in all quadrants', () => {
         const distance = boxEdgeDistance(Math.PI / 4, HALF_WIDTH, HALF_HEIGHT, DISTANCE)
 
-        for (const angle of [3 * Math.PI / 4, -Math.PI / 4, -3 * Math.PI / 4])
+        for (const angle of [3 * Math.PI / 4, -Math.PI / 4, -3 * Math.PI / 4]) {
             expect(boxEdgeDistance(angle, HALF_WIDTH, HALF_HEIGHT, DISTANCE))
                 .toBeCloseTo(distance)
+        }
     })
 })

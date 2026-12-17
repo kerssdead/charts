@@ -1,4 +1,5 @@
-import { getStopX, PartsLayout } from '@/render/segmentedBar/SegmentedBarParts'
+import type { PartsLayout } from '@/render/segmentedBar/SegmentedBarParts'
+import { getStopX } from '@/render/segmentedBar/SegmentedBarParts'
 import Sector from '@/types/Sector'
 import SegmentedBarStop from '@/types/SegmentedBarStop'
 
@@ -7,9 +8,9 @@ const BAR = { x: 10, y: 0, width: 100, height: 30 }
 const LAYOUT: PartsLayout = {
     parts: [
         { sector: new Sector({ value: 1 }), box: { x: 10, y: 0, width: 25, height: 30 } },
-        { sector: new Sector({ value: 3 }), box: { x: 35, y: 0, width: 75, height: 30 } }
+        { sector: new Sector({ value: 3 }), box: { x: 35, y: 0, width: 75, height: 30 } },
     ],
-    widthPerValue: 25
+    widthPerValue: 25,
 }
 
 const getX = (value: number | string, layout = LAYOUT) => getStopX(new SegmentedBarStop({ value }), layout, BAR)

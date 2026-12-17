@@ -1,24 +1,23 @@
-import Point from '@/types/Point'
-import RenderItemBase, { Bounds } from '@/types/interfaces/RenderItemBase'
-import CanvasWindow from '@/types/CanvasWindow'
-import RenderItem from '@/types/RenderItem'
-import { AnimationTiming, FULL_ANGLE } from '@/static/constants/Index'
-import { lerp } from '@/helpers/Geometry'
-import PointHelper from '@/helpers/PointHelper'
-import Rectangle from '@/helpers/Rectangle'
 import { GradientCache } from '@/helpers/Canvas'
-import { LineJoin } from '@/static/Enums'
-import { Tooltip, resolveTooltip } from '@/types/Tooltip'
-import RectangleDimensions from '@/types/RectangleDimensions'
-import LinePathTracer from '@/helpers/LinePathTracer'
-import LineArea, { LinePath } from '@/helpers/LineArea'
-import LineMarkers from '@/helpers/LineMarkers'
-import { strokeLinePath } from '@/helpers/LineStroke'
+import { lerp } from '@/helpers/Geometry'
+import LineArea from '@/helpers/LineArea'
 import { getLineBounds, mapLineStops } from '@/helpers/LineGeometry'
+import LineMarkers from '@/helpers/LineMarkers'
+import LinePathTracer from '@/helpers/LinePathTracer'
+import { findClosestStop, getVisibleStops, reduceStops } from '@/helpers/LineStops'
+import Rectangle from '@/helpers/Rectangle'
+import { clipToBox, renderLine } from '@/render/LinePainter'
+import { AnimationTiming } from '@/static/constants/Index'
+import type CanvasWindow from '@/types/CanvasWindow'
+import type { Bounds } from '@/types/interfaces/RenderItemBase'
+import RenderItemBase from '@/types/interfaces/RenderItemBase'
+import type Point from '@/types/Point'
+import type RectangleDimensions from '@/types/RectangleDimensions'
+import type RenderItem from '@/types/RenderItem'
+import type { Tooltip } from '@/types/Tooltip'
+import { resolveTooltip } from '@/types/Tooltip'
 
 const ALPHA_DELTA = 0.5
-
-const POINT_MIN_RADIUS = 2
 
 const HIT_RADIUS = 6
 
@@ -64,27 +63,30 @@ export default class RenderItemLine extends RenderItemBase {
     current(morph = 1): Point[] {
         const from = this.from
 
-        if (!from || morph >= 1 || from.length !== this.absolute.length)
+        if (!from || morph >= 1 || from.length !== this.absolute.length) {
             return this.absolute.map(stop => ({ x: stop.x, y: stop.y }))
+        }
 
         return this.absolute.map((stop, i) => {
             return {
                 x: lerp(from[i].x, stop.x, morph),
-                y: lerp(from[i].y, stop.y, morph)
+                y: lerp(from[i].y, stop.y, morph),
             }
         })
     }
 
     private currentClip(morph = 1): RectangleDimensions | null {
-        if (!this.clip || !this.fromClip || morph >= 1)
+        if (!this.clip || !this.fromClip || morph >= 1) {
             return this.clip
+        }
 
         return Rectangle.lerp(this.fromClip, this.clip, morph)
     }
 
-    morphFrom(previous: RenderItemBase, morph: number) {
-        if (!(previous instanceof RenderItemLine))
+    morphFrom(previous: RenderItemBase, morph: number): boolean {
+        if (!(previous instanceof RenderItemLine)) {
             return false
+        }
 
         this.from = previous.current(morph)
         this.area.morphFrom(previous.area, morph)
@@ -94,14 +96,14 @@ export default class RenderItemLine extends RenderItemBase {
         return true
     }
 
-    enterFromAxis(y: number) {
+    enterFromAxis(y: number): boolean {
         this.from = this.absolute.map(stop => ({ x: stop.x, y }))
         this.invalidateAdjust()
 
         return true
     }
 
-    leaveToAxis(y: number, morph: number) {
+    leaveToAxis(y: number, morph: number): boolean {
         this.from = this.current(morph)
         this.absolute = this.absolute.map(stop => ({ x: stop.x, y }))
         this.invalidateAdjust()
@@ -109,9 +111,10 @@ export default class RenderItemLine extends RenderItemBase {
         return true
     }
 
-    adjust(window: CanvasWindow, morph = 1) {
-        if (morph >= 1 && this.isAdjusted(window))
+    adjust(window: CanvasWindow, morph = 1): void {
+        if (morph >= 1 && this.isAdjusted(window)) {
             return
+        }
 
         const stops = this.from && morph < 1 ? this.current(morph) : this.absolute
         const mappingStartedAt = performance.now()
@@ -126,28 +129,7 @@ export default class RenderItemLine extends RenderItemBase {
             window.mapBox(clip, this.canvasClip)
         }
 
-        const visible = isSortedX ? this.getVisibleStops(window) : null
-        const shouldReduce = morph >= 1
-                               && visible != null
-                               && canvas.length > visible.width * 4
-
-        if (shouldReduce) {
-            console.log(`Map line stops:\t\t${ performance.now() - mappingStartedAt } ms elapsed\n`)
-
-            const reductionStartedAt = performance.now()
-
-            this.drawCanvas = this.reduceStops(canvas, visible.start, visible.end)
-
-            console.log(`Reduce line stops:\t\t${ performance.now() - reductionStartedAt } ms elapsed\n`)
-        } else
-            this.drawCanvas = canvas
-
-        const curveStartedAt = performance.now()
-
-        this.pathTracer.updateCurve(this.drawCanvas, morph < 1)
-
-        if (shouldReduce)
-            console.log(`Build line curve:\t\t${ performance.now() - curveStartedAt } ms elapsed\n`)
+        this.prepareDrawCanvas(window, canvas, morph, mappingStartedAt)
 
         this.area.adjust(window, morph)
 
@@ -155,79 +137,42 @@ export default class RenderItemLine extends RenderItemBase {
         this.isBoundsCached = false
     }
 
-    private getVisibleStops(window: CanvasWindow) {
-        const viewportLeft = window.baseWidth > 0 ? 0 : window.x
-        const viewportWidth = window.baseWidth > 0 ? window.baseWidth : window.width
-        const viewportRight = viewportLeft + viewportWidth
-        const left = Math.max(this.clip ? this.canvasClip.x : viewportLeft, viewportLeft)
-        const right = Math.min(
-            this.clip ? this.canvasClip.x + this.canvasClip.width : viewportRight,
-            viewportRight
-        )
+    private prepareDrawCanvas(
+        window: CanvasWindow,
+        canvas: Point[],
+        morph: number,
+        mappingStartedAt: number,
+    ): void {
+        const visible = this.isSortedX
+            ? getVisibleStops(this.canvas, window, (this.clip !== null), this.canvasClip)
+            : null
+        const shouldReduce = morph >= 1 && (visible !== null) && canvas.length > visible.width * 4
 
-        if (right < left)
-            return { start: 0, end: 0, width: 0 }
+        if (visible !== null && shouldReduce) {
+            console.log(`Map line stops:\t\t${ String(performance.now() - mappingStartedAt) } ms elapsed\n`)
 
-        const start = this.findStop(left, false)
-        const end = this.findStop(right, true)
+            const reductionStartedAt = performance.now()
 
-        return {
-            start: Math.max(start - 1, 0),
-            end: Math.min(end + 1, this.canvas.length),
-            width: Math.max(right - left, 1)
-        }
-    }
+            this.drawCanvas = reduceStops(canvas, visible.start, visible.end)
 
-    private findStop(x: number, after: boolean) {
-        let low = 0
-        let high = this.canvas.length
-
-        while (low < high) {
-            const middle = Math.floor((low + high) / 2)
-            const isBefore = after ? this.canvas[middle].x <= x : this.canvas[middle].x < x
-
-            if (isBefore)
-                low = middle + 1
-            else
-                high = middle
+            console.log(`Reduce line stops:\t\t${ String(performance.now() - reductionStartedAt) } ms elapsed\n`)
+        } else {
+            this.drawCanvas = canvas
         }
 
-        return low
-    }
+        const curveStartedAt = performance.now()
 
-    private reduceStops(stops: Point[], start: number, end: number) {
-        const reduced: Point[] = []
-        let bucketStart = start
+        const drawCanvas = this.drawCanvas
 
-        while (bucketStart < end) {
-            const x = Math.floor(stops[bucketStart].x)
-            let bucketEnd = bucketStart + 1
-            let minY = bucketStart
-            let maxY = bucketStart
+        this.pathTracer.updateCurve(drawCanvas, morph < 1)
 
-            while (bucketEnd < end && Math.floor(stops[bucketEnd].x) === x) {
-                if (stops[bucketEnd].y < stops[minY].y)
-                    minY = bucketEnd
-
-                if (stops[bucketEnd].y > stops[maxY].y)
-                    maxY = bucketEnd
-
-                bucketEnd++
-            }
-
-            const indexes = [...new Set([bucketStart, minY, maxY, bucketEnd - 1])].sort((a, b) => a - b)
-
-            for (const index of indexes)
-                reduced.push(stops[index])
-
-            bucketStart = bucketEnd
+        if (shouldReduce) {
+            console.log(`Build line curve:\t\t${ String(performance.now() - curveStartedAt) } ms elapsed\n`)
         }
-
-        return reduced
     }
 
     private isAdjusted(window: CanvasWindow) {
-        return this.adjustedWindow != null && Rectangle.same(this.adjustedWindow, window)
+        return (this.adjustedWindow !== null) && Rectangle.same(this.adjustedWindow, window)
     }
 
     private invalidateAdjust() {
@@ -235,101 +180,44 @@ export default class RenderItemLine extends RenderItemBase {
         this.isBoundsCached = false
     }
 
-    render(ctx: CanvasRenderingContext2D, item: RenderItem) {
+    render(ctx: CanvasRenderingContext2D, item: RenderItem): void {
         const bounds = this.getBounds()
 
-        if (!bounds)
-            return
-
-        if (!this.clip) {
-            this.renderLine(ctx, item, bounds)
-
+        if (!bounds) {
             return
         }
 
-        ctx.save()
+        const isClipped = this.clip
 
-        this.clipToBox(ctx)
-        this.renderLine(ctx, item, bounds)
-
-        ctx.restore()
-    }
-
-    private renderLine(ctx: CanvasRenderingContext2D, item: RenderItem, bounds: Bounds) {
-        const progress = item.animation.init
-        const fill = item.fill
-
-        this.applyStyle(ctx, fill, bounds, item.gradientBounds)
-
-        const drawCanvas = this.drawCanvas ?? this.canvas
-        const { pathTracer } = this
-
-        if (drawCanvas.length === 0)
-            return
-
-        const drawnStopCount = progress < 1 ? pathTracer.placeProgress(drawCanvas, progress) : drawCanvas.length
-        const hasPartialStop = drawnStopCount < drawCanvas.length
-
-        if (drawnStopCount === 1 && !hasPartialStop) {
-            ctx.arc(drawCanvas[0].x, drawCanvas[0].y, Math.max(this.width, POINT_MIN_RADIUS), 0, FULL_ANGLE)
-            ctx.fill()
-
-            return
+        if (isClipped) {
+            ctx.save()
+            clipToBox(ctx, this.canvasClip)
         }
 
-        const path: LinePath = {
-            left: drawCanvas[0].x,
-            right: (hasPartialStop ? pathTracer.partialStop : drawCanvas[drawnStopCount - 1]).x,
-            lastPointIndex: hasPartialStop ? drawnStopCount : drawnStopCount - 1,
-            clip: this.clip ? this.canvasClip : undefined,
-            trace: target => pathTracer.trace(target, drawCanvas, drawnStopCount, hasPartialStop),
-            traceSlice: (target, slice) => pathTracer.traceSlice(target, drawCanvas, drawnStopCount, slice)
+        renderLine(ctx, item, bounds, {
+            width: this.width,
+            dash: this.dash,
+            isGradient: this.isGradient,
+            gradient: this.gradient,
+            drawCanvas: this.drawCanvas ?? this.canvas,
+            canvas: this.canvas,
+            pathTracer: this.pathTracer,
+            clip: isClipped ? this.canvasClip : undefined,
+            area: this.area,
+            markers: this.markers,
+        })
+
+        if (isClipped) {
+            ctx.restore()
         }
-
-        if (this.area.baseline == null)
-            strokeLinePath(ctx, path)
-        else
-            this.renderArea(ctx, fill, bounds, path)
-
-        if (progress >= 1)
-            this.markers.render(ctx, this.canvas, this.width)
     }
 
-    private applyStyle(
-        ctx: CanvasRenderingContext2D,
-        fill: string | undefined,
-        bounds: Bounds,
-        gradientBounds: { top: number, bottom: number }
-    ) {
-        ctx.lineWidth = this.width
-        ctx.lineJoin = LineJoin.Round
-        ctx.setLineDash(this.dash)
-
-        if (this.isGradient && fill && gradientBounds.bottom > gradientBounds.top)
-            ctx.fillStyle = ctx.strokeStyle = this.gradient.get(
-                ctx,
-                fill,
-                gradientBounds.top,
-                gradientBounds.bottom
-            )
-    }
-
-    private renderArea(ctx: CanvasRenderingContext2D, fill: string | undefined, bounds: Bounds, path: LinePath) {
-        if (fill)
-            this.area.fill(ctx, fill, bounds, path)
-
-        ctx.save()
-        this.area.clip(ctx, bounds, path)
-        strokeLinePath(ctx, path)
-        ctx.restore()
-    }
-
-    getBounds() {
+    getBounds(): Bounds | null {
         if (!this.isBoundsCached) {
             this.cachedBounds = getLineBounds(
                 this.canvas,
                 this.width / 2,
-                this.area.baseline != null ? this.area.canvasBaseline : null
+                (this.area.baseline === null) ? null : this.area.canvasBaseline,
             )
             this.isBoundsCached = true
         }
@@ -337,59 +225,59 @@ export default class RenderItemLine extends RenderItemBase {
         return this.cachedBounds
     }
 
-    isMouseOver(point: Point) {
-        return this.stopAt(point) >= 0
+    isMouseOver(point: Point): boolean {
+        return this.closestStopAt(point) >= 0
     }
 
     tooltipAt(point: Point): string | null {
-        if (this.tooltips.length !== this.canvas.length)
+        if (this.tooltips.length !== this.canvas.length) {
             return null
+        }
 
-        return resolveTooltip(this.tooltips[this.stopAt(point)] ?? null)
+        return resolveTooltip(this.tooltips[this.closestStopAt(point)] ?? null)
     }
 
     tooltipDistanceAt(point: Point): number | null {
-        const stop = this.canvas[this.stopAt(point)]
+        const index = this.closestStopAt(point)
 
-        return stop ? Math.hypot(point.x - stop.x, point.y - stop.y) : null
+        if (index < 0) {
+            return null
+        }
+
+        const stop = this.canvas[index]
+
+        return Math.hypot(point.x - stop.x, point.y - stop.y)
     }
 
-    private isInsideClip(stop: Point) {
-        return !this.clip || Rectangle.contains(this.canvasClip, stop)
-    }
-
-    private stopAt(point: Point) {
-        return PointHelper.findClosestStop(
+    private closestStopAt(point: Point): number {
+        return findClosestStop(
             this.canvas,
             point,
-            this.width / 2 + HIT_RADIUS,
-            { isSortedX: this.isSortedX, isInside: stop => this.isInsideClip(stop) }
+            {
+                maxDistance: this.width / 2 + HIT_RADIUS,
+                isSortedX: this.isSortedX,
+                isClipped: this.clip !== null,
+                clip: this.canvasClip,
+            },
         )
     }
 
-    animate(item: RenderItem, isBackward: boolean, now: DOMHighResTimeStamp) {
-        if (item.hoverGroup == null)
+    animate(item: RenderItem, isBackward: boolean, now: DOMHighResTimeStamp): void {
+        if ((item.hoverGroup === null)) {
             return
+        }
 
         item.animation.alpha = 1 - ALPHA_DELTA * item.hoverFactor(isBackward, now, AnimationTiming.hover)
     }
 
-    animateHover(point: Point | null, now: DOMHighResTimeStamp, isInstant = false) {
-        const hovered = point ? this.stopAt(point) : -1
+    animateHover(point: Point | null, now: DOMHighResTimeStamp, isInstant = false): boolean {
+        const hovered = point ? this.closestStopAt(point) : -1
 
         return this.markers.animate(hovered, now, isInstant)
     }
 
-    isHoverVisible() {
+    isHoverVisible(): boolean {
         return this.markers.isVisible
     }
 
-    private clipToBox(ctx: CanvasRenderingContext2D) {
-        const { x, y, width, height } = this.canvasClip
-
-        ctx.rect(x, y, width, height)
-        ctx.clip()
-
-        ctx.beginPath()
-    }
 }

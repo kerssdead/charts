@@ -1,4 +1,6 @@
+import noop from '@/helpers/Noop'
 import ChartFailure from '@/ui/ChartFailure'
+
 import { FakeElement, installFakeDocument } from './FakeDocument'
 
 let host: FakeElement
@@ -7,7 +9,9 @@ let failure: ChartFailure
 
 beforeEach(() => {
     installFakeDocument()
-    jest.spyOn(console, 'error').mockImplementation(() => {})
+    jest.spyOn(console, 'error').mockImplementation(() => {
+        noop()
+    })
 
     host = new FakeElement('div')
     failure = new ChartFailure(host as unknown as HTMLElement)

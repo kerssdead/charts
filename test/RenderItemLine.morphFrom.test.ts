@@ -1,7 +1,7 @@
-import RenderItemLine from '@/types/RenderItemLine'
-import RenderItemRectangle from '@/types/RenderItemRectangle'
 import CanvasWindow from '@/types/CanvasWindow'
 import RenderItem from '@/types/RenderItem'
+import RenderItemLine from '@/types/RenderItemLine'
+import RenderItemRectangle from '@/types/RenderItemRectangle'
 
 const WINDOW = new CanvasWindow(500, 500)
 
@@ -38,7 +38,7 @@ const getClipRectAt = (from: typeof CLIP | null, to: typeof CLIP, morph: number)
         moveTo: jest.fn(),
         lineTo: jest.fn(),
         stroke: jest.fn(),
-        restore: jest.fn()
+        restore: jest.fn(),
     }
 
     previous.clip = from

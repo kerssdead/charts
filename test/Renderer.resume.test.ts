@@ -1,5 +1,6 @@
-import { createRenderer, createSettings, mockFrames, mockPointer } from './RendererTestData'
 import { onImageLoad } from '@/helpers/Images'
+
+import { createRenderer, createSettings, mockFrames, mockPointer } from './RendererTestData'
 
 describe('Resuming renderer', () => {
     it('Should attach inputs and resume frames', () => {

@@ -3,11 +3,11 @@ import Value from '@/types/base/Value'
 class Sector extends Value {
     pinned?: boolean
 
-    get isBlank() {
+    protected isBlankValue(): boolean {
         return this.value === 0
     }
 
-    canToggle() {
+    canToggle(): boolean {
         return !this.isBlank
     }
 }

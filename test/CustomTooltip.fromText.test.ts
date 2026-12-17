@@ -1,5 +1,5 @@
-import { SYSTEM_FONT_FAMILY } from '@/static/Typography'
 import CustomTooltip from '@/renderer/CustomTooltip'
+import { SYSTEM_FONT_FAMILY } from '@/static/Typography'
 import { LIGHT_THEME } from '@/Theme'
 
 describe('Building custom tooltip from text', () => {

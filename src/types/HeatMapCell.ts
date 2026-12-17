@@ -1,7 +1,7 @@
 import Value from '@/types/base/Value'
-import ItemData from '@/types/ItemData'
+import type ItemData from '@/types/ItemData'
 
-type HeatMapCellFields = {
+interface HeatMapCellFields {
     id?: string
     color?: string
     label?: string
@@ -13,20 +13,20 @@ type HeatMapCellFields = {
 }
 
 export default class HeatMapCell extends Value {
-    x!: string | number
+    x: string | number | undefined
 
-    y!: string | number
+    y: string | number | undefined
 
     constructor(fields: HeatMapCellFields = {}) {
         super()
 
-        this.id = fields.id as string
-        this.color = fields.color as string
+        this.id = fields.id ?? ''
+        this.color = fields.color ?? ''
         this.label = fields.label
         this.disabled = fields.disabled
         this.data = fields.data
-        this.value = fields.value as number
-        this.x = fields.x as string | number
-        this.y = fields.y as string | number
+        this.value = fields.value ?? null
+        this.x = fields.x
+        this.y = fields.y
     }
 }

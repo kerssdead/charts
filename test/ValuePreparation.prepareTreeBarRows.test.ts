@@ -1,8 +1,8 @@
 import { prepareTreeBarRows } from '@/helpers/ValuePreparation'
-import TreeBarData from '@/types/data/TreeBarData'
-import TreeBarRow from '@/types/TreeBarRow'
-import Sector from '@/types/Sector'
 import TextResources from '@/static/TextResources'
+import type TreeBarData from '@/types/data/TreeBarData'
+import Sector from '@/types/Sector'
+import TreeBarRow from '@/types/TreeBarRow'
 
 const prepare = (values: object[], numberLocale?: string) => {
     const data = { values } as TreeBarData

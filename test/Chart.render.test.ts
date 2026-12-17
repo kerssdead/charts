@@ -1,6 +1,8 @@
 import Chart from '@/Chart'
-import ChartOptions from '@/types/ChartOptions'
+import noop from '@/helpers/Noop'
 import { Tag } from '@/static/Enums'
+import type ChartOptions from '@/types/ChartOptions'
+
 import { FakeElement, installFakeDocument } from './FakeDocument'
 
 const mockRendererCalls: string[] = []
@@ -31,10 +33,10 @@ jest.mock('@/renderer/Renderer', () => ({
         resize() {
             mockRendererCalls.push('resize')
         }
-    }
+    },
 }))
 
-type FakeObserver = {
+interface FakeObserver {
     callback: (entries: unknown[]) => void
     observe: jest.Mock
     disconnect: jest.Mock
@@ -50,7 +52,11 @@ let host: FakeElement
 
 beforeEach(() => {
     const body = installFakeDocument()
-    const media = { matches: false, addEventListener() {}, removeEventListener() {} }
+    const media = { matches: false, addEventListener() {
+        noop()
+    }, removeEventListener() {
+        noop()
+    } }
 
     host = new FakeElement(Tag.Div)
     body.appendChild(host)
@@ -69,12 +75,18 @@ beforeEach(() => {
 
             constructor(callback: (entries: unknown[]) => void) {
                 this.callback = callback
-                observer = this as unknown as FakeObserver
+                observer = {
+                    callback: this.callback,
+                    observe: this.observe,
+                    disconnect: this.disconnect,
+                }
             }
-        }
+        },
     })
 
-    jest.spyOn(console, 'error').mockImplementation(() => {})
+    jest.spyOn(console, 'error').mockImplementation(() => {
+        noop()
+    })
     mockRendererCalls.length = 0
 })
 
@@ -86,7 +98,7 @@ const create = (initial: ChartOptions) => {
     return new Chart(host as unknown as HTMLElement, initial)
 }
 
-const canvas = () => host.elements.find(element => element.tagName === Tag.Canvas) as FakeElement
+const canvas = () => host.elements.find(element => element.tagName === (Tag.Canvas as string))
 
 describe('Rendering chart', () => {
     it('Should render through the renderer', () => {
@@ -137,7 +149,6 @@ describe('Suspending chart', () => {
     })
 
     it('Should resume the renderer when the canvas is attached again', () => {
-        const chart = create(settings())
         const target = canvas()
 
         target.remove()

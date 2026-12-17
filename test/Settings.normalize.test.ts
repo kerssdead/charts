@@ -1,16 +1,21 @@
 import { normalize } from '@/charts/Settings'
+import noop from '@/helpers/Noop'
 import { ChartType, LegendPlace, PlotAxisType } from '@/static/Enums'
-import ChartOptions from '@/types/ChartOptions'
+import TextResources from '@/static/TextResources'
+import type ChartOptions from '@/types/ChartOptions'
+import type SegmentedBarData from '@/types/data/SegmentedBarData'
+import type TreeBarData from '@/types/data/TreeBarData'
 import PlotSeries from '@/types/PlotSeries'
 import Sector from '@/types/Sector'
-import TextResources from '@/static/TextResources'
-import SegmentedBarData from '@/types/data/SegmentedBarData'
-import TreeBarData from '@/types/data/TreeBarData'
 import TreeBarRow from '@/types/TreeBarRow'
+
+import { getPlotSeries } from './ModelInstances'
 
 describe('Normalizing settings', () => {
     beforeEach(() => {
-        jest.spyOn(console, 'warn').mockImplementation(() => {})
+        jest.spyOn(console, 'warn').mockImplementation(() => {
+            noop()
+        })
     })
 
     afterEach(() => {
@@ -18,14 +23,14 @@ describe('Normalizing settings', () => {
     })
 
     it('Should convert legacy type and data to charts', () => {
-        const settings = normalize({ type: ChartType.Pie, data: { values: [] } } as unknown as ChartOptions)
+        const settings = normalize({ type: ChartType.Pie, data: { values: [] } })
 
         expect(settings.charts.map(chart => chart.type))
             .toEqual([ChartType.Pie])
     })
 
     it('Should default chart type to plot', () => {
-        const settings = normalize({ charts: [{ data: { values: [] } }] } as unknown as ChartOptions)
+        const settings = normalize({ charts: [{ data: { values: [] } }] })
 
         expect(settings.charts[0].type)
             .toBe(ChartType.Plot)
@@ -44,8 +49,8 @@ describe('Normalizing settings', () => {
         const settings = normalize({
             charts: [
                 { type: ChartType.Pie, data: { values: [{ value: 1 }, { value: 2 }], enableMerging: false } },
-                { type: ChartType.Plot, data: { values: [{ values: [] }] } }
-            ]
+                { type: ChartType.Plot, data: { values: [{ values: [] }] } },
+            ],
         } as unknown as ChartOptions)
 
         const [pie, plot] = settings.charts.map(chart => chart.data.values)
@@ -61,7 +66,7 @@ describe('Normalizing settings', () => {
     it('Should merge same label sectors after parsing numbers', () => {
         const settings = normalize({
             type: ChartType.Pie,
-            data: { values: [{ label: 'A', value: '1' }, { label: 'A', value: '2' }] }
+            data: { values: [{ label: 'A', value: '1' }, { label: 'A', value: '2' }] },
         } as unknown as ChartOptions)
 
         expect(settings.charts[0].data.values.map(value => value.value))
@@ -78,19 +83,19 @@ describe('Normalizing settings', () => {
                             { label: 'A', value: '12' },
                             { label: 'B', value: 'abc' },
                             { label: 'C', value: '' },
-                            { label: 'D', value: NaN }
-                        ]
-                    }
+                            { label: 'D', value: Number.NaN },
+                        ],
+                    },
                 },
-                { type: ChartType.Plot, data: { values: [{ label: 'E', values: [{ x: 1, y: '3.5' }] }] } }
-            ]
+                { type: ChartType.Plot, data: { values: [{ label: 'E', values: [{ x: 1, y: '3.5' }] }] } },
+            ],
         } as unknown as ChartOptions)
 
         const [pie, plot] = settings.charts.map(chart => chart.data.values)
 
         expect(pie.map(value => value.value))
             .toEqual([12, null, null, null])
-        expect((plot[0] as PlotSeries).values[0].y)
+        expect(getPlotSeries(plot[0]).values[0].y)
             .toBe(3.5)
     })
 
@@ -100,38 +105,38 @@ describe('Normalizing settings', () => {
             charts: [
                 { type: ChartType.Pie, data: { values: [{ label: 'A', value: '1.234,5' }] } },
                 { type: ChartType.Plot, data: { values: [{ label: 'B', values: [{ x: 1, y: '2.000' }] }] } },
-                { type: ChartType.SegmentedBar, data: { values: [{ value: 1 }], stops: [{ value: '12,5%' }] } }
-            ]
+                { type: ChartType.SegmentedBar, data: { values: [{ value: 1 }], stops: [{ value: '12,5%' }] } },
+            ],
         } as unknown as ChartOptions)
 
         const [pie, plot, segmentedBar] = settings.charts.map(chart => chart.data)
 
         expect(pie.values[0].value)
             .toBe(1234.5)
-        expect((plot.values[0] as PlotSeries).values[0].y)
+        expect(getPlotSeries(plot.values[0]).values[0].y)
             .toBe(2000)
         expect((segmentedBar as SegmentedBarData).stops[0].value)
             .toBe(12.5)
     })
 
     it('Should replace missing and invalid y with null', () => {
-        const ys = [undefined, null, '', 'N/A', NaN, Infinity, -Infinity, '1 000', 0]
+        const ys = [undefined, null, '', 'N/A', Number.NaN, Infinity, -Infinity, '1 000', 0]
         const settings = normalize({
             type: ChartType.Plot,
-            data: { values: [{ label: 'A', values: ys.map((y, x) => ({ x, y })) }] }
+            data: { values: [{ label: 'A', values: ys.map((y, x) => ({ x, y })) }] },
         } as unknown as ChartOptions)
 
-        expect((settings.charts[0].data.values[0] as PlotSeries).values.map(point => point.y))
+        expect(getPlotSeries(settings.charts[0].data.values[0]).values.map(point => point.y))
             .toEqual([null, null, null, null, null, null, null, 1000, 0])
     })
 
     it('Should replace a point without y with null', () => {
         const settings = normalize({
             type: ChartType.Plot,
-            data: { values: [{ label: 'A', values: [{ x: 1 }] }] }
+            data: { values: [{ label: 'A', values: [{ x: 1 }] }] },
         } as unknown as ChartOptions)
 
-        expect((settings.charts[0].data.values[0] as PlotSeries).values[0].y)
+        expect(getPlotSeries(settings.charts[0].data.values[0]).values[0].y)
             .toBeNull()
     })
 
@@ -141,7 +146,7 @@ describe('Normalizing settings', () => {
             data: { values: [{ value: 1 }] },
             enableTooltip: true,
             enableLegend: true,
-            disableInteractions: true
+            disableInteractions: true,
         } as unknown as ChartOptions)
 
         expect([settings.enableTooltip, settings.enableLegend])
@@ -159,20 +164,20 @@ describe('Normalizing settings', () => {
                         values: [
                             { x: new Date('2024-01-02T03:04:05.000Z'), y: 1 },
                             { x: '2024-01-02T03:04:05.000Z', y: 2 },
-                            { x: '2024-01-02T03:04:05.001Z', y: 3 }
-                        ]
-                    }
-                ]
-            }
+                            { x: '2024-01-02T03:04:05.001Z', y: 3 },
+                        ],
+                    },
+                ],
+            },
         } as unknown as ChartOptions)
 
-        expect((settings.charts[0].data.values[0] as PlotSeries).values.map(point => point.x))
+        expect(getPlotSeries(settings.charts[0].data.values[0]).values.map(point => point.x))
             .toEqual(['2024-01-02T03:04:05.000Z', '2024-01-02T03:04:05.000Z', '2024-01-02T03:04:05.001Z'])
     })
 
     it('Should keep values of unknown chart type untouched', () => {
         const settings = normalize({
-            charts: [{ type: -1, data: { values: [{ label: 'A', value: '5' }, { label: 'A', value: '1' }] } }]
+            charts: [{ type: -1, data: { values: [{ label: 'A', value: '5' }, { label: 'A', value: '1' }] } }],
         } as unknown as ChartOptions)
 
         expect(settings.charts[0].data.values)
@@ -182,7 +187,7 @@ describe('Normalizing settings', () => {
     it('Should keep same label values of segmented bar', () => {
         const settings = normalize({
             type: ChartType.SegmentedBar,
-            data: { values: [{ label: 'A', value: 1 }, { label: 'A', value: 3 }] }
+            data: { values: [{ label: 'A', value: 1 }, { label: 'A', value: 3 }] },
         } as unknown as ChartOptions)
 
         expect(settings.charts[0].data.values.map(value => value.value))
@@ -191,7 +196,7 @@ describe('Normalizing settings', () => {
 
     it('Should skip charts without data or values', () => {
         expect(() => normalize({
-            charts: [{ type: ChartType.Pie }, { type: ChartType.SegmentedBar, data: { stops: [{ value: '1' }] } }]
+            charts: [{ type: ChartType.Pie }, { type: ChartType.SegmentedBar, data: { stops: [{ value: '1' }] } }],
         } as unknown as ChartOptions))
             .not
             .toThrow()
@@ -201,8 +206,8 @@ describe('Normalizing settings', () => {
         const settings = normalize({
             type: ChartType.TreeBar,
             data: {
-                values: [{ label: 'Lorem', parts: [{ value: '5' }], children: [{ label: 'Ipsum', parts: [{ value: 2 }] }] }]
-            }
+                values: [{ label: 'Lorem', parts: [{ value: '5' }], children: [{ label: 'Ipsum', parts: [{ value: 2 }] }] }],
+            },
         } as unknown as ChartOptions)
 
         const [root] = (settings.charts[0].data as TreeBarData).values
@@ -218,7 +223,7 @@ describe('Normalizing settings', () => {
         const settings = normalize({
             type: ChartType.TreeBar,
             numberLocale: 'de-DE',
-            data: { values: [{ label: 'Lorem', parts: [{ value: '1.500' }] }] }
+            data: { values: [{ label: 'Lorem', parts: [{ value: '1.500' }] }] },
         } as unknown as ChartOptions)
 
         const data = settings.charts[0].data as TreeBarData
@@ -235,9 +240,9 @@ describe('Normalizing settings', () => {
                 values: [{
                     label: 'Lorem',
                     parts: [{ value: 1 }],
-                    children: [{ label: 'Ipsum', color: '#ff0000', parts: [{ value: 1 }, { value: 1, color: '#00ff00' }] }]
-                }]
-            }
+                    children: [{ label: 'Ipsum', color: '#ff0000', parts: [{ value: 1 }, { value: 1, color: '#00ff00' }] }],
+                }],
+            },
         } as unknown as ChartOptions)
 
         const [root] = (settings.charts[0].data as TreeBarData).values
@@ -250,7 +255,7 @@ describe('Normalizing settings', () => {
     it('Should parse numbers with locale when number locale is not set', () => {
         const settings = normalize({
             locale: 'de-DE',
-            charts: [{ type: ChartType.Pie, data: { values: [{ label: 'A', value: '1.234,5' }] } }]
+            charts: [{ type: ChartType.Pie, data: { values: [{ label: 'A', value: '1.234,5' }] } }],
         } as unknown as ChartOptions)
 
         expect((settings.charts[0].data as { values: { value: number }[] }).values[0].value)
@@ -261,7 +266,7 @@ describe('Normalizing settings', () => {
         const settings = normalize({
             locale: 'en-US',
             numberLocale: 'de-DE',
-            charts: [{ type: ChartType.Pie, data: { values: [{ label: 'A', value: '1.234,5' }] } }]
+            charts: [{ type: ChartType.Pie, data: { values: [{ label: 'A', value: '1.234,5' }] } }],
         } as unknown as ChartOptions)
 
         expect((settings.charts[0].data as { values: { value: number }[] }).values[0].value)
@@ -271,8 +276,8 @@ describe('Normalizing settings', () => {
     it('Should convert legacy numeric chart type and legend place', () => {
         const settings = normalize({
             legendPlace: 2,
-            charts: [{ type: 1, data: { values: [] } }]
-        } as unknown as ChartOptions)
+            charts: [{ type: 1, data: { values: [] } }],
+        })
 
         expect([settings.charts[0].type, settings.legendPlace])
             .toEqual([ChartType.Pie, LegendPlace.Top])
@@ -282,7 +287,7 @@ describe('Normalizing settings', () => {
         const settings = normalize({
             legendPlace: 'right',
             type: 'tree-bar',
-            data: { values: [] }
+            data: { values: [] },
         } as unknown as ChartOptions)
 
         expect([settings.charts[0].type, settings.legendPlace])
@@ -292,12 +297,12 @@ describe('Normalizing settings', () => {
     it.each([
         [false, false, false],
         [true, false, true],
-        [false, true, true]
+        [false, true, true],
     ])('Should resolve static mode %s with reduced motion %s to %s', (staticMode, reducedMotion, expected) => {
         Object.assign(globalThis, { matchMedia: () => ({ matches: reducedMotion }) })
 
         try {
-            const settings = normalize({ staticMode, charts: [] } as unknown as ChartOptions)
+            const settings = normalize({ staticMode, charts: [] })
 
             expect(settings.staticMode)
                 .toBe(expected)

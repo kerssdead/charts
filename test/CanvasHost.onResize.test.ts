@@ -1,7 +1,8 @@
 import CanvasHost from '@/renderer/CanvasHost'
+
 import { installResizeEnvironment, removeResizeEnvironment } from './FakeResizeEnvironment'
 
-const create = (ratio: number = 1) => {
+const create = (ratio = 1) => {
     const environment = installResizeEnvironment(ratio)
     const events = { onResize: jest.fn(), onDetach: jest.fn(), onAttach: jest.fn() }
     const host = new CanvasHost(environment.element as unknown as HTMLElement, events)
@@ -49,7 +50,7 @@ describe('Reporting canvas host resize', () => {
         environment.resizeElement(101, 51)
         environment.observer.notify([{
             target: host.canvas,
-            devicePixelContentBoxSize: [{ inlineSize: 151, blockSize: 77 }]
+            devicePixelContentBoxSize: [{ inlineSize: 151, blockSize: 77 }],
         }])
 
         expect([host.canvas.width, host.canvas.height])

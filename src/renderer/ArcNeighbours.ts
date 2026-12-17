@@ -1,6 +1,6 @@
-import RenderItem from '@/types/RenderItem'
-import RenderItemArc from '@/types/RenderItemArc'
 import { firstMappedValue, groupBy } from '@/helpers/Collections'
+import { getRenderItemArc } from '@/helpers/RenderItemShapes'
+import type RenderItem from '@/types/RenderItem'
 
 const ANGLE_EPSILON = 1e-9
 
@@ -14,20 +14,21 @@ export default class ArcNeighbours {
     constructor(
         newArcs: RenderItem[],
         oldArcs: RenderItem[],
-        private readonly matches: Map<RenderItem, RenderItem>
+        private readonly matches: Map<RenderItem, RenderItem>,
     ) {
-        for (const [item, old] of matches)
+        for (const [item, old] of matches) {
             this.newByOld.set(old, item)
+        }
 
         this.newByEnd = groupBy(newArcs, item => ArcNeighbours.angleKey(item, ArcNeighbours.arc(item).endAngle))
         this.oldByEnd = groupBy(oldArcs, item => ArcNeighbours.angleKey(item, ArcNeighbours.currentEnd(item)))
     }
 
-    appearAngle(item: RenderItem) {
+    appearAngle(item: RenderItem): number {
         return this.findAppearAngle(item, new Set())
     }
 
-    disappearAngle(item: RenderItem) {
+    disappearAngle(item: RenderItem): number {
         return this.findDisappearAngle(item, new Set())
     }
 
@@ -40,12 +41,13 @@ export default class ArcNeighbours {
 
         const old = firstMappedValue(before, this.matches)
 
-        if (old)
+        if (old) {
             return ArcNeighbours.currentEnd(old)
+        }
 
         return before.length > 0
-               ? this.findAppearAngle(before[0], visited)
-               : start
+            ? this.findAppearAngle(before[0], visited)
+            : start
     }
 
     private findDisappearAngle(item: RenderItem, visited: Set<RenderItem>): number {
@@ -57,25 +59,26 @@ export default class ArcNeighbours {
 
         const matchedNew = firstMappedValue(before, this.newByOld)
 
-        if (matchedNew)
+        if (matchedNew) {
             return ArcNeighbours.arc(matchedNew).endAngle
+        }
 
         return before.length > 0
-               ? this.findDisappearAngle(before[0], visited)
-               : start
+            ? this.findDisappearAngle(before[0], visited)
+            : start
     }
 
     private unvisitedEndingAt(
         byEnd: Map<string, RenderItem[]>,
         item: RenderItem,
         angle: number,
-        visited: Set<RenderItem>
+        visited: Set<RenderItem>,
     ) {
         return (byEnd.get(ArcNeighbours.angleKey(item, angle)) ?? []).filter(other => !visited.has(other))
     }
 
     private static arc(item: RenderItem) {
-        return item.shape as RenderItemArc
+        return getRenderItemArc(item.shape)
     }
 
     private static currentEnd(item: RenderItem) {
@@ -83,6 +86,6 @@ export default class ArcNeighbours {
     }
 
     private static angleKey(item: RenderItem, angle: number) {
-        return `${ item.panel?.index }|${ Math.round(angle / ANGLE_EPSILON) }`
+        return `${ String(item.panel?.index) }|${ String(Math.round(angle / ANGLE_EPSILON)) }`
     }
 }

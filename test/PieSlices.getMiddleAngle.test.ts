@@ -1,4 +1,5 @@
-import { getMiddleAngle, PieSlice } from '@/render/pie/PieSlices'
+import type { PieSlice } from '@/render/pie/PieSlices'
+import { getMiddleAngle } from '@/render/pie/PieSlices'
 import Sector from '@/types/Sector'
 
 describe('Getting slice middle angle', () => {

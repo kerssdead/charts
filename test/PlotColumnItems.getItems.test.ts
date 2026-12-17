@@ -1,14 +1,16 @@
-import { buildItems, createPlot, createSeries } from './PlotTestData'
-import PlotSeries from '@/types/PlotSeries'
-import PlotData from '@/types/data/PlotData'
-import RenderItemRectangle from '@/types/RenderItemRectangle'
-import PlotColumnItems from '@/render/plot/PlotColumnItems'
+import { getRenderItemRectangle } from '@/helpers/RenderItemShapes'
 import { getColumnGroups } from '@/render/plot/PlotColumnGroups'
+import PlotColumnItems from '@/render/plot/PlotColumnItems'
 import { PlotScaleType, PlotType } from '@/static/Enums'
+import type PlotData from '@/types/data/PlotData'
+import type PlotSeries from '@/types/PlotSeries'
+import RenderItemRectangle from '@/types/RenderItemRectangle'
+
+import { buildItems, createPlot, createSeries } from './PlotTestData'
 
 jest.mock('@/helpers/Text', () => ({
     ...jest.requireActual('@/helpers/Text'),
-    stringWidth: (text: string | undefined, font: number = 14) => (text?.length ?? 0) * font / 2
+    stringWidth: (text: string | undefined, font = 14) => (text?.length ?? 0) * font / 2,
 }))
 
 const getColumns = (all: PlotSeries[], series: PlotSeries, data: Partial<PlotData> = {}) => {
@@ -17,7 +19,7 @@ const getColumns = (all: PlotSeries[], series: PlotSeries, data: Partial<PlotDat
         plot.layout,
         plot.style,
         plot.seriesGroups,
-        getColumnGroups(plot.seriesGroups.enabledSeries)
+        getColumnGroups(plot.seriesGroups.enabledSeries),
     )
 
     const items = buildItems(columns.getItems(series))
@@ -26,8 +28,8 @@ const getColumns = (all: PlotSeries[], series: PlotSeries, data: Partial<PlotDat
         ...plot,
         rects: items
             .filter(item => item.shape instanceof RenderItemRectangle && !(item.key ?? '').includes('-cap-'))
-            .map(item => item.shape as RenderItemRectangle),
-        marks: items.filter(item => (item.key ?? '').includes('-cap-'))
+            .map(item => getRenderItemRectangle(item.shape)),
+        marks: items.filter(item => (item.key ?? '').includes('-cap-')),
     }
 }
 
@@ -91,13 +93,13 @@ describe('Getting plot column items', () => {
         const series = createSeries(PlotType.Column, [10, 400])
         const { layout, rects, marks } = getColumns([series], series, { yMax: 100 })
         const { x, width } = rects[1].absolute
-        const fade = marks[0].shape as RenderItemRectangle
+        const fade = getRenderItemRectangle(marks[0].shape)
 
         expect(marks.map(mark => mark.key))
             .toEqual([
                 `series-${ PlotType.Column }-cap-fade-C1-0`,
                 `series-${ PlotType.Column }-cap-caret-C1-0`,
-                `series-${ PlotType.Column }-cap-value-C1-0`
+                `series-${ PlotType.Column }-cap-value-C1-0`,
             ])
         expect([fade.absolute.x, fade.absolute.y, fade.absolute.width])
             .toEqual([x - width / 2, layout.vertical.valueScale.getCoordinate(100), width])

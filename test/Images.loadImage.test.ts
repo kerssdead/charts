@@ -1,4 +1,5 @@
-type ImagesModule = typeof import('@/helpers/Images')
+import type * as ImagesModule from '@/helpers/Images'
+import noop from '@/helpers/Noop'
 
 const IMAGE_URL = 'https://example.com/headless.png'
 
@@ -7,14 +8,18 @@ function createImage(width = 16, height = 16) {
 }
 
 function deferred() {
-    let resolve: (image: CanvasImageSource) => void = () => {}
+    let resolve: (image: CanvasImageSource) => void = () => {
+        noop()
+    }
 
     const promise = new Promise<CanvasImageSource>(done => resolve = done)
 
-    return { promise, resolve: (image: CanvasImageSource) => resolve(image) }
+    return { promise, resolve: (image: CanvasImageSource) => {
+        resolve(image)
+    } }
 }
 
-let Images: ImagesModule
+let Images: typeof ImagesModule
 
 let warn: jest.SpyInstance
 
@@ -23,9 +28,11 @@ beforeEach(() => {
 
     delete (globalThis as any).Image
 
-    warn = jest.spyOn(console, 'warn').mockImplementation(() => {})
+    warn = jest.spyOn(console, 'warn').mockImplementation(() => {
+        noop()
+    })
 
-    Images = require('@/helpers/Images')
+    Images = jest.requireActual<typeof ImagesModule>('@/helpers/Images')
 })
 
 afterEach(() => {

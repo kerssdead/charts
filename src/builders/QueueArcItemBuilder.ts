@@ -6,47 +6,47 @@ export default class QueueArcItemBuilder extends QueueItemBaseBuilder<RenderItem
         super(new RenderItemArc())
     }
 
-    position(x: number, y: number) {
+    position(x: number, y: number): this {
         return this.chain(() => this.shape.absolute = { x, y })
     }
 
-    radius(radius: number) {
+    radius(radius: number): this {
         return this.chain(() => this.shape.radius = radius)
     }
 
-    innerRadius(radius: number) {
+    innerRadius(radius: number): this {
         return this.chain(() => this.shape.innerRadius = radius)
     }
 
-    gap(gap: number) {
+    gap(gap: number): this {
         return this.chain(() => this.shape.gap = gap)
     }
 
-    cornerRadius(radius: number) {
+    cornerRadius(radius: number): this {
         return this.chain(() => this.shape.cornerRadius = radius)
     }
 
-    startAngle(angle: number) {
+    startAngle(angle: number): this {
         return this.chain(() => this.shape.startAngle = angle)
     }
 
-    endAngle(angle: number) {
+    endAngle(angle: number): this {
         return this.chain(() => this.shape.endAngle = angle)
     }
 
-    pull(distance: number) {
+    pull(distance: number): this {
         return this.chain(() => this.shape.pull = distance)
     }
 
-    gradient() {
+    gradient(): this {
         return this.chain(() => this.shape.isGradient = true)
     }
 
-    grow(angle: number) {
+    grow(angle: number): this {
         return this.chain(() => this.shape.growOrigin = angle)
     }
 
-    fill(isFill = true) {
+    fill(isFill = true): this {
         return this.chain(() => this.shape.isFill = isFill)
     }
 }

@@ -1,14 +1,14 @@
-import Queue from '@/render/Queue'
-import RenderItem from '@/types/RenderItem'
-import Point from '@/types/Point'
-import { ItemFlag as f } from '@/static/ItemFlag'
+import type Queue from '@/render/Queue'
 import { Keys } from '@/static/Enums'
+import { ItemFlag as f } from '@/static/ItemFlag'
+import type Point from '@/types/Point'
+import type RenderItem from '@/types/RenderItem'
 
-const NEXT_KEYS: string[] = [Keys.ArrowRight, Keys.ArrowDown]
+const NEXT_KEYS = new Set<string>([Keys.ArrowRight, Keys.ArrowDown])
 
-const PREVIOUS_KEYS: string[] = [Keys.ArrowLeft, Keys.ArrowUp]
+const PREVIOUS_KEYS = new Set<string>([Keys.ArrowLeft, Keys.ArrowUp])
 
-const ACTIVATION_KEYS: string[] = [Keys.Enter, Keys.Space]
+const ACTIVATION_KEYS = new Set<string>([Keys.Enter, Keys.Space])
 
 const INACTIVE = -1
 
@@ -30,25 +30,28 @@ export default class KeyboardFocus {
         return this.target?.focusPoint ?? null
     }
 
-    clear() {
-        if (this.index === INACTIVE)
+    clear(): void {
+        if (this.index === INACTIVE) {
             return
+        }
 
         this.index = INACTIVE
 
         this.onChange()
     }
 
-    onKeyDown(event: KeyboardEvent) {
-        if (event.altKey || event.ctrlKey || event.metaKey)
+    onKeyDown(event: KeyboardEvent): boolean {
+        if (event.altKey || event.ctrlKey || event.metaKey) {
             return false
+        }
 
         const target = this.target
 
-        if (target && ACTIVATION_KEYS.includes(event.key))
+        if (target && ACTIVATION_KEYS.has(event.key)) {
             return this.activate(target)
+        }
 
-        if (target && event.key === Keys.Escape) {
+        if (target && event.key === (Keys.Escape as string)) {
             this.clear()
 
             return true
@@ -68,8 +71,9 @@ export default class KeyboardFocus {
     private move(key: string) {
         const next = this.getNextIndex(key, this.getStops().length)
 
-        if (next == null)
+        if ((next === null)) {
             return false
+        }
 
         this.index = next
 
@@ -80,20 +84,25 @@ export default class KeyboardFocus {
     }
 
     private getNextIndex(key: string, count: number) {
-        if (count === 0)
+        if (count === 0) {
             return null
+        }
 
-        if (key === Keys.Home)
+        if (key === (Keys.Home as string)) {
             return 0
+        }
 
-        if (key === Keys.End)
+        if (key === (Keys.End as string)) {
             return count - 1
+        }
 
-        if (NEXT_KEYS.includes(key))
+        if (NEXT_KEYS.has(key)) {
             return this.index === INACTIVE ? 0 : (this.index + 1) % count
+        }
 
-        if (PREVIOUS_KEYS.includes(key))
+        if (PREVIOUS_KEYS.has(key)) {
             return this.index === INACTIVE ? count - 1 : (this.index - 1 + count) % count
+        }
 
         return null
     }
@@ -103,22 +112,24 @@ export default class KeyboardFocus {
         const bounds = target?.focusBounds
         const panel = target?.panel
 
-        if (!bounds || !panel?.canScroll || !target.is(f.Scrollable))
+        if (!bounds || !panel?.canScroll || !target.is(f.Scrollable)) {
             return
+        }
 
         const { y, height } = panel.clip
 
-        if (bounds.top < y)
+        if (bounds.top < y) {
             panel.glideBy(bounds.top - y)
-        else if (bounds.bottom > y + height)
+        } else if (bounds.bottom > y + height) {
             panel.glideBy(bounds.bottom - y - height)
+        }
     }
 
     private getStops() {
         if (this.stopsVersion !== this.queue.version) {
             this.stops = this.queue.items
-                             .filter(item => item.focusOrder != null && !item.is(f.Ghost))
-                             .sort((a, b) => (a.focusOrder ?? 0) - (b.focusOrder ?? 0))
+                .filter(item => (item.focusOrder !== null) && !item.is(f.Ghost))
+                .sort((a, b) => (a.focusOrder ?? 0) - (b.focusOrder ?? 0))
             this.stopsVersion = this.queue.version
         }
 

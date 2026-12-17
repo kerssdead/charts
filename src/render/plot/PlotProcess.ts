@@ -1,15 +1,17 @@
-import PlotData from '@/types/data/PlotData'
-import PlotSeries from '@/types/PlotSeries'
-import PlotPoint from '@/types/PlotPoint'
-import Point from '@/types/Point'
-import ProcessSettings from '@/types/ProcessSettings'
-import ValueAxis from '@/types/ValueAxis'
-import ChartProcess, { ProcessContext } from '@/render/ChartProcess'
-import PlotSeriesGroups from '@/render/plot/PlotSeriesGroups'
-import PlotLayout from '@/render/plot/PlotLayout'
-import PlotTitles from '@/render/plot/PlotTitles'
+import type { QueueAction } from '@/builders/QueueItemsBuilder'
+import type { ProcessContext } from '@/render/ChartProcess'
+import ChartProcess from '@/render/ChartProcess'
 import PlotAxes from '@/render/plot/PlotAxes'
+import PlotLayout from '@/render/plot/PlotLayout'
+import PlotSeriesGroups from '@/render/plot/PlotSeriesGroups'
 import PlotSeriesItems from '@/render/plot/PlotSeriesItems'
+import PlotTitles from '@/render/plot/PlotTitles'
+import type PlotData from '@/types/data/PlotData'
+import type PlotPoint from '@/types/PlotPoint'
+import type PlotSeries from '@/types/PlotSeries'
+import type Point from '@/types/Point'
+import type ProcessSettings from '@/types/ProcessSettings'
+import type ValueAxis from '@/types/ValueAxis'
 
 export default class PlotProcess extends ChartProcess<PlotData> {
     private readonly seriesGroups: PlotSeriesGroups
@@ -33,19 +35,19 @@ export default class PlotProcess extends ChartProcess<PlotData> {
             data.values,
             this.layout,
             (series, value) => this.getValueTooltip(series, value),
-            this.theme
+            this.theme,
         )
     }
 
-    get isHorizontal() {
+    get isHorizontal(): boolean {
         return this.seriesGroups.isHorizontal
     }
 
-    getAxisY(value: number) {
+    getAxisY(value: number): number {
         return this.layout.vertical.valueScale.getCoordinate(value)
     }
 
-    getAxisValue(y: number) {
+    getAxisValue(y: number): number {
         return this.layout.vertical.valueScale.getValue(y)
     }
 
@@ -53,11 +55,11 @@ export default class PlotProcess extends ChartProcess<PlotData> {
         return this
     }
 
-    isEmpty() {
+    isEmpty(): boolean {
         return !this.seriesGroups.enabledSeries.some(series => series.values.length)
     }
 
-    getData() {
+    getData(): QueueAction[] {
         return [this.titles.getItems(), this.axes.getItems(), ...this.seriesItems.getItems()]
     }
 
@@ -65,7 +67,7 @@ export default class PlotProcess extends ChartProcess<PlotData> {
         return this.tooltip(
             series.label,
             value.label ?? this.layout.formatX(value.x),
-            this.formatValue(value.y ?? '')
+            this.formatValue(value.y ?? ''),
         )
     }
 }

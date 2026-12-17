@@ -1,5 +1,5 @@
-import Sector from '@/types/Sector'
-import Data from '@/types/interfaces/Data'
+import type Data from '@/types/interfaces/Data'
+import type Sector from '@/types/Sector'
 
 export default interface PieData extends Data {
     values: Sector[]

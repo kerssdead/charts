@@ -1,20 +1,20 @@
-import Units from '@/helpers/Units'
 import { sum } from '@/helpers/Collections'
-import Point from '@/types/Point'
-import RectangleDimensions from '@/types/RectangleDimensions'
+import type Units from '@/helpers/Units'
+import type Point from '@/types/Point'
+import type RectangleDimensions from '@/types/RectangleDimensions'
 
-export type Cell<T> = {
+export interface Cell<T> {
     value: T
     box: RectangleDimensions
 }
 
-type Item<T> = {
+interface Item<T> {
     value: T
     area: number
     pixelArea: number
 }
 
-type Row = {
+interface Row {
     start: number
     end: number
     isColumn: boolean
@@ -22,21 +22,21 @@ type Row = {
     thickness: number
 }
 
-type RowAreas = {
+interface RowAreas {
     total: number
     largest: number
     smallest: number
 }
 
-export type CellArea = {
+export interface CellArea {
     box: RectangleDimensions
     units: Units
     gap: number
 }
 
-export function getPositiveSortedDescending<T>(values: T[], getValue: (value: T) => number) {
+export function getPositiveSortedDescending<T>(values: T[], getValue: (value: T) => number): T[] {
     return values.filter(value => getValue(value) > 0)
-                 .sort((a, b) => getValue(b) - getValue(a))
+        .sort((a, b) => getValue(b) - getValue(a))
 }
 
 export function getCells<T>(values: T[], getValue: (value: T) => number, area: CellArea): Cell<T>[] {
@@ -90,11 +90,12 @@ function getRowItemCount<T>(items: Item<T>[], start: number, side: number) {
         const next = {
             total: row.total + area,
             largest: Math.max(row.largest, area),
-            smallest: Math.min(row.smallest, area)
+            smallest: Math.min(row.smallest, area),
         }
 
-        if (getWorstAspectRatio(next, side) >= getWorstAspectRatio(row, side))
+        if (getWorstAspectRatio(next, side) >= getWorstAspectRatio(row, side)) {
             break
+        }
 
         row = next
         count++
@@ -114,7 +115,7 @@ function getRowCells<T>(
     items: Item<T>[],
     { start, end, isColumn, isLast, thickness }: Row,
     remaining: RectangleDimensions,
-    gap: Point
+    gap: Point,
 ): Cell<T>[] {
     let offset = isColumn ? remaining.y : remaining.x
 
@@ -139,14 +140,14 @@ function getRowCells<T>(
                 x,
                 y,
                 width: Math.max(width - (hasWidthGap ? gap.x : 0), 0),
-                height: Math.max(height - (hasHeightGap ? gap.y : 0), 0)
-            }
+                height: Math.max(height - (hasHeightGap ? gap.y : 0), 0),
+            },
         }
     })
 }
 
 function getRemainingBox(box: RectangleDimensions, { isColumn, thickness }: Row): RectangleDimensions {
     return isColumn
-           ? { ...box, x: box.x + thickness, width: box.width - thickness }
-           : { ...box, y: box.y + thickness, height: box.height - thickness }
+        ? { ...box, x: box.x + thickness, width: box.width - thickness }
+        : { ...box, y: box.y + thickness, height: box.height - thickness }
 }

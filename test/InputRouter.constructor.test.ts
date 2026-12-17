@@ -34,7 +34,9 @@ describe('Creating input router', () => {
 
     it('Should report a failed click', () => {
         const error = new Error('Broken')
-        const { handlers, onError } = createRouter([item(true, () => { throw error })])
+        const { handlers, onError } = createRouter([item(true, () => {
+            throw error
+        })])
 
         handlers.onClick(POINT)
 
@@ -82,7 +84,7 @@ describe('Creating input router', () => {
         expect([
             configured.handlers.hasContextMenuAt(POINT),
             unconfigured.handlers.hasContextMenuAt(POINT),
-            nothingUnder.handlers.hasContextMenuAt(POINT)
+            nothingUnder.handlers.hasContextMenuAt(POINT),
         ])
             .toEqual([true, false, false])
     })

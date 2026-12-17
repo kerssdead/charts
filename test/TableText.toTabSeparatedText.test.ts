@@ -7,8 +7,8 @@ describe('Converting a table to tab separated text', () => {
             headers: [{ value: 'a', display: 'A' }, { value: 'b', display: 'B' }],
             values: [
                 { name: 'One', values: new Map([['a', 1], ['b', 2.5]]) },
-                { name: 'Two', values: new Map([['a', 3]]) }
-            ]
+                { name: 'Two', values: new Map([['a', 3]]) },
+            ],
         }
 
         expect(toTabSeparatedText(table))
@@ -18,7 +18,7 @@ describe('Converting a table to tab separated text', () => {
     it('Should replace tabs and line breaks in names with spaces', () => {
         const table = {
             headers: [{ value: 'a', display: 'Col\tumn' }],
-            values: [{ name: 'Multi\r\nline', values: new Map([['a', 1]]) }]
+            values: [{ name: 'Multi\r\nline', values: new Map([['a', 1]]) }],
         }
 
         expect(toTabSeparatedText(table).split('\n').slice(0, 2))

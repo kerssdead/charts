@@ -1,14 +1,14 @@
-import { LIGHT_THEME } from '@/Theme'
-
 import PlotProcess from '@/render/plot/PlotProcess'
-import PlotData from '@/types/data/PlotData'
-import { createSeries } from './PlotTestData'
 import { PlotType } from '@/static/Enums'
+import { LIGHT_THEME } from '@/Theme'
+import type PlotData from '@/types/data/PlotData'
+
+import { createSeries } from './PlotTestData'
 import { createState } from './ViewStateTestData'
 
 jest.mock('@/helpers/Text', () => ({
     ...jest.requireActual('@/helpers/Text'),
-    stringWidth: (text: string | undefined, font: number = 14) => (text?.length ?? 0) * font / 2
+    stringWidth: (text: string | undefined, font = 14) => (text?.length ?? 0) * font / 2,
 }))
 
 const create = (values: PlotData['values']) => {
@@ -16,7 +16,7 @@ const create = (values: PlotData['values']) => {
         { values } as PlotData,
         { x: 1, y: 1 },
         { valuePostfix: undefined, theme: LIGHT_THEME },
-        { state: createState({ values }) }
+        { state: createState({ values }) },
     )
 }
 

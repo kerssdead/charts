@@ -1,14 +1,15 @@
 import { getTableRows } from '@/charts/ChartDefinitions'
 import { getHeatMapRows, getPlotRows, getTreeBarRows, getValueRows } from '@/export/TableRows'
 import { ChartType } from '@/static/Enums'
-import ChartItem from '@/types/ChartItem'
-import PlotData from '@/types/data/PlotData'
-import TreeBarData from '@/types/data/TreeBarData'
-import Sector from '@/types/Sector'
+import type ChartItem from '@/types/ChartItem'
+import type PlotData from '@/types/data/PlotData'
+import type TreeBarData from '@/types/data/TreeBarData'
 import PlotSeries from '@/types/PlotSeries'
+import Sector from '@/types/Sector'
 import TreeBarRow from '@/types/TreeBarRow'
-import { isDisabledByFlag } from './ViewStateTestData'
+
 import { heatMapData } from './HeatMapTestData'
+import { isDisabledByFlag } from './ViewStateTestData'
 
 const sectors = () => [new Sector({ label: 'a', value: 1 }), new Sector({ label: 'b', value: 3 })]
 
@@ -20,7 +21,7 @@ describe('Getting chart table rows', () => {
 
             expect(getTableRows(chart, isDisabledByFlag))
                 .toEqual(getValueRows(chart.data.values, isDisabledByFlag))
-        }
+        },
     )
 
     it('Should sum positive sectors of tree map values', () => {

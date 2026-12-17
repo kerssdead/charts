@@ -1,4 +1,4 @@
-import { onImageLoad, getImage } from '@/helpers/Images'
+import { getImage,onImageLoad } from '@/helpers/Images'
 
 class FakeImage {
     onload: (() => void) | null = null

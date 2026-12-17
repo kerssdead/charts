@@ -3,15 +3,15 @@ import { verticalGradient } from '@/helpers/Canvas'
 export default class RectangleGradient {
     private lastColor: string | null = null
 
-    private lastTop: number = NaN
+    private lastTop = Number.NaN
 
-    private lastHeight: number = NaN
+    private lastHeight = Number.NaN
 
     private stableGradient: CanvasGradient | null = null
 
     private isContextSaved = false
 
-    apply(ctx: CanvasRenderingContext2D, color: string, top: number, height: number) {
+    apply(ctx: CanvasRenderingContext2D, color: string, top: number, height: number): void {
         if (this.isSameAsLast(color, top, height)) {
             this.stableGradient ??= verticalGradient(ctx, color, top, top + height)
             ctx.fillStyle = ctx.strokeStyle = this.stableGradient
@@ -25,9 +25,10 @@ export default class RectangleGradient {
         ctx.fillStyle = ctx.strokeStyle = this.stableGradient
     }
 
-    restore(ctx: CanvasRenderingContext2D) {
-        if (!this.isContextSaved)
+    restore(ctx: CanvasRenderingContext2D): void {
+        if (!this.isContextSaved) {
             return
+        }
 
         ctx.restore()
         this.isContextSaved = false

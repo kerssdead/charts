@@ -15,7 +15,6 @@ const arc = () => {
     return result
 }
 
-
 const context = () => ({
     globalAlpha: 1,
     createLinearGradient: jest.fn(() => ({ addColorStop: jest.fn() })),
@@ -27,10 +26,10 @@ const context = () => ({
     closePath: jest.fn(),
     beginPath: jest.fn(),
     fill: jest.fn(),
-    stroke: jest.fn()
+    stroke: jest.fn(),
 })
 
-const ring = (innerRadius: number, endAngle: number, cornerRadius: number, gap: number = 0) => {
+const ring = (innerRadius: number, endAngle: number, cornerRadius: number, gap = 0) => {
     const arc = new RenderItemArc()
     const ctx = context()
 
@@ -96,7 +95,7 @@ describe('Rendering arc', () => {
             .not.toHaveBeenCalled()
     })
 
-it('Should apply the gradient when enabled and filled', () => {
+    it('Should apply the gradient when enabled and filled', () => {
         const target = arc()
         const item = new RenderItem(target)
 

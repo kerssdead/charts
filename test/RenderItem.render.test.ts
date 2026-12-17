@@ -1,10 +1,10 @@
-import RenderItem from '@/types/RenderItem'
-import RenderItemRectangle from '@/types/RenderItemRectangle'
-import CanvasWindow from '@/types/CanvasWindow'
-import Panel from '@/types/Panel'
 import { HorizontalAlignment, LineJoin, VerticalAlignment } from '@/static/Enums'
 import { ItemFlag as f } from '@/static/ItemFlag'
 import { LIGHT_THEME } from '@/Theme'
+import CanvasWindow from '@/types/CanvasWindow'
+import Panel from '@/types/Panel'
+import RenderItem from '@/types/RenderItem'
+import RenderItemRectangle from '@/types/RenderItemRectangle'
 
 const context = () => ({
     globalAlpha: 1,
@@ -20,7 +20,7 @@ const context = () => ({
     save: jest.fn(),
     rect: jest.fn(),
     clip: jest.fn(),
-    restore: jest.fn()
+    restore: jest.fn(),
 })
 
 const item = (x: number) => {

@@ -1,8 +1,10 @@
-import { setLocalization } from '@/static/Localization'
 import Formatter from '@/helpers/Formatter'
+import { setLocalization } from '@/static/Localization'
 
 describe('Getting formatted number', () => {
-    afterEach(() => setLocalization(undefined, undefined))
+    afterEach(() => {
+        setLocalization(undefined, undefined)
+    })
 
     it('Number', () => {
         expect(Formatter.number(1000000))
@@ -10,12 +12,12 @@ describe('Getting formatted number', () => {
     })
 
     it('Undefined number', () => {
-        expect(Formatter.number(undefined))
+        expect(Formatter.number())
             .toBe('')
     })
 
     it('NaN number', () => {
-        expect(Formatter.number(NaN))
+        expect(Formatter.number(Number.NaN))
             .toBe('NaN')
     })
 

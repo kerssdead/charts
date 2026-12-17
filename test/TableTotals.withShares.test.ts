@@ -1,10 +1,10 @@
 import { withShares } from '@/export/TableTotals'
 import { TableColumnKey } from '@/static/Enums'
 import TextResources from '@/static/TextResources'
-import TableValue from '@/types/TableValue'
+import type TableValue from '@/types/TableValue'
 
 const row = (value: number, extra: Partial<TableValue> = {}): TableValue => {
-    return { name: `${ value }`, values: new Map([['value', value]]), ...extra }
+    return { name: String(value), values: new Map([['value', value]]), ...extra }
 }
 
 const shares = (values: TableValue[]) => {

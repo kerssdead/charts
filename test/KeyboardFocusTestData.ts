@@ -1,9 +1,8 @@
+import type Queue from '@/render/Queue'
 import KeyboardFocus from '@/renderer/KeyboardFocus'
-import Queue from '@/render/Queue'
-import RenderItem from '@/types/RenderItem'
-import { ItemFlag as f } from '@/static/ItemFlag'
+import type { ItemFlag as f } from '@/static/ItemFlag'
 
-export type FakeStop = {
+export interface FakeStop {
     focusOrder: number | null
     focusPoint: { x: number, y: number } | null
     focusBounds: { left: number, top: number, right: number, bottom: number } | null
@@ -22,7 +21,7 @@ export const stop = (overrides: Partial<FakeStop> & { flags?: number } = {}): Fa
         onClick: jest.fn(),
         panel: null,
         is: (flag: f) => (flags & flag) !== 0,
-        ...rest
+        ...rest,
     }
 }
 
@@ -36,5 +35,3 @@ export const createFocus = (items: FakeStop[]) => {
 export const key = (name: string, fields: Partial<KeyboardEvent> = {}) => {
     return { key: name, ...fields } as KeyboardEvent
 }
-
-export type { RenderItem }

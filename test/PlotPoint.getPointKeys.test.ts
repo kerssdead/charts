@@ -10,7 +10,7 @@ describe('Getting plot point keys', () => {
         const date = new Date(Date.UTC(2025, 0, 1))
 
         expect(getPointKeys([{ x: date, y: 1 }]))
-            .toEqual([`${ date.getTime() }-0`])
+            .toEqual([`${ String(date.getTime()) }-0`])
     })
 
     it('Should count points sharing x', () => {

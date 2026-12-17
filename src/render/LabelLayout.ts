@@ -1,5 +1,5 @@
 import { boxEdgeDistanceForDirection, clamp } from '@/helpers/Geometry'
-import Point from '@/types/Point'
+import type Point from '@/types/Point'
 
 const SPACING = 2
 
@@ -9,14 +9,14 @@ const ITERATIONS = 500
 
 const MAX_DRIFT = Math.PI / 6
 
-export type LabelBox = {
+export interface LabelBox {
     angle: number
     value: number
     halfWidth: number
     halfHeight: number
 }
 
-export type LabelPlacement = {
+export interface LabelPlacement {
     angle: number
     isVisible: boolean
 }
@@ -49,13 +49,13 @@ class LabelArranger {
             origin: label.angle,
             middle: label.angle,
             center: { x: 0, y: 0 },
-            direction: { x: 1, y: 0 }
+            direction: { x: 1, y: 0 },
         }))
 
         const maxVisibleCount = getMaxVisibleCount(labels, this.distance, this.bounds)
         const boxes = allBoxes.length > maxVisibleCount
-                      ? [...allBoxes].sort((a, b) => b.value - a.value).slice(0, maxVisibleCount)
-                      : allBoxes
+            ? [...allBoxes].sort((a, b) => b.value - a.value).slice(0, maxVisibleCount)
+            : allBoxes
 
         for (const box of boxes) {
             this.updatePosition(box)
@@ -69,12 +69,15 @@ class LabelArranger {
     }
 
     spread(boxes: Box[]) {
-        for (let iteration = 0; iteration < ITERATIONS; iteration++)
-            if (!this.spreadOnce(boxes))
+        for (let iteration = 0; iteration < ITERATIONS; iteration++) {
+            if (!this.spreadOnce(boxes)) {
                 break
+            }
+        }
 
-        for (const box of boxes)
+        for (const box of boxes) {
             this.fit(box)
+        }
     }
 
     pickVisible(labels: LabelBox[], boxes: Box[]) {
@@ -84,8 +87,9 @@ class LabelArranger {
         for (const box of [...boxes].sort((a, b) => b.value - a.value)) {
             const isVisible = !this.isOutside(box) && kept.every(other => !this.isOverlap(box, other))
 
-            if (isVisible)
+            if (isVisible) {
                 kept.push(box)
+            }
 
             result[box.index] = { angle: box.angle, isVisible }
         }
@@ -99,14 +103,16 @@ class LabelArranger {
         for (let i = 0; i < boxes.length; i++) {
             const isLast = i === boxes.length - 1
 
-            if (isLast && boxes.length < 3)
+            if (isLast && boxes.length < 3) {
                 break
+            }
 
             const current = boxes[i]
             const next = boxes[isLast ? 0 : i + 1]
 
-            if (!this.shouldSeparate(current, next, isLast))
+            if (!this.shouldSeparate(current, next, isLast)) {
                 continue
+            }
 
             this.move(current, -STEP)
             this.move(next, STEP)
@@ -176,13 +182,15 @@ class LabelArranger {
 
         box.angle = clamp(angle + step, box.middle - MAX_DRIFT, box.middle + MAX_DRIFT)
 
-        if (box.angle === angle)
+        if (box.angle === angle) {
             return
+        }
 
         this.updatePosition(box)
 
-        if (!this.isOutside(box))
+        if (!this.isOutside(box)) {
             return
+        }
 
         box.angle = angle
         direction.x = previousDirectionX

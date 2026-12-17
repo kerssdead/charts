@@ -8,20 +8,20 @@ export default class HoverProgress {
 
     private isOver = false
 
-    get value() {
+    get value(): number {
         return ease(this.progress)
     }
 
-    get isIdle() {
+    get isIdle(): boolean {
         return this.progress === 0
     }
 
-    get isAnimating() {
+    get isAnimating(): boolean {
         return this.isOver ? this.progress < 1 : this.progress > 0
     }
 
-    step(isOver: boolean, now: DOMHighResTimeStamp, duration: number, isInstant = false) {
-        const delta = this.time == null ? 0 : Math.max(now - this.time, 0)
+    step(isOver: boolean, now: DOMHighResTimeStamp, duration: number, isInstant = false): boolean {
+        const delta = (this.time === null) ? 0 : Math.max(now - this.time, 0)
 
         this.time = now
         this.isOver = isOver
@@ -31,15 +31,17 @@ export default class HoverProgress {
 
         this.progress = progress
 
-        if (isOver ? progress === 1 : this.isIdle)
+        if (isOver ? progress === 1 : this.isIdle) {
             this.time = null
+        }
 
         return isChanged
     }
 
     private getNextProgress(isOver: boolean, delta: number, duration: number, isInstant: boolean) {
-        if (isInstant)
+        if (isInstant) {
             return isOver ? 1 : 0
+        }
 
         return clamp(this.progress + (isOver ? delta : -delta) / duration, 0, 1)
     }

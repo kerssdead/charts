@@ -1,34 +1,35 @@
-import { QueueAction } from '@/builders/QueueItemsBuilder'
+import type { QueueAction } from '@/builders/QueueItemsBuilder'
 import Formatter from '@/helpers/Formatter'
 import { formatPercent } from '@/helpers/Percent'
-import Units from '@/helpers/Units'
-import Point from '@/types/Point'
-import ProcessSettings from '@/types/ProcessSettings'
-import Data from '@/types/interfaces/Data'
-import Panel, { type PanelScroll } from '@/types/Panel'
-import Value from '@/types/base/Value'
-import ItemData from '@/types/ItemData'
-import ValueAxis from '@/types/ValueAxis'
 import { stringWidth } from '@/helpers/Text'
-import ChartViewState from '@/types/ChartViewState'
-import { ThemePalette } from '@/Theme'
+import Units from '@/helpers/Units'
+import type { ThemePalette } from '@/Theme'
+import type Value from '@/types/base/Value'
+import type ChartViewState from '@/types/ChartViewState'
+import type Data from '@/types/interfaces/Data'
+import type ItemData from '@/types/ItemData'
+import type Panel from '@/types/Panel'
+import { type PanelScroll } from '@/types/Panel'
+import type Point from '@/types/Point'
+import type ProcessSettings from '@/types/ProcessSettings'
+import type ValueAxis from '@/types/ValueAxis'
 
 const LINE_BREAK = /<br\s*\/?>/gi
 
-export type ProcessContext = {
+export interface ProcessContext {
     state: ChartViewState
     panel?: Panel
     onChange?: () => void
 }
 
-type RingSizing = {
+interface RingSizing {
     radius: number
     innerRadiusRatio: number
 }
 
 export default abstract class ChartProcess<
     TData extends Data,
-    TSettings extends ProcessSettings = ProcessSettings
+    TSettings extends ProcessSettings = ProcessSettings,
 > {
     protected readonly units: Units
 
@@ -42,7 +43,7 @@ export default abstract class ChartProcess<
         protected readonly data: TData,
         pixel: Point,
         protected readonly settings: TSettings,
-        { state, panel, onChange }: ProcessContext
+        { state, panel, onChange }: ProcessContext,
     ) {
         this.units = new Units(pixel)
         this.state = state
@@ -68,44 +69,51 @@ export default abstract class ChartProcess<
         return null
     }
 
-    isEmpty() {
-        return !this.data.values.some(value => !this.state.isDisabled(value) && value.value > 0)
+    isEmpty(): boolean {
+        return !this.data.values.some(value => {
+            return !this.state.isDisabled(value) && value.value !== null && value.value > 0
+        })
     }
 
-    protected formatValue(value: number | Date | string) {
+    protected formatValue(value: number | Date | string): string {
         return Formatter.value(value, this.settings.valuePostfix, this.settings.decimals)
     }
 
-    protected tooltip(...rows: (string | undefined)[]) {
+    protected tooltip(...rows: (string | undefined)[]): string {
         return rows.filter(row => row).join('\n')
     }
 
-    protected valueTooltip(item: Value, label: string | undefined, value: string) {
+    protected valueTooltip(item: Value, label: string | undefined, value: string): string {
         const data = item.data as ItemData | string | undefined
-        const text = typeof data == 'string' ? data.replace(LINE_BREAK, '\n') : undefined
+        const text = typeof data === 'string' ? data.replace(LINE_BREAK, '\n') : undefined
 
         return this.tooltip(label, text, value)
     }
 
-    protected static getItemData(item: Value) {
-        return typeof item.data == 'object' ? item.data : undefined
+    protected static getItemData(item: Value): ItemData | undefined {
+        return typeof item.data === 'object' ? item.data : undefined
     }
 
-    protected getFittingFontSize(text: string, availableWidth: number, maxFontSize: number) {
+    protected getFittingFontSize(text: string, availableWidth: number, maxFontSize: number): number {
         return Math.min(maxFontSize, availableWidth / stringWidth(text, 1))
     }
 
-    protected getFittingFontSizeInRing(text: string, ring: RingSizing, widthRatio: number, maxFontSize: number) {
+    protected getFittingFontSizeInRing(
+        text: string,
+        ring: RingSizing,
+        widthRatio: number,
+        maxFontSize: number,
+    ): number {
         const innerDiameter = ring.radius * ring.innerRadiusRatio * 2
 
         return this.getFittingFontSize(text, innerDiameter * widthRatio, maxFontSize)
     }
 
-    protected percent(ratio: number) {
+    protected percent(ratio: number): string {
         return formatPercent(ratio)
     }
 
-    protected share(value: number, ratio: number) {
+    protected share(value: number, ratio: number): string {
         return `${ this.formatValue(value) } (${ this.percent(ratio) })`
     }
 }

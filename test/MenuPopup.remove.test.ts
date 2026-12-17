@@ -58,7 +58,9 @@ describe('Removing menu popup', () => {
         })
 
         it('Should not return focus to something that is not an element', () => {
-            expect(() => showWithFocus(null).popup.remove())
+            expect(() => {
+                showWithFocus(null).popup.remove()
+            })
                 .not.toThrow()
         })
 

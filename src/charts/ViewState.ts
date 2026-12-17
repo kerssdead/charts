@@ -1,12 +1,12 @@
-import ChartSettings from '@/types/ChartSettings'
-import Value from '@/types/base/Value'
-import ChartViewState from '@/types/ChartViewState'
-import { ChartType } from '@/static/Enums'
-import { getGroupKey } from '@/helpers/ValueKeys'
-import { mergeKeyFlags, toggleKey } from '@/helpers/KeySets'
 import { getChartDefinition, getValuesWithChildren } from '@/charts/ChartDefinitions'
+import { mergeKeyFlags, toggleKey } from '@/helpers/KeySets'
+import { getGroupKey } from '@/helpers/ValueKeys'
+import type { ChartType } from '@/static/Enums'
+import type Value from '@/types/base/Value'
+import type ChartSettings from '@/types/ChartSettings'
+import ChartViewState from '@/types/ChartViewState'
 
-type ChartEntry = {
+interface ChartEntry {
     type: ChartType
     state: ChartViewState
 }
@@ -18,7 +18,7 @@ export default class ViewState {
 
     private isShared = false
 
-    apply(settings: ChartSettings) {
+    apply(settings: ChartSettings): void {
         this.isShared = settings.charts.length > 1
 
         const values = settings.charts.flatMap(getValuesWithChildren)
@@ -26,38 +26,38 @@ export default class ViewState {
         this.disabled = mergeKeyFlags(values.map(value => [this.getKey(value), value.disabled]), this.disabled)
 
         this.charts = settings.charts.map((chart, index) => {
-            const previous = this.charts[index]
+            const previous = index < this.charts.length ? this.charts[index] : undefined
             const state = previous?.type === chart.type
-                          ? previous.state
-                          : new ChartViewState(value => this.isDisabled(value))
+                ? previous.state
+                : new ChartViewState(value => this.isDisabled(value))
 
-            if (chart.data)
-                getChartDefinition(chart.type).applyViewState?.(chart.data, state)
+            getChartDefinition(chart.type).applyViewState?.(chart.data, state)
 
             return { type: chart.type, state }
         })
     }
 
-    getKey(value: Value) {
+    getKey(value: Value): string {
         return getGroupKey(value, this.isShared)
     }
 
-    isDisabled(value: Value) {
+    isDisabled(value: Value): boolean {
         return this.disabled.has(this.getKey(value))
     }
 
-    toggleDisabled(value: Value) {
+    toggleDisabled(value: Value): void {
         toggleKey(this.disabled, this.getKey(value))
     }
 
-    getChartState(index: number) {
+    getChartState(index: number): ChartViewState {
         return this.charts[index].state
     }
 
-    reset() {
+    reset(): void {
         this.disabled.clear()
 
-        for (const { state } of this.charts)
+        for (const { state } of this.charts) {
             state.pinned.clear()
+        }
     }
 }

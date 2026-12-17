@@ -1,9 +1,12 @@
-import { SYSTEM_FONT_FAMILY } from '@/static/Typography'
+import noop from '@/helpers/Noop'
 import MenuPopup from '@/renderer/MenuPopup'
 import { ContextMenu } from '@/static/constants/Index'
-import { FakeElement, installFakeDocument } from './FakeDocument'
-import { DARK_THEME } from './TestTheme'
 import { Events } from '@/static/Enums'
+import { SYSTEM_FONT_FAMILY } from '@/static/Typography'
+
+import type { FakeElement } from './FakeDocument'
+import { installFakeDocument } from './FakeDocument'
+import { DARK_THEME } from './TestTheme'
 
 const popupElement = (popup: MenuPopup) => {
     return (popup as unknown as { floating: { element: FakeElement } }).floating.element
@@ -18,10 +21,12 @@ describe('Creating menu popup', () => {
         installFakeDocument()
 
         const popup = new MenuPopup({} as HTMLCanvasElement, {
-            options: [{ text: 'Run', action: () => {} }],
+            options: [{ text: 'Run', action: () => {
+                noop()
+            } }],
             theme: DARK_THEME,
             select: jest.fn(),
-            dismiss: jest.fn()
+            dismiss: jest.fn(),
         })
         const element = popupElement(popup)
         const button = element.elements.find(child => child.tagName === 'button')
@@ -39,7 +44,7 @@ describe('Creating menu popup', () => {
         expect(button?.textContent)
             .toBe('Run')
         expect([button?.style.height, button?.style.minHeight])
-            .toEqual(['auto', `${ ContextMenu.buttonHeight }px`])
+            .toEqual(['auto', `${ String(ContextMenu.buttonHeight) }px`])
         expect(button?.style.backdropFilter)
             .toBe('none')
     })
@@ -48,10 +53,14 @@ describe('Creating menu popup', () => {
         installFakeDocument()
 
         const popup = new MenuPopup({} as HTMLCanvasElement, {
-            options: [{ text: 'Run', action: () => {} }, { text: '', action: () => {}, isDivider: true }],
+            options: [{ text: 'Run', action: () => {
+                noop()
+            } }, { text: '', action: () => {
+                noop()
+            }, isDivider: true }],
             theme: DARK_THEME,
             select: jest.fn(),
-            dismiss: jest.fn()
+            dismiss: jest.fn(),
         })
         const element = popupElement(popup)
         const button = element.elements.find(child => child.tagName === 'button')
@@ -79,7 +88,7 @@ describe('Creating menu popup', () => {
             options: [{ text: 'Run', action }],
             theme: DARK_THEME,
             select,
-            dismiss: jest.fn()
+            dismiss: jest.fn(),
         })
         const button = popupElement(popup).elements.find(child => child.tagName === 'button')
 
@@ -94,10 +103,12 @@ describe('Creating menu popup', () => {
 
         const select = jest.fn()
         const popup = new MenuPopup({} as HTMLCanvasElement, {
-            options: [{ text: 'Run', action: () => {} }],
+            options: [{ text: 'Run', action: () => {
+                noop()
+            } }],
             theme: DARK_THEME,
             select,
-            dismiss: jest.fn()
+            dismiss: jest.fn(),
         })
         const button = popupElement(popup).elements.find(child => child.tagName === 'button')
 
@@ -112,10 +123,12 @@ describe('Creating menu popup', () => {
         installFakeDocument()
 
         const popup = new MenuPopup({} as HTMLCanvasElement, {
-            options: [{ text: 'Run', action: () => {} }],
+            options: [{ text: 'Run', action: () => {
+                noop()
+            } }],
             theme: DARK_THEME,
             select: jest.fn(),
-            dismiss: jest.fn()
+            dismiss: jest.fn(),
         })
         const element = popupElement(popup)
         const button = element.elements.find(child => child.tagName === 'button')
@@ -138,10 +151,12 @@ describe('Creating menu popup', () => {
         installFakeDocument()
 
         const popup = new MenuPopup({} as HTMLCanvasElement, {
-            options: [{ text: 'Run', action: () => {} }],
+            options: [{ text: 'Run', action: () => {
+                noop()
+            } }],
             theme: DARK_THEME,
             select: jest.fn(),
-            dismiss: jest.fn()
+            dismiss: jest.fn(),
         })
         const event = { preventDefault: jest.fn() }
 

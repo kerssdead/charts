@@ -1,7 +1,8 @@
-import RenderItem from '@/types/RenderItem'
 import { diffuse } from '@/helpers/FieldBlur'
-import { context, fieldData, fieldItem, OPAQUE_LUT, renderItem, WINDOW } from './RenderItemFieldTestData'
+import type RenderItem from '@/types/RenderItem'
+
 import { bitmaps, pixels } from './RenderItemFieldCanvasMock'
+import { context, fieldData, fieldItem, OPAQUE_LUT, renderItem, WINDOW } from './RenderItemFieldTestData'
 
 jest.mock('@/helpers/Canvas', () => jest.requireActual('./RenderItemFieldCanvasMock').canvasModule())
 
@@ -173,7 +174,7 @@ describe('Rendering field', () => {
             rows: 5,
             values: diffuse(diffusion, 1, { columns: 5, rows: 5 }),
             max: 10,
-            diffusion
+            diffusion,
         })
         const item = fieldItem(data)
         const target = renderItem(item)
@@ -218,7 +219,7 @@ describe('Rendering field', () => {
             values: new Float32Array(25).fill(5),
             max: 10,
             alive: true,
-            diffusion: { sources: new Float32Array(25).fill(5), sigmaX: 1, sigmaY: 1 }
+            diffusion: { sources: new Float32Array(25).fill(5), sigmaX: 1, sigmaY: 1 },
         })
         const item = fieldItem(data)
         const target = renderItem(item)
@@ -239,7 +240,7 @@ describe('Rendering field', () => {
             rows: 2,
             values: new Float32Array(4).fill(5),
             alive: true,
-            diffusion: { sources: new Float32Array(4).fill(5), sigmaX: 1, sigmaY: 1 }
+            diffusion: { sources: new Float32Array(4).fill(5), sigmaX: 1, sigmaY: 1 },
         })
         const item = fieldItem(data)
         const target = renderItem(item)

@@ -7,7 +7,7 @@ describe('Getting inner radius ratio', () => {
     })
 
     it('Should use default percent for not finite value', () => {
-        expect(getInnerRadiusRatio(NaN, 70))
+        expect(getInnerRadiusRatio(Number.NaN, 70))
             .toBe(.7)
         expect(getInnerRadiusRatio(undefined as unknown as number, 70))
             .toBe(.7)

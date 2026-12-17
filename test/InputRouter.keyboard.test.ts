@@ -95,7 +95,7 @@ describe('Handling keyboard in input router', () => {
 
         it.each([
             ['ContextMenu', {}],
-            ['F10', { shiftKey: true }]
+            ['F10', { shiftKey: true }],
         ])('Should open the context menu at the focus with %s', (name, fields) => {
             const { handlers, pointer } = createFocused()
 

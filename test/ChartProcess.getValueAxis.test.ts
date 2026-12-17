@@ -1,7 +1,7 @@
-import { LIGHT_THEME } from '@/Theme'
-
 import ChartProcess from '@/render/ChartProcess'
-import Data from '@/types/interfaces/Data'
+import { LIGHT_THEME } from '@/Theme'
+import type Data from '@/types/interfaces/Data'
+
 import { createState } from './ViewStateTestData'
 
 class TestProcess extends ChartProcess<Data> {
@@ -13,10 +13,10 @@ class TestProcess extends ChartProcess<Data> {
 describe('Getting chart value axis', () => {
     it('Should have no value axis by default', () => {
         const process = new TestProcess(
-            { values: [] } as unknown as Data,
+            { values: [] },
             { x: 1, y: 1 },
             { valuePostfix: undefined, theme: LIGHT_THEME },
-            { state: createState() }
+            { state: createState() },
         )
 
         expect(process.getValueAxis())

@@ -1,10 +1,10 @@
+import type RenderItemBase from '@/types/interfaces/RenderItemBase'
 import RenderItem from '@/types/RenderItem'
-import RenderItemBase from '@/types/interfaces/RenderItemBase'
 
 describe('Getting render item focus', () => {
     const shape = {
         getFocusPoint: () => ({ x: 1, y: 2 }),
-        getFocusBounds: () => ({ left: 1, top: 2, right: 3, bottom: 4 })
+        getFocusBounds: () => ({ left: 1, top: 2, right: 3, bottom: 4 }),
     } as unknown as RenderItemBase
 
     it('Should be not focusable by default', () => {

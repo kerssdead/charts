@@ -3,7 +3,7 @@ import TreeBarRow from '@/types/TreeBarRow'
 
 jest.mock('@/helpers/Text', () => ({
     ...jest.requireActual('@/helpers/Text'),
-    stringWidth: (text: string, font: number = 14) => text.length * font / 2
+    stringWidth: (text: string, font = 14) => text.length * font / 2,
 }))
 
 const entry = (level: number, extra: Partial<TreeBarRow>) => ({ node: new TreeBarRow({ label: '', ...extra }), level })
@@ -13,7 +13,7 @@ describe('Getting tree bar name width', () => {
         const entries = [
             entry(0, { label: 'Lorem' }),
             entry(2, { label: 'a'.repeat(40) }),
-            entry(0, { label: 'Lorem', subLabel: 'a'.repeat(30) })
+            entry(0, { label: 'Lorem', subLabel: 'a'.repeat(30) }),
         ]
 
         expect(getNameWidth(entries, 1000))

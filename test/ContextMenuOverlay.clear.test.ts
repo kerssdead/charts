@@ -1,7 +1,8 @@
+import type Queue from '@/render/Queue'
 import ContextMenuOverlay from '@/renderer/ContextMenuOverlay'
+import type Frame from '@/renderer/Frame'
 import MenuPopup from '@/renderer/MenuPopup'
-import Queue from '@/render/Queue'
-import Frame from '@/renderer/Frame'
+
 import { DARK_THEME } from './TestTheme'
 
 jest.mock('@/renderer/MenuPopup', () => ({
@@ -9,8 +10,8 @@ jest.mock('@/renderer/MenuPopup', () => ({
     default: jest.fn(() => ({
         show: jest.fn(),
         update: jest.fn(),
-        remove: jest.fn()
-    }))
+        remove: jest.fn(),
+    })),
 }))
 
 describe('Clearing context menu overlay', () => {
@@ -22,7 +23,7 @@ describe('Clearing context menu overlay', () => {
             context: { isOpenedFromButton: true, point: { x: 10, y: 20 } },
             now: 0,
             theme: DARK_THEME,
-            isInstant: true
+            isInstant: true,
         } as unknown as Frame
 
         overlay.fixedButtons = () => [{ text: 'Run', action: jest.fn() }]

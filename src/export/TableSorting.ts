@@ -1,9 +1,9 @@
-import TableData from '@/types/TableData'
 import { sortTableValues } from '@/export/TableQueries'
-import TableValue from '@/types/TableValue'
 import { Attribute, Events, SortDirection, TableClasses, Tag } from '@/static/Enums'
+import type TableData from '@/types/TableData'
+import type TableValue from '@/types/TableValue'
 
-export function getNextSortDirection(direction: SortDirection) {
+export function getNextSortDirection(direction: SortDirection): SortDirection {
     switch (direction) {
         case SortDirection.None:
             return SortDirection.Ascending
@@ -11,15 +11,18 @@ export function getNextSortDirection(direction: SortDirection) {
         case SortDirection.Ascending:
             return SortDirection.Descending
 
+        case SortDirection.Descending:
+            return SortDirection.None
+
         default:
             return SortDirection.None
     }
 }
 
-export default class TableSorting {
-    static attach(header: HTMLElement, body: HTMLElement, data: TableData, rows: HTMLElement[]) {
+const TableSorting = {
+    attach(header: HTMLElement, body: HTMLElement, data: TableData, rows: HTMLElement[]): void {
         const rowByValue = new Map<TableValue, HTMLElement>(
-            data.values.map((value, index) => [value, rows[index]])
+            data.values.map((value, index) => [value, rows[index]]),
         )
         const columns = [undefined, ...data.headers.map(header => header.value)]
         const headerCells = [...header.children] as HTMLElement[]
@@ -43,16 +46,20 @@ export default class TableSorting {
                 direction = cell === sortedCell ? getNextSortDirection(direction) : SortDirection.Ascending
                 sortedCell = cell
 
-                for (const other of headerCells)
+                for (const other of headerCells) {
                     other.setAttribute(Attribute.AriaSort, other === cell ? direction : SortDirection.None)
+                }
 
                 for (const value of sortTableValues(data.values, columns[index], direction)) {
                     const row = rowByValue.get(value)
 
-                    if (row)
+                    if (row) {
                         body.append(row)
+                    }
                 }
             })
         }
-    }
+    },
 }
+
+export default TableSorting

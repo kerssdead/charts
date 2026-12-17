@@ -3,7 +3,7 @@ import { cellsData, cellsItem, RED, WINDOW } from './RenderItemCellsTestData'
 const item = () => {
     const shape = cellsItem(cellsData([RED, 0, RED, RED], { columns: 2, rows: 2 }))
 
-    shape.lookup = index => `cell ${ index }`
+    shape.lookup = index => `cell ${ String(index) }`
     shape.adjust(WINDOW)
 
     return shape

@@ -1,5 +1,5 @@
-import QueueRectangleItemBuilder from '@/builders/QueueRectangleItemBuilder'
 import QueueItemsBuilder from '@/builders/QueueItemsBuilder'
+import QueueRectangleItemBuilder from '@/builders/QueueRectangleItemBuilder'
 
 describe('Initializing builder item', () => {
     it('Should start invisible when fading in', () => {

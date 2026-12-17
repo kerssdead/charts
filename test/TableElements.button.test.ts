@@ -1,12 +1,17 @@
 import { button } from '@/export/TableElements'
+import noop from '@/helpers/Noop'
 import { TableClasses, Tag } from '@/static/Enums'
-import { FakeElement, installFakeDocument } from './FakeDocument'
+
+import type { FakeElement } from './FakeDocument'
+import { installFakeDocument } from './FakeDocument'
 
 describe('Creating table action button', () => {
     beforeEach(installFakeDocument)
 
     it('Should create a non-submitting button with text and action class', () => {
-        const element = button('Copy', () => {}) as unknown as FakeElement
+        const element = button('Copy', () => {
+            noop()
+        }) as unknown as FakeElement
 
         expect([element.tagName, element.type, element.textContent, [...element.classes]])
             .toEqual([Tag.Button, 'button', 'Copy', [TableClasses.Action]])

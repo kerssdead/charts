@@ -1,6 +1,6 @@
 import { hasMenu } from '@/charts/ChartDefinitions'
 import { ChartType } from '@/static/Enums'
-import ChartItem from '@/types/ChartItem'
+import type ChartItem from '@/types/ChartItem'
 
 const chart = (type: ChartType) => ({ type, data: { values: [] } }) as ChartItem
 
@@ -11,7 +11,7 @@ describe('Checking chart menu support', () => {
         ChartType.TreeMap,
         ChartType.Gauge,
         ChartType.TreeBar,
-        ChartType.HeatMap
+        ChartType.HeatMap,
     ])('Should have menu for chart type %s', type => {
         expect(hasMenu(chart(type)))
             .toBe(true)

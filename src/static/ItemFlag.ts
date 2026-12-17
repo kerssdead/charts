@@ -15,5 +15,5 @@ export const enum ItemFlag {
 
     Monochrome = 128,
 
-    ContextMenu = 256
+    ContextMenu = 256,
 }

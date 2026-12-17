@@ -1,4 +1,5 @@
 import CanvasWindow from '@/types/CanvasWindow'
+
 import { fieldItem, WINDOW } from './RenderItemFieldTestData'
 
 describe('Adjusting field to the window', () => {

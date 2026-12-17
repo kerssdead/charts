@@ -1,18 +1,20 @@
-import CanvasWindow from '@/types/CanvasWindow'
-import RenderItemBase from '@/types/interfaces/RenderItemBase'
-import RenderItem from '@/types/RenderItem'
-import { AnimationTiming, FULL_ANGLE } from '@/static/constants/Index'
-import Point from '@/types/Point'
+import type { ArcShape } from '@/helpers/ArcSector'
+import { isFullCircle, isInsideSector, traceSector } from '@/helpers/ArcSector'
 import { GradientCache } from '@/helpers/Canvas'
 import { lerp } from '@/helpers/Geometry'
-import { ArcShape, isFullCircle, isInsideSector, traceSector } from '@/helpers/ArcSector'
-import LeaderOrigin, { LeaderStart } from '@/types/interfaces/LeaderOrigin'
+import { AnimationTiming, FULL_ANGLE } from '@/static/constants/Index'
+import type CanvasWindow from '@/types/CanvasWindow'
+import type { LeaderStart } from '@/types/interfaces/LeaderOrigin'
+import type LeaderOrigin from '@/types/interfaces/LeaderOrigin'
+import RenderItemBase from '@/types/interfaces/RenderItemBase'
+import type Point from '@/types/Point'
+import type RenderItem from '@/types/RenderItem'
 
 export const HOVER_OFFSET = 8
 
 const ALPHA_DELTA = 0.5
 
-type ArcGeometry = {
+interface ArcGeometry {
     x: number
     y: number
     radius: number
@@ -50,7 +52,7 @@ export default class RenderItemArc extends RenderItemBase implements LeaderOrigi
 
     readonly pop: Point = { x: 0, y: 0 }
 
-    private drawnShape: ArcShape = { x: 0, y: 0, start: 0, end: 0, middle: 0 }
+    private readonly drawnShape: ArcShape = { x: 0, y: 0, start: 0, end: 0, middle: 0 }
 
     private readonly gradient = new GradientCache()
 
@@ -63,7 +65,7 @@ export default class RenderItemArc extends RenderItemBase implements LeaderOrigi
     canvas: ArcCanvas = {
         ...this.current(),
         gap: this.gap,
-        cornerRadius: this.cornerRadius
+        cornerRadius: this.cornerRadius,
     }
 
     current(morph = 1): ArcGeometry {
@@ -74,11 +76,12 @@ export default class RenderItemArc extends RenderItemBase implements LeaderOrigi
             innerRadius: this.innerRadius,
             startAngle: this.startAngle,
             endAngle: this.endAngle,
-            pull: this.pull
+            pull: this.pull,
         }
 
-        if (!this.from || morph >= 1)
+        if (!this.from || morph >= 1) {
             return result
+        }
 
         return {
             x: lerp(this.from.x, result.x, morph),
@@ -87,32 +90,33 @@ export default class RenderItemArc extends RenderItemBase implements LeaderOrigi
             innerRadius: lerp(this.from.innerRadius, result.innerRadius, morph),
             startAngle: lerp(this.from.startAngle, result.startAngle, morph),
             endAngle: lerp(this.from.endAngle, result.endAngle, morph),
-            pull: lerp(this.from.pull, result.pull, morph)
+            pull: lerp(this.from.pull, result.pull, morph),
         }
     }
 
-    morphFrom(previous: RenderItemBase, morph: number) {
-        if (!(previous instanceof RenderItemArc))
+    morphFrom(previous: RenderItemBase, morph: number): boolean {
+        if (!(previous instanceof RenderItemArc)) {
             return false
+        }
 
         this.from = previous.current(morph)
 
         return true
     }
 
-    appearFromAngle(angle: number) {
+    appearFromAngle(angle: number): void {
         this.from = Object.assign(this.current(), { startAngle: angle, endAngle: angle })
     }
 
-    disappearToAngle(angle: number, morph: number) {
+    disappearToAngle(angle: number, morph: number): void {
         this.from = this.current(morph)
         this.startAngle = angle
         this.endAngle = angle
     }
 
-    adjust(window: CanvasWindow, morph = 1) {
+    adjust(window: CanvasWindow, morph = 1): void {
         const from = this.from
-        const isMorphing = from != null && morph < 1
+        const isMorphing = (from !== null) && morph < 1
         const x = isMorphing ? lerp(from.x, this.absolute.x, morph) : this.absolute.x
         const y = isMorphing ? lerp(from.y, this.absolute.y, morph) : this.absolute.y
         const radius = isMorphing ? lerp(from.radius, this.radius, morph) : this.radius
@@ -133,22 +137,24 @@ export default class RenderItemArc extends RenderItemBase implements LeaderOrigi
         canvas.pull = window.scaleX(pull)
     }
 
-    render(ctx: CanvasRenderingContext2D, item: RenderItem) {
+    render(ctx: CanvasRenderingContext2D, item: RenderItem): void {
         const shape = this.shape(item.animation.init)
         const fill = item.fill
 
-        if (this.isGradient && fill)
+        if (this.isGradient && fill) {
             ctx.fillStyle = ctx.strokeStyle = this.gradient.get(
                 ctx,
                 fill,
                 item.gradientBounds.top,
-                item.gradientBounds.bottom
+                item.gradientBounds.bottom,
             )
+        }
 
-        if (isFullCircle(shape.end - shape.start))
+        if (isFullCircle(shape.end - shape.start)) {
             this.circle(ctx, shape)
-        else if (!traceSector(ctx, shape, this.canvas))
+        } else if (!traceSector(ctx, shape, this.canvas)) {
             return
+        }
 
         if (this.isFill) {
             ctx.fill()
@@ -161,7 +167,7 @@ export default class RenderItemArc extends RenderItemBase implements LeaderOrigi
         let start = this.canvas.startAngle
         let end = this.canvas.endAngle
 
-        if (this.growOrigin != null && progress < 1) {
+        if ((this.growOrigin !== null) && progress < 1) {
             start = lerp(this.growOrigin, start, progress)
             end = lerp(this.growOrigin, end, progress)
         }
@@ -205,26 +211,26 @@ export default class RenderItemArc extends RenderItemBase implements LeaderOrigi
             y: y - lift * Math.sin(middle),
             angle: middle,
             distance: this.canvas.radius,
-            lift
+            lift,
         }
     }
 
-    getBounds() {
+    getBounds(): { left: number; top: number; right: number; bottom: number; } {
         const radius = Math.abs(this.canvas.radius)
 
         return {
             left: this.canvas.x - radius,
             top: this.canvas.y - radius,
             right: this.canvas.x + radius,
-            bottom: this.canvas.y + radius
+            bottom: this.canvas.y + radius,
         }
     }
 
-    getFocusBounds() {
+    getFocusBounds(): null {
         return null
     }
 
-    getFocusPoint() {
+    getFocusPoint(): { x: number; y: number; } {
         const { x, y, radius, innerRadius, startAngle, endAngle, pull } = this.canvas
         const middle = (startAngle + endAngle) / 2
         const distance = pull + (radius + innerRadius) / 2
@@ -232,16 +238,17 @@ export default class RenderItemArc extends RenderItemBase implements LeaderOrigi
         return { x: x + distance * Math.cos(middle), y: y + distance * Math.sin(middle) }
     }
 
-    animate(item: RenderItem, isBackward: boolean, now: DOMHighResTimeStamp) {
+    animate(item: RenderItem, isBackward: boolean, now: DOMHighResTimeStamp): void {
         const k = item.hoverFactor(isBackward, now, AnimationTiming.hover)
 
-        if (item.hoverGroup == null)
+        if ((item.hoverGroup === null)) {
             this.hover = k
-        else
+        } else {
             item.animation.alpha = 1 - ALPHA_DELTA * k
+        }
     }
 
-    isMouseOver(point: Point) {
+    isMouseOver(point: Point): boolean {
         return isInsideSector(point, this.canvas)
     }
 }

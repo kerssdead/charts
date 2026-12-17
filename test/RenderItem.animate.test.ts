@@ -1,6 +1,6 @@
-import RenderItem from '@/types/RenderItem'
-import RenderItemBase from '@/types/interfaces/RenderItemBase'
 import { ItemFlag as f } from '@/static/ItemFlag'
+import type RenderItemBase from '@/types/interfaces/RenderItemBase'
+import RenderItem from '@/types/RenderItem'
 
 const shape = (overrides: Partial<RenderItemBase> = {}) => {
     const animate = jest.fn((item: RenderItem, isBackward: boolean, now: DOMHighResTimeStamp) => {
@@ -20,7 +20,7 @@ const shape = (overrides: Partial<RenderItemBase> = {}) => {
         disappear: jest.fn(() => false),
         enterFromAxis: jest.fn(() => false),
         leaveToAxis: jest.fn(() => false),
-        ...overrides
+        ...overrides,
     } as unknown as RenderItemBase
 }
 

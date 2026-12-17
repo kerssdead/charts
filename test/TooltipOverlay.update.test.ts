@@ -1,13 +1,15 @@
-import TooltipOverlay from '@/renderer/TooltipOverlay'
-import CustomTooltip from '@/renderer/CustomTooltip'
 import Queue from '@/render/Queue'
+import CustomTooltip from '@/renderer/CustomTooltip'
+import type Frame from '@/renderer/Frame'
+import TooltipOverlay from '@/renderer/TooltipOverlay'
+import type { ThemePalette } from '@/Theme'
+import { LIGHT_THEME } from '@/Theme'
+import CanvasWindow from '@/types/CanvasWindow'
+import type ChartSettings from '@/types/ChartSettings'
+import type ItemData from '@/types/ItemData'
 import RenderItem from '@/types/RenderItem'
 import RenderItemRectangle from '@/types/RenderItemRectangle'
-import CanvasWindow from '@/types/CanvasWindow'
-import Frame from '@/renderer/Frame'
-import ChartSettings from '@/types/ChartSettings'
-import ItemData from '@/types/ItemData'
-import { LIGHT_THEME, ThemePalette } from '@/Theme'
+
 import { DARK_THEME } from './TestTheme'
 
 const WINDOW = new CanvasWindow(100, 100)
@@ -38,7 +40,7 @@ const frame = (
     queue: Queue,
     mouse: { x: number, y: number } | null,
     context: unknown = null,
-    theme: ThemePalette = LIGHT_THEME
+    theme: ThemePalette = LIGHT_THEME,
 ) => {
     return {
         queue,
@@ -48,7 +50,7 @@ const frame = (
         context,
         now: 0,
         theme,
-        isInstant: false
+        isInstant: false,
     } as unknown as Frame
 }
 
@@ -220,8 +222,9 @@ const getShownHtml = (data: ItemData | null, tooltipText: string, templateId?: s
     const queue = new Queue({} as CanvasRenderingContext2D)
     const shape = new RenderItemRectangle()
 
-    if (shapeData)
+    if (shapeData) {
         shape.dataAt = () => shapeData
+    }
 
     shape.canvas = { x: 50, y: 50, width: 100, height: 100, radii: [0, 0, 0, 0] }
 
@@ -246,7 +249,7 @@ describe('Showing custom tooltip', () => {
 
         Object.assign(globalThis, {
             HTMLTemplateElement: Template,
-            document: { getElementById: () => template }
+            document: { getElementById: () => template },
         })
     })
 

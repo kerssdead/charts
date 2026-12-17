@@ -1,9 +1,9 @@
-import fail from '@/helpers/Errors'
-import { AriaRole, Attribute, ErrorType, FadeEdge, Tag } from '@/static/Enums'
-import RectangleDimensions from '@/types/RectangleDimensions'
 import { adjustColor, withAlpha } from '@/helpers/Color'
-import Styles from '@/static/constants/Styles'
+import fail from '@/helpers/Errors'
 import Rectangle from '@/helpers/Rectangle'
+import Styles from '@/static/constants/Styles'
+import { AriaRole, Attribute, ErrorType, FadeEdge, Tag } from '@/static/Enums'
+import type RectangleDimensions from '@/types/RectangleDimensions'
 
 const GRADIENT_DELTA = 20
 
@@ -19,8 +19,8 @@ export class GradientCache {
     constructor(private readonly createGradient: GradientFactory = verticalGradient) {
     }
 
-    get(ctx: CanvasRenderingContext2D, color: string, y1: number, y2: number) {
-        const key = `${ color }|${ y1 }|${ y2 }`
+    get(ctx: CanvasRenderingContext2D, color: string, y1: number, y2: number): CanvasGradient {
+        const key = `${ color }|${ String(y1) }|${ String(y2) }`
 
         if (key !== this.key || !this.gradient) {
             this.key = key
@@ -31,7 +31,12 @@ export class GradientCache {
     }
 }
 
-export function verticalGradient(ctx: CanvasRenderingContext2D, color: string, y1: number, y2: number) {
+export function verticalGradient(
+    ctx: CanvasRenderingContext2D,
+    color: string,
+    y1: number,
+    y2: number,
+): CanvasGradient {
     let stops = gradientStops.get(color)
 
     if (!stops) {
@@ -51,7 +56,12 @@ export function verticalGradient(ctx: CanvasRenderingContext2D, color: string, y
     return gradient
 }
 
-export function fadingGradient(ctx: CanvasRenderingContext2D, color: string, y1: number, y2: number) {
+export function fadingGradient(
+    ctx: CanvasRenderingContext2D,
+    color: string,
+    y1: number,
+    y2: number,
+): CanvasGradient {
     const gradient = ctx.createLinearGradient(0, Math.min(y1, y2), 0, Math.max(y1, y2))
 
     gradient.addColorStop(0, color)
@@ -64,12 +74,12 @@ export function capFadeGradient(
     ctx: CanvasRenderingContext2D,
     color: string,
     edge: FadeEdge,
-    box: RectangleDimensions
-) {
+    box: RectangleDimensions,
+): CanvasGradient {
     const { x, y, width, height } = box
     const gradient = edge === FadeEdge.Top
-                     ? ctx.createLinearGradient(0, y, 0, y + height)
-                     : ctx.createLinearGradient(x + width, 0, x, 0)
+        ? ctx.createLinearGradient(0, y, 0, y + height)
+        : ctx.createLinearGradient(x + width, 0, x, 0)
 
     gradient.addColorStop(0, color)
     gradient.addColorStop(1, withAlpha(color, 0))
@@ -83,7 +93,7 @@ const TRANSPARENT = '#00000000'
 
 const MAX_EDGE_FADE_RATIO = 0.5
 
-export function edgeFadeMask(ctx: CanvasRenderingContext2D, x1: number, x2: number, fade: number) {
+export function edgeFadeMask(ctx: CanvasRenderingContext2D, x1: number, x2: number, fade: number): CanvasGradient {
     const gradient = ctx.createLinearGradient(x1, 0, x2, 0)
     const ratio = Math.min(fade / Math.max(x2 - x1, 1), MAX_EDGE_FADE_RATIO)
 
@@ -99,10 +109,11 @@ export function clipRoundedRectUnlessBoxInside(
     ctx: CanvasRenderingContext2D,
     clip: RectangleDimensions,
     radius: number,
-    box: RectangleDimensions
-) {
-    if (Rectangle.containsRoundedBox(clip, radius, box))
+    box: RectangleDimensions,
+): boolean {
+    if (Rectangle.containsRoundedBox(clip, radius, box)) {
         return false
+    }
 
     ctx.save()
 
@@ -137,41 +148,45 @@ let canvasFactory: CanvasFactory | null = null
 
 let sharedLayer: CanvasRenderingContext2D | null = null
 
-export function onCanvasFactoryChange(listener: CanvasFactoryListener) {
+export function onCanvasFactoryChange(listener: CanvasFactoryListener): void {
     factoryListeners.add(listener)
 }
 
-export function setCanvasFactory(factory: CanvasFactory | null) {
+export function setCanvasFactory(factory: CanvasFactory | null): void {
     if (factory !== canvasFactory) {
         canvasFactory = factory
         sharedLayer = null
 
-        for (const listener of factoryListeners)
+        for (const listener of factoryListeners) {
             listener()
+        }
     }
 }
 
 export function isCanvasLike(value: unknown): value is HTMLCanvasElement {
-    return value != null && typeof value === 'object' && typeof (value as HTMLCanvasElement).getContext === 'function'
+    return (value !== null && value !== undefined) && typeof value === 'object' && typeof (value as HTMLCanvasElement).getContext === 'function'
 }
 
-export function offscreenLayer(width: number, height: number) {
+export function offscreenLayer(width: number, height: number): CanvasRenderingContext2D {
     sharedLayer ??= getContext(createCanvas(width, height))
 
     const { canvas } = sharedLayer
 
-    if (canvas.width < width)
+    if (canvas.width < width) {
         canvas.width = width
+    }
 
-    if (canvas.height < height)
+    if (canvas.height < height) {
         canvas.height = height
+    }
 
     return sharedLayer
 }
 
-export function releaseOffscreenLayer() {
-    if (!sharedLayer)
+export function releaseOffscreenLayer(): void {
+    if (!sharedLayer) {
         return
+    }
 
     sharedLayer.canvas.width = 0
     sharedLayer.canvas.height = 0
@@ -181,7 +196,7 @@ const UNIT_GRADIENT_LIMIT = 256
 
 const unitGradients = new WeakMap<CanvasRenderingContext2D, Map<string, CanvasGradient>>()
 
-export function unitVerticalGradient(ctx: CanvasRenderingContext2D, color: string) {
+export function unitVerticalGradient(ctx: CanvasRenderingContext2D, color: string): CanvasGradient {
     let gradients = unitGradients.get(ctx)
 
     if (!gradients) {
@@ -192,8 +207,9 @@ export function unitVerticalGradient(ctx: CanvasRenderingContext2D, color: strin
     let gradient = gradients.get(color)
 
     if (!gradient) {
-        if (gradients.size >= UNIT_GRADIENT_LIMIT)
+        if (gradients.size >= UNIT_GRADIENT_LIMIT) {
             gradients.clear()
+        }
 
         gradient = verticalGradient(ctx, color, 0, 1)
         gradients.set(color, gradient)
@@ -204,40 +220,41 @@ export function unitVerticalGradient(ctx: CanvasRenderingContext2D, color: strin
 
 export function getContext(
     canvas: HTMLCanvasElement,
-    willReadFrequently = false
+    willReadFrequently = false,
 ): CanvasRenderingContext2D {
     return canvas.getContext('2d', { willReadFrequently })
            ?? canvas.getContext('2d')
            ?? fail(ErrorType.NullContext)
 }
 
-export function isPixelBusy(pixel: number, canvasBackgroundInt: number) {
-    return pixel !== undefined && pixel !== canvasBackgroundInt
+export function isPixelBusy(pixel: number, canvasBackgroundInt: number): boolean {
+    return pixel !== canvasBackgroundInt
 }
 
-export function renewBuffers(canvas: HTMLCanvasElement) {
+export function renewBuffers(canvas: HTMLCanvasElement): void {
     const { width } = canvas
 
-    if (width === 0)
+    if (width === 0) {
         return
+    }
 
     canvas.width = 0
     canvas.width = width
 }
 
-export function createCanvas(width = 0, height = 0) {
-    if (canvasFactory)
+export function createCanvas(width = 0, height = 0): HTMLCanvasElement {
+    if (canvasFactory) {
         return canvasFactory(width, height)
+    }
 
     const canvas = document.createElement(Tag.Canvas)
 
     canvas.width = width
     canvas.height = height
 
-    if (canvas.style)
-        canvas.style.display = Styles.Display.Block
+    canvas.style.display = Styles.Display.Block
 
-    canvas.setAttribute?.(Attribute.Role, AriaRole.Img)
+    canvas.setAttribute(Attribute.Role, AriaRole.Img)
 
     return canvas
 }

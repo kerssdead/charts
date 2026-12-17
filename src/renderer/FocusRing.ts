@@ -1,13 +1,13 @@
-import Queue from '@/render/Queue'
-import Overlay from '@/renderer/Overlay'
-import Frame from '@/renderer/Frame'
-import Units from '@/helpers/Units'
-import Rectangle from '@/helpers/Rectangle'
 import QueueItemsBuilder from '@/builders/QueueItemsBuilder'
-import RectangleDimensions from '@/types/RectangleDimensions'
-import { Bounds } from '@/types/interfaces/RenderItemBase'
 import { withAlpha } from '@/helpers/Color'
+import Rectangle from '@/helpers/Rectangle'
+import Units from '@/helpers/Units'
+import type Queue from '@/render/Queue'
+import type Frame from '@/renderer/Frame'
+import Overlay from '@/renderer/Overlay'
 import { Layer } from '@/static/constants/Index'
+import type { Bounds } from '@/types/interfaces/RenderItemBase'
+import type RectangleDimensions from '@/types/RectangleDimensions'
 
 const RADIUS = 4
 
@@ -20,7 +20,7 @@ export default class FocusRing extends Overlay {
         super()
     }
 
-    update({ queue, screen, theme }: Frame) {
+    update({ queue, screen, theme }: Frame): boolean {
         const bounds = this.getBounds()
 
         if (!bounds || screen.width <= 0 || screen.height <= 0) {
@@ -33,11 +33,12 @@ export default class FocusRing extends Overlay {
             x: bounds.left,
             y: bounds.top,
             width: bounds.right - bounds.left,
-            height: bounds.bottom - bounds.top
+            height: bounds.bottom - bounds.top,
         }
 
-        if (this.shown && Rectangle.same(this.shown, area))
+        if (this.shown && Rectangle.same(this.shown, area)) {
             return false
+        }
 
         const units = Units.fromSize(screen.width, screen.height)
 
@@ -45,19 +46,19 @@ export default class FocusRing extends Overlay {
 
         this.show(queue, QueueItemsBuilder.build((items: QueueItemsBuilder) => {
             items.rect()
-                 .box(units, area)
-                 .round(units.x(RADIUS))
-                 .fill()
-                 .color(withAlpha(theme.text, FILL_ALPHA))
-                 .stroke(theme.text)
-                 .layer(Layer.Legend + 3)
-                 .fixed()
+                .box(units, area)
+                .round(units.x(RADIUS))
+                .fill()
+                .color(withAlpha(theme.text, FILL_ALPHA))
+                .stroke(theme.text)
+                .layer(Layer.Legend + 3)
+                .fixed()
         }))
 
         return false
     }
 
-    clear(queue: Queue) {
+    clear(queue: Queue): void {
         this.shown = null
 
         this.remove(queue)

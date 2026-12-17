@@ -1,5 +1,5 @@
-import { ColorTheme, createTheme, hoverBackground } from '@/Theme'
 import { adjustColor } from '@/helpers/Color'
+import { ColorTheme, createTheme, hoverBackground } from '@/Theme'
 
 describe('Getting hover background', () => {
     it('Should lighten dark and darken light canvas backgrounds', () => {

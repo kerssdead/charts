@@ -1,3 +1,6 @@
+/* global Option, document, refresh, setHeight, setWidth */
+/* exported readSettingValues, showChartTypeSettings */
+
 function showChartTypeSettings(type, chartsCount) {
     const chartTypeOptions = document.getElementById('chart-type').options,
         visibleGroupIds = Array.from(

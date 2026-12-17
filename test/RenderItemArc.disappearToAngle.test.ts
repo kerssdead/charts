@@ -1,4 +1,5 @@
 import { FULL_ANGLE } from '@/static/constants/Index'
+
 import { arc } from './RenderItemArcTestData'
 
 describe('Disappearing arc', () => {
@@ -15,7 +16,7 @@ describe('Disappearing arc', () => {
                 innerRadius: 0,
                 startAngle: 0,
                 endAngle: FULL_ANGLE,
-                pull: 0
+                pull: 0,
             })
         expect(target.startAngle)
             .toBe(.7)

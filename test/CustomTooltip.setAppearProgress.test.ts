@@ -1,4 +1,5 @@
 import CustomTooltip from '@/renderer/CustomTooltip'
+
 import { installCustomTooltipEnvironment } from './CustomTooltipTestData'
 
 describe('Setting custom tooltip appear progress', () => {
@@ -35,7 +36,9 @@ describe('Setting custom tooltip appear progress', () => {
         const { canvas } = installCustomTooltipEnvironment()
         const tooltip = new CustomTooltip(canvas)
 
-        expect(() => tooltip.setAppearProgress(.5))
+        expect(() => {
+            tooltip.setAppearProgress(.5)
+        })
             .not.toThrow()
     })
 })

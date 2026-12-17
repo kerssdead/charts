@@ -1,17 +1,17 @@
-import Units from '@/helpers/Units'
-import Point from '@/types/Point'
-import { CANVAS_CENTER, COORDS_MAX_X, COORDS_MAX_Y } from '@/static/constants/Index'
 import { getInnerRadiusRatio } from '@/helpers/Geometry'
-import { GaugeStep } from '@/render/gauge/GaugeSteps'
+import type Units from '@/helpers/Units'
 import {
     CANVAS_PADDING,
     DEFAULT_INNER_RADIUS,
     LABEL_FONT_SIZE,
     LABEL_GAP,
-    RANGE_FONT_SIZE
+    RANGE_FONT_SIZE,
 } from '@/render/gauge/GaugeConstants'
+import type { GaugeStep } from '@/render/gauge/GaugeSteps'
+import { CANVAS_CENTER, COORDS_MAX_X, COORDS_MAX_Y } from '@/static/constants/Index'
+import type Point from '@/types/Point'
 
-export type GaugeSizingOptions = {
+export interface GaugeSizingOptions {
     innerRadiusPercent: number
     steps: GaugeStep[]
     labelRowCount: number
@@ -61,10 +61,10 @@ export default class GaugeSizing {
                 halfAvailableWidth,
                 this.height - this.labelAreaHeight - this.rangeLabelAreaHeight - units.toPxY(CANVAS_PADDING) * 2,
                 ...steps.map(
-                    step => (halfAvailableWidth - step.textWidth) / Math.abs(Math.cos(step.angle)) - LABEL_GAP
-                )
+                    step => (halfAvailableWidth - step.textWidth) / Math.abs(Math.cos(step.angle)) - LABEL_GAP,
+                ),
             ),
-            0
+            0,
         )
     }
 }

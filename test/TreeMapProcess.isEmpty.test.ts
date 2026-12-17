@@ -1,8 +1,9 @@
-import { LIGHT_THEME } from '@/Theme'
-
 import TreeMapProcess from '@/render/tree/TreeMapProcess'
-import TreeData, { TreeValue } from '@/types/data/TreeData'
+import { LIGHT_THEME } from '@/Theme'
 import Value from '@/types/base/Value'
+import type { TreeValue } from '@/types/data/TreeData'
+import type TreeData from '@/types/data/TreeData'
+
 import { createState } from './ViewStateTestData'
 
 const create = (values: TreeValue[]) => {
@@ -10,7 +11,7 @@ const create = (values: TreeValue[]) => {
         { values } as TreeData,
         { x: 5, y: 5 },
         { valuePostfix: undefined, theme: LIGHT_THEME },
-        { state: createState({ values }) }
+        { state: createState({ values }) },
     )
 }
 

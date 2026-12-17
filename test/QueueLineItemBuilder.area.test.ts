@@ -1,8 +1,8 @@
 import QueueItemsBuilder from '@/builders/QueueItemsBuilder'
-import RenderItemLine from '@/types/RenderItemLine'
+import { getRenderItemLine } from '@/helpers/RenderItemShapes'
 
 const buildLine = (action: (items: QueueItemsBuilder) => void) => {
-    return QueueItemsBuilder.build(action)[0].shape as RenderItemLine
+    return getRenderItemLine(QueueItemsBuilder.build(action)[0].shape)
 }
 
 describe('Building line area', () => {

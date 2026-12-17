@@ -1,14 +1,14 @@
-import Value from '@/types/base/Value'
-import ChartSettings from '@/types/ChartSettings'
+import { hasLegend } from '@/charts/ChartDefinitions'
+import type ViewState from '@/charts/ViewState'
 import { groupBy } from '@/helpers/Collections'
 import { AnimationTiming } from '@/static/constants/Index'
-import { hasLegend } from '@/charts/ChartDefinitions'
-import ViewState from '@/charts/ViewState'
+import type Value from '@/types/base/Value'
+import type ChartSettings from '@/types/ChartSettings'
 
 export default class LegendValues {
     private values: Value[] = []
 
-    private readonly toggles: Map<string, DOMHighResTimeStamp | null> = new Map()
+    private readonly toggles = new Map<string, DOMHighResTimeStamp | null>()
 
     constructor(private settings: ChartSettings, private readonly viewState: ViewState) {
         this.values = LegendValues.getValues(settings)
@@ -18,11 +18,11 @@ export default class LegendValues {
         return settings.charts.filter(hasLegend).flatMap(chart => chart.data.values)
     }
 
-    get isToggling() {
+    get isToggling(): boolean {
         return this.toggles.size > 0
     }
 
-    apply(settings: ChartSettings) {
+    apply(settings: ChartSettings): void {
         this.settings = settings
         this.values = LegendValues.getValues(settings)
     }
@@ -33,43 +33,46 @@ export default class LegendValues {
         return Array.from(groups.values(), group => group[0])
     }
 
-    getKey(value: Value) {
+    getKey(value: Value): string {
         return this.viewState.getKey(value)
     }
 
-    isDisabled(value: Value) {
+    isDisabled(value: Value): boolean {
         return this.viewState.isDisabled(value)
     }
 
-    toggle(value: Value) {
+    toggle(value: Value): boolean {
         const key = this.getKey(value)
 
-        if (this.toggles.has(key) || !value.canToggle())
+        if (this.toggles.has(key) || !value.canToggle()) {
             return false
+        }
 
         this.viewState.toggleDisabled(value)
 
-        if (!this.settings.staticMode)
+        if (!this.settings.staticMode) {
             this.toggles.set(key, null)
+        }
 
         return true
     }
 
-    reset() {
+    reset(): void {
         this.toggles.clear()
         this.viewState.reset()
     }
 
-    updateToggles(now: DOMHighResTimeStamp) {
+    updateToggles(now: DOMHighResTimeStamp): void {
         for (const [key, start] of this.toggles) {
-            if (start == null)
+            if ((start === null)) {
                 this.toggles.set(key, now)
-            else if (now - start >= AnimationTiming.legend)
+            } else if (now - start >= AnimationTiming.legend) {
                 this.toggles.delete(key)
+            }
         }
     }
 
-    clear() {
+    clear(): void {
         this.toggles.clear()
     }
 }

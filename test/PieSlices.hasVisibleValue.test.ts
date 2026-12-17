@@ -1,5 +1,6 @@
 import { hasVisibleValue } from '@/render/pie/PieSlices'
 import Sector from '@/types/Sector'
+
 import { isDisabledByFlag } from './ViewStateTestData'
 
 describe('Checking sector visible value', () => {

@@ -1,18 +1,21 @@
 import QueueItemsBuilder from '@/builders/QueueItemsBuilder'
-import RenderItemCells from '@/types/RenderItemCells'
-import Units from '@/helpers/Units'
 import { packColor } from '@/helpers/PackedColor'
-import { ItemFlag } from '@/static/ItemFlag'
-import { AnimationTiming } from '@/static/constants/Index'
+import { getRenderItemCells } from '@/helpers/RenderItemShapes'
+import Units from '@/helpers/Units'
 import HeatMapCellItems from '@/render/heatMap/HeatMapCellItems'
-import { getGrid, Grid } from '@/render/heatMap/HeatMapGrid'
-import { toUnits } from '@/render/heatMap/HeatMapLayout'
 import { CELL_FONT } from '@/render/heatMap/HeatMapConstants'
+import type { Grid } from '@/render/heatMap/HeatMapGrid'
+import { getGrid } from '@/render/heatMap/HeatMapGrid'
+import { toUnits } from '@/render/heatMap/HeatMapLayout'
+import { AnimationTiming } from '@/static/constants/Index'
+import { ItemFlag } from '@/static/ItemFlag'
+import RenderItemCells from '@/types/RenderItemCells'
+
 import { labeled } from './HeatMapTestData'
 
 jest.mock('@/helpers/Text', () => ({
     ...jest.requireActual('@/helpers/Text'),
-    stringWidth: (text: string | undefined, font: number = 14) => (text?.length ?? 0) * font / 2
+    stringWidth: (text: string | undefined, font = 14) => (text?.length ?? 0) * font / 2,
 }))
 
 const UNITS = new Units({ x: 5, y: 5 })
@@ -24,7 +27,7 @@ type Context = Partial<ConstructorParameters<typeof HeatMapCellItems>[0]>
 const AREA = { x: 0, y: 0, width: 1000, height: 1000 }
 
 const buildGrid = (grid: Grid, area = AREA, extra: Context = {}) => {
-    const formatValue = jest.fn((value: number) => `v${ value }`)
+    const formatValue = jest.fn((value: number) => `v${ String(value) }`)
     const tooltip = jest.fn((...rows: (string | undefined)[]) => rows.join('|'))
 
     const cellItems = new HeatMapCellItems({
@@ -34,19 +37,25 @@ const buildGrid = (grid: Grid, area = AREA, extra: Context = {}) => {
         hasImage: false,
         formatValue,
         tooltip,
-        ...extra
+        ...extra,
     })
 
     const items = QueueItemsBuilder.build(cellItems.getActions(grid, { area }))
 
-    return { items, shape: items[0].shape as RenderItemCells, formatValue, tooltip }
+    return { items, shape: getRenderItemCells(items[0].shape), formatValue, tooltip }
 }
 
 const build = (cells: [string, string, number][], area = AREA, extra: Context = {}) => {
     return buildGrid(getGrid(labeled(cells), null), area, extra)
 }
 
-const cellsOf = (shape: RenderItemCells) => shape.cells as NonNullable<RenderItemCells['cells']>
+const cellsOf = (shape: RenderItemCells) => {
+    if (!shape.cells) {
+        throw new Error('Expected heat map cell render data')
+    }
+
+    return shape.cells
+}
 
 const TWO = [['a', 'x', 10], ['b', 'x', 30]] as [string, string, number][]
 

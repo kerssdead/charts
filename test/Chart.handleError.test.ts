@@ -1,16 +1,20 @@
-import TextResources from '@/static/TextResources'
+import noop from '@/helpers/Noop'
 import { Tag } from '@/static/Enums'
+import TextResources from '@/static/TextResources'
+
+import { rendererCalls, rendererErrorHandlers, rendererFailures } from './ChartRendererMock'
 import {
     chartSettings,
     installChartEnvironment,
-    removeChartEnvironment
+    removeChartEnvironment,
 } from './ChartTestData'
-import { rendererCalls, rendererErrorHandlers, rendererFailures } from './ChartRendererMock'
 
 jest.mock('@/renderer/Renderer', () => jest.requireActual('./ChartRendererMock').mockRendererModule)
 
 beforeEach(() => {
-    jest.spyOn(console, 'error').mockImplementation(() => {})
+    jest.spyOn(console, 'error').mockImplementation(() => {
+        noop()
+    })
 })
 
 afterEach(() => {
@@ -111,7 +115,11 @@ describe('Handling chart errors', () => {
                 constructor() {
                     throw new Error('No observer')
                 }
-            }
+
+                observe() {
+                    noop()
+                }
+            },
         })
         create()
 

@@ -1,6 +1,7 @@
 import { getTableRows, summarizeTable } from '@/charts/ChartDefinitions'
-import ChartItem from '@/types/ChartItem'
 import { ChartType, TableColumnKey } from '@/static/Enums'
+import type ChartItem from '@/types/ChartItem'
+
 import { isDisabledByFlag } from './ViewStateTestData'
 
 const valueChart = (type: ChartType) => {
@@ -10,7 +11,7 @@ const valueChart = (type: ChartType) => {
 const plotChart = (xs: number[]) => {
     return {
         type: ChartType.Plot,
-        data: { values: [{ label: 's', values: xs.map(x => ({ x, y: x })) }] }
+        data: { values: [{ label: 's', values: xs.map(x => ({ x, y: x })) }] },
     } as unknown as ChartItem
 }
 

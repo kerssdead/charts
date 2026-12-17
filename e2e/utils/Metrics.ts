@@ -1,4 +1,4 @@
-export type Metrics = {
+export interface Metrics {
     create: number
 
     initFrameAvg: number
@@ -23,5 +23,5 @@ export const METRIC_KEYS: MetricKey[] = [
     'hoverExtra',
     'idleFrames',
     'update',
-    'updateFrameAvg'
+    'updateFrameAvg',
 ]

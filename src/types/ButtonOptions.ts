@@ -1,13 +1,16 @@
-import DropdownItem from '@/types/DropdownItem'
-import ItemData from '@/types/ItemData'
+import noop from '@/helpers/Noop'
+import type DropdownItem from '@/types/DropdownItem'
+import type ItemData from '@/types/ItemData'
 
-type ButtonOptions = {
+interface ButtonOptions {
     text: string
     action: () => void
     isDivider?: boolean
 }
 
-export const DIVIDER: ButtonOptions = { text: '', action: () => { }, isDivider: true }
+export const DIVIDER: ButtonOptions = { text: '', action: () => {
+    noop()
+}, isDivider: true }
 
 function isShown(item: DropdownItem, data?: ItemData) {
     return item.condition?.(data) ?? true
@@ -21,14 +24,16 @@ export function fromDropdownItems(items: DropdownItem[] | undefined, data?: Item
     const buttons: ButtonOptions[] = []
 
     for (const item of items ?? []) {
-        if (!item.isDivider && isShown(item, data))
+        if (!item.isDivider && isShown(item, data)) {
             buttons.push({ text: item.text, action: () => item.action?.(data) })
-        else if (item.isDivider && buttons.length > 0 && !endsWithDivider(buttons))
+        } else if (item.isDivider && buttons.length > 0 && !endsWithDivider(buttons)) {
             buttons.push(DIVIDER)
+        }
     }
 
-    if (endsWithDivider(buttons))
+    if (endsWithDivider(buttons)) {
         buttons.pop()
+    }
 
     return buttons
 }

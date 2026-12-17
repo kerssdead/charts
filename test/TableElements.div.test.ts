@@ -1,6 +1,8 @@
 import { div } from '@/export/TableElements'
 import { AriaRole, Attribute } from '@/static/Enums'
-import { FakeElement, installFakeDocument } from './FakeDocument'
+
+import type { FakeElement } from './FakeDocument'
+import { installFakeDocument } from './FakeDocument'
 
 const create = (...args: Parameters<typeof div>) => div(...args) as unknown as FakeElement
 

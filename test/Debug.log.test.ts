@@ -18,7 +18,7 @@ describe('Debug logging', () => {
             { title: 'Input' } as never,
             { enableDebugMode: true } as never,
             {} as HTMLCanvasElement,
-            ColorTheme.dark
+            ColorTheme.dark,
         )
 
         expect(log)

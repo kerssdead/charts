@@ -1,14 +1,15 @@
-import QueueItemsBuilder, { QueueAction } from '@/builders/QueueItemsBuilder'
-import RectangleDimensions from '@/types/RectangleDimensions'
-import Units from '@/helpers/Units'
+import type { QueueAction } from '@/builders/QueueItemsBuilder'
+import type QueueItemsBuilder from '@/builders/QueueItemsBuilder'
 import { sampleField } from '@/helpers/FieldSampling'
 import { clamp } from '@/helpers/Geometry'
-import { toUnits } from '@/render/heatMap/HeatMapLayout'
-import { roundCoordinate } from '@/render/heatMap/HeatMapGrid'
-import { Field } from '@/render/heatMap/HeatMapField'
+import type Units from '@/helpers/Units'
 import { REVEAL_DURATION } from '@/render/heatMap/HeatMapConstants'
+import type { Field } from '@/render/heatMap/HeatMapField'
+import { roundCoordinate } from '@/render/heatMap/HeatMapGrid'
+import { toUnits } from '@/render/heatMap/HeatMapLayout'
+import type RectangleDimensions from '@/types/RectangleDimensions'
 
-export type FieldItemContext = {
+export interface FieldItemContext {
     units: Units
     lut: Uint32Array
     isAlive: boolean | undefined
@@ -26,35 +27,59 @@ export default class HeatMapFieldItem {
 
         return (items: QueueItemsBuilder) => {
             items.field()
-                 .box(box.x, box.y, box.width, box.height)
-                 .field({ ...field, lut, alive: isAlive })
-                 .lookup((u, v) => this.describe(field, u, v))
-                 .init(REVEAL_DURATION, 0, true)
-                 .appearDuration(REVEAL_DURATION)
-                 .interact()
-                 .contextMenu()
-                 .key('heat-field')
+                .box(box.x, box.y, box.width, box.height)
+                .field({ ...field, lut, alive: isAlive })
+                .lookup((u, v) => this.describe(field, u, v))
+                .init(REVEAL_DURATION, 0, true)
+                .appearDuration(REVEAL_DURATION)
+                .interact()
+                .contextMenu()
+                .key('heat-field')
         }
     }
 
-    private describe(field: Field, u: number, v: number) {
-        const { formatValue, tooltip } = this.context
-        const viewport = field.viewport?.current,
-            visibleField = viewport ?? field
-
+    private describe(field: Field, u: number, v: number): string | null {
         if (field.cells) {
-            const column = clamp(Math.floor(u * field.columns), 0, field.columns - 1)
-            const row = clamp(Math.floor(v * field.rows), 0, field.rows - 1)
-            const cell = field.cells[row * field.columns + column]
-
-            return cell ? tooltip(cell.label, formatValue(cell.value)) : null
+            return this.describeCell(field, u, v)
         }
 
-        const { extent } = field
-        const x = extent && roundCoordinate((viewport?.bounds.x ?? 0) + u * (viewport?.bounds.width ?? extent.width))
-        const y = extent && roundCoordinate((viewport?.bounds.y ?? 0) + v * (viewport?.bounds.height ?? extent.height))
-        const position = extent && `x ${ x }, y ${ y }`
-
-        return tooltip(position ?? undefined, formatValue(sampleField(visibleField, u, v)))
+        return this.describePoints(field, u, v)
     }
+
+    private describeCell(field: Field, u: number, v: number): string | null {
+        const { formatValue, tooltip } = this.context
+        const column = clamp(Math.floor(u * field.columns), 0, field.columns - 1)
+        const row = clamp(Math.floor(v * field.rows), 0, field.rows - 1)
+        const cell = field.cells?.[row * field.columns + column]
+
+        return cell ? tooltip(cell.label, formatValue(cell.value)) : null
+    }
+
+    private describePoints(field: Field, u: number, v: number): string | null {
+        const visibleField = field.viewport?.current ?? field
+        const position = getPointPosition(field, u, v)
+
+        return this.context.tooltip(
+            position,
+            this.context.formatValue(sampleField(visibleField, u, v)),
+        )
+    }
+}
+
+function getPointPosition(field: Field, u: number, v: number): string | undefined {
+    const { extent } = field
+
+    if (!extent) {
+        return undefined
+    }
+
+    const bounds = field.viewport?.current?.bounds
+    const x = getFieldCoordinate(bounds?.x, bounds?.width, extent.width, u)
+    const y = getFieldCoordinate(bounds?.y, bounds?.height, extent.height, v)
+
+    return `x ${ String(x) }, y ${ String(y) }`
+}
+
+function getFieldCoordinate(origin: number | undefined, size: number | undefined, extent: number, ratio: number) {
+    return roundCoordinate((origin ?? 0) + ratio * (size ?? extent))
 }

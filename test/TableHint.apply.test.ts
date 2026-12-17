@@ -1,6 +1,7 @@
-import TableHint from '@/ui/TableHint'
-import TextResources from '@/static/TextResources'
 import { Attribute, Tag } from '@/static/Enums'
+import TextResources from '@/static/TextResources'
+import TableHint from '@/ui/TableHint'
+
 import { FakeElement, installFakeDocument } from './FakeDocument'
 
 const create = () => {

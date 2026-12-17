@@ -1,8 +1,9 @@
-import { ChartClasses } from '@/static/Enums'
 import CanvasHost from '@/renderer/CanvasHost'
+import { ChartClasses } from '@/static/Enums'
+
 import { FakeResizeObserver, installResizeEnvironment, removeResizeEnvironment } from './FakeResizeEnvironment'
 
-const create = (ratio: number = 1) => {
+const create = (ratio = 1) => {
     const environment = installResizeEnvironment(ratio)
     const events = { onResize: jest.fn(), onDetach: jest.fn(), onAttach: jest.fn() }
     const host = new CanvasHost(environment.element as unknown as HTMLElement, events)

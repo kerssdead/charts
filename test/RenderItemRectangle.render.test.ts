@@ -1,7 +1,7 @@
-import RenderItemRectangle from '@/types/RenderItemRectangle'
-import RenderItem from '@/types/RenderItem'
+import { Axis, FadeEdge,HorizontalAlignment, VerticalAlignment } from '@/static/Enums'
 import CanvasWindow from '@/types/CanvasWindow'
-import { HorizontalAlignment, VerticalAlignment, Axis, FadeEdge } from '@/static/Enums'
+import RenderItem from '@/types/RenderItem'
+import RenderItemRectangle from '@/types/RenderItemRectangle'
 
 const WINDOW = new CanvasWindow(500, 500)
 
@@ -19,10 +19,10 @@ const context = () => ({
     stroke: jest.fn(),
     beginPath: jest.fn(),
     clip: jest.fn(),
-    createLinearGradient: jest.fn(() => ({ addColorStop: jest.fn() }))
+    createLinearGradient: jest.fn(() => ({ addColorStop: jest.fn() })),
 })
 
-const render = (height: number, isGradient: boolean = true) => {
+const render = (height: number, isGradient = true) => {
     const ctx = context()
     const shape = new RenderItemRectangle()
     const item = new RenderItem(shape)
@@ -30,7 +30,7 @@ const render = (height: number, isGradient: boolean = true) => {
     item.color = '#336699'
     item.gradientBounds = {
         top: Math.min(200, 200 + height / 10),
-        bottom: Math.max(200, 200 + height / 10)
+        bottom: Math.max(200, 200 + height / 10),
     }
     shape.isFill = true
     shape.isGradient = isGradient
@@ -46,7 +46,12 @@ describe('Rendering rectangle', () => {
     it('Should create gradient over positive rectangle bounds', () => {
         const ctx = render(1000)
 
-        expect([ctx.createLinearGradient.mock.calls[0], ctx.translate.mock.calls, ctx.scale.mock.calls, ctx.lineWidth])
+        expect([
+            ctx.createLinearGradient.mock.calls[0],
+            ctx.translate.mock.calls,
+            ctx.scale.mock.calls,
+            ctx.lineWidth,
+        ])
             .toEqual([[0, 200, 0, 300], [], [], 1])
     })
 
@@ -88,14 +93,15 @@ describe('Rendering rectangle', () => {
         shape.align = { x: HorizontalAlignment.Left, y: VerticalAlignment.Top }
         shape.adjust(WINDOW)
 
-        for (let frame = 0; frame < 2; frame++)
+        for (let frame = 0; frame < 2; frame++) {
             shape.render(ctx as unknown as CanvasRenderingContext2D, item)
+        }
 
         expect([
             ctx.save.mock.calls.length,
             ctx.restore.mock.calls.length,
             ctx.createLinearGradient.mock.calls.at(-1),
-            ctx.fillStyle
+            ctx.fillStyle,
         ])
             .toEqual([0, 0, [0, 0, 0, 500], ctx.createLinearGradient.mock.results.at(-1)?.value])
     })
@@ -160,7 +166,7 @@ describe('Rendering rectangle', () => {
         expect([
             ctx.createLinearGradient.mock.calls.length,
             ctx.save.mock.calls.length,
-            ctx.restore.mock.calls.length
+            ctx.restore.mock.calls.length,
         ])
             .toEqual([0, 0, 0])
     })

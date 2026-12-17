@@ -1,6 +1,8 @@
 import { caption } from '@/export/TableElements'
 import { TableClasses } from '@/static/Enums'
-import { FakeElement, installFakeDocument } from './FakeDocument'
+
+import type { FakeElement } from './FakeDocument'
+import { installFakeDocument } from './FakeDocument'
 
 describe('Creating table caption', () => {
     beforeEach(installFakeDocument)

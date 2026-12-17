@@ -1,4 +1,4 @@
-import Value from '@/types/base/Value'
+import type Value from '@/types/base/Value'
 
 interface Data {
     values: Value[]

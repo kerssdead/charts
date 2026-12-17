@@ -1,6 +1,6 @@
 import { normalizeHeatMap } from '@/helpers/ValueNormalization'
 import { prepareHeatMapCells } from '@/helpers/ValuePreparation'
-import HeatMapData from '@/types/data/HeatMapData'
+import type HeatMapData from '@/types/data/HeatMapData'
 
 const normalize = (fields: Omit<Partial<HeatMapData>, 'values'> & { values: object[] }, numberLocale?: string) => {
     const data = { ...fields } as HeatMapData
@@ -29,7 +29,7 @@ describe('Normalizing heat map', () => {
     })
 
     it('Should drop cells without a usable value', () => {
-        expect(cells([['a', 'p', 'abc'], ['b', 'p', NaN], ['c', 'p', 4]]).values.map(cell => cell.x))
+        expect(cells([['a', 'p', 'abc'], ['b', 'p', Number.NaN], ['c', 'p', 4]]).values.map(cell => cell.x))
             .toEqual(['c'])
     })
 
@@ -69,7 +69,7 @@ describe('Normalizing heat map', () => {
         const data = normalize({
             values: [{ x: 'a', y: 'p', value: 1 }],
             xLabels: ['a', 'a', 5 as unknown as string],
-            yLabels: ['p']
+            yLabels: ['p'],
         })
 
         expect(data.xLabels)
@@ -91,7 +91,7 @@ describe('Normalizing heat map', () => {
             width: '1200' as unknown as number,
             height: '800' as unknown as number,
             opacity: '.5' as unknown as number,
-            radius: '40' as unknown as number
+            radius: '40' as unknown as number,
         })
 
         expect([data.width, data.height, data.opacity, data.radius])
@@ -114,8 +114,8 @@ describe('Normalizing heat map', () => {
 
     it('Should drop points without usable coordinates or value', () => {
         const data = normalize({
-            values: [{ x: 1, y: 1, value: 1 }, { x: 'a', y: 1, value: 1 }, { x: 1, y: NaN, value: 1 }, { x: 1, y: 1 }],
-            resolution: 10
+            values: [{ x: 1, y: 1, value: 1 }, { x: 'a', y: 1, value: 1 }, { x: 1, y: Number.NaN, value: 1 }, { x: 1, y: 1 }],
+            resolution: 10,
         })
 
         expect(data.values)

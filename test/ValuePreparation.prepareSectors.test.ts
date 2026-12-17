@@ -1,9 +1,9 @@
 import { prepareSectors } from '@/helpers/ValuePreparation'
-import Data from '@/types/interfaces/Data'
-import Value from '@/types/base/Value'
-import Sector from '@/types/Sector'
-import PlotSeries from '@/types/PlotSeries'
 import TextResources from '@/static/TextResources'
+import Value from '@/types/base/Value'
+import type Data from '@/types/interfaces/Data'
+import PlotSeries from '@/types/PlotSeries'
+import Sector from '@/types/Sector'
 
 const prepare = (values: object[]) => {
     const data = { values } as Data

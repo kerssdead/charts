@@ -1,3 +1,5 @@
+/* global document, window */
+
 const systemDarkTheme = window.matchMedia('(prefers-color-scheme: dark)')
 
 function isDarkTheme() {

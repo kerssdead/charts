@@ -4,8 +4,9 @@ describe('Sorting by column', () => {
     const sortBy = (...columns: string[]) => {
         const sort = new SortState()
 
-        for (const column of columns)
+        for (const column of columns) {
             sort.sortBy(column)
+        }
 
         return [sort.column, sort.isDescending]
     }

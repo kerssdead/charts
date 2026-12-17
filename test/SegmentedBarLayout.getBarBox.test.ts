@@ -1,19 +1,19 @@
-import { getBarBox } from '@/render/segmentedBar/SegmentedBarLayout'
 import Units from '@/helpers/Units'
+import { getBarBox } from '@/render/segmentedBar/SegmentedBarLayout'
 import { COORDS_MAX_X, COORDS_MAX_Y } from '@/static/constants/Index'
 
-jest.mock('@/helpers/Text', () => ({ stringWidth: (text: string, font: number = 14) => text.length * font / 2 }))
+jest.mock('@/helpers/Text', () => ({ stringWidth: (text: string, font = 14) => text.length * font / 2 }))
 
 const UNITS = new Units({ x: 5, y: 125 })
 
 describe('Getting segmented bar box', () => {
     it('Should leave padding and stop overflow around bar without labels', () => {
-        expect(getBarBox(UNITS, undefined, undefined))
+        expect(getBarBox(UNITS))
             .toEqual({
                 x: UNITS.x(7),
                 y: UNITS.y(8),
                 width: COORDS_MAX_X - UNITS.x(14),
-                height: COORDS_MAX_Y - UNITS.y(16)
+                height: COORDS_MAX_Y - UNITS.y(16),
             })
     })
 

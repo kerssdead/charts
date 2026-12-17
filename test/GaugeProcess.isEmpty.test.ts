@@ -1,13 +1,13 @@
-import { LIGHT_THEME } from '@/Theme'
-
 import GaugeProcess from '@/render/gauge/GaugeProcess'
-import GaugeData from '@/types/data/GaugeData'
+import { LIGHT_THEME } from '@/Theme'
+import type GaugeData from '@/types/data/GaugeData'
 import Sector from '@/types/Sector'
+
 import { createState } from './ViewStateTestData'
 
 jest.mock('@/helpers/Text', () => ({
     ...jest.requireActual('@/helpers/Text'),
-    stringWidth: (text: string | undefined, font: number = 14) => (text?.length ?? 0) * font / 2
+    stringWidth: (text: string | undefined, font = 14) => (text?.length ?? 0) * font / 2,
 }))
 
 const create = (values: Sector[]) => {
@@ -15,7 +15,7 @@ const create = (values: Sector[]) => {
         { values } as GaugeData,
         { x: 5, y: 12.5 },
         { valuePostfix: undefined, theme: LIGHT_THEME },
-        { state: createState({ values }) }
+        { state: createState({ values }) },
     )
 }
 

@@ -1,15 +1,15 @@
-import { SYSTEM_FONT_FAMILY } from '@/static/Typography'
-import RenderItemText from '@/types/RenderItemText'
-import RenderItemArc from '@/types/RenderItemArc'
-import CanvasWindow from '@/types/CanvasWindow'
 import { TextAlignment, TextBaseline, TextDirection } from '@/static/Enums'
+import { SYSTEM_FONT_FAMILY } from '@/static/Typography'
 import { LIGHT_THEME } from '@/Theme'
+import CanvasWindow from '@/types/CanvasWindow'
+import RenderItemArc from '@/types/RenderItemArc'
+import RenderItemText from '@/types/RenderItemText'
 
 const THEME = { ...LIGHT_THEME, text: '#123456' }
 
 jest.mock('@/helpers/Text', () => ({
     ...jest.requireActual('@/helpers/Text'),
-    stringWidth: (text: string) => text.length * 10
+    stringWidth: (text: string) => text.length * 10,
 }))
 
 const WINDOW = new CanvasWindow(5000, 5000)
@@ -35,7 +35,7 @@ const context = () => ({
     rotate: jest.fn(),
     rect: jest.fn(),
     clip: jest.fn(),
-    fillText: jest.fn()
+    fillText: jest.fn(),
 })
 
 describe('Text color and font', () => {
@@ -236,7 +236,7 @@ describe('Rendering text', () => {
         ['plain', () => text()],
         ['rotated', () => Object.assign(text(), { rotate: Math.PI / 2 })],
         ['clipped', () => Object.assign(text(), { clipWidth: 2000 })],
-        ['orbit', () => Object.assign(text(), { orbit: { x: 2500, y: 2500, radiusX: 1000, radiusY: 1000 } })]
+        ['orbit', () => Object.assign(text(), { orbit: { x: 2500, y: 2500, radiusX: 1000, radiusY: 1000 } })],
     ])('Should draw %s text left-to-right even on a right-to-left page', (_, create) => {
         const target = create()
         const ctx = context()

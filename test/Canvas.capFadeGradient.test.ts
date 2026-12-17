@@ -8,7 +8,7 @@ const context = () => {
     return {
         ctx: { createLinearGradient } as unknown as CanvasRenderingContext2D,
         createLinearGradient,
-        addColorStop
+        addColorStop,
     }
 }
 

@@ -1,10 +1,14 @@
-import { installChartEnvironment, removeChartEnvironment } from './ChartTestData'
+import noop from '@/helpers/Noop'
+
 import { rendererCalls, rendererErrorHandlers } from './ChartRendererMock'
+import { installChartEnvironment, removeChartEnvironment } from './ChartTestData'
 
 jest.mock('@/renderer/Renderer', () => jest.requireActual('./ChartRendererMock').mockRendererModule)
 
 beforeEach(() => {
-    jest.spyOn(console, 'error').mockImplementation(() => {})
+    jest.spyOn(console, 'error').mockImplementation(() => {
+        noop()
+    })
 })
 
 afterEach(() => {
@@ -51,7 +55,7 @@ describe('Destroying chart', () => {
         chart.destroy()
         rendererCalls.length = 0
         canvas()?.remove()
-        observer()?.callback([])
+        observer().callback([])
 
         expect(rendererCalls)
             .not.toContain('suspend')

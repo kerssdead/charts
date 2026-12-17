@@ -1,11 +1,11 @@
-import { setTextOverrides } from '@/static/TextResources'
 import { getSortIndicator } from '@/render/treeBar/TreeBarSorting'
+import { setTextOverrides } from '@/static/TextResources'
 
 describe('Getting tree bar sort indicator', () => {
     it('Should be empty for not sorted column', () => {
         expect(getSortIndicator('amount', 'code', false))
             .toBe('')
-        expect(getSortIndicator('amount', undefined, undefined))
+        expect(getSortIndicator('amount'))
             .toBe('')
     })
 

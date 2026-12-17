@@ -1,5 +1,5 @@
-import { createColors } from '@/render/heatMap/HeatMapRamp'
 import { LUT_SIZE } from '@/render/heatMap/HeatMapConstants'
+import { createColors } from '@/render/heatMap/HeatMapRamp'
 
 describe('Creating a color table', () => {
     it('Should have one color for every level', () => {

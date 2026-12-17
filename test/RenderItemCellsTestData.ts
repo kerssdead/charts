@@ -1,8 +1,8 @@
-import RenderItemCells from '@/types/RenderItemCells'
-import RenderItem from '@/types/RenderItem'
-import CanvasWindow from '@/types/CanvasWindow'
-import CellsRenderData from '@/types/CellsRenderData'
 import { packColor } from '@/helpers/PackedColor'
+import CanvasWindow from '@/types/CanvasWindow'
+import type CellsRenderData from '@/types/CellsRenderData'
+import RenderItem from '@/types/RenderItem'
+import RenderItemCells from '@/types/RenderItemCells'
 
 export const WINDOW = new CanvasWindow(1000, 1000)
 
@@ -18,7 +18,7 @@ export const cellsData = (colors: number[], extra: Partial<CellsRenderData> = {}
         delays: new Float32Array(colors.length),
         labels: [],
         labelSize: 12,
-        ...extra
+        ...extra,
     }
 }
 
@@ -31,7 +31,7 @@ export const cellsItem = (cells: CellsRenderData | null = cellsData([RED, BLUE])
     return shape
 }
 
-export const renderItem = (shape: RenderItemCells, init = 1) => {
+const renderItem = (shape: RenderItemCells, init = 1) => {
     const item = new RenderItem(shape)
 
     item.animation.init = init
@@ -39,11 +39,11 @@ export const renderItem = (shape: RenderItemCells, init = 1) => {
     return item
 }
 
-export const context = () => {
+const context = () => {
     const ctx = {
         imageSmoothingEnabled: true,
         smoothingWhileDrawing: [] as boolean[],
-        drawImage: jest.fn((): number => ctx.smoothingWhileDrawing.push(ctx.imageSmoothingEnabled))
+        drawImage: jest.fn((): number => ctx.smoothingWhileDrawing.push(ctx.imageSmoothingEnabled)),
     }
 
     return ctx

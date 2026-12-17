@@ -1,9 +1,9 @@
 import { hasLegend } from '@/charts/ChartDefinitions'
 import { ChartType } from '@/static/Enums'
-import ChartItem from '@/types/ChartItem'
 import Value from '@/types/base/Value'
+import type ChartItem from '@/types/ChartItem'
 
-const chart = (type: ChartType, count: number = 1) => {
+const chart = (type: ChartType, count = 1) => {
     return { type, data: { values: Array.from({ length: count }, () => new Value()) } } as ChartItem
 }
 

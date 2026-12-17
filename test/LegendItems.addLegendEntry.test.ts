@@ -1,15 +1,16 @@
 import QueueItemsBuilder from '@/builders/QueueItemsBuilder'
-import Units from '@/helpers/Units'
 import { grayScale } from '@/helpers/Color'
+import noop from '@/helpers/Noop'
+import Units from '@/helpers/Units'
 import { addLegendEntry } from '@/legend/LegendItems'
+import { LIGHT_THEME } from '@/Theme'
 import RenderItemArc from '@/types/RenderItemArc'
 import RenderItemLine from '@/types/RenderItemLine'
 import Sector from '@/types/Sector'
-import { LIGHT_THEME } from '@/Theme'
 
 jest.mock('@/helpers/Text', () => ({
     ...jest.requireActual('@/helpers/Text'),
-    stringWidth: (text: string) => text.length * 10
+    stringWidth: (text: string) => text.length * 10,
 }))
 
 const COLOR = '#ff0000'
@@ -20,15 +21,17 @@ const build = (value: Sector, isDisabled: boolean) => {
     addLegendEntry(items, Units.fromSize(100, 100), { value, label: 'A', x: 0, y: 0, width: 50 }, {
         hover: 0,
         isDisabled,
-        onClick: () => {},
-        theme: LIGHT_THEME
+        onClick: () => {
+            noop()
+        },
+        theme: LIGHT_THEME,
     })
 
     const built = items.build()
 
     return {
         markerColor: built.find(item => item.shape instanceof RenderItemArc)?.color,
-        hasStrike: built.some(item => item.shape instanceof RenderItemLine)
+        hasStrike: built.some(item => item.shape instanceof RenderItemLine),
     }
 }
 

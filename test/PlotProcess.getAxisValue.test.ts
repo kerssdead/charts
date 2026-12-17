@@ -1,14 +1,14 @@
-import { LIGHT_THEME } from '@/Theme'
-
 import PlotProcess from '@/render/plot/PlotProcess'
-import PlotData from '@/types/data/PlotData'
-import { createSeries } from './PlotTestData'
 import { PlotScaleType, PlotType } from '@/static/Enums'
+import { LIGHT_THEME } from '@/Theme'
+import type PlotData from '@/types/data/PlotData'
+
+import { createSeries } from './PlotTestData'
 import { createState } from './ViewStateTestData'
 
 jest.mock('@/helpers/Text', () => ({
     ...jest.requireActual('@/helpers/Text'),
-    stringWidth: (text: string | undefined, font: number = 14) => (text?.length ?? 0) * font / 2
+    stringWidth: (text: string | undefined, font = 14) => (text?.length ?? 0) * font / 2,
 }))
 
 describe('Getting plot value at y coordinate', () => {
@@ -17,7 +17,7 @@ describe('Getting plot value at y coordinate', () => {
             { values: [createSeries(PlotType.Line, [0, 100])] } as PlotData,
             { x: 1, y: 1 },
             { valuePostfix: undefined, theme: LIGHT_THEME },
-            { state: createState() }
+            { state: createState() },
         )
 
         expect(process.getAxisValue(process.getAxisY(37)))
@@ -29,7 +29,7 @@ describe('Getting plot value at y coordinate', () => {
             { values: [] } as unknown as PlotData,
             { x: 1, y: 1 },
             { valuePostfix: undefined, theme: LIGHT_THEME },
-            { state: createState() }
+            { state: createState() },
         )
 
         expect(process.getAxisValue(1000))
@@ -41,7 +41,7 @@ describe('Getting plot value at y coordinate', () => {
             { values: [createSeries(PlotType.Line, [3, 700])], yScale: PlotScaleType.Log } as PlotData,
             { x: 1, y: 1 },
             { valuePostfix: undefined, theme: LIGHT_THEME },
-            { state: createState() }
+            { state: createState() },
         )
 
         expect(process.getAxisValue(process.getAxisY(37)))

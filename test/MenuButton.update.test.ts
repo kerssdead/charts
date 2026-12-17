@@ -1,7 +1,9 @@
-import MenuButton from '@/renderer/MenuButton'
 import Queue from '@/render/Queue'
-import Frame from '@/renderer/Frame'
-import { LIGHT_THEME, ThemePalette } from '@/Theme'
+import type Frame from '@/renderer/Frame'
+import MenuButton from '@/renderer/MenuButton'
+import type { ThemePalette } from '@/Theme'
+import { LIGHT_THEME } from '@/Theme'
+
 import { DARK_THEME } from './TestTheme'
 
 globalThis.DOMRect = class {
@@ -25,7 +27,7 @@ const update = (
     button: MenuButton,
     queue: Queue,
     mouse: { x: number, y: number } | null,
-    theme: ThemePalette = LIGHT_THEME
+    theme: ThemePalette = LIGHT_THEME,
 ) => {
     return button.update({ queue, mouse, now: 0, theme, isInstant: false } as unknown as Frame)
 }

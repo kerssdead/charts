@@ -1,6 +1,7 @@
 import PlotSeriesGroups from '@/render/plot/PlotSeriesGroups'
-import PlotSeries from '@/types/PlotSeries'
 import { PlotType } from '@/static/Enums'
+import type PlotSeries from '@/types/PlotSeries'
+
 import { isDisabledByFlag } from './ViewStateTestData'
 
 const series = (type: PlotType, disabled = false, values = [{ x: 'A', y: 1 }]) => {

@@ -1,5 +1,5 @@
-import HeatMapCell from '@/types/HeatMapCell'
 import Value from '@/types/base/Value'
+import HeatMapCell from '@/types/HeatMapCell'
 
 describe('Creating a heat map cell', () => {
     it('Should copy the cell fields', () => {
@@ -12,7 +12,7 @@ describe('Creating a heat map cell', () => {
             data,
             value: 5,
             x: 'Mon',
-            y: 3
+            y: 3,
         })
 
         expect(cell.id)

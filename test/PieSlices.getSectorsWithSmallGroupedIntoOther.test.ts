@@ -1,5 +1,6 @@
 import { getSectorsWithSmallGroupedIntoOther } from '@/render/pie/PieSlices'
 import Sector from '@/types/Sector'
+
 import { isDisabledByFlag } from './ViewStateTestData'
 
 const isSmall = (sector: Sector) => sector.value < 10
@@ -13,7 +14,7 @@ describe('Getting sectors with small grouped into other', () => {
         const sectors = [
             new Sector({ id: 'a', value: 1 }),
             new Sector({ id: 'b', value: 100 }),
-            new Sector({ id: 'c', value: 2 })
+            new Sector({ id: 'c', value: 2 }),
         ]
 
         const result = group(sectors)
@@ -42,7 +43,7 @@ describe('Getting sectors with small grouped into other', () => {
             new Sector({ id: 'a', value: 1 }),
             new Sector({ id: 'b', value: 2, disabled: true }),
             new Sector({ id: 'c', value: 0 }),
-            new Sector({ id: 'd', value: 100 })
+            new Sector({ id: 'd', value: 100 }),
         ]
 
         expect(group(sectors).map(keyedSector => keyedSector.key))

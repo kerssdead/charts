@@ -1,9 +1,9 @@
-import ChartDefinition from '@/charts/ChartDefinition'
-import SegmentedBarProcess from '@/render/segmentedBar/SegmentedBarProcess'
-import SegmentedBarData from '@/types/data/SegmentedBarData'
-import { prepareSegmentedBar } from '@/helpers/ValuePreparation'
-import { normalizeSegmentedBar } from '@/helpers/ValueNormalization'
+import type ChartDefinition from '@/charts/ChartDefinition'
 import { getValueRows } from '@/export/TableRows'
+import { normalizeSegmentedBar } from '@/helpers/ValueNormalization'
+import { prepareSegmentedBar } from '@/helpers/ValuePreparation'
+import SegmentedBarProcess from '@/render/segmentedBar/SegmentedBarProcess'
+import type SegmentedBarData from '@/types/data/SegmentedBarData'
 
 const SegmentedBarDefinition: ChartDefinition<SegmentedBarData> = {
     createProcess: (data, pixel, settings, context) => {
@@ -11,12 +11,12 @@ const SegmentedBarDefinition: ChartDefinition<SegmentedBarData> = {
     },
     prepareData: prepareSegmentedBar,
     normalizeData: normalizeSegmentedBar,
-    getPaletteValues: data => data.values ?? [],
-    getUngroupedPaletteValues: data => data.stops ?? [],
+    getPaletteValues: data => data.values,
+    getUngroupedPaletteValues: data => data.stops,
     getTableRows: (data, isDisabled) => getValueRows(data.values, isDisabled),
     hasLegend: () => false,
     hasMenu: false,
-    hasFixedHeader: false
+    hasFixedHeader: false,
 }
 
 export default SegmentedBarDefinition

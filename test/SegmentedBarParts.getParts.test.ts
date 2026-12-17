@@ -14,7 +14,7 @@ describe('Getting segmented bar parts', () => {
         expect(getBoxes([1, 3], 4))
             .toEqual([
                 { x: 10, y: 20, width: 25, height: 30 },
-                { x: 35, y: 20, width: 75, height: 30 }
+                { x: 35, y: 20, width: 75, height: 30 },
             ])
     })
 

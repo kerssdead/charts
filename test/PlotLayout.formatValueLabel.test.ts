@@ -1,9 +1,10 @@
-import { createPlot, createSeries } from './PlotTestData'
 import { PlotType } from '@/static/Enums'
+
+import { createPlot, createSeries } from './PlotTestData'
 
 jest.mock('@/helpers/Text', () => ({
     ...jest.requireActual('@/helpers/Text'),
-    stringWidth: (text: string | undefined, font: number = 14) => (text?.length ?? 0) * font / 2
+    stringWidth: (text: string | undefined, font = 14) => (text?.length ?? 0) * font / 2,
 }))
 
 describe('Formatting plot value label', () => {

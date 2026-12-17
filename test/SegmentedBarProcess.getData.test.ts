@@ -1,23 +1,23 @@
-import { LIGHT_THEME } from '@/Theme'
-
-import SegmentedBarProcess from '@/render/segmentedBar/SegmentedBarProcess'
 import QueueItemsBuilder from '@/builders/QueueItemsBuilder'
-import RenderItemRectangle from '@/types/RenderItemRectangle'
-import SegmentedBarData from '@/types/data/SegmentedBarData'
+import { withAlpha } from '@/helpers/Color'
+import { getRenderItemRectangle, getRenderItemText } from '@/helpers/RenderItemShapes'
+import { stringWidth } from '@/helpers/Text'
+import { TRACK_ALPHA } from '@/render/segmentedBar/SegmentedBarConstants'
+import SegmentedBarProcess from '@/render/segmentedBar/SegmentedBarProcess'
+import { COORDS_MAX_X, COORDS_MAX_Y } from '@/static/constants/Index'
+import { LIGHT_THEME } from '@/Theme'
+import type SegmentedBarData from '@/types/data/SegmentedBarData'
+import type ProcessSettings from '@/types/ProcessSettings'
+import type RenderItemText from '@/types/RenderItemText'
 import Sector from '@/types/Sector'
 import SegmentedBarStop from '@/types/SegmentedBarStop'
-import RenderItemText from '@/types/RenderItemText'
-import { COORDS_MAX_X, COORDS_MAX_Y } from '@/static/constants/Index'
-import { stringWidth } from '@/helpers/Text'
-import ProcessSettings from '@/types/ProcessSettings'
-import { createState } from './ViewStateTestData'
+
 import { DARK_THEME } from './TestTheme'
-import { TRACK_ALPHA } from '@/render/segmentedBar/SegmentedBarConstants'
-import { withAlpha } from '@/helpers/Color'
+import { createState } from './ViewStateTestData'
 
 jest.mock('@/helpers/Text', () => ({
     ...jest.requireActual('@/helpers/Text'),
-    stringWidth: (text: string) => text.length * 10
+    stringWidth: (text: string) => text.length * 10,
 }))
 
 const PIXEL = { x: 5000 / 1000, y: 5000 / 40 }
@@ -28,17 +28,17 @@ const BAR = { x: 7 * PIXEL.x, width: COORDS_MAX_X - 14 * PIXEL.x }
 
 function getItems(data: Partial<SegmentedBarData>, settings = SETTINGS, pixel = PIXEL) {
     const process = new SegmentedBarProcess(
-        { values: [], stops: [], ...data } as SegmentedBarData,
+        { values: [], stops: [], ...data },
         pixel,
         settings,
-        { state: createState() }
+        { state: createState() },
     )
 
     return new Map(QueueItemsBuilder.build(process.getData()).map(item => [item.key ?? '', item]))
 }
 
 function getRects(data: Partial<SegmentedBarData>) {
-    return new Map([...getItems(data)].map(([key, item]) => [key, item.shape as RenderItemRectangle]))
+    return new Map([...getItems(data)].map(([key, item]) => [key, getRenderItemRectangle(item.shape)]))
 }
 
 const part = (id: string, value: number) => new Sector({ id, value, color: '#ff0000' })
@@ -63,7 +63,7 @@ describe('Getting segmented bar data', () => {
     it('Should place stops by value, by percent and clamp them', () => {
         const rects = getRects({
             values: [part('a', 1), part('b', 3)],
-            stops: [stop('value', 1), stop('percent', ' 50% '), stop('outside', 100)]
+            stops: [stop('value', 1), stop('percent', ' 50% '), stop('outside', 100)],
         })
 
         expect(rects.get('segmented-bar-stop-value')?.absolute.x).toBeCloseTo(BAR.x + BAR.width / 4)
@@ -82,8 +82,8 @@ describe('Getting segmented bar data', () => {
         const items = getItems({
             values: [
                 new Sector({ id: 'narrow', label: 'Lorem', value: 1, color: '#ff0000' }),
-                new Sector({ id: 'wide', label: 'Ipsum', value: 10000, color: '#ff0000' })
-            ]
+                new Sector({ id: 'wide', label: 'Ipsum', value: 10000, color: '#ff0000' }),
+            ],
         })
 
         expect(items.has('segmented-bar-part-narrow-label')).toBe(false)
@@ -93,7 +93,7 @@ describe('Getting segmented bar data', () => {
     it('Should keep a long side label inside the canvas right edge', () => {
         const label = 'Supercalifragilisticexpialidocious0'
         const items = getItems({
-            leftLabel: label
+            leftLabel: label,
         }, SETTINGS, { x: COORDS_MAX_X / 200, y: COORDS_MAX_Y / 600 })
         const text = items.get('segmented-bar-left-label')?.shape as RenderItemText
         const right = text.absolute.x / (COORDS_MAX_X / 200) + stringWidth(text.value, text.fontSize)
@@ -106,20 +106,20 @@ describe('Getting segmented bar data', () => {
             4: 380587107967.5853,
             7: 791803561151.0277,
             20: 286854919046.1636,
-            35: 799580728169.5306
+            35: 799580728169.5306,
         }
         const values = Array.from({ length: 60 }, (_, index) => {
             return new Sector({
-                id: `${ index }`,
-                label: `Supercalifragilisticexpialidocious${ index }`,
+                id: String(index),
+                label: `Supercalifragilisticexpialidocious${ String(index) }`,
                 value: dominantValues[index] ?? 0.000001,
-                color: '#ff0000'
+                color: '#ff0000',
             })
         })
         const items = getItems({ values }, SETTINGS, { x: COORDS_MAX_X / 66, y: COORDS_MAX_Y / 300 })
         const labels = [...items.entries()]
             .filter(([key]) => key.endsWith('-label'))
-            .map(([, item]) => item.shape as RenderItemText)
+            .map(([, item]) => getRenderItemText(item.shape))
             .sort((a, b) => a.absolute.x - b.absolute.x)
         const overlaps = labels.flatMap((first, index) => labels.slice(index + 1).map(second => {
             const firstLeft = first.absolute.x / (COORDS_MAX_X / 66)
@@ -136,8 +136,8 @@ describe('Getting segmented bar data', () => {
         const items = getItems({
             values: [
                 new Sector({ id: 'mid', label: 'Lorem', value: 1, color: '#959595' }),
-                new Sector({ id: 'dark', label: 'Ipsum', value: 1, color: '#0000ff' })
-            ]
+                new Sector({ id: 'dark', label: 'Ipsum', value: 1, color: '#0000ff' }),
+            ],
         })
 
         expect(items.get('segmented-bar-part-mid-label')?.color).toBe('#000000')
@@ -182,8 +182,8 @@ describe('Getting segmented bar data', () => {
         const items = getItems({
             values: [
                 new Sector({ id: 'left', label: 'Left', value: 10000, color: '#ff0000' }),
-                new Sector({ id: 'right', label: 'Right', value: 10000, color: '#ff0000' })
-            ]
+                new Sector({ id: 'right', label: 'Right', value: 10000, color: '#ff0000' }),
+            ],
         })
 
         expect(items.has('segmented-bar-part-left-label'))
@@ -196,7 +196,7 @@ describe('Getting segmented bar data', () => {
         const items = getItems({
             values: [part('a', 1), part('b', 1)],
             leftLabel: 'Left label',
-            rightLabel: 'Right label'
+            rightLabel: 'Right label',
         })
 
         expect(items.has('segmented-bar-left-label'))
@@ -216,7 +216,7 @@ describe('Getting segmented bar data', () => {
         const items = getItems({
             percentageMode: true,
             values: [new Sector({ id: 'a', label: 'Lorem', value: 15, color: '#ff0000' })],
-            stops: [new SegmentedBarStop({ id: 'b', label: 'Ipsum', value: 40, color: '#0000ff' })]
+            stops: [new SegmentedBarStop({ id: 'b', label: 'Ipsum', value: 40, color: '#0000ff' })],
         })
 
         expect(items.get('segmented-bar-part-a')?.tooltipTemplate).toBe('Lorem\n15%')
@@ -227,8 +227,8 @@ describe('Getting segmented bar data', () => {
         const items = getItems({
             values: [
                 new Sector({ id: 'text', label: 'Lorem', value: 1, color: '#ff0000', data: 'Ipsum: 7<br/>Dolor: <b>9</b>' }),
-                new Sector({ id: 'object', label: 'Amet', value: 1, color: '#ff0000', data: { Sit: '9' } })
-            ]
+                new Sector({ id: 'object', label: 'Amet', value: 1, color: '#ff0000', data: { Sit: '9' } }),
+            ],
         })
 
         const text = items.get('segmented-bar-part-text')

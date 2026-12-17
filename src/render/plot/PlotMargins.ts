@@ -1,7 +1,6 @@
-import Paddings from '@/types/Paddings'
-import Units from '@/helpers/Units'
 import { maxOf } from '@/helpers/Collections'
 import { stringWidth } from '@/helpers/Text'
+import type Units from '@/helpers/Units'
 import {
     AXIS_LABEL_FONT,
     AXIS_TITLE_FONT,
@@ -12,23 +11,24 @@ import {
     RIGHT_MARGIN,
     SIMPLE_MARGIN,
     TOP_MARGIN,
-    X_LABEL_HEIGHT
+    X_LABEL_HEIGHT,
 } from '@/render/plot/PlotConstants'
+import type Paddings from '@/types/Paddings'
 
-export type AxisTitles = {
+export interface AxisTitles {
     left: string
     bottom: string
 }
 
 export function getMargin(units: Units, isSimple: boolean, titles: AxisTitles, leftLabels: string[]): Paddings {
     return isSimple
-           ? { top: SIMPLE_MARGIN, right: SIMPLE_MARGIN, bottom: SIMPLE_MARGIN, left: SIMPLE_MARGIN }
-           : {
-               top: TOP_MARGIN,
-               right: RIGHT_MARGIN,
-               bottom: getBottomMargin(units, titles.bottom),
-               left: getLeftMargin(units, titles.left, leftLabels)
-           }
+        ? { top: SIMPLE_MARGIN, right: SIMPLE_MARGIN, bottom: SIMPLE_MARGIN, left: SIMPLE_MARGIN }
+        : {
+            top: TOP_MARGIN,
+            right: RIGHT_MARGIN,
+            bottom: getBottomMargin(units, titles.bottom),
+            left: getLeftMargin(units, titles.left, leftLabels),
+        }
 }
 
 function getLeftMargin(units: Units, leftTitle: string, leftLabels: string[]) {

@@ -6,7 +6,7 @@ describe('Adding row totals to a table', () => {
     it('Should keep the table with a single column', () => {
         const table = {
             headers: [{ value: 'a', display: 'A' }],
-            values: [{ name: 'One', values: new Map([['a', 1]]) }]
+            values: [{ name: 'One', values: new Map([['a', 1]]) }],
         }
 
         expect(withRowTotals(table))
@@ -16,7 +16,7 @@ describe('Adding row totals to a table', () => {
     it('Should append a total column header', () => {
         const table = {
             headers: [{ value: 'a', display: 'A' }, { value: 'b', display: 'B' }],
-            values: []
+            values: [],
         }
 
         expect(withRowTotals(table).headers.at(-1))
@@ -28,8 +28,8 @@ describe('Adding row totals to a table', () => {
             headers: [{ value: 'a', display: 'A' }, { value: 'b', display: 'B' }],
             values: [
                 { name: 'One', values: new Map([['a', 1], ['b', 2]]) },
-                { name: 'Two', values: new Map([['b', 5]]) }
-            ]
+                { name: 'Two', values: new Map([['b', 5]]) },
+            ],
         }
 
         expect(withRowTotals(table).values.map(row => row.values.get(TableColumnKey.RowTotal)))

@@ -1,10 +1,11 @@
-import Layout from '@/renderer/Layout'
-import MenuButton from '@/renderer/MenuButton'
-import Panel from '@/types/Panel'
 import QueueItemsBuilder from '@/builders/QueueItemsBuilder'
-import RenderItemText from '@/types/RenderItemText'
+import noop from '@/helpers/Noop'
+import { getRenderItemText } from '@/helpers/RenderItemShapes'
+import Layout from '@/renderer/Layout'
+import type MenuButton from '@/renderer/MenuButton'
+import type Panel from '@/types/Panel'
 
-jest.mock('@/helpers/Text', () => ({ stringWidth: (text: string, font: number = 14) => text.length * font / 2 }))
+jest.mock('@/helpers/Text', () => ({ stringWidth: (text: string, font = 14) => text.length * font / 2 }))
 
 function getTitle(title: string, width: number, menuLeft?: number) {
     const layout = new Layout()
@@ -14,27 +15,16 @@ function getTitle(title: string, width: number, menuLeft?: number) {
 
     const menu = menuLeft === undefined
         ? undefined
-        : { resize: () => {}, bounds: { left: menuLeft } } as unknown as MenuButton
+        : { resize: noop, bounds: { left: menuLeft } } as unknown as MenuButton
 
     layout.update({ title, menu })
 
-    const result = { text: '', font: 0 }
-
-    const items = new Proxy({}, {
-        get: (_, name) => (value: string | number) => {
-            if (name === 'text')
-                result.text = value as string
-
-            if (name === 'size')
-                result.font = value as number
-
-            return items
-        }
-    }) as QueueItemsBuilder
+    const items = new QueueItemsBuilder()
 
     layout.getTitle()(items)
+    const title = getRenderItemText(items.build()[0].shape)
 
-    return result
+    return { text: title.value, font: title.fontSize }
 }
 
 describe('Getting chart title', () => {
@@ -83,7 +73,7 @@ describe('Getting panel title', () => {
         layout.width = 800
         layout.height = 300
 
-        const [item] = built(layout.getPanelTitle('Panel', { x: 1, y: 1 }) as (items: QueueItemsBuilder) => void)
+        const [item] = built(layout.getPanelTitle('Panel', { x: 1, y: 1 }))
 
         expect(item.key)
             .toBe('panel-title')
@@ -97,13 +87,18 @@ describe('Getting panel title', () => {
 
         const [item] = items.build()
 
-        expect((item.shape as RenderItemText).value)
+        expect((getRenderItemText(item.shape)).value)
             .toBe('')
     })
 
     it('Should hide a panel title when it overlaps the menu button', () => {
         const layout = new Layout()
-        const menu = { resize: () => {}, bounds: { left: 164, right: 192, top: 8, bottom: 32 } } as unknown as MenuButton
+        const menu = {
+            resize: () => {
+                noop()
+            },
+            bounds: { left: 164, right: 192, top: 8, bottom: 32 },
+        } as unknown as MenuButton
 
         layout.width = 200
         layout.height = 600
@@ -114,7 +109,7 @@ describe('Getting panel title', () => {
 
         layout.getPanelTitle('Chart 2', { x: 50, y: 50 }, panel)(items)
 
-        expect((items.build()[0].shape as RenderItemText).value)
+        expect((getRenderItemText(items.build()[0].shape)).value)
             .toBe('')
     })
 

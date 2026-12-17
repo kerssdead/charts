@@ -1,13 +1,13 @@
 import InputRouter from '@/renderer/InputRouter'
 import Pointer from '@/renderer/Pointer'
-import ChartSettings from '@/types/ChartSettings'
-import Point from '@/types/Point'
+import type ChartSettings from '@/types/ChartSettings'
+import type Point from '@/types/Point'
 
 export const WINDOW = { name: 'window' }
 
-export type PointerHandlers = ConstructorParameters<typeof Pointer>[2]
+type PointerHandlers = ConstructorParameters<typeof Pointer>[2]
 
-export type FakeItem = {
+export interface FakeItem {
     onClick?: () => void
     isClickableAt: jest.Mock
     hasContextMenuAt: jest.Mock
@@ -17,7 +17,7 @@ export function item(isOver: boolean, onClick?: () => void): FakeItem {
     return {
         onClick,
         isClickableAt: jest.fn((_point: Point, isContextOpen: boolean) => isOver && !!onClick && !isContextOpen),
-        hasContextMenuAt: jest.fn(() => isOver)
+        hasContextMenuAt: jest.fn(() => isOver),
     }
 }
 
@@ -30,7 +30,7 @@ export function createRouter(items: FakeItem[] = [], settings: Partial<ChartSett
         setScrollable: jest.fn(),
         openMenu: jest.fn(),
         closeContext: jest.fn(),
-        openContextMenuAt: jest.fn((_point: Point) => true)
+        openContextMenuAt: jest.fn((_point: Point) => true),
     }
 
     let handlers!: PointerHandlers
@@ -46,7 +46,7 @@ export function createRouter(items: FakeItem[] = [], settings: Partial<ChartSett
     const queue = {
         items,
         version: 1,
-        findTop: (predicate: (item: FakeItem) => boolean) => [...items].reverse().find(predicate)
+        findTop: (predicate: (item: FakeItem) => boolean) => [...items].reverse().find(predicate),
     }
     const panels = { scrollBy: jest.fn(() => true), getScrollDrag: jest.fn(() => null) }
     const openChartMenu = jest.fn(() => false)
@@ -58,7 +58,7 @@ export function createRouter(items: FakeItem[] = [], settings: Partial<ChartSett
     const router = new InputRouter(
         {} as HTMLCanvasElement,
         scene as unknown as ConstructorParameters<typeof InputRouter>[1],
-        { openChartMenu, onChange, onError }
+        { openChartMenu, onChange, onError },
     )
 
     return { router, pointer, handlers, getWindow, panels, onChange, onError, openChartMenu }

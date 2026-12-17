@@ -1,9 +1,13 @@
+import path from 'node:path'
+import { pathToFileURL } from 'node:url'
+
+import type { Page } from '@playwright/test'
 import { expect, test } from '@playwright/test'
-import type { BoundingBox, Page } from '@playwright/test'
-import { createGenerator } from '../fuzz/generator'
+
+import noop from '@/helpers/Noop'
+
 import type { FuzzCase } from '../fuzz/generator'
-import { pathToFileURL } from 'url'
-import path from 'path'
+import { createGenerator } from '../fuzz/generator'
 
 type Step =
     | { action: 'drag', x: number, y: number, toX: number, toY: number, waitMs: number }
@@ -14,16 +18,24 @@ type Step =
     | { action: 'viewportresize', size: { width: number, height: number }, waitMs: number }
     | { action: 'applySettings', waitMs: number }
 
-async function getCanvasBox(page: Page) {
+interface BoundingBox {
+    x: number
+    y: number
+    width: number
+    height: number
+}
+
+async function getCanvasBox(page: Page): Promise<BoundingBox> {
     const box = await page.locator('#chart canvas').first().boundingBox()
 
-    if (!box)
+    if (!box) {
         throw new Error('Expected the chart canvas')
+    }
 
     return box
 }
 
-async function runStep(page: Page, step: Step, box: BoundingBox, settings: FuzzCase['settings']) {
+async function runStep(page: Page, step: Step, box: BoundingBox, settings: FuzzCase['settings']): Promise<BoundingBox> {
     switch (step.action) {
         case 'drag':
             await page.mouse.move(step.x, step.y)
@@ -38,9 +50,11 @@ async function runStep(page: Page, step: Step, box: BoundingBox, settings: FuzzC
             await page.mouse.move(1590, 1090)
             break
         case 'legendsweep':
-            for (let y = box.y + box.height - 5; y > box.y + box.height - 60; y -= 15)
-                for (let x = box.x + 5; x < box.x + box.width; x += Math.max(40, Math.ceil(box.width / 16)))
+            for (let y = box.y + box.height - 5; y > box.y + box.height - 60; y -= 15) {
+                for (let x = box.x + 5; x < box.x + box.width; x += Math.max(40, Math.ceil(box.width / 16))) {
                     await page.mouse.move(x, y)
+                }
+            }
 
             await page.mouse.click(box.x + box.width / 2, box.y + box.height - 15)
             break
@@ -66,15 +80,17 @@ async function runStep(page: Page, step: Step, box: BoundingBox, settings: FuzzC
     return box
 }
 
-async function getTextOverflows(page: Page) {
-    return page.evaluate(() => {
+async function getTextOverflows(page: Page): Promise<string[]> {
+    return page.evaluate<string[]>(() => {
         const frame = (window as any).__frame
 
         return (window as any).__text
             .filter((text: { frame: number, y: number, ch: number, alpha: number }) => {
                 return text.frame === frame && text.alpha >= 0.05 && (text.y < 0 || text.y > text.ch)
             })
-            .map((text: { s: string, y: number, ch: number }) => `${ text.s }: ${ text.y } > ${ text.ch }`)
+            .map((text: { s: string, y: number, ch: number }) => {
+                return `${ text.s }: ${ String(text.y) } > ${ String(text.ch) }`
+            })
     })
 }
 
@@ -92,12 +108,12 @@ test('Issue #553 should keep tree bar text inside the canvas after resize and se
         { action: 'viewportresize', size: { width: 1328, height: 359 }, waitMs: 13 },
         { action: 'click', x: 524.6860576793551, y: 171.20792786590755, waitMs: 38 },
         { action: 'wheel', x: 753.4265927970409, y: 342.50497119501233, deltaY: -500, waitMs: 45 },
-        { action: 'applySettings', waitMs: 261 }
+        { action: 'applySettings', waitMs: 261 },
     ]
     const settings = updated?.settings
     const context = await browser.newContext({
         viewport: { width: 1600, height: 1100 },
-        deviceScaleFactor: 2
+        deviceScaleFactor: 2,
     })
     const page = await context.newPage()
     const overflows: string[] = []
@@ -109,8 +125,9 @@ test('Issue #553 should keep tree bar text inside the canvas after resize and se
             .toEqual([800, 500])
         expect(initial.settings.data.values)
             .toHaveLength(30)
-        if (!settings)
+        if (!settings) {
             throw new Error('Expected the generated updated settings')
+        }
 
         expect(settings.type)
             .toBe('tree-bar')
@@ -123,19 +140,22 @@ test('Issue #553 should keep tree bar text inside the canvas after resize and se
         await page.evaluate(({ settings, size }) => {
             const element = document.getElementById('chart')
 
-            if (!element)
+            if (!element) {
                 throw new Error('Expected the chart element')
+            }
 
-            element.style.width = `${ size[0] }px`
-            element.style.height = `${ size[1] }px`
+            element.style.width = `${ String(size[0]) }px`
+            element.style.height = `${ String(size[1]) }px`
 
             const dark = settings.dark
             const options = { ...settings, isDarkThemeFunction: () => dark }
 
-            if (options.contextMenu)
-                options.contextMenu = options.contextMenu.map(button => ({ ...button, action: () => {} }))
+            if (options.contextMenu) {
+                options.contextMenu = options.contextMenu.map(button => ({ ...button, action: () => {
+                    noop()
+                } }))
 
-            ;(window as any).__chart = (window as any).OCharts.chart(element, options)
+            }(window as any).__chart = (window as any).OCharts.chart(element, options)
         }, initial)
 
         await page.waitForTimeout(initialWait)

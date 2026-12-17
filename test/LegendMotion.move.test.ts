@@ -1,8 +1,8 @@
-import LegendMotion from '@/legend/LegendMotion'
-import { LegendEntry } from '@/legend/LegendLayout'
-import Value from '@/types/base/Value'
 import ease from '@/animation/Animations'
+import type { LegendEntry } from '@/legend/LegendLayout'
+import LegendMotion from '@/legend/LegendMotion'
 import { AnimationTiming } from '@/static/constants/Index'
+import Value from '@/types/base/Value'
 
 globalThis.DOMRect = class {
     constructor(public x = 0, public y = 0, public width = 0, public height = 0) {

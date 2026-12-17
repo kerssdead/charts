@@ -1,3 +1,5 @@
+/* global ResizeObserver, document, getComputedStyle, window */
+
 const toolbar = document.querySelector('.toolbar')
 
 new ResizeObserver(() => {

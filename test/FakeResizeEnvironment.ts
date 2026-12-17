@@ -1,12 +1,14 @@
-import { FakeElement, installFakeDocument } from './FakeDocument'
+import noop from '@/helpers/Noop'
 import { Tag } from '@/static/Enums'
 
-type Listener = {
+import { FakeElement, installFakeDocument } from './FakeDocument'
+
+interface Listener {
     listener: () => void
     signal?: AbortSignal
 }
 
-export type FakeResizeEntry = {
+export interface FakeResizeEntry {
     target: unknown
     contentRect?: { width: number, height: number }
     devicePixelContentBoxSize?: { inlineSize: number, blockSize: number }[]
@@ -30,8 +32,9 @@ export class FakeResizeObserver {
     }
 
     observe(target: unknown, options?: { box?: string }) {
-        if (options?.box && !FakeResizeObserver.supportsDevicePixels)
+        if (options?.box && !FakeResizeObserver.supportsDevicePixels) {
             throw new Error('Unsupported box')
+        }
 
         this.targets.push(target)
     }
@@ -45,7 +48,7 @@ export class FakeResizeObserver {
     }
 }
 
-export class FakeIntersectionObserver {
+class FakeIntersectionObserver {
     static instances: FakeIntersectionObserver[] = []
 
     isDisconnected = false
@@ -58,7 +61,9 @@ export class FakeIntersectionObserver {
         FakeIntersectionObserver.instances.push(this)
     }
 
-    observe() {}
+    observe() {
+        noop()
+    }
 
     disconnect() {
         this.isDisconnected = true
@@ -69,14 +74,14 @@ export class FakeIntersectionObserver {
     }
 }
 
-export function installResizeEnvironment(devicePixelRatio: number = 1) {
+export function installResizeEnvironment(devicePixelRatio = 1) {
     const ratioListeners: Listener[] = []
     const windowListeners = new Map<string, Listener[]>()
     const window = {
         devicePixelRatio,
         addEventListener: (type: string, listener: () => void, options?: { signal?: AbortSignal }) => {
             windowListeners.set(type, [...windowListeners.get(type) ?? [], { listener, signal: options?.signal }])
-        }
+        },
     }
     const body = installFakeDocument()
     const element = new FakeElement(Tag.Div)
@@ -94,8 +99,8 @@ export function installResizeEnvironment(devicePixelRatio: number = 1) {
         matchMedia: () => ({
             addEventListener: (_type: string, listener: () => void, options?: { signal?: AbortSignal }) => {
                 ratioListeners.push({ listener, signal: options?.signal })
-            }
-        })
+            },
+        }),
     })
 
     return {
@@ -110,9 +115,11 @@ export function installResizeEnvironment(devicePixelRatio: number = 1) {
             this.visibility.notify(isInViewport)
         },
         dispatchWindowEvent(type: string) {
-            for (const { listener, signal } of windowListeners.get(type) ?? [])
-                if (!signal?.aborted)
+            for (const { listener, signal } of windowListeners.get(type) ?? []) {
+                if (!signal?.aborted) {
                     listener()
+                }
+            }
         },
         resizeElement(width: number, height: number) {
             this.observer.notify([{ target: element, contentRect: { width, height } }])
@@ -120,14 +127,17 @@ export function installResizeEnvironment(devicePixelRatio: number = 1) {
         changeRatio(ratio: number) {
             window.devicePixelRatio = ratio
 
-            for (const { listener, signal } of ratioListeners.splice(0))
-                if (!signal?.aborted)
+            for (const { listener, signal } of ratioListeners.splice(0)) {
+                if (!signal?.aborted) {
                     listener()
-        }
+                }
+            }
+        },
     }
 }
 
 export function removeResizeEnvironment() {
-    for (const name of ['window', 'ResizeObserver', 'IntersectionObserver', 'matchMedia', 'document'])
-        delete (globalThis as Record<string, unknown>)[name]
+    for (const name of ['window', 'ResizeObserver', 'IntersectionObserver', 'matchMedia', 'document']) {
+        Reflect.deleteProperty((globalThis), name)
+    }
 }

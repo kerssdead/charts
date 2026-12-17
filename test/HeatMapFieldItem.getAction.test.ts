@@ -1,10 +1,11 @@
 import QueueItemsBuilder from '@/builders/QueueItemsBuilder'
-import RenderItemField from '@/types/RenderItemField'
+import { getRenderItemField } from '@/helpers/RenderItemShapes'
 import Units from '@/helpers/Units'
-import { ItemFlag } from '@/static/ItemFlag'
-import { AnimationTiming } from '@/static/constants/Index'
-import HeatMapFieldItem from '@/render/heatMap/HeatMapFieldItem'
 import { getField } from '@/render/heatMap/HeatMapField'
+import HeatMapFieldItem from '@/render/heatMap/HeatMapFieldItem'
+import { AnimationTiming } from '@/static/constants/Index'
+import { ItemFlag } from '@/static/ItemFlag'
+
 import { labeled, points } from './HeatMapTestData'
 
 const UNITS = new Units({ x: 2, y: 3 })
@@ -18,15 +19,15 @@ const create = (isAlive?: boolean) => {
         units: UNITS,
         lut: LUT,
         isAlive,
-        formatValue: value => `v${ Math.round(value) }`,
-        tooltip: (...rows) => rows.join('|')
+        formatValue: value => `v${ String(Math.round(value)) }`,
+        tooltip: (...rows) => rows.join('|'),
     })
 }
 
 const build = (field: ReturnType<typeof getField>, isAlive?: boolean) => {
     const [item] = QueueItemsBuilder.build(create(isAlive).getAction(field, AREA))
 
-    return { item, shape: item.shape as RenderItemField }
+    return { item, shape: getRenderItemField(item.shape) }
 }
 
 const LABELED = () => getField(labeled([['a', 'x', 5], ['b', 'y', 9]]), null)

@@ -1,7 +1,9 @@
 import { localeCached, setLocalization } from '@/static/Localization'
 
 describe('Caching by locale', () => {
-    afterEach(() => setLocalization(undefined, undefined))
+    afterEach(() => {
+        setLocalization(undefined, undefined)
+    })
 
     it('Should create the value once per locale', () => {
         const create = jest.fn((locale: string | undefined) => ({ locale }))

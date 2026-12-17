@@ -1,18 +1,20 @@
-import ChartProcess, { ProcessContext } from '@/render/ChartProcess'
-import ChartSettings from '@/types/ChartSettings'
-import Point from '@/types/Point'
-import Value from '@/types/base/Value'
-import Data from '@/types/interfaces/Data'
-import TableData from '@/types/TableData'
-import ChartViewState, { IsDisabled } from '@/types/ChartViewState'
-import { ThemePalette } from '@/Theme'
+import type { ProcessContext } from '@/render/ChartProcess'
+import type ChartProcess from '@/render/ChartProcess'
+import type { ThemePalette } from '@/Theme'
+import type Value from '@/types/base/Value'
+import type ChartSettings from '@/types/ChartSettings'
+import type { IsDisabled } from '@/types/ChartViewState'
+import type ChartViewState from '@/types/ChartViewState'
+import type Data from '@/types/interfaces/Data'
+import type Point from '@/types/Point'
+import type TableData from '@/types/TableData'
 
-type ChartDefinition<TData extends Data> = {
+interface ChartDefinition<TData extends Data> {
     createProcess: (
         data: TData,
         pixel: Point,
         settings: ChartSettings & { theme: ThemePalette },
-        context: ProcessContext
+        context: ProcessContext,
     ) => ChartProcess<TData>
     prepareData: (data: TData, numberLocale: string | undefined) => void
     normalizeData: (data: TData, numberLocale: string | undefined, scope?: Element) => void

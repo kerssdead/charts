@@ -1,9 +1,11 @@
-import fs from 'fs'
-import path from 'path'
-import { METRIC_KEYS, MetricKey, Metrics } from './Metrics'
-import { CPU_SLOWDOWN, SCALE } from './Benchmark'
+import fs from 'node:fs'
+import path from 'node:path'
 
-type BaselineFile = {
+import { CPU_SLOWDOWN, SCALE } from './Benchmark'
+import type { MetricKey, Metrics } from './Metrics'
+import { METRIC_KEYS } from './Metrics'
+
+interface BaselineFile {
     scale: number
 
     cpuSlowdown: number
@@ -11,7 +13,7 @@ type BaselineFile = {
     scenarios: Record<string, Metrics>
 }
 
-export const TOLERANCE = 2
+const TOLERANCE = 2
 
 const FLOOR: Record<MetricKey, number> = {
     create: 200,
@@ -20,7 +22,7 @@ const FLOOR: Record<MetricKey, number> = {
     hoverExtra: 60,
     idleFrames: 3,
     update: 25,
-    updateFrameAvg: 15
+    updateFrameAvg: 15,
 }
 
 const BASELINE_PATH = path.resolve(__dirname, '../performance-baseline.json')
@@ -28,8 +30,9 @@ const BASELINE_PATH = path.resolve(__dirname, '../performance-baseline.json')
 export const isUpdating = () => !!process.env.UPDATE_PERFORMANCE_BASELINE
 
 function read(): BaselineFile {
-    if (!fs.existsSync(BASELINE_PATH))
+    if (!fs.existsSync(BASELINE_PATH)) {
         return { scale: SCALE, cpuSlowdown: CPU_SLOWDOWN, scenarios: {} }
+    }
 
     return JSON.parse(fs.readFileSync(BASELINE_PATH, 'utf8'))
 }

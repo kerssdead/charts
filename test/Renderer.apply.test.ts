@@ -1,18 +1,20 @@
+import noop from '@/helpers/Noop'
+import Legend from '@/legend/Legend'
+
 import {
     createRenderer,
     createSettings,
     mockContextMenu,
     mockFocusRing,
     mockFrameCallbacks,
-    mockFrameScene,
     mockFrames,
+    mockFrameScene,
     mockLegend,
     mockMenu,
     mockPanels,
     mockPointer,
-    mockTooltip
+    mockTooltip,
 } from './RendererTestData'
-import Legend from '@/legend/Legend'
 import { DARK_THEME } from './TestTheme'
 
 describe('Applying renderer settings', () => {
@@ -29,7 +31,7 @@ describe('Applying renderer settings', () => {
             .toHaveBeenCalledWith(expect.objectContaining({
                 settings,
                 isInitialized: false,
-                theme: DARK_THEME
+                theme: DARK_THEME,
             }))
         expect(mockFrameScene?.theme.getPalette())
             .toBe(DARK_THEME)
@@ -37,7 +39,9 @@ describe('Applying renderer settings', () => {
 
     it('Should pass settings to the tooltip and context menu', () => {
         const { renderer } = createRenderer()
-        const settings = createSettings({ contextMenu: [{ text: 'Run', action: () => {} }] })
+        const settings = createSettings({ contextMenu: [{ text: 'Run', action: () => {
+            noop()
+        } }] })
 
         renderer.apply(settings)
 

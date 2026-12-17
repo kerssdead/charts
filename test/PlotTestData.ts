@@ -1,33 +1,48 @@
-import PlotData from '@/types/data/PlotData'
-import PlotSeries from '@/types/PlotSeries'
+import type PlotData from '@/types/data/PlotData'
+
+const formatValue = (value: string | number | Date | null): string | number => {
+    if ((value === null)) {
+        return ''
+    }
+
+    if (value instanceof Date) {
+        return value.toISOString()
+    }
+
+    return value
+}
+import type { QueueAction } from '@/builders/QueueItemsBuilder'
+import QueueItemsBuilder from '@/builders/QueueItemsBuilder'
 import Units from '@/helpers/Units'
-import QueueItemsBuilder, { QueueAction } from '@/builders/QueueItemsBuilder'
-import { PlotType } from '@/static/Enums'
-import PlotSeriesGroups from '@/render/plot/PlotSeriesGroups'
-import PlotLayout from '@/render/plot/PlotLayout'
 import PlotItemStyle from '@/render/plot/PlotItemStyle'
-import { LIGHT_THEME, ThemePalette } from '@/Theme'
+import PlotLayout from '@/render/plot/PlotLayout'
+import PlotSeriesGroups from '@/render/plot/PlotSeriesGroups'
+import type { PlotType } from '@/static/Enums'
+import type { ThemePalette } from '@/Theme'
+import { LIGHT_THEME } from '@/Theme'
+import PlotSeries from '@/types/PlotSeries'
+
 import { isDisabledByFlag } from './ViewStateTestData'
 
 export const UNITS = new Units({ x: 1, y: 1 })
 
 export function createSeries(type: PlotType, ys: (number | null)[], extra: Partial<PlotSeries> = {}) {
-    return {
+    return new PlotSeries({
         type,
         id: `series-${ type }`,
         label: `Series ${ type }`,
         color: '#ff0000',
         width: 2,
         dash: [],
-        values: ys.map((y, i) => ({ x: `C${ i }`, y })),
-        ...extra
-    } as PlotSeries
+        values: ys.map((y, i) => ({ x: `C${ String(i) }`, y })),
+        ...extra,
+    })
 }
 
 export function createPlot(
     values: PlotSeries[],
     data: Partial<PlotData> = {},
-    theme: ThemePalette = LIGHT_THEME
+    theme: ThemePalette = LIGHT_THEME,
 ) {
     const plotData = { values, ...data } as PlotData
     const seriesGroups = new PlotSeriesGroups(values, isDisabledByFlag)
@@ -35,8 +50,8 @@ export function createPlot(
     const style = new PlotItemStyle(
         layout,
         seriesGroups,
-        (series, value) => `${ series.label }: ${ value.y }`,
-        theme
+        (series, value) => `${ series.label }: ${ String(formatValue(value.y)) }`,
+        theme,
     )
 
     return { data: plotData, seriesGroups, layout, style }

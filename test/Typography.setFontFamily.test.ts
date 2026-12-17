@@ -1,7 +1,9 @@
 import { getFontFamily, setFontFamily, SYSTEM_FONT_FAMILY } from '@/static/Typography'
 
 describe('Setting font family', () => {
-    afterEach(() => setFontFamily(undefined))
+    afterEach(() => {
+        setFontFamily(undefined)
+    })
 
     it('Should use the system font stack by default', () => {
         expect(getFontFamily())

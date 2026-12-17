@@ -1,7 +1,7 @@
 import { Attribute, Events, TableClasses, Tag } from '@/static/Enums'
 
-export default class TableColumnHighlight {
-    static attach(table: HTMLElement) {
+const TableColumnHighlight = {
+    attach(table: HTMLElement): void {
         const highlight = document.createElement(Tag.Div)
         highlight.classList.add(TableClasses.ColumnHighlight)
         highlight.setAttribute(Attribute.AriaHidden, 'true')
@@ -22,19 +22,22 @@ export default class TableColumnHighlight {
                 return
             }
 
-            if (cell === highlightedCell)
+            if (cell === highlightedCell) {
                 return
+            }
 
             highlightedCell = cell
 
-            highlight.style.left = `${ cell.offsetLeft }px`
-            highlight.style.width = `${ cell.offsetWidth }px`
-            highlight.style.height = `${ table.scrollHeight }px`
+            highlight.style.left = `${ String(cell.offsetLeft) }px`
+            highlight.style.width = `${ String(cell.offsetWidth) }px`
+            highlight.style.height = `${ String(table.scrollHeight) }px`
             highlight.hidden = false
         })
 
         table.addEventListener(Events.PointerLeave, hide)
 
         table.append(highlight)
-    }
+    },
 }
+
+export default TableColumnHighlight

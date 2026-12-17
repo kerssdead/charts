@@ -1,6 +1,6 @@
 import { getValuesWithChildren } from '@/charts/ChartDefinitions'
 import { ChartType } from '@/static/Enums'
-import ChartItem from '@/types/ChartItem'
+import type ChartItem from '@/types/ChartItem'
 import Sector from '@/types/Sector'
 import TreeBarRow from '@/types/TreeBarRow'
 

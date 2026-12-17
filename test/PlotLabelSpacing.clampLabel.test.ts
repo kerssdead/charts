@@ -1,10 +1,10 @@
-import PlotLabelSpacing from '@/render/plot/PlotLabelSpacing'
-import Units from '@/helpers/Units'
 import { stringWidth } from '@/helpers/Text'
+import Units from '@/helpers/Units'
+import PlotLabelSpacing from '@/render/plot/PlotLabelSpacing'
 
 jest.mock('@/helpers/Text', () => ({
     ...jest.requireActual('@/helpers/Text'),
-    stringWidth: (text: string | undefined, font: number = 14) => (text?.length ?? 0) * font / 2
+    stringWidth: (text: string | undefined, font = 14) => (text?.length ?? 0) * font / 2,
 }))
 
 const spacing = new PlotLabelSpacing(new Units({ x: 1, y: 1 }), 100, 5000)

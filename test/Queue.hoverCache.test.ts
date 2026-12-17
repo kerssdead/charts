@@ -1,20 +1,20 @@
+import { setCanvasFactory } from '@/helpers/Canvas'
 import Queue from '@/render/Queue'
+import { ItemFlag as f } from '@/static/ItemFlag'
+import { LIGHT_THEME } from '@/Theme'
+import CanvasWindow from '@/types/CanvasWindow'
+import type Point from '@/types/Point'
 import RenderItem from '@/types/RenderItem'
 import RenderItemLine from '@/types/RenderItemLine'
 import RenderItemRectangle from '@/types/RenderItemRectangle'
-import CanvasWindow from '@/types/CanvasWindow'
-import Point from '@/types/Point'
-import { LIGHT_THEME } from '@/Theme'
-import { ItemFlag as f } from '@/static/ItemFlag'
-import { setCanvasFactory } from '@/helpers/Canvas'
 
 const WINDOW = new CanvasWindow(5000, 5000)
 
 const X_STOPS = [10, 50, 100, 150, 190]
 
-type Line = { item: RenderItem, alphas: number[] }
+interface Line { item: RenderItem, alphas: number[] }
 
-type TargetContext = {
+interface TargetContext {
     canvas: { width: number, height: number }
     setTransform: jest.Mock
     fillRect: jest.Mock
@@ -33,7 +33,7 @@ const target = () => {
         fillStyle: '',
         drawImage: jest.fn(function (this: TargetContext) {
             alphas.push(this.globalAlpha)
-        })
+        }),
     }
 
     return { ctx: ctx as unknown as CanvasRenderingContext2D, alphas }
@@ -45,7 +45,7 @@ const layerCanvas = () => {
         clearRect: jest.fn(),
         fillRect: jest.fn(),
         globalAlpha: 1,
-        fillStyle: ''
+        fillStyle: '',
     }
 
     return { width: 0, height: 0, getContext: () => ctx } as unknown as HTMLCanvasElement
@@ -89,7 +89,7 @@ const setup = () => {
         line('g1', 40),
         line('g2', 60),
         line('g3', 80),
-        line('g4', 100)
+        line('g4', 100),
     ]
     const queue = new Queue(ctx)
 
@@ -150,8 +150,9 @@ describe('Caching hovered group layers', () => {
 
         render(0)
 
-        for (const now of [100, 200, 300, 400, 500])
+        for (const now of [100, 200, 300, 400, 500]) {
             render(now, { x: 50, y: 60 })
+        }
 
         render(600, { x: 50, y: 100 })
 
@@ -172,8 +173,9 @@ describe('Caching hovered group layers', () => {
 
         render(0)
 
-        for (const now of [100, 200, 300, 400, 500])
+        for (const now of [100, 200, 300, 400, 500]) {
             render(now, { x: 50, y: 60 })
+        }
 
         queue.markChanged()
 

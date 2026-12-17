@@ -1,11 +1,12 @@
-import { createPlot, createSeries } from './PlotTestData'
-import { getRoundedValues } from '@/helpers/Numbers'
 import { getLogAxisValues } from '@/helpers/AxisTicks'
+import { getRoundedValues } from '@/helpers/Numbers'
 import { PlotAxisType, PlotScaleType, PlotType } from '@/static/Enums'
+
+import { createPlot, createSeries } from './PlotTestData'
 
 jest.mock('@/helpers/Text', () => ({
     ...jest.requireActual('@/helpers/Text'),
-    stringWidth: (text: string | undefined, font: number = 14) => (text?.length ?? 0) * font / 2
+    stringWidth: (text: string | undefined, font = 14) => (text?.length ?? 0) * font / 2,
 }))
 
 const BAND_GAP = 12 * 1.3 + 24
@@ -46,7 +47,7 @@ describe('Creating plot layout', () => {
     it('Should give whole height to bars when vertical series are disabled', () => {
         const { layout } = createPlot([
             createSeries(PlotType.Bar, [1, 2]),
-            createSeries(PlotType.Line, [1, 2], { disabled: true })
+            createSeries(PlotType.Line, [1, 2], { disabled: true }),
         ])
 
         expect(layout.horizontal.band)
@@ -56,7 +57,7 @@ describe('Creating plot layout', () => {
     it('Should give whole height to vertical section when bars are disabled', () => {
         const { layout } = createPlot([
             createSeries(PlotType.Bar, [1, 2], { disabled: true }),
-            createSeries(PlotType.Line, [1, 2])
+            createSeries(PlotType.Line, [1, 2]),
         ])
 
         expect(layout.vertical.band)
@@ -79,7 +80,7 @@ describe('Creating plot layout', () => {
         const values = [10, 13].map(hours => ({ x: new Date(2025, 0, 5, hours), y: 1 }))
         const { layout } = createPlot(
             [createSeries(PlotType.Bar, [], { values })],
-            { xType: PlotAxisType.Date, xScale: PlotScaleType.Linear }
+            { xType: PlotAxisType.Date, xScale: PlotScaleType.Linear },
         )
 
         const tickValues = layout.getCategoryLabels(layout.horizontal).map(x => ({ x, y: 1 }))
@@ -92,7 +93,7 @@ describe('Creating plot layout', () => {
     it('Should not limit bar axis by y max when only vertical series are disabled', () => {
         const { layout } = createPlot(
             [createSeries(PlotType.Bar, [300]), createSeries(PlotType.Line, [1], { disabled: true })],
-            { yMax: 100 }
+            { yMax: 100 },
         )
 
         expect(layout.horizontal.valueScale.values)
@@ -137,7 +138,7 @@ describe('Creating plot layout', () => {
         const values = [0, 10, 40].map(x => ({ x, y: 1 }))
         const { layout } = createPlot(
             [createSeries(PlotType.Line, [], { values })],
-            { xType: PlotAxisType.Number, xScale: PlotScaleType.Linear }
+            { xType: PlotAxisType.Number, xScale: PlotScaleType.Linear },
         )
         const { categoryScale } = layout.vertical
         const center = (slot: number) => categoryScale.getSlotCenter(slot)

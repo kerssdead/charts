@@ -1,5 +1,5 @@
 import HeadlessHost from '@/renderer/HeadlessHost'
-import ChartSettings from '@/types/ChartSettings'
+import type ChartSettings from '@/types/ChartSettings'
 
 function createCanvas(width = 0, height = 0) {
     return { width, height } as HTMLCanvasElement
@@ -90,7 +90,9 @@ describe('Updating a headless host', () => {
     it('Should destroy without throwing', () => {
         const host = new HeadlessHost(createCanvas(), settings({ width: 10, height: 10 }))
 
-        expect(() => host.destroy())
+        expect(() => {
+            host.destroy()
+        })
             .not.toThrow()
     })
 })

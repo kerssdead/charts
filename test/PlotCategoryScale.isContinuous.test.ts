@@ -1,4 +1,5 @@
 import PlotCategoryScale from '@/render/plot/PlotCategoryScale'
+
 import { CONTINUOUS_AXIS, CONTINUOUS_SLOTS, EVEN_SLOTS } from './PlotCategoryScaleTestData'
 
 describe('Checking plot category scale is continuous', () => {

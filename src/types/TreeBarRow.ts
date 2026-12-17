@@ -1,5 +1,5 @@
 import Value from '@/types/base/Value'
-import Sector from '@/types/Sector'
+import type Sector from '@/types/Sector'
 
 class TreeBarRow extends Value {
     subLabel?: string
@@ -18,7 +18,7 @@ class TreeBarRow extends Value {
 
     children?: TreeBarRow[]
 
-    get hasChildren() {
+    get hasChildren(): boolean {
         return (this.children?.length ?? 0) > 0
     }
 }

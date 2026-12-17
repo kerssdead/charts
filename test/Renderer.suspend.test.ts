@@ -1,5 +1,6 @@
-import { createRenderer, createSettings, mockContextMenu, mockFrames, mockPointer, mockTooltip } from './RendererTestData'
 import { onImageLoad } from '@/helpers/Images'
+
+import { createRenderer, createSettings, mockContextMenu, mockFrames, mockPointer, mockTooltip } from './RendererTestData'
 
 describe('Suspending renderer', () => {
     it('Should detach inputs and clear transient overlays', () => {

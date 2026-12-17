@@ -8,7 +8,7 @@ const context = () => ({
     rect: jest.fn(),
     roundRect: jest.fn(),
     clip: jest.fn(),
-    beginPath: jest.fn()
+    beginPath: jest.fn(),
 })
 
 const clip = (box: { x: number, y: number, width: number, height: number }) => {

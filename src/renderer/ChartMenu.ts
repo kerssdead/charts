@@ -1,18 +1,19 @@
-import ChartSettings from '@/types/ChartSettings'
-import MenuButton from '@/renderer/MenuButton'
-import Point from '@/types/Point'
-import Queue from '@/render/Queue'
-import ButtonOptions, { DIVIDER } from '@/types/ButtonOptions'
-import Export from '@/export/Export'
-import Modal from '@/ui/Modal'
-import Decomposition from '@/export/Decomposition'
-import TextResources from '@/static/TextResources'
-import { ContextMenu } from '@/static/constants/Index'
 import { hasMenu } from '@/charts/ChartDefinitions'
-import { ThemePalette } from '@/Theme'
-import { IsDisabled } from '@/types/ChartViewState'
+import Decomposition from '@/export/Decomposition'
+import Export from '@/export/Export'
+import type Queue from '@/render/Queue'
+import MenuButton from '@/renderer/MenuButton'
+import { ContextMenu } from '@/static/constants/Index'
+import TextResources from '@/static/TextResources'
+import type { ThemePalette } from '@/Theme'
+import type ButtonOptions from '@/types/ButtonOptions'
+import { DIVIDER } from '@/types/ButtonOptions'
+import type ChartSettings from '@/types/ChartSettings'
+import type { IsDisabled } from '@/types/ChartViewState'
+import type Point from '@/types/Point'
+import Modal from '@/ui/Modal'
 
-export function isMenuEnabled(settings: ChartSettings) {
+export function isMenuEnabled(settings: ChartSettings): boolean {
     return !settings.disableInteractions && !settings.disableMenu && settings.charts.some(hasMenu)
 }
 
@@ -33,11 +34,11 @@ export default class ChartMenu {
         private readonly canvas: HTMLCanvasElement,
         private readonly queue: Queue,
         private readonly onOpen: (point: Point) => void,
-        private readonly drawClean: () => void
+        private readonly drawClean: () => void,
     ) {
     }
 
-    apply(settings: ChartSettings, isDisabled: IsDisabled, theme: ThemePalette) {
+    apply(settings: ChartSettings, isDisabled: IsDisabled, theme: ThemePalette): void {
         this.settings = settings
         this.isDisabled = isDisabled
         this.theme = theme
@@ -50,13 +51,14 @@ export default class ChartMenu {
             this.button.onClick = () => {
                 const bounds = this.button?.bounds
 
-                if (bounds)
+                if (bounds) {
                     this.onOpen({ x: bounds.right, y: bounds.bottom })
+                }
             }
         }
     }
 
-    open() {
+    open(): boolean {
         const onClick = this.button?.onClick
 
         onClick?.()
@@ -64,12 +66,12 @@ export default class ChartMenu {
         return !!onClick
     }
 
-    remove() {
+    remove(): void {
         this.button?.clear(this.queue)
         this.button = undefined
     }
 
-    getButtons() {
+    getButtons(): ButtonOptions[] {
         const { title, charts } = this.settings
 
         return this.buttons ??= [
@@ -80,28 +82,34 @@ export default class ChartMenu {
                         ratio: this.ratio,
                         title,
                         exclude: this.button?.bounds,
-                        prepare: this.drawClean
+                        prepare: this.drawClean,
                     })
-                }, ContextMenu.fadeDuration)
+                }, ContextMenu.fadeDuration),
             },
             {
                 text: TextResources.exportCSV,
-                action: () => Export.asCsv(charts, title)
+                action: () => {
+                    Export.asCsv(charts, title)
+                },
             },
             DIVIDER,
             {
                 text: TextResources.decomposeToTable,
-                action: () => new Modal(
-                    Decomposition.fromCharts(
-                        charts,
-                        this.isDisabled,
-                        () => Export.asCsv(charts, title),
-                        this.settings.decimals
-                    ),
-                    title || TextResources.dataAsTable,
-                    this.theme.isDark
-                ).open()
-            }
+                action: () => {
+                    new Modal(
+                        Decomposition.fromCharts(
+                            charts,
+                            this.isDisabled,
+                            () => {
+                                Export.asCsv(charts, title)
+                            },
+                            this.settings.decimals,
+                        ),
+                        title || TextResources.dataAsTable,
+                        this.theme.isDark,
+                    ).open()
+                },
+            },
         ]
     }
 }

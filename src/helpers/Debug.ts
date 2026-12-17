@@ -1,20 +1,23 @@
-import ChartSettings from '@/types/ChartSettings'
-import ChartOptions from '@/types/ChartOptions'
 import { ColorTheme } from '@/Theme'
+import type ChartOptions from '@/types/ChartOptions'
+import type ChartSettings from '@/types/ChartSettings'
 
-export default class Debug {
-    static log(input: ChartOptions, settings: ChartSettings, canvas: HTMLCanvasElement, theme: ColorTheme) {
-        if (!settings.enableDebugMode)
+const Debug = {
+    log(input: ChartOptions, settings: ChartSettings, canvas: HTMLCanvasElement, theme: ColorTheme): void {
+        if (!settings.enableDebugMode) {
             return
+        }
 
         console.log('OCharts:', {
             input,
             settings,
             size: {
                 width: canvas.parentElement?.clientWidth,
-                height: canvas.parentElement?.clientHeight
+                height: canvas.parentElement?.clientHeight,
             },
-            theme: ColorTheme[theme]
+            theme: ColorTheme[theme],
         })
-    }
+    },
 }
+
+export default Debug

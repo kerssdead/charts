@@ -1,15 +1,15 @@
-import { PlotOrientation, PlotScaleType } from '@/static/Enums'
 import PlotCategoryScale from '@/render/plot/PlotCategoryScale'
+import type PlotContinuousAxis from '@/render/plot/PlotContinuousAxis'
+import type { Slots } from '@/render/plot/PlotSlots'
 import PlotValueScale from '@/render/plot/PlotValueScale'
-import PlotContinuousAxis from '@/render/plot/PlotContinuousAxis'
-import { Slots } from '@/render/plot/PlotSlots'
+import { PlotOrientation, PlotScaleType } from '@/static/Enums'
 
-export type Band = {
+export interface Band {
     top: number
     bottom: number
 }
 
-export type PlotSectionOptions = {
+export interface PlotSectionOptions {
     orientation: PlotOrientation
     slots: Slots
     axisValues: number[]
@@ -37,7 +37,7 @@ export default class PlotSection {
         left,
         width,
         continuousAxis = null,
-        valueScaleType = PlotScaleType.Linear
+        valueScaleType = PlotScaleType.Linear,
     }: PlotSectionOptions) {
         const height = band.bottom - band.top
 

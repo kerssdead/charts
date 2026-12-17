@@ -1,18 +1,18 @@
-import ViewState from '@/charts/ViewState'
 import { normalize } from '@/charts/Settings'
+import ViewState from '@/charts/ViewState'
 import { ChartType } from '@/static/Enums'
-import ChartOptions from '@/types/ChartOptions'
-import Sector from '@/types/Sector'
-import TreeBarRow from '@/types/TreeBarRow'
+import type ChartOptions from '@/types/ChartOptions'
+
+import { getSector, getTreeBarRow } from './ModelInstances'
 
 describe('Resetting view state', () => {
     it('Should enable all values and unpin all sectors', () => {
         const settings = normalize({
             type: ChartType.Pie,
-            data: { values: [{ id: 'a', label: 'A', value: 1, disabled: true }, { id: 'b', label: 'B', value: 1, pinned: true }] }
+            data: { values: [{ id: 'a', label: 'A', value: 1, disabled: true }, { id: 'b', label: 'B', value: 1, pinned: true }] },
         } as unknown as ChartOptions)
         const viewState = new ViewState()
-        const [first, second] = settings.charts[0].data.values as Sector[]
+        const [first, second] = settings.charts[0].data.values.map(getSector)
 
         viewState.apply(settings)
         viewState.reset()
@@ -24,7 +24,7 @@ describe('Resetting view state', () => {
     it('Should keep expanded rows and sort', () => {
         const settings = normalize({
             type: ChartType.TreeBar,
-            data: { values: [{ id: 'a', label: 'A', expanded: true }], sortColumn: 'amount' }
+            data: { values: [{ id: 'a', label: 'A', expanded: true }], sortColumn: 'amount' },
         } as unknown as ChartOptions)
         const viewState = new ViewState()
 
@@ -33,7 +33,7 @@ describe('Resetting view state', () => {
 
         const state = viewState.getChartState(0)
 
-        expect([state.expanded.has(settings.charts[0].data.values[0] as TreeBarRow), state.sort.column])
+        expect([state.expanded.has(getTreeBarRow(settings.charts[0].data.values[0])), state.sort.column])
             .toEqual([true, 'amount'])
     })
 })

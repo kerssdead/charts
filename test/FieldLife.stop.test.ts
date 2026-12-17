@@ -21,8 +21,9 @@ describe('Stopping the field life', () => {
     it('Should forget the pointer heat', () => {
         const life = new FieldLife()
 
-        for (let now = 0; now < 1000; now += 16)
+        for (let now = 0; now < 1000; now += 16) {
             life.tick(now, { u: .5, v: .5 })
+        }
 
         life.stop()
         life.tick(2000, null)

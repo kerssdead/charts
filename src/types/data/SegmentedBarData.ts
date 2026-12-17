@@ -1,6 +1,6 @@
-import Sector from '@/types/Sector'
-import SegmentedBarStop from '@/types/SegmentedBarStop'
-import Data from '@/types/interfaces/Data'
+import type Data from '@/types/interfaces/Data'
+import type Sector from '@/types/Sector'
+import type SegmentedBarStop from '@/types/SegmentedBarStop'
 
 export default interface SegmentedBarData extends Data {
     values: Sector[]

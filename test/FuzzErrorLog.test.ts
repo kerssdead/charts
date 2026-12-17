@@ -1,7 +1,7 @@
-import { execFileSync } from 'child_process'
-import * as fs from 'fs'
-import * as os from 'os'
-import * as path from 'path'
+import { execFileSync } from 'node:child_process'
+import * as fs from 'node:fs'
+import * as os from 'node:os'
+import * as path from 'node:path'
 
 describe('Logging top-level fuzzer errors', () => {
     test('writes startup errors with their full stack to the results file', () => {
@@ -19,9 +19,9 @@ describe('Logging top-level fuzzer errors', () => {
                     BROWSER: 'invalid',
                     DURATION: '1',
                     OUT: output,
-                    TS_NODE_PROJECT: path.join(project, 'tsconfig.json')
+                    TS_NODE_PROJECT: path.join(project, 'tsconfig.json'),
                 },
-                stdio: 'pipe'
+                stdio: 'pipe',
             })
         } catch (error) {
             status = (error as { status?: number }).status ?? null

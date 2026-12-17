@@ -1,4 +1,5 @@
-import { isInsideSector, PlacedSector } from '@/helpers/ArcSector'
+import type { PlacedSector } from '@/helpers/ArcSector'
+import { isInsideSector } from '@/helpers/ArcSector'
 
 const sector = (overrides: Partial<PlacedSector> = {}): PlacedSector => {
     return {
@@ -11,7 +12,7 @@ const sector = (overrides: Partial<PlacedSector> = {}): PlacedSector => {
         startAngle: 0,
         endAngle: Math.PI / 2,
         pull: 0,
-        ...overrides
+        ...overrides,
     }
 }
 

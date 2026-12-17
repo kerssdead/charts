@@ -1,10 +1,11 @@
-import ViewState from '@/charts/ViewState'
 import { normalize } from '@/charts/Settings'
+import ViewState from '@/charts/ViewState'
 import { ChartType } from '@/static/Enums'
-import ChartSettings from '@/types/ChartSettings'
-import ChartOptions from '@/types/ChartOptions'
-import TreeBarData from '@/types/data/TreeBarData'
-import Sector from '@/types/Sector'
+import type ChartOptions from '@/types/ChartOptions'
+import type ChartSettings from '@/types/ChartSettings'
+import type TreeBarData from '@/types/data/TreeBarData'
+
+import { getSector } from './ModelInstances'
 
 const pie = (values: object[]) => normalize({ type: ChartType.Pie, data: { values } } as unknown as ChartOptions)
 
@@ -72,8 +73,8 @@ describe('Applying view state', () => {
         const settings = normalize({
             charts: [
                 { type: ChartType.Pie, data: { values: [{ label: 'A', value: 1, disabled: true }] } },
-                { type: ChartType.Pie, data: { values: [{ label: 'A', value: 2 }] } }
-            ]
+                { type: ChartType.Pie, data: { values: [{ label: 'A', value: 2 }] } },
+            ],
         } as unknown as ChartOptions)
 
         viewState.apply(settings)
@@ -128,7 +129,7 @@ describe('Applying view state', () => {
 
         viewState.apply(settings)
 
-        expect(viewState.getChartState(0).pinned.has(settings.charts[0].data.values[0] as Sector))
+        expect(viewState.getChartState(0).pinned.has(getSector(settings.charts[0].data.values[0])))
             .toBe(true)
     })
 })

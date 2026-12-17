@@ -1,8 +1,8 @@
-import LegendValues from '@/legend/LegendValues'
 import ViewState from '@/charts/ViewState'
-import Value from '@/types/base/Value'
-import ChartSettings from '@/types/ChartSettings'
+import LegendValues from '@/legend/LegendValues'
 import { AnimationTiming } from '@/static/constants/Index'
+import Value from '@/types/base/Value'
+import type ChartSettings from '@/types/ChartSettings'
 
 jest.mock('@/charts/ChartDefinitions', () => ({ hasLegend: () => true }))
 
@@ -15,7 +15,7 @@ class ToggleableValue extends Value {
 const settings = (values: Value[]) => {
     return {
         charts: [{ data: { values } }],
-        staticMode: false
+        staticMode: false,
     } as unknown as ChartSettings
 }
 

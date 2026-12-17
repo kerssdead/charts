@@ -1,14 +1,14 @@
-import { LIGHT_THEME } from '@/Theme'
-
 import GaugeProcess from '@/render/gauge/GaugeProcess'
-import GaugeData from '@/types/data/GaugeData'
-import Sector from '@/types/Sector'
 import { ErrorType } from '@/static/Enums'
+import { LIGHT_THEME } from '@/Theme'
+import type GaugeData from '@/types/data/GaugeData'
+import Sector from '@/types/Sector'
+
 import { createState } from './ViewStateTestData'
 
 jest.mock('@/helpers/Text', () => ({
     ...jest.requireActual('@/helpers/Text'),
-    stringWidth: (text: string | undefined, font: number = 14) => (text?.length ?? 0) * font / 2
+    stringWidth: (text: string | undefined, font = 14) => (text?.length ?? 0) * font / 2,
 }))
 
 const create = (min: number, max: number) => {

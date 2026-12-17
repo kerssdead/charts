@@ -1,8 +1,8 @@
 import { applyDefaultColors } from '@/charts/DefaultColors'
-import { ChartType } from '@/static/Enums'
-import ChartSettings from '@/types/ChartSettings'
-import TreeBarData from '@/types/data/TreeBarData'
 import Palette from '@/static/constants/Palette'
+import { ChartType } from '@/static/Enums'
+import type ChartSettings from '@/types/ChartSettings'
+import type TreeBarData from '@/types/data/TreeBarData'
 
 describe('Applying default colors', () => {
     const create = (charts: object[], baseColor?: string) => ({ charts, baseColor }) as unknown as ChartSettings
@@ -55,7 +55,7 @@ describe('Applying default colors', () => {
     it('Should color segmented bar stops after values from palette', () => {
         const settings = create([{
             type: ChartType.SegmentedBar,
-            data: { values: [{ label: 'A', value: 1 }], stops: [{ label: 'Stop', value: 1 }] }
+            data: { values: [{ label: 'A', value: 1 }], stops: [{ label: 'Stop', value: 1 }] },
         }])
 
         applyDefaultColors(settings)
@@ -92,7 +92,7 @@ describe('Applying default colors', () => {
     it('Should share colors by label between charts', () => {
         const settings = create([
             { type: ChartType.Pie, data: { values: [{ label: 'A', color: '#ff0000' }, { label: 'B' }] } },
-            { type: ChartType.Pie, data: { values: [{ label: 'A' }, { label: 'B' }] } }
+            { type: ChartType.Pie, data: { values: [{ label: 'A' }, { label: 'B' }] } },
         ])
 
         applyDefaultColors(settings)
@@ -108,7 +108,7 @@ describe('Applying default colors', () => {
     it('Should not color values of unknown chart type', () => {
         const settings = create([
             { type: -1, data: { values: [{ label: 'A' }] } },
-            { type: ChartType.Pie, data: { values: [{ label: 'B' }] } }
+            { type: ChartType.Pie, data: { values: [{ label: 'B' }] } },
         ])
 
         applyDefaultColors(settings)

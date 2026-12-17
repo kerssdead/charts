@@ -1,14 +1,14 @@
-import Point from '@/types/Point'
-import { Events } from '@/static/Enums'
-import Styles from '@/static/constants/Styles'
-import CanvasWindow from '@/types/CanvasWindow'
-import PointerContext from '@/types/PointerContext'
-import ScrollDrag from '@/types/ScrollDrag'
 import PointHelper from '@/helpers/PointHelper'
 import Rectangle from '@/helpers/Rectangle'
 import PointerWheel from '@/renderer/PointerWheel'
+import Styles from '@/static/constants/Styles'
+import { Events } from '@/static/Enums'
+import type CanvasWindow from '@/types/CanvasWindow'
+import type Point from '@/types/Point'
+import type PointerContext from '@/types/PointerContext'
+import type ScrollDrag from '@/types/ScrollDrag'
 
-type PointerHandlers = {
+interface PointerHandlers {
     onClick: (point: Point) => void
     onChange: () => void
     onKeyDown: (event: KeyboardEvent) => boolean
@@ -20,7 +20,7 @@ type PointerHandlers = {
     getScrollDrag: (point: Point) => ScrollDrag | null
 }
 
-type DragState = {
+interface DragState {
     pointerId: number
     x: number
     y: number
@@ -55,44 +55,65 @@ export default class Pointer {
     constructor(
         private readonly canvas: HTMLCanvasElement,
         private readonly getWindow: () => CanvasWindow,
-        private readonly handlers: PointerHandlers
+        private readonly handlers: PointerHandlers,
     ) {
         this.wheel = new PointerWheel({
             isZoomEnabled: () => this.isMoveEnabled,
-            zoom: (step, point) => this.updateWindow(view => view.zoom(step, point)),
+            zoom: (step, point) => this.updateWindow(view => {
+                view.zoom(step, point)
+            }),
             scrollBy: (point, delta) => handlers.scrollBy(point, delta),
-            onChange: () => handlers.onChange()
+            onChange: () => {
+                handlers.onChange()
+            },
         })
     }
 
-    attach(enableMove: boolean) {
-        if (typeof document === 'undefined' || typeof window === 'undefined' || typeof this.canvas.addEventListener !== 'function')
+    attach(enableMove: boolean): void {
+        if (typeof document === 'undefined' || typeof window === 'undefined' || typeof this.canvas.addEventListener !== 'function') {
             return
+        }
 
-        if (this.isAttached && !!enableMove === this.isMoveEnabled)
+        if (this.isAttached && enableMove === this.isMoveEnabled) {
             return
+        }
 
         this.detach()
 
         this.isAttached = true
-        this.isMoveEnabled = !!enableMove
+        this.isMoveEnabled = enableMove
 
         this.updateDragging()
 
-        this.listen(this.canvas, Events.PointerMove, event => this.onMove(event))
-        this.listen(this.canvas, Events.PointerLeave, () => this.setPosition(null))
-        this.listen(this.canvas, Events.ContextMenu, event => this.onContextMenu(event))
-        this.listen(this.canvas, Events.Click, event => this.onClick(event))
-        this.listen(this.canvas, Events.KeyDown, event => this.onKeyDown(event))
-        this.listen(this.canvas, Events.FocusOut, () => this.handlers.onBlur())
-        this.listen(document, Events.Click, event => {
-            if (event.target !== this.canvas)
-                this.closeContext()
+        this.listen(this.canvas, Events.PointerMove, event => {
+            this.onMove(event)
         })
-        this.listen(window, Events.Blur, () => this.setPosition(null))
+        this.listen(this.canvas, Events.PointerLeave, () => {
+            this.setPosition(null)
+        })
+        this.listen(this.canvas, Events.ContextMenu, event => {
+            this.onContextMenu(event)
+        })
+        this.listen(this.canvas, Events.Click, event => {
+            this.onClick(event)
+        })
+        this.listen(this.canvas, Events.KeyDown, event => {
+            this.onKeyDown(event)
+        })
+        this.listen(this.canvas, Events.FocusOut, () => {
+            this.handlers.onBlur()
+        })
+        this.listen(document, Events.Click, event => {
+            if (event.target !== this.canvas) {
+                this.closeContext()
+            }
+        })
+        this.listen(window, Events.Blur, () => {
+            this.setPosition(null)
+        })
     }
 
-    detach() {
+    detach(): void {
         this.abort.abort()
         this.abort = new AbortController()
         this.wheel.cancelZoom()
@@ -100,8 +121,7 @@ export default class Pointer {
         this.dragAbort?.abort()
         this.dragAbort = null
 
-        if (this.canvas.style)
-            this.canvas.style.touchAction = ''
+        this.canvas.style.touchAction = ''
 
         this.position = null
         this.context = null
@@ -111,7 +131,7 @@ export default class Pointer {
         this.isMoveEnabled = false
     }
 
-    setScrollable(value: boolean) {
+    setScrollable(value: boolean): void {
         this.isScrollable = value
 
         this.updateDragging()
@@ -120,34 +140,40 @@ export default class Pointer {
     private updateDragging() {
         const isEnabled = this.isAttached && (this.isMoveEnabled || this.isScrollable)
 
-        if (this.canvas.style)
-            this.canvas.style.touchAction = isEnabled ? Styles.TouchAction.None : ''
+        this.canvas.style.touchAction = isEnabled ? Styles.TouchAction.None : ''
 
-        if (isEnabled === (this.dragAbort != null))
+        if (isEnabled === ((this.dragAbort !== null))) {
             return
+        }
 
         this.dragAbort?.abort()
         this.dragAbort = isEnabled ? new AbortController() : null
 
-        if (!this.dragAbort)
+        if (!this.dragAbort) {
             return
+        }
 
         const { signal } = this.dragAbort
 
-        this.listen(this.canvas, Events.PointerDown, event => this.onDragStart(event), signal)
+        this.listen(this.canvas, Events.PointerDown, event => {
+            this.onDragStart(event)
+        }, signal)
         this.listen(this.canvas, Events.LostPointerCapture, () => this.drag = null, signal)
-        this.listen(this.canvas, Events.Wheel, event => this.wheel.handle(event, this.toPoint(event)), signal)
+        this.listen(this.canvas, Events.Wheel, event => {
+            this.wheel.handle(event, this.toPoint(event))
+        }, signal)
     }
 
-    openMenu(point: Point) {
+    openMenu(point: Point): void {
         this.context = { point, isOpenedFromButton: true }
 
         this.handlers.onChange()
     }
 
-    closeContext() {
-        if (!this.context)
+    closeContext(): void {
+        if (!this.context) {
             return
+        }
 
         this.context = null
 
@@ -158,7 +184,7 @@ export default class Pointer {
         target: EventTarget,
         type: E,
         listener: (event: HTMLElementEventMap[`${E}`]) => void,
-        signal: AbortSignal = this.abort.signal
+        signal: AbortSignal = this.abort.signal,
     ) {
         target.addEventListener(type, listener as EventListener, { signal })
     }
@@ -168,33 +194,39 @@ export default class Pointer {
     }
 
     private onKeyDown(event: KeyboardEvent) {
-        if (this.handlers.onKeyDown(event))
+        if (this.handlers.onKeyDown(event)) {
             event.preventDefault()
+        }
     }
 
     private onClick(event: MouseEvent) {
-        const isOpen = this.context != null
+        const isOpen = (this.context !== null)
 
-        if (!this.isDragged)
+        if (!this.isDragged) {
             this.handlers.onClick(this.toPoint(event))
+        }
 
-        if (isOpen)
+        if (isOpen) {
             this.closeContext()
+        }
     }
 
     private onMove(event: PointerEvent) {
-        if (!event.isPrimary)
+        if (!event.isPrimary) {
             return
+        }
 
         this.handlers.onPointerMove()
 
-        if (!this.onDrag(event))
+        if (!this.onDrag(event)) {
             this.setPosition(this.toPoint(event))
+        }
     }
 
     private setPosition(position: Point | null) {
-        if (PointHelper.same(position, this.position))
+        if (PointHelper.same(position, this.position)) {
             return
+        }
 
         this.position = position
 
@@ -204,14 +236,16 @@ export default class Pointer {
     private onDragStart(event: PointerEvent) {
         this.isDragged = false
 
-        if (!event.isPrimary || event.button !== 0)
+        if (!event.isPrimary || event.button !== 0) {
             return
+        }
 
         const point = this.toPoint(event)
         const scroll = this.handlers.getScrollDrag(point)
 
-        if (!scroll && !(this.isMoveEnabled && this.handlers.canDrag(point)))
+        if (!scroll && !(this.isMoveEnabled && this.handlers.canDrag(point))) {
             return
+        }
 
         const view = this.getWindow()
 
@@ -221,44 +255,51 @@ export default class Pointer {
             y: event.clientY,
             windowX: view.x,
             windowY: view.y,
-            scroll
+            scroll,
         }
 
         this.canvas.setPointerCapture(event.pointerId)
     }
 
     private onDrag(event: PointerEvent) {
-        if (this.drag?.pointerId !== event.pointerId)
+        if (this.drag?.pointerId !== event.pointerId) {
             return false
+        }
 
         const dx = event.clientX - this.drag.x
         const dy = event.clientY - this.drag.y
 
-        if (!this.isDragged && Math.hypot(dx, dy) < DRAG_THRESHOLD)
+        if (!this.isDragged && Math.hypot(dx, dy) < DRAG_THRESHOLD) {
             return false
+        }
 
         this.isDragged = true
 
         const { windowX, windowY, scroll } = this.drag
 
-        if (scroll)
+        if (scroll) {
             this.dragScroll(scroll, dy)
-        else
+        } else {
             this.dragWindow(windowX + dx, windowY + dy)
+        }
 
         return true
     }
 
     private dragScroll(scroll: ScrollDrag, dy: number) {
-        if (scroll(dy))
+        if (scroll(dy)) {
             this.clearPosition()
+        }
     }
 
     private dragWindow(x: number, y: number) {
-        if (this.updateWindow(view => view.moveTo(x, y)))
+        if (this.updateWindow(view => {
+            view.moveTo(x, y)
+        })) {
             this.clearPosition()
-        else
+        } else {
             this.setPosition(null)
+        }
     }
 
     private clearPosition() {
@@ -276,9 +317,10 @@ export default class Pointer {
         return !Rectangle.same(view, previous)
     }
 
-    openContextMenuAt(point: Point) {
-        if (!this.handlers.hasContextMenuAt(point))
+    openContextMenuAt(point: Point): boolean {
+        if (!this.handlers.hasContextMenuAt(point)) {
             return false
+        }
 
         this.context = { point, isOpenedFromButton: false }
 
@@ -288,7 +330,8 @@ export default class Pointer {
     }
 
     private onContextMenu(event: MouseEvent) {
-        if (this.openContextMenuAt(this.toPoint(event)))
+        if (this.openContextMenuAt(this.toPoint(event))) {
             event.preventDefault()
+        }
     }
 }

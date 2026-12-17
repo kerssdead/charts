@@ -1,38 +1,47 @@
 import { groupBy } from '@/helpers/Collections'
-import Value from '@/types/base/Value'
+import type Value from '@/types/base/Value'
+import type GaugeData from '@/types/data/GaugeData'
+import type PieData from '@/types/data/PieData'
+import type PlotData from '@/types/data/PlotData'
+import type { TreeValue } from '@/types/data/TreeData'
+import type TreeData from '@/types/data/TreeData'
+import type PlotPoint from '@/types/PlotPoint'
+import { getY } from '@/types/PlotPoint'
+import type PlotSeries from '@/types/PlotSeries'
 import Sector from '@/types/Sector'
-import PlotSeries from '@/types/PlotSeries'
-import PlotPoint, { getY } from '@/types/PlotPoint'
-import PieData from '@/types/data/PieData'
-import GaugeData from '@/types/data/GaugeData'
-import PlotData from '@/types/data/PlotData'
-import TreeData, { TreeValue } from '@/types/data/TreeData'
 
-export function mergeSectors(data: PieData | GaugeData) {
-    if (data.enableMerging === false)
+export function mergeSectors(data: PieData | GaugeData): void {
+    if (!data.enableMerging) {
         return
+    }
 
     data.values = mergeByLabel(data.values, addValue)
 }
 
-export function mergeTreeValues(data: TreeData) {
-    if (data.enableMerging === false)
+export function mergeTreeValues(data: TreeData): void {
+    if (!data.enableMerging) {
         return
+    }
 
     data.values = mergeByLabel(data.values, addTreeValue)
 
-    for (const value of data.values)
-        if (value.sectors)
+    for (const value of data.values) {
+        if (value.sectors) {
             value.sectors = mergeByLabel(value.sectors, addValue)
+        }
+    }
 }
 
-export function mergeSeries(data: PlotData) {
-    if (data.enableMerging)
+export function mergeSeries(data: PlotData): void {
+    if (data.enableMerging) {
         data.values = mergeByLabel(data.values, addPoints)
+    }
 }
 
 function mergeByLabel<T extends Value>(values: T[], merge: (target: T, source: T) => void) {
-    const groups = groupBy(values, value => value.label || value)
+    const groups = groupBy(values, value => {
+        return value.label === undefined || value.label === '' ? value : value.label
+    })
 
     return [...groups.values()].map(([target, ...sources]) => {
         for (const source of sources) {
@@ -53,26 +62,26 @@ function addTreeValue(target: TreeValue, source: TreeValue) {
     if (target.sectors?.length || source.sectors?.length) {
         target.sectors = toSectors(target)
 
-        for (const sector of toSectors(source))
+        for (const sector of toSectors(source)) {
             target.sectors.push(sector)
+        }
     }
 
     addValue(target, source)
 }
 
 function toSectors(value: TreeValue): Value[] {
-    if (value.sectors?.length)
+    if (value.sectors?.length) {
         return value.sectors
+    }
 
     return [new Sector({ label: value.label, value: value.value, color: value.color, data: value.data })]
 }
 
 function addPoints(target: PlotSeries, source: PlotSeries) {
-    target.values ??= []
-
     const pointsByX = new Map(target.values.map(point => [point.x.toString(), point]))
 
-    for (const point of source.values ?? []) {
+    for (const point of source.values) {
         const x = point.x.toString()
         const pointAtSameX = pointsByX.get(x)
 
@@ -89,5 +98,5 @@ function addY(first: PlotPoint, second: PlotPoint) {
     const firstY = getY(first)
     const secondY = getY(second)
 
-    return firstY == null || secondY == null ? firstY ?? secondY : firstY + secondY
+    return (firstY === null) || (secondY === null) ? firstY ?? secondY : firstY + secondY
 }

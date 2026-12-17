@@ -1,7 +1,7 @@
-import { TimeUnit } from '@/static/Enums'
 import { getNiceStep } from '@/helpers/AxisTicks'
+import { TimeUnit } from '@/static/Enums'
 
-type TimeStep = {
+interface TimeStep {
     unit: TimeUnit
     size: number
 }
@@ -20,7 +20,7 @@ const UNIT_DURATIONS = {
     [TimeUnit.Hour]: HOUR,
     [TimeUnit.Day]: DAY,
     [TimeUnit.Month]: 30.44 * DAY,
-    [TimeUnit.Year]: 365.25 * DAY
+    [TimeUnit.Year]: 365.25 * DAY,
 }
 
 const SECOND_SIZES = [1, 5, 15, 30]
@@ -35,15 +35,17 @@ const MONTH_SIZES = [1, 2, 3, 6]
 
 const YEAR_MULTIPLIERS = [1, 2, 5, 10]
 
-export function getDateTicks(min: number, max: number, targetTicks: number) {
-    if (max <= min)
+export function getDateTicks(min: number, max: number, targetTicks: number): number[] {
+    if (max <= min) {
         return [min]
+    }
 
     const step = getTimeStep((max - min) / Math.max(targetTicks - 1, 1))
     const ticks: number[] = []
 
-    for (let tick = getFirstTick(min, step); tick.getTime() <= max; tick = addStep(tick, step))
+    for (let tick = getFirstTick(min, step); tick.getTime() <= max; tick = addStep(tick, step)) {
         ticks.push(tick.getTime())
+    }
 
     return ticks
 }
@@ -54,7 +56,7 @@ function getTimeStep(rawDuration: number): TimeStep {
         ...MINUTE_SIZES.map(size => ({ unit: TimeUnit.Minute, size })),
         ...HOUR_SIZES.map(size => ({ unit: TimeUnit.Hour, size })),
         ...DAY_SIZES.map(size => ({ unit: TimeUnit.Day, size })),
-        ...MONTH_SIZES.map(size => ({ unit: TimeUnit.Month, size }))
+        ...MONTH_SIZES.map(size => ({ unit: TimeUnit.Month, size })),
     ]
 
     const rawYears = rawDuration / UNIT_DURATIONS[TimeUnit.Year]
@@ -63,7 +65,7 @@ function getTimeStep(rawDuration: number): TimeStep {
            ?? { unit: TimeUnit.Year, size: Math.max(1, getNiceStep(rawYears, YEAR_MULTIPLIERS)) }
 }
 
-type TimeUnitCalendar = {
+interface TimeUnitCalendar {
     getFirstTick: (min: number, step: TimeStep) => Date
     addStep: (date: Date, step: TimeStep) => Date
 }
@@ -75,10 +77,10 @@ const FIXED_DURATION_CALENDAR: TimeUnitCalendar = {
 
         return advanceIfBefore(min, new Date(Math.floor((min - offset) / duration) * duration + offset), step)
     },
-    addStep: (date, step) => new Date(date.getTime() + getStepDuration(step))
+    addStep: (date, step) => new Date(date.getTime() + getStepDuration(step)),
 }
 
-const TIME_UNIT_CALENDARS: { [Unit in TimeUnit]: TimeUnitCalendar } = {
+const TIME_UNIT_CALENDARS: Record<TimeUnit, TimeUnitCalendar> = {
     [TimeUnit.Second]: FIXED_DURATION_CALENDAR,
     [TimeUnit.Minute]: FIXED_DURATION_CALENDAR,
     [TimeUnit.Hour]: {
@@ -90,7 +92,7 @@ const TIME_UNIT_CALENDARS: { [Unit in TimeUnit]: TimeUnitCalendar } = {
         },
         addStep: (date, step) => {
             return new Date(date.getFullYear(), date.getMonth(), date.getDate(), date.getHours() + step.size)
-        }
+        },
     },
     [TimeUnit.Day]: {
         getFirstTick: min => {
@@ -99,10 +101,10 @@ const TIME_UNIT_CALENDARS: { [Unit in TimeUnit]: TimeUnitCalendar } = {
             return advanceIfBefore(
                 min,
                 new Date(date.getFullYear(), date.getMonth(), date.getDate()),
-                { unit: TimeUnit.Day, size: 1 }
+                { unit: TimeUnit.Day, size: 1 },
             )
         },
-        addStep: (date, step) => new Date(date.getFullYear(), date.getMonth(), date.getDate() + step.size)
+        addStep: (date, step) => new Date(date.getFullYear(), date.getMonth(), date.getDate() + step.size),
     },
     [TimeUnit.Month]: {
         getFirstTick: (min, step) => {
@@ -111,7 +113,7 @@ const TIME_UNIT_CALENDARS: { [Unit in TimeUnit]: TimeUnitCalendar } = {
 
             return advanceIfBefore(min, new Date(date.getFullYear(), date.getMonth() + offset, 1), step)
         },
-        addStep: (date, step) => new Date(date.getFullYear(), date.getMonth() + step.size, 1)
+        addStep: (date, step) => new Date(date.getFullYear(), date.getMonth() + step.size, 1),
     },
     [TimeUnit.Year]: {
         getFirstTick: (min, step) => {
@@ -119,8 +121,8 @@ const TIME_UNIT_CALENDARS: { [Unit in TimeUnit]: TimeUnitCalendar } = {
 
             return advanceIfBefore(min, new Date(year, 0, 1), step)
         },
-        addStep: (date, step) => new Date(date.getFullYear() + step.size, 0, 1)
-    }
+        addStep: (date, step) => new Date(date.getFullYear() + step.size, 0, 1),
+    },
 }
 
 function getFirstTick(min: number, step: TimeStep) {

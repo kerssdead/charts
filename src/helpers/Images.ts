@@ -6,7 +6,7 @@ export type ImageLoader = (src: string) => Promise<CanvasImageSource>
 
 let imageLoader: ImageLoader | null = null
 
-type ImageEntry = {
+interface ImageEntry {
     image: CanvasImageSource | null
     failedAt: number | null
 }
@@ -19,23 +19,24 @@ const warnedKeys = new Set<string>()
 
 const listeners = new Set<() => void>()
 
-export function setImageLoader(loader: ImageLoader | null) {
+export function setImageLoader(loader: ImageLoader | null): void {
     imageLoader = loader
 }
 
-export function hasPendingImages() {
+export function hasPendingImages(): boolean {
     return pending.size > 0
 }
 
-export async function waitForPendingImages() {
-    while (pending.size > 0)
-        await Promise.all([...pending])
+export async function waitForPendingImages(): Promise<void> {
+    while (pending.size > 0) {
+        await Promise.all(pending)
+    }
 }
 
 export function onImageLoad(listener: () => void) {
     listeners.add(listener)
 
-    return () => {
+    return (): void => {
         listeners.delete(listener)
     }
 }
@@ -44,17 +45,19 @@ export function getImage(url: string, crossOrigin = ImageCrossOrigin.Auto): Canv
     const key = `${ crossOrigin } ${ url }`
     const entry = images.get(key)
 
-    if (entry && !canRetry(entry))
+    if (entry && !canRetry(entry)) {
         return entry.image
+    }
 
-    if (imageLoader || typeof Image != 'undefined')
+    if (imageLoader || typeof Image !== 'undefined') {
         load(key, url, crossOrigin)
+    }
 
     return null
 }
 
 function canRetry(entry: ImageEntry) {
-    return entry.failedAt != null && Date.now() - entry.failedAt >= IMAGE_RETRY_DELAY
+    return (entry.failedAt !== null) && Date.now() - entry.failedAt >= IMAGE_RETRY_DELAY
 }
 
 function load(key: string, url: string, crossOrigin: ImageCrossOrigin) {
@@ -65,8 +68,9 @@ function load(key: string, url: string, crossOrigin: ImageCrossOrigin) {
     const onLoad = (image: CanvasImageSource) => {
         entry.image = image
 
-        for (const listener of listeners)
+        for (const listener of listeners) {
             listener()
+        }
     }
     const onError = () => {
         entry.failedAt = Date.now()
@@ -82,42 +86,50 @@ function load(key: string, url: string, crossOrigin: ImageCrossOrigin) {
         return
     }
 
-    const onCorsError = () => request(url, ImageCrossOrigin.None, onLoad, onError)
+    const onCorsError = () => {
+        request(url, ImageCrossOrigin.None, onLoad, onError)
+    }
 
-    if (crossOrigin === ImageCrossOrigin.Auto)
+    if (crossOrigin === ImageCrossOrigin.Auto) {
         request(url, ImageCrossOrigin.Anonymous, onLoad, onCorsError)
-    else
+    } else {
         request(url, crossOrigin, onLoad, onError)
+    }
 }
 
 function request(
     url: string,
     crossOrigin: ImageCrossOrigin,
     onLoad: (image: CanvasImageSource) => void,
-    onError: () => void
+    onError: () => void,
 ) {
     const image = new Image()
 
-    if (crossOrigin !== ImageCrossOrigin.None)
+    if (crossOrigin !== ImageCrossOrigin.None) {
         image.crossOrigin = crossOrigin
+    }
 
-    image.onload = () => onLoad(image)
+    image.onload = () => {
+        onLoad(image)
+    }
     image.onerror = onError
     image.src = url
 }
 
 function warnOnce(key: string, url: string, crossOrigin: ImageCrossOrigin) {
-    if (warnedKeys.has(key))
+    if (warnedKeys.has(key)) {
         return
+    }
 
     warnedKeys.add(key)
 
-    if (crossOrigin === ImageCrossOrigin.Auto || crossOrigin === ImageCrossOrigin.None)
+    if (crossOrigin === ImageCrossOrigin.Auto || crossOrigin === ImageCrossOrigin.None) {
         console.warn('OCharts: image failed to load:', url)
-    else
+    } else {
         console.warn(
             'OCharts: image failed to load:',
             url,
-            '- it may lack CORS headers; ImageCrossOrigin.Auto falls back to loading without them'
+            '- it may lack CORS headers; ImageCrossOrigin.Auto falls back to loading without them',
         )
+    }
 }

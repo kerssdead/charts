@@ -1,5 +1,5 @@
-import Panel from '@/types/Panel'
 import CanvasWindow from '@/types/CanvasWindow'
+import Panel from '@/types/Panel'
 
 describe('Updating panel', () => {
     it('Should place the panel window inside the canvas window', () => {

@@ -1,7 +1,8 @@
-import RenderItemLine from '@/types/RenderItemLine'
-import RenderItem from '@/types/RenderItem'
-import { LineDrawMode, LineJoin } from '@/static/Enums'
 import LinePathTracer from '@/helpers/LinePathTracer'
+import { LineDrawMode, LineJoin } from '@/static/Enums'
+import RenderItem from '@/types/RenderItem'
+import RenderItemLine from '@/types/RenderItemLine'
+
 import { AREA_STOPS, CLIP, context, layerContext, STOPS, WINDOW } from './RenderItemLineTestData'
 
 const mockLayer: { current: unknown, requests: number[][] } = { current: null, requests: [] }
@@ -12,7 +13,7 @@ jest.mock('@/helpers/Canvas', () => ({
         mockLayer.requests.push(size)
 
         return mockLayer.current
-    }
+    },
 }))
 
 const render = (stops: { x: number, y: number }[], progress: number) => {
@@ -28,7 +29,7 @@ const render = (stops: { x: number, y: number }[], progress: number) => {
     return ctx
 }
 
-const renderArea = (stops: { x: number, y: number }[], areaBaseline: number | null, progress: number = 1) => {
+const renderArea = (stops: { x: number, y: number }[], areaBaseline: number | null, progress = 1) => {
     const ctx = context()
     const layer = layerContext()
     const shape = new RenderItemLine()

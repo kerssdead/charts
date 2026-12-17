@@ -1,15 +1,15 @@
-export type Diffusion = {
+export interface Diffusion {
     sources: Float32Array
     sigmaX: number
     sigmaY: number
 }
 
-type Grid = {
+interface Grid {
     columns: number
     rows: number
 }
 
-type Pass = {
+interface Pass {
     lines: number
     length: number
     step: number
@@ -20,7 +20,11 @@ const REACH_SIGMAS = 3
 
 const MIN_SIGMA = .5
 
-export function diffuse({ sources, sigmaX, sigmaY }: Diffusion, progress: number, { columns, rows }: Grid) {
+export function diffuse(
+    { sources, sigmaX, sigmaY }: Diffusion,
+    progress: number,
+    { columns, rows }: Grid,
+): Float32Array<ArrayBuffer> {
     const spread = Math.max(Math.sqrt(progress), Math.min(MIN_SIGMA / Math.max(sigmaX, sigmaY), 1))
     const horizontal = new Float32Array(sources.length)
     const result = new Float32Array(sources.length)
@@ -42,14 +46,16 @@ function convolve(source: Float32Array, result: Float32Array, pass: Pass, sigma:
     for (let line = 0; line < lines; line++) {
         const start = line * lineStep
 
-        for (let position = 0; position < length; position++)
+        for (let position = 0; position < length; position++) {
             padded[reach + position] = source[start + position * step]
+        }
 
         for (let center = reach; center < length + reach; center++) {
             let total = padded[center] * weights[0]
 
-            for (let offset = 1; offset <= reach; offset++)
+            for (let offset = 1; offset <= reach; offset++) {
                 total += (padded[center - offset] + padded[center + offset]) * weights[offset]
+            }
 
             result[start + (center - reach) * step] = total
         }

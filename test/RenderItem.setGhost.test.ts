@@ -1,6 +1,6 @@
+import { ItemFlag as f } from '@/static/ItemFlag'
 import RenderItem from '@/types/RenderItem'
 import RenderItemRectangle from '@/types/RenderItemRectangle'
-import { ItemFlag as f } from '@/static/ItemFlag'
 
 describe('Setting item ghost state', () => {
     const interactiveItem = () => {

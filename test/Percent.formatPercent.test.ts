@@ -2,7 +2,9 @@ import { formatPercent } from '@/helpers/Percent'
 import { setLocalization } from '@/static/Localization'
 
 describe('Formatting percent', () => {
-    afterEach(() => setLocalization(undefined, undefined))
+    afterEach(() => {
+        setLocalization(undefined, undefined)
+    })
 
     it('Should format a ratio as percent', () => {
         expect(formatPercent(.5))

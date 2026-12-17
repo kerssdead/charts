@@ -1,5 +1,7 @@
-import { installChartEnvironment, removeChartEnvironment } from './ChartTestData'
+import noop from '@/helpers/Noop'
+
 import { rendererCalls } from './ChartRendererMock'
+import { installChartEnvironment, removeChartEnvironment } from './ChartTestData'
 
 jest.mock('@/renderer/Renderer', () => jest.requireActual('./ChartRendererMock').mockRendererModule)
 
@@ -9,15 +11,23 @@ const installMotionPreference = () => {
     const motion = {
         matches: false,
         addEventListener: (_type: string, listener: () => void) => listeners.add(listener),
-        removeEventListener: (_type: string, listener: () => void) => listeners.delete(listener)
+        removeEventListener: (_type: string, listener: () => void) => listeners.delete(listener),
     }
-    const theme = { matches: false, addEventListener() {}, removeEventListener() {} }
+    const theme = { matches: false, addEventListener() {
+        noop()
+    }, removeEventListener() {
+        noop()
+    } }
 
     Object.assign(globalThis, {
-        matchMedia: (query: string) => query.includes('reduced-motion') ? motion : theme
+        matchMedia: (query: string) => query.includes('reduced-motion') ? motion : theme,
     })
 
-    return { ...environment, change: () => listeners.forEach(listener => listener()) }
+    return { ...environment, change: () => {
+        listeners.forEach(listener => {
+            listener()
+        })
+    } }
 }
 
 afterEach(() => {

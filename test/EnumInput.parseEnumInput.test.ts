@@ -1,3 +1,5 @@
+import type * as EnumInputModule from '@/helpers/EnumInput'
+import noop from '@/helpers/Noop'
 import { ChartType, LegendPlace, LineDrawMode, PlotAxisType, PlotScaleType, PlotType } from '@/static/Enums'
 
 const legacyOrders = [
@@ -6,14 +8,14 @@ const legacyOrders = [
     [PlotAxisType, ['number', 'date', 'text']],
     [PlotType, ['line', 'attention-line', 'column', 'bar', 'stacking-column', 'area']],
     [LineDrawMode, ['straight', 'smooth']],
-    [PlotScaleType, ['category', 'linear', 'log']]
+    [PlotScaleType, ['category', 'linear', 'log']],
 ] as const
 
 const load = () => {
-    let parse!: typeof import('@/helpers/EnumInput').parseEnumInput
+    let parse!: typeof EnumInputModule.parseEnumInput
 
     jest.isolateModules(() => {
-        parse = require('@/helpers/EnumInput').parseEnumInput
+        parse = jest.requireActual<typeof EnumInputModule>('@/helpers/EnumInput').parseEnumInput
     })
 
     return parse
@@ -23,7 +25,9 @@ describe('Parsing enum input', () => {
     let warn: jest.SpyInstance
 
     beforeEach(() => {
-        warn = jest.spyOn(console, 'warn').mockImplementation(() => {})
+        warn = jest.spyOn(console, 'warn').mockImplementation(() => {
+            noop()
+        })
     })
 
     afterEach(() => {
@@ -41,7 +45,7 @@ describe('Parsing enum input', () => {
     })
 
     it('Should keep undefined', () => {
-        expect(load()(ChartType, undefined))
+        expect(load()(ChartType))
             .toBeUndefined()
     })
 

@@ -1,6 +1,6 @@
-import PlotSeries from '@/types/PlotSeries'
-import Data from '@/types/interfaces/Data'
-import { PlotAxisType, PlotScaleType } from '@/static/Enums'
+import type { PlotAxisType, PlotScaleType } from '@/static/Enums'
+import type Data from '@/types/interfaces/Data'
+import type PlotSeries from '@/types/PlotSeries'
 
 export default interface PlotData extends Data {
     shortLabels: boolean

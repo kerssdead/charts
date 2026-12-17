@@ -1,7 +1,7 @@
 import { mergeSectors } from '@/helpers/ValueMerging'
-import PieData from '@/types/data/PieData'
+import type Value from '@/types/base/Value'
+import type PieData from '@/types/data/PieData'
 import Sector from '@/types/Sector'
-import Value from '@/types/base/Value'
 
 const sector = (label: string | undefined, value?: number, extra: Partial<Sector> = {}) => {
     return new Sector({ label, value, ...extra })

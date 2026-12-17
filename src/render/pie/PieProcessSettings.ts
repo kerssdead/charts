@@ -1,5 +1,5 @@
-import ProcessSettings from '@/types/ProcessSettings'
-import ChartSettings from '@/types/ChartSettings'
+import type ChartSettings from '@/types/ChartSettings'
+import type ProcessSettings from '@/types/ProcessSettings'
 
 type PieProcessSettings = ProcessSettings & Pick<ChartSettings, 'enableOther'>
 

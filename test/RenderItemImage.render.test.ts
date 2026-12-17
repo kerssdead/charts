@@ -1,9 +1,10 @@
 jest.mock('@/helpers/Images', () => ({
-    getImage: jest.fn()
+    getImage: jest.fn(),
 }))
 
 import { getImage } from '@/helpers/Images'
 import { ImageCrossOrigin } from '@/static/Enums'
+
 import { context, image, WINDOW } from './RenderItemImageTestData'
 
 describe('Rendering image', () => {

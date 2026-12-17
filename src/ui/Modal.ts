@@ -13,7 +13,7 @@ const enum ModalClasses {
 
     Content = 'o-modal-content',
 
-    Dark = 'o-dark'
+    Dark = 'o-dark',
 }
 
 let titleCount = 0
@@ -29,10 +29,13 @@ class Modal {
         this.modal.classList.add(ModalClasses.Modal)
         this.modal.style.fontFamily = getFontFamily()
 
-        if (isDark)
+        if (isDark) {
             this.modal.classList.add(ModalClasses.Dark)
+        }
 
-        this.modal.oncancel = () => this.close()
+        this.modal.oncancel = () => {
+            this.close()
+        }
 
         document.body.appendChild(this.modal)
 
@@ -41,13 +44,14 @@ class Modal {
         this.setContent(content)
     }
 
-    open() {
+    open(): void {
         this.modal.showModal()
     }
 
-    close() {
-        if (this.isClosed)
+    close(): void {
+        if (this.isClosed) {
             return
+        }
 
         this.isClosed = true
 
@@ -63,7 +67,7 @@ class Modal {
         titleSpan.textContent = title ?? ''
 
         if (title) {
-            titleSpan.id = `${ ModalClasses.Title }-${ ++titleCount }`
+            titleSpan.id = `${ ModalClasses.Title }-${ String(++titleCount) }`
             this.modal.setAttribute(Attribute.AriaLabelledBy, titleSpan.id)
         }
 
@@ -82,7 +86,9 @@ class Modal {
 
         this.modal.appendChild(header)
 
-        closeButton.onclick = () => this.close()
+        closeButton.onclick = () => {
+            this.close()
+        }
     }
 
     private setContent(content: HTMLElement | undefined) {
@@ -90,8 +96,9 @@ class Modal {
 
         container.classList.add(ModalClasses.Content)
 
-        if (content !== undefined)
+        if (content !== undefined) {
             container.appendChild(content)
+        }
 
         this.modal.appendChild(container)
     }

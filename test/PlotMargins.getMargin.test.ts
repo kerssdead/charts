@@ -1,9 +1,9 @@
-import { getMargin } from '@/render/plot/PlotMargins'
 import Units from '@/helpers/Units'
+import { getMargin } from '@/render/plot/PlotMargins'
 
 jest.mock('@/helpers/Text', () => ({
     ...jest.requireActual('@/helpers/Text'),
-    stringWidth: (text: string | undefined, font: number = 14) => (text?.length ?? 0) * font / 2
+    stringWidth: (text: string | undefined, font = 14) => (text?.length ?? 0) * font / 2,
 }))
 
 const UNITS = new Units({ x: 1, y: 1 })

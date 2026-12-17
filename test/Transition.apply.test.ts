@@ -1,27 +1,41 @@
+import { getRenderItemArc } from '@/helpers/RenderItemShapes'
 import Transition from '@/renderer/Transition'
-import RenderItem from '@/types/RenderItem'
-import RenderItemArc from '@/types/RenderItemArc'
-import Panel from '@/types/Panel'
 import { ItemFlag as f } from '@/static/ItemFlag'
+import type Panel from '@/types/Panel'
+import type RenderItem from '@/types/RenderItem'
+import RenderItemArc from '@/types/RenderItemArc'
+
 import {
     createAxis,
     createItem,
     createPanel,
     createQueue,
     DURATION,
-    FakeShape
+    FakeShape,
 } from './TransitionTestData'
 
-const shapeOf = (target: RenderItem) => target.shape as FakeShape
+const shapeOf = (target: RenderItem) => {
+    if (!(target.shape instanceof FakeShape)) {
+        throw new TypeError('Expected a fake transition shape')
+    }
+
+    return target.shape
+}
 
 const applyTransition = (
     current: RenderItem[],
     previous: RenderItem[],
     previousPanels: Panel[] = [],
-    panels: Panel[] = []
+    panels: Panel[] = [],
 ) => {
     const queue = createQueue(current)
-    const snapshot = new Map(previous.map(target => [target.key as string, target]))
+    const snapshot = new Map<string, RenderItem>()
+
+    for (const target of previous) {
+        if (target.key !== null) {
+            snapshot.set(target.key, target)
+        }
+    }
 
     new Transition(queue, previousPanels, panels, DURATION).apply(snapshot)
 
@@ -250,7 +264,7 @@ describe('Applying a transition', () => {
 
         expect(current.animation.isMorphing)
             .toBe(true)
-        expect((current.shape as RenderItemArc).startAngle)
+        expect((getRenderItemArc(current.shape)).startAngle)
             .toBe(.2)
     })
 

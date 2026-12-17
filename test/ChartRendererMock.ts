@@ -1,4 +1,4 @@
-import ChartSettings from '@/types/ChartSettings'
+import type ChartSettings from '@/types/ChartSettings'
 
 export const rendererCalls: string[] = []
 
@@ -19,15 +19,17 @@ export const mockRendererModule = {
             rendererCalls.push('apply')
             rendererSettings.push(settings)
 
-            if (rendererFailures.apply)
+            if (rendererFailures.apply) {
                 throw rendererFailures.apply
+            }
         }
 
         destroy() {
             rendererCalls.push('destroy')
 
-            if (rendererFailures.destroy)
+            if (rendererFailures.destroy) {
                 throw rendererFailures.destroy
+            }
         }
 
         suspend() {
@@ -45,5 +47,5 @@ export const mockRendererModule = {
         resize() {
             rendererCalls.push('resize')
         }
-    }
+    },
 }

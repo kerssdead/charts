@@ -1,9 +1,10 @@
-import { createPlot, createSeries } from './PlotTestData'
 import { PlotAxisType, PlotScaleType, PlotType } from '@/static/Enums'
+
+import { createPlot, createSeries } from './PlotTestData'
 
 jest.mock('@/helpers/Text', () => ({
     ...jest.requireActual('@/helpers/Text'),
-    stringWidth: (text: string | undefined, font: number = 14) => (text?.length ?? 0) * font / 2
+    stringWidth: (text: string | undefined, font = 14) => (text?.length ?? 0) * font / 2,
 }))
 
 describe('Getting plot category labels', () => {
@@ -28,7 +29,7 @@ describe('Getting plot category labels', () => {
         const values = [10, 13].map(hours => ({ x: new Date(2025, 0, 5, hours), y: 1 }))
         const { layout } = createPlot(
             [createSeries(PlotType.Line, [], { values })],
-            { xType: PlotAxisType.Date, xScale: PlotScaleType.Linear }
+            { xType: PlotAxisType.Date, xScale: PlotScaleType.Linear },
         )
 
         expect(layout.getCategoryLabels(layout.vertical).map(label => label.replace(/\s/g, ' ')))
@@ -39,7 +40,7 @@ describe('Getting plot category labels', () => {
         const values = [0, 10, 40].map(x => ({ x, y: 1 }))
         const { layout } = createPlot(
             [createSeries(PlotType.Line, [], { values })],
-            { xType: PlotAxisType.Number, xScale: PlotScaleType.Linear }
+            { xType: PlotAxisType.Number, xScale: PlotScaleType.Linear },
         )
 
         expect(layout.getCategoryLabels(layout.vertical))

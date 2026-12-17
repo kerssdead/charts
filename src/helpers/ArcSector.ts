@@ -1,10 +1,10 @@
-import Point from '@/types/Point'
 import { FULL_ANGLE } from '@/static/constants/Index'
 import { ArcEdge } from '@/static/Enums'
+import type Point from '@/types/Point'
 
 const FULL_CIRCLE_EPSILON = 1e-6
 
-export type ArcShape = {
+export interface ArcShape {
     x: number
     y: number
     start: number
@@ -12,7 +12,7 @@ export type ArcShape = {
     middle: number
 }
 
-export type SectorOutline = {
+export interface SectorOutline {
     radius: number
     innerRadius: number
     gap: number
@@ -27,7 +27,7 @@ export type PlacedSector = SectorOutline & {
     pull: number
 }
 
-type Ring = {
+interface Ring {
     radius: number
     cornerRadius: number
     isOuter: boolean
@@ -40,14 +40,40 @@ type Corner = Point & {
     circle: number
 }
 
-export const isFullCircle = (sweep: number) => sweep >= FULL_ANGLE - FULL_CIRCLE_EPSILON
+interface SectorTraceGeometry {
+    isApex: boolean
+    inner: number
+    halfGap: number
+    outerCorner: number
+    innerCorner: number
+}
 
-export function traceSector(ctx: CanvasRenderingContext2D, shape: ArcShape, outline: SectorOutline) {
+export const isFullCircle = (sweep: number): boolean => sweep >= FULL_ANGLE - FULL_CIRCLE_EPSILON
+
+export function traceSector(ctx: CanvasRenderingContext2D, shape: ArcShape, outline: SectorOutline): boolean {
     const angle = shape.end - shape.start
 
-    if (angle <= 0)
+    if (angle <= 0) {
         return false
+    }
 
+    const geometry = getSectorTraceGeometry(angle, outline)
+    const outerRing = { radius: outline.radius, cornerRadius: geometry.outerCorner, isOuter: true }
+    const outerStart = getCorner(shape, ArcEdge.Start, outerRing, geometry.halfGap)
+    const outerEnd = getCorner(shape, ArcEdge.End, outerRing, geometry.halfGap)
+
+    traceCorner(ctx, outerStart, outerStart.edge, outerStart.circle)
+    ctx.arc(shape.x, shape.y, outline.radius, outerStart.angle, outerEnd.angle)
+    traceCorner(ctx, outerEnd, outerEnd.circle, outerEnd.edge)
+
+    traceInnerSector(ctx, shape, geometry)
+
+    ctx.closePath()
+
+    return true
+}
+
+function getSectorTraceGeometry(angle: number, outline: SectorOutline): SectorTraceGeometry {
     const sin = Math.sin(Math.min(angle, Math.PI) / 2)
     const outer = outline.radius
     const halfGap = Math.min(outline.gap / 2, outer * sin / 2)
@@ -65,32 +91,29 @@ export function traceSector(ctx: CanvasRenderingContext2D, shape: ArcShape, outl
         ? 0
         : Math.max(Math.min(outline.cornerRadius, radialLimit, innerArcLimit), 0)
 
-    const outerRing = { radius: outer, cornerRadius: outerCorner, isOuter: true }
-    const outerStart = getCorner(shape, ArcEdge.Start, outerRing, halfGap)
-    const outerEnd = getCorner(shape, ArcEdge.End, outerRing, halfGap)
-
-    traceCorner(ctx, outerStart, outerStart.edge, outerStart.circle)
-    ctx.arc(shape.x, shape.y, outer, outerStart.angle, outerEnd.angle)
-    traceCorner(ctx, outerEnd, outerEnd.circle, outerEnd.edge)
-
-    if (isApex) {
-        ctx.lineTo(shape.x + inner * Math.cos(shape.middle), shape.y + inner * Math.sin(shape.middle))
-    } else {
-        const innerRing = { radius: inner, cornerRadius: innerCorner, isOuter: false }
-        const innerEnd = getCorner(shape, ArcEdge.End, innerRing, halfGap)
-        const innerStart = getCorner(shape, ArcEdge.Start, innerRing, halfGap)
-
-        traceCorner(ctx, innerEnd, innerEnd.edge, innerEnd.circle)
-        ctx.arc(shape.x, shape.y, inner, innerEnd.angle, innerStart.angle, true)
-        traceCorner(ctx, innerStart, innerStart.circle, innerStart.edge)
-    }
-
-    ctx.closePath()
-
-    return true
+    return { isApex, inner, halfGap, outerCorner, innerCorner }
 }
 
-export function isInsideSector(point: Point, sector: PlacedSector) {
+function traceInnerSector(
+    ctx: CanvasRenderingContext2D,
+    shape: ArcShape,
+    { isApex, inner, halfGap, innerCorner }: SectorTraceGeometry,
+): void {
+    if (isApex) {
+        ctx.lineTo(shape.x + inner * Math.cos(shape.middle), shape.y + inner * Math.sin(shape.middle))
+        return
+    }
+
+    const innerRing = { radius: inner, cornerRadius: innerCorner, isOuter: false }
+    const innerEnd = getCorner(shape, ArcEdge.End, innerRing, halfGap)
+    const innerStart = getCorner(shape, ArcEdge.Start, innerRing, halfGap)
+
+    traceCorner(ctx, innerEnd, innerEnd.edge, innerEnd.circle)
+    ctx.arc(shape.x, shape.y, inner, innerEnd.angle, innerStart.angle, true)
+    traceCorner(ctx, innerStart, innerStart.circle, innerStart.edge)
+}
+
+export function isInsideSector(point: Point, sector: PlacedSector): boolean {
     const sweep = sector.endAngle - sector.startAngle
     const pull = isFullCircle(sweep) ? 0 : sector.pull
     const middle = sector.startAngle + sweep / 2
@@ -100,16 +123,19 @@ export function isInsideSector(point: Point, sector: PlacedSector) {
 
     const distance = dx * dx + dy * dy
 
-    if (distance > sector.radius * sector.radius || distance < sector.innerRadius * sector.innerRadius)
+    if (distance > sector.radius * sector.radius || distance < sector.innerRadius * sector.innerRadius) {
         return false
+    }
 
-    if (isFullCircle(sweep))
+    if (isFullCircle(sweep)) {
         return true
+    }
 
     const angle = ((Math.atan2(dy, dx) - sector.startAngle) % FULL_ANGLE + FULL_ANGLE) % FULL_ANGLE
 
-    if (angle > sweep)
+    if (angle > sweep) {
         return false
+    }
 
     const half = Math.min(sector.gap / 2, sector.radius * Math.sin(Math.min(sweep, Math.PI) / 2) / 2)
 
@@ -144,7 +170,7 @@ function getCorner(shape: ArcShape, edge: ArcEdge, ring: Ring, halfGap: number):
         radius: cornerRadius,
         angle,
         edge: Math.atan2(edgeY - y, edgeX - x),
-        circle: isOuter ? angle : angle + Math.PI
+        circle: isOuter ? angle : angle + Math.PI,
     }
 }
 
@@ -153,6 +179,6 @@ function rayDistance(dx: number, dy: number, angle: number) {
     const sin = Math.sin(angle)
 
     return dx * cos + dy * sin <= 0
-           ? Math.hypot(dx, dy)
-           : Math.abs(dy * cos - dx * sin)
+        ? Math.hypot(dx, dy)
+        : Math.abs(dy * cos - dx * sin)
 }

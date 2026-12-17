@@ -1,10 +1,10 @@
 import PlotContinuousAxis from '@/render/plot/PlotContinuousAxis'
 import { getSlots } from '@/render/plot/PlotSlots'
-import PlotSeries from '@/types/PlotSeries'
 import { PlotAxisType, PlotScaleType } from '@/static/Enums'
+import PlotSeries from '@/types/PlotSeries'
 
 const create = (xs: (number | string)[], xType: PlotAxisType, xScale: PlotScaleType) => {
-    const slots = getSlots([{ values: xs.map(x => ({ x, y: 1 })) } as PlotSeries], xType)
+    const slots = getSlots([new PlotSeries({ values: xs.map(x => ({ x, y: 1 })) })], xType)
 
     return PlotContinuousAxis.create(slots, xType, xScale)
 }

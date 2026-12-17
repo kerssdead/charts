@@ -1,8 +1,8 @@
 import { getSlots } from '@/render/plot/PlotSlots'
-import PlotSeries from '@/types/PlotSeries'
 import { PlotAxisType } from '@/static/Enums'
+import PlotSeries from '@/types/PlotSeries'
 
-const series = (...xs: (number | string)[]) => ({ values: xs.map(x => ({ x, y: 1 })) }) as PlotSeries
+const series = (...xs: (number | string)[]) => (new PlotSeries({ values: xs.map(x => ({ x, y: 1 })) }))
 
 describe('Getting plot slots', () => {
     it('Should keep unique x values from all series', () => {

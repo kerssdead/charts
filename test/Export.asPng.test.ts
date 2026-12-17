@@ -1,12 +1,16 @@
 import Export from '@/export/Export'
+import noop from '@/helpers/Noop'
 
 const createPixelData = (width: number, emptyRanges: [number, number][]) => {
     const bytes = new Uint8ClampedArray(width * 4).fill(255)
 
-    for (const [start, end] of emptyRanges)
-        for (let i = start; i < end; i++)
-            for (let channel = 0; channel < 4; channel++)
+    for (const [start, end] of emptyRanges) {
+        for (let i = start; i < end; i++) {
+            for (let channel = 0; channel < 4; channel++) {
                 bytes[i * 4 + channel] = 0
+            }
+        }
+    }
 
     return bytes
 }
@@ -24,11 +28,12 @@ const ctx = {
     fillStyle: '',
     fillRect: jest.fn(),
     getImageData: jest.fn(() => {
-        if (readError)
+        if (readError) {
             throw readError
+        }
 
         return { data: pixels }
-    })
+    }),
 }
 
 class FakeCanvas {
@@ -38,7 +43,9 @@ class FakeCanvas {
 
     style = {}
 
-    toBlob = jest.fn((callback: (blob: Blob | null) => void) => callback(new Blob(['png'])))
+    toBlob = jest.fn((callback: (blob: Blob | null) => void) => {
+        callback(new Blob(['png']))
+    })
 
     getContext = jest.fn(() => ctx)
 }
@@ -47,12 +54,12 @@ let warn: jest.SpyInstance
 
 let saveAs: jest.SpyInstance
 
-function exportAsPng(title: string = 'Chart', prepare?: () => void) {
+function exportAsPng(title = 'Chart', prepare?: () => void) {
     Export.asPng(new FakeCanvas() as unknown as HTMLCanvasElement, {
         ratio: 1,
         title,
         exclude: { x: 1, y: 0, width: 2, height: 1 } as DOMRect,
-        prepare
+        prepare,
     })
 }
 
@@ -69,12 +76,16 @@ beforeEach(() => {
                 canvases.push(canvas)
 
                 return canvas
-            }
+            },
         },
-        requestAnimationFrame: (callback: FrameRequestCallback) => callback(0)
+        requestAnimationFrame: (callback: FrameRequestCallback) => {
+            callback(0)
+        },
     })
 
-    warn = jest.spyOn(console, 'warn').mockImplementation(() => {})
+    warn = jest.spyOn(console, 'warn').mockImplementation(() => {
+        noop()
+    })
     saveAs = jest.spyOn(Export, 'saveAs').mockResolvedValue()
 })
 
@@ -117,7 +128,9 @@ describe('Saving a chart as PNG', () => {
     it('Should rethrow other errors', () => {
         readError = new Error('Broken')
 
-        expect(() => exportAsPng())
+        expect(() => {
+            exportAsPng()
+        })
             .toThrow('Broken')
     })
 
@@ -147,10 +160,12 @@ describe('Saving a chart as PNG', () => {
     })
 
     it('Should not save when the image could not be created', () => {
-        const noBlob = (callback: (blob: Blob | null) => void) => callback(null)
+        const noBlob = (callback: (blob: Blob | null) => void) => {
+            callback(null)
+        }
 
         Object.assign(globalThis, {
-            document: { createElement: () => Object.assign(new FakeCanvas(), { toBlob: noBlob }) }
+            document: { createElement: () => Object.assign(new FakeCanvas(), { toBlob: noBlob }) },
         })
 
         exportAsPng()

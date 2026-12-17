@@ -1,5 +1,5 @@
-import { getResolution } from '@/render/heatMap/HeatMapLayout'
 import { DEFAULT_RESOLUTION, MAX_RESOLUTION } from '@/render/heatMap/HeatMapConstants'
+import { getResolution } from '@/render/heatMap/HeatMapLayout'
 
 const EXTENT = { width: 1200, height: 800 }
 
@@ -25,7 +25,7 @@ describe('Getting resolution', () => {
     })
 
     it('Should use the default for numbers that are not usable', () => {
-        expect(getResolution(NaN, EXTENT).columns)
+        expect(getResolution(Number.NaN, EXTENT).columns)
             .toBe(DEFAULT_RESOLUTION)
     })
 

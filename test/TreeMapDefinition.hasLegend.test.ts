@@ -1,6 +1,6 @@
 import TreeMapDefinition from '@/charts/TreeMapDefinition'
 import Value from '@/types/base/Value'
-import TreeData from '@/types/data/TreeData'
+import type TreeData from '@/types/data/TreeData'
 
 describe('Tree map chart definition', () => {
     it('Should require more than one value for the legend', () => {

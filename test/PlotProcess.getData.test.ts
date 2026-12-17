@@ -1,18 +1,20 @@
-import { LIGHT_THEME } from '@/Theme'
-
-import PlotProcess from '@/render/plot/PlotProcess'
 import QueueItemsBuilder from '@/builders/QueueItemsBuilder'
-import RenderItemText from '@/types/RenderItemText'
-import RenderItemRectangle from '@/types/RenderItemRectangle'
-import PlotData from '@/types/data/PlotData'
+import { getRenderItemRectangle, getRenderItemText } from '@/helpers/RenderItemShapes'
+import PlotProcess from '@/render/plot/PlotProcess'
 import { PlotAxisType, PlotType } from '@/static/Enums'
-import ProcessSettings from '@/types/ProcessSettings'
+import { LIGHT_THEME } from '@/Theme'
+import type PlotData from '@/types/data/PlotData'
+import PlotSeries from '@/types/PlotSeries'
+import type ProcessSettings from '@/types/ProcessSettings'
+import RenderItemRectangle from '@/types/RenderItemRectangle'
+import type RenderItemText from '@/types/RenderItemText'
 import { resolveTooltip } from '@/types/Tooltip'
+
 import { createState } from './ViewStateTestData'
 
 jest.mock('@/helpers/Text', () => ({
     ...jest.requireActual('@/helpers/Text'),
-    stringWidth: (text: string | undefined, font: number = 14) => (text?.length ?? 0) * font / 2
+    stringWidth: (text: string | undefined, font = 14) => (text?.length ?? 0) * font / 2,
 }))
 
 const PIXEL = { x: 5000 / 800, y: 5000 / 500 }
@@ -24,7 +26,7 @@ function getTexts(data: Partial<PlotData>) {
     const process = new PlotProcess(plotData, PIXEL, SETTINGS, { state: createState(plotData) })
     const items = QueueItemsBuilder.build(process.getData())
 
-    return new Map(items.filter(item => item.key).map(item => [item.key ?? '', item.shape as RenderItemText]))
+    return new Map(items.filter(item => item.key).map(item => [item.key ?? '', getRenderItemText(item.shape)]))
 }
 
 function leftEdge(text: RenderItemText) {
@@ -35,14 +37,14 @@ describe('Getting plot data', () => {
     it('Should keep first x-axis label right of y-axis labels', () => {
         const texts = getTexts({
             xType: PlotAxisType.Date,
-            values: [{
+            values: [new PlotSeries({
                 type: PlotType.Line,
                 label: 'Orders',
                 values: Array.from({ length: 60 }, (_, i) => ({
                     x: new Date(Date.UTC(2025, 0, 1 + i)).toISOString(),
-                    y: i * 10
-                }))
-            }] as PlotData['values']
+                    y: i * 10,
+                })),
+            })] as PlotData['values'],
         })
 
         const yLabel = texts.get('y-label-0')
@@ -58,27 +60,27 @@ describe('Getting plot data', () => {
             yMax: 250,
             xType: PlotAxisType.Text,
             values: [
-                {
+                new PlotSeries({
                     type: PlotType.StackingColumn,
                     id: 'apples',
                     label: 'Apples',
-                    values: values.map((y, i) => ({ x: `Day ${ i }`, y: y.toString() }))
-                },
-                {
+                    values: values.map((y, i) => ({ x: `Day ${ String(i) }`, y: y.toString() })),
+                }),
+                new PlotSeries({
                     type: PlotType.StackingColumn,
                     id: 'pears',
                     label: 'Pears',
-                    values: values.map((_, i) => ({ x: `Day ${ i }`, y: i < 2 ? '15' : '0' }))
-                }
-            ]
+                    values: values.map((_, i) => ({ x: `Day ${ String(i) }`, y: i < 2 ? '15' : '0' })),
+                }),
+            ],
         } as PlotData, PIXEL, SETTINGS, { state: createState() })
 
         const rects = new Map(QueueItemsBuilder.build(process.getData())
-                                               .filter(item => item.shape instanceof RenderItemRectangle)
-                                               .map(item => [item.key ?? '', item.shape as RenderItemRectangle]))
+            .filter(item => item.shape instanceof RenderItemRectangle)
+            .map(item => [item.key ?? '', getRenderItemRectangle(item.shape)]))
 
         values.forEach((y, i) => {
-            expect(rects.get(`apples-rect-Day ${ i }-0`)?.absolute.height)
+            expect(rects.get(`apples-rect-Day ${ String(i) }-0`)?.absolute.height)
                 .toBeCloseTo(process.getAxisY(0) - process.getAxisY(Math.min(y, 250)))
         })
     })
@@ -89,8 +91,8 @@ describe('Getting plot data', () => {
             values: [{
                 type: PlotType.Column,
                 label: 'Orders',
-                values: [{ x: 'Day 1', y: 5, label: 'Special day' }]
-            }]
+                values: [{ x: 'Day 1', y: 5, label: 'Special day' }],
+            }],
         } as unknown as PlotData
         const process = new PlotProcess(data, PIXEL, SETTINGS, { state: createState(data) })
         const tooltips = QueueItemsBuilder.build(process.getData())
@@ -103,7 +105,7 @@ describe('Getting plot data', () => {
     it('Should use the formatted x in tooltip when the point has no label', () => {
         const data = {
             xType: PlotAxisType.Text,
-            values: [{ type: PlotType.Column, label: 'Orders', values: [{ x: 'Day 1', y: 5 }] }]
+            values: [{ type: PlotType.Column, label: 'Orders', values: [{ x: 'Day 1', y: 5 }] }],
         } as unknown as PlotData
         const process = new PlotProcess(data, PIXEL, SETTINGS, { state: createState(data) })
         const tooltips = QueueItemsBuilder.build(process.getData())

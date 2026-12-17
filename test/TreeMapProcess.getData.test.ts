@@ -1,18 +1,19 @@
-import { LIGHT_THEME } from '@/Theme'
-
-import TreeMapProcess from '@/render/tree/TreeMapProcess'
 import QueueItemsBuilder from '@/builders/QueueItemsBuilder'
-import RenderItemRectangle from '@/types/RenderItemRectangle'
-import RenderItemText from '@/types/RenderItemText'
-import TreeData, { TreeValue } from '@/types/data/TreeData'
-import Value from '@/types/base/Value'
-import { AnimationTiming } from '@/static/constants/Index'
 import { spreadColor } from '@/helpers/Color'
+import TreeMapProcess from '@/render/tree/TreeMapProcess'
+import { AnimationTiming } from '@/static/constants/Index'
+import { LIGHT_THEME } from '@/Theme'
+import Value from '@/types/base/Value'
+import type { TreeValue } from '@/types/data/TreeData'
+import type TreeData from '@/types/data/TreeData'
+import type RenderItemRectangle from '@/types/RenderItemRectangle'
+import type RenderItemText from '@/types/RenderItemText'
+
 import { createState } from './ViewStateTestData'
 
 jest.mock('@/helpers/Text', () => ({
     ...jest.requireActual('@/helpers/Text'),
-    stringWidth: (text: string | undefined, font: number = 14) => (text?.length ?? 0) * font / 2
+    stringWidth: (text: string | undefined, font = 14) => (text?.length ?? 0) * font / 2,
 }))
 
 const PIXEL = { x: 5, y: 5 }
@@ -75,7 +76,7 @@ describe('Getting tree data', () => {
     it('Should fill whole box with sectors of single group', () => {
         const group = value('g', 0, {
             color: '#808080',
-            sectors: [value('s0', 1, { color: '' }), value('s1', 3, { color: '' }), value('s2', 0)]
+            sectors: [value('s0', 1, { color: '' }), value('s1', 3, { color: '' }), value('s2', 0)],
         })
 
         const items = getItems({ values: [group] })

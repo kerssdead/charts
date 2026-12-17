@@ -1,18 +1,20 @@
-import Legend from '@/legend/Legend'
 import { normalize } from '@/charts/Settings'
-import { LIGHT_THEME, ThemePalette } from '@/Theme'
-import { DARK_THEME } from './TestTheme'
+import ViewState from '@/charts/ViewState'
+import Legend from '@/legend/Legend'
+import Queue from '@/render/Queue'
+import type Frame from '@/renderer/Frame'
 import { Layer } from '@/static/constants/Index'
 import { ChartType, LegendPlace } from '@/static/Enums'
-import ChartOptions from '@/types/ChartOptions'
-import ViewState from '@/charts/ViewState'
-import Queue from '@/render/Queue'
-import Frame from '@/renderer/Frame'
+import type { ThemePalette } from '@/Theme'
+import { LIGHT_THEME } from '@/Theme'
+import type ChartOptions from '@/types/ChartOptions'
 import RenderItemText from '@/types/RenderItemText'
+
+import { DARK_THEME } from './TestTheme'
 
 jest.mock('@/helpers/Text', () => ({
     ...jest.requireActual('@/helpers/Text'),
-    stringWidth: (text: string) => text.length * 10
+    stringWidth: (text: string) => text.length * 10,
 }))
 
 globalThis.DOMRect = class {
@@ -29,9 +31,9 @@ const createSettings = (legendPlace: LegendPlace) => {
         data: {
             values: [
                 { id: 'a', label: 'A', value: 1, color: '#ff0000' },
-                { id: 'b', label: 'B', value: 2, color: '#00ff00' }
-            ]
-        }
+                { id: 'b', label: 'B', value: 2, color: '#00ff00' },
+            ],
+        },
     } as unknown as ChartOptions)
 }
 
@@ -52,7 +54,7 @@ const update = (
     legend: Legend,
     queue: Queue,
     mouse: { x: number, y: number } | null = null,
-    theme: ThemePalette = LIGHT_THEME
+    theme: ThemePalette = LIGHT_THEME,
 ) => {
     return legend.update({ queue, mouse, now: 0, theme, isInstant: false } as unknown as Frame)
 }
@@ -111,7 +113,7 @@ describe('Updating legend', () => {
 
         update(legend, queue, null, DARK_THEME)
 
-        const background = queue.items.find(item => item.layer === Layer.Legend)
+        const background = queue.items.find(item => item.layer === (Layer.Legend as number))
 
         expect(background?.color)
             .toBe(DARK_THEME.canvasBackground)
@@ -122,7 +124,7 @@ describe('Updating legend', () => {
             type: ChartType.Pie,
             legendPlace: LegendPlace.Bottom,
             enableLegend: true,
-            data: { values: [{ id: 'a', label: 'A', value: 1, color: '#ff0000' }] }
+            data: { values: [{ id: 'a', label: 'A', value: 1, color: '#ff0000' }] },
         } as unknown as ChartOptions)
         const viewState = new ViewState()
 
@@ -181,15 +183,15 @@ describe('Updating legend', () => {
             legendPlace: LegendPlace.Bottom,
             enableLegend: true,
             disableInteractions: false,
-            data: { values: [{ id: 'a', label: 'A', value: 1, color: '#ff0000' }] }
+            data: { values: [{ id: 'a', label: 'A', value: 1, color: '#ff0000' }] },
         } as unknown as ChartOptions)
 
         legend.applySettings(next)
 
-        const result = update(legend, queue)
+        const isMoving = update(legend, queue)
 
-        expect(typeof result)
-            .toBe('boolean')
+        expect(isMoving)
+            .toBe(true)
         expect(legend.isMoving)
             .toBe(true)
     })
@@ -197,8 +199,9 @@ describe('Updating legend', () => {
 
 describe('Interacting with legend', () => {
     const clickAll = (queue: Queue) => {
-        for (const item of queue.items)
+        for (const item of queue.items) {
             item.onClick?.()
+        }
     }
 
     it('Should report the change when an entry is toggled', () => {

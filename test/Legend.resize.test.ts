@@ -1,12 +1,12 @@
-import Legend from '@/legend/Legend'
 import { normalize } from '@/charts/Settings'
-import { ChartType, LegendPlace } from '@/static/Enums'
-import ChartOptions from '@/types/ChartOptions'
 import ViewState from '@/charts/ViewState'
+import Legend from '@/legend/Legend'
+import { ChartType, LegendPlace } from '@/static/Enums'
+import type ChartOptions from '@/types/ChartOptions'
 
 jest.mock('@/helpers/Text', () => ({
     ...jest.requireActual('@/helpers/Text'),
-    stringWidth: (text: string) => text.length * 10
+    stringWidth: (text: string) => text.length * 10,
 }))
 
 globalThis.DOMRect = class {
@@ -14,13 +14,13 @@ globalThis.DOMRect = class {
     }
 } as unknown as typeof DOMRect
 
-const legend = (legendPlace: LegendPlace, disableInteractions: boolean = true) => {
+const legend = (legendPlace: LegendPlace, disableInteractions = true) => {
     const settings = normalize({
         type: ChartType.Pie,
         legendPlace,
         disableInteractions,
         enableLegend: true,
-        data: { values: [1, 2, 3, 4, 5].map(index => ({ label: `Label ${ index }`, value: index })) }
+        data: { values: [1, 2, 3, 4, 5].map(index => ({ label: `Label ${ String(index) }`, value: index })) },
     } as unknown as ChartOptions)
 
     const viewState = new ViewState()

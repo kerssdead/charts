@@ -1,20 +1,21 @@
+import { onImageLoad } from '@/helpers/Images'
+import Legend from '@/legend/Legend'
+import ChartMenu from '@/renderer/ChartMenu'
+import ContextMenuOverlay from '@/renderer/ContextMenuOverlay'
+import InputRouter from '@/renderer/InputRouter'
+import Sector from '@/types/Sector'
+
 import {
     createRenderer,
     createSettings,
     mockContextMenu,
     mockFrameCallbacks,
-    mockFrameScene,
     mockFrames,
+    mockFrameScene,
     mockMenu,
     mockPanels,
-    mockPointer
+    mockPointer,
 } from './RendererTestData'
-import ChartMenu from '@/renderer/ChartMenu'
-import ContextMenuOverlay from '@/renderer/ContextMenuOverlay'
-import InputRouter from '@/renderer/InputRouter'
-import Legend from '@/legend/Legend'
-import Sector from '@/types/Sector'
-import { onImageLoad } from '@/helpers/Images'
 
 const lastArgs = (mock: unknown) => (mock as jest.Mock).mock.calls.at(-1)
 

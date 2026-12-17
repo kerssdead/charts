@@ -1,13 +1,7 @@
-import QueueItemsBuilder from '@/builders/QueueItemsBuilder'
-import Units from '@/helpers/Units'
-import { ThemePalette } from '@/Theme'
+import type QueueItemsBuilder from '@/builders/QueueItemsBuilder'
 import { grayScale, withAlpha } from '@/helpers/Color'
 import { stringWidth } from '@/helpers/Text'
-import TextResources from '@/static/TextResources'
-import { DEFAULT_FONT_SIZE } from '@/static/constants/Index'
-import { FocusOrder, TextAlignment } from '@/static/Enums'
-import { addButtonRect, addButtonText } from '@/renderer/OverlayButtons'
-import { LegendEntry } from '@/legend/LegendLayout'
+import type Units from '@/helpers/Units'
 import {
     BUTTON_CORNER_RADIUS,
     CONTENT_LAYER,
@@ -17,10 +11,17 @@ import {
     MARKER_CENTER_X,
     MARKER_RADIUS,
     STRIKE_OFFSET_Y,
-    TEXT_OFFSET_X
+    TEXT_OFFSET_X,
 } from '@/legend/LegendConstants'
+import type { LegendEntry } from '@/legend/LegendLayout'
+import { addButtonRect, addButtonText } from '@/renderer/OverlayButtons'
+import { DEFAULT_FONT_SIZE } from '@/static/constants/Index'
+import { FocusOrder, TextAlignment } from '@/static/Enums'
+import TextResources from '@/static/TextResources'
+import type { ThemePalette } from '@/Theme'
+import type RenderItem from '@/types/RenderItem'
 
-export type LegendButtonState = {
+export interface LegendButtonState {
     hover: number
     onClick: () => void
     theme: ThemePalette
@@ -34,8 +35,8 @@ export function addLegendEntry(
     items: QueueItemsBuilder,
     units: Units,
     entry: LegendEntry,
-    { hover, isDisabled, onClick, theme }: LegendEntryState
-) {
+    { hover, isDisabled, onClick, theme }: LegendEntryState,
+): RenderItem {
     const { value, label, x, y, width } = entry
     const centerY = y + ITEM_HEIGHT / 2
     const textX = x + TEXT_OFFSET_X
@@ -47,32 +48,33 @@ export function addLegendEntry(
         radius: ITEM_CORNER_RADIUS,
         hover,
         focusOrder: FocusOrder.Legend,
-        onClick
+        onClick,
     }, theme)
 
     items.arc()
-         .position(units.x(x + MARKER_CENTER_X), units.y(centerY))
-         .radius(units.x(MARKER_RADIUS))
-         .fill()
-         .color(isMuted ? grayScale(value.color) : value.color)
-         .layer(CONTENT_LAYER)
-         .fixed()
+        .position(units.x(x + MARKER_CENTER_X), units.y(centerY))
+        .radius(units.x(MARKER_RADIUS))
+        .fill()
+        .color(isMuted ? grayScale(value.color) : value.color)
+        .layer(CONTENT_LAYER)
+        .fixed()
 
     items.text(label)
-         .position(units.x(textX), units.y(centerY))
-         .size(DEFAULT_FONT_SIZE)
-         .align(TextAlignment.Left)
-         .color(textColor)
-         .layer(CONTENT_LAYER)
-         .fixed()
+        .position(units.x(textX), units.y(centerY))
+        .size(DEFAULT_FONT_SIZE)
+        .align(TextAlignment.Left)
+        .color(textColor)
+        .layer(CONTENT_LAYER)
+        .fixed()
 
-    if (isMuted)
+    if (isMuted) {
         items.line()
-             .stop(units.x(textX), units.y(centerY + STRIKE_OFFSET_Y))
-             .stop(units.x(textX + stringWidth(label)), units.y(centerY + STRIKE_OFFSET_Y))
-             .color(textColor)
-             .layer(CONTENT_LAYER)
-             .fixed()
+            .stop(units.x(textX), units.y(centerY + STRIKE_OFFSET_Y))
+            .stop(units.x(textX + stringWidth(label)), units.y(centerY + STRIKE_OFFSET_Y))
+            .color(textColor)
+            .layer(CONTENT_LAYER)
+            .fixed()
+    }
 
     return background.build()
 }
@@ -81,21 +83,21 @@ export function addResetButton(
     items: QueueItemsBuilder,
     units: Units,
     button: DOMRect,
-    state: LegendButtonState
-) {
+    state: LegendButtonState,
+): RenderItem {
     const background = addButtonRect(items, units, {
         rect: button,
         radius: BUTTON_CORNER_RADIUS,
         hover: state.hover,
         focusOrder: FocusOrder.Legend,
-        onClick: state.onClick
+        onClick: state.onClick,
     }, state.theme)
 
     addButtonText(
         items,
         units,
         { rect: button, text: TextResources.reset, size: DEFAULT_FONT_SIZE },
-        state.theme
+        state.theme,
     )
 
     return background.build()

@@ -1,12 +1,13 @@
-import Queue from '@/render/Queue'
-import Frame from '@/renderer/Frame'
-import PointerContext from '@/types/PointerContext'
-import ButtonOptions, { fromDropdownItems } from '@/types/ButtonOptions'
-import DropdownItem from '@/types/DropdownItem'
-import HoverProgress from '@/types/HoverProgress'
-import Overlay from '@/renderer/Overlay'
+import type Queue from '@/render/Queue'
+import type Frame from '@/renderer/Frame'
 import MenuPopup from '@/renderer/MenuPopup'
+import Overlay from '@/renderer/Overlay'
 import { ContextMenu } from '@/static/constants/Index'
+import type ButtonOptions from '@/types/ButtonOptions'
+import { fromDropdownItems } from '@/types/ButtonOptions'
+import type DropdownItem from '@/types/DropdownItem'
+import HoverProgress from '@/types/HoverProgress'
+import type PointerContext from '@/types/PointerContext'
 
 export default class ContextMenuOverlay extends Overlay {
     menu?: DropdownItem[]
@@ -22,19 +23,19 @@ export default class ContextMenuOverlay extends Overlay {
     constructor(
         private readonly canvas: HTMLCanvasElement,
         private readonly onClose: () => void,
-        private readonly onAction: (action: () => void) => void
+        private readonly onAction: (action: () => void) => void,
     ) {
         super()
     }
 
-    update({ queue, context, now, theme, isInstant }: Frame) {
+    update({ queue, context, now, theme, isInstant }: Frame): boolean {
         if (context && context !== this.context) {
             this.clear(queue)
             this.context = context
 
             const buttons = this.findButtons(queue, context)
 
-            if (buttons.length > 0)
+            if (buttons.length > 0) {
                 this.popup = new MenuPopup(this.canvas, {
                     options: buttons,
                     theme,
@@ -42,11 +43,14 @@ export default class ContextMenuOverlay extends Overlay {
                         this.dismiss()
                         this.onAction(action)
                     },
-                    dismiss: () => this.dismiss()
+                    dismiss: () => {
+                        this.dismiss()
+                    },
                 })
+            }
         }
 
-        const isVisible = context != null && this.popup != null
+        const isVisible = (context !== null) && (this.popup !== null)
 
         this.fade.step(isVisible, now, ContextMenu.fadeDuration, isInstant)
 
@@ -64,7 +68,7 @@ export default class ContextMenuOverlay extends Overlay {
         return this.fade.isAnimating
     }
 
-    clear(_queue: Queue) {
+    clear(_queue: Queue): void {
         this.popup?.remove()
         this.popup = null
         this.context = null
@@ -78,8 +82,9 @@ export default class ContextMenuOverlay extends Overlay {
     }
 
     private findButtons(queue: Queue, context: PointerContext) {
-        if (context.isOpenedFromButton)
+        if (context.isOpenedFromButton) {
             return this.fixedButtons?.() ?? []
+        }
 
         const target = queue.findTop(item => item.hasContextMenuAt(context.point))
 

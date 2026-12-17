@@ -2,7 +2,7 @@ import RenderItemText from '@/types/RenderItemText'
 
 jest.mock('@/helpers/Text', () => ({
     ...jest.requireActual('@/helpers/Text'),
-    stringWidth: (text: string) => text.length * 10
+    stringWidth: (text: string) => text.length * 10,
 }))
 
 const text = (angle: number) => {

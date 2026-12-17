@@ -4,7 +4,7 @@ export type FuzzIssue = { kind: string, msg: string }
 
 const HEURISTIC_KINDS = ['textoverlap', 'textoutside']
 
-export const NOISE = [
+const NOISE = [
     'setPointerCapture',
     'user gesture',
     'User activation',

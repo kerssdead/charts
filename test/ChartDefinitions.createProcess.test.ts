@@ -1,15 +1,16 @@
 import { createProcess } from '@/charts/ChartDefinitions'
 import GaugeProcess from '@/render/gauge/GaugeProcess'
+import HeatMapProcess from '@/render/heatMap/HeatMapProcess'
 import PieProcess from '@/render/pie/PieProcess'
 import PlotProcess from '@/render/plot/PlotProcess'
-import TreeMapProcess from '@/render/tree/TreeMapProcess'
 import SegmentedBarProcess from '@/render/segmentedBar/SegmentedBarProcess'
+import TreeMapProcess from '@/render/tree/TreeMapProcess'
 import TreeBarProcess from '@/render/treeBar/TreeBarProcess'
-import HeatMapProcess from '@/render/heatMap/HeatMapProcess'
 import { ChartType } from '@/static/Enums'
-import ChartSettings from '@/types/ChartSettings'
-import Data from '@/types/interfaces/Data'
 import { LIGHT_THEME } from '@/Theme'
+import type ChartSettings from '@/types/ChartSettings'
+import type Data from '@/types/interfaces/Data'
+
 import { createState } from './ViewStateTestData'
 
 jest.mock('@/render/gauge/GaugeProcess')
@@ -33,7 +34,7 @@ describe('Checking process creation', () => {
         [ChartType.Gauge, GaugeProcess],
         [ChartType.SegmentedBar, SegmentedBarProcess],
         [ChartType.TreeBar, TreeBarProcess],
-        [ChartType.HeatMap, HeatMapProcess]
+        [ChartType.HeatMap, HeatMapProcess],
     ])('Should create matching process for chart type %s', (type, Process) => {
         const processSettings = { ...settings, theme: LIGHT_THEME }
 
@@ -48,7 +49,7 @@ describe('Checking process creation', () => {
             { type: -1 as unknown as ChartType, data },
             pixel,
             { ...settings, theme: LIGHT_THEME },
-            context
+            context,
         )
 
         expect([process.getData(), process.isEmpty()])

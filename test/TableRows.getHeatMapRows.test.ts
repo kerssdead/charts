@@ -1,6 +1,7 @@
 import { getHeatMapRows } from '@/export/TableRows'
-import { isDisabledByFlag } from './ViewStateTestData'
+
 import { labeled, points } from './HeatMapTestData'
+import { isDisabledByFlag } from './ViewStateTestData'
 
 describe('Getting heat map rows', () => {
     it('Should make a column for every column label', () => {

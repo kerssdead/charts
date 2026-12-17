@@ -1,6 +1,6 @@
-import { ColorTheme, createTheme } from '@/Theme'
-import ThemeOptions from '@/static/ThemeOptions'
 import { ErrorType } from '@/static/Enums'
+import ThemeOptions from '@/static/ThemeOptions'
+import { ColorTheme, createTheme } from '@/Theme'
 
 describe('Creating theme', () => {
     afterEach(() => {

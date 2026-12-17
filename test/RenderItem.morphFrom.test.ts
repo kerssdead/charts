@@ -1,7 +1,7 @@
-import RenderItem from '@/types/RenderItem'
-import RenderItemBase from '@/types/interfaces/RenderItemBase'
 import { MorphFade } from '@/static/Enums'
 import { ItemFlag as f } from '@/static/ItemFlag'
+import type RenderItemBase from '@/types/interfaces/RenderItemBase'
+import RenderItem from '@/types/RenderItem'
 
 const shape = (overrides: Partial<RenderItemBase> = {}) => {
     return {
@@ -17,7 +17,7 @@ const shape = (overrides: Partial<RenderItemBase> = {}) => {
         disappear: jest.fn(() => false),
         enterFromAxis: jest.fn(() => false),
         leaveToAxis: jest.fn(() => false),
-        ...overrides
+        ...overrides,
     } as unknown as RenderItemBase
 }
 

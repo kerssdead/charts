@@ -1,6 +1,8 @@
 import Export from '@/export/Export'
-import { FakeElement, installFakeDocument } from './FakeDocument'
 import { Tag } from '@/static/Enums'
+
+import type { FakeElement } from './FakeDocument'
+import { installFakeDocument } from './FakeDocument'
 
 const BLOB = new Blob(['payload'])
 
@@ -13,13 +15,13 @@ afterEach(() => {
 describe('Saving files with a file picker', () => {
     it('Should write the blob to the picked file', async () => {
         const writable = {
-            write: jest.fn().mockResolvedValue(undefined),
-            close: jest.fn().mockResolvedValue(undefined)
+            write: jest.fn().mockResolvedValue(),
+            close: jest.fn().mockResolvedValue(),
         }
         const fileHandle = { createWritable: jest.fn().mockResolvedValue(writable) }
 
         Object.assign(globalThis, {
-            window: { showSaveFilePicker: jest.fn().mockResolvedValue(fileHandle) }
+            window: { showSaveFilePicker: jest.fn().mockResolvedValue(fileHandle) },
         })
 
         await Export.saveAs('name.png', BLOB, { accept: { 'image/png': '.png' } })
@@ -28,7 +30,7 @@ describe('Saving files with a file picker', () => {
             .toHaveBeenCalledWith({
                 suggestedName: 'name.png',
                 types: [{ accept: { 'image/png': '.png' } }],
-                excludeAcceptAllOption: true
+                excludeAcceptAllOption: true,
             })
         expect(fileHandle.createWritable)
             .toHaveBeenCalled()
@@ -40,7 +42,7 @@ describe('Saving files with a file picker', () => {
 
     it('Should ignore an aborted picker', async () => {
         Object.assign(globalThis, {
-            window: { showSaveFilePicker: jest.fn().mockRejectedValue(new DOMException('aborted', 'AbortError')) }
+            window: { showSaveFilePicker: jest.fn().mockRejectedValue(new DOMException('aborted', 'AbortError')) },
         })
 
         await expect(Export.saveAs('name.png', BLOB, { accept: {} }))
@@ -51,7 +53,7 @@ describe('Saving files with a file picker', () => {
         const consoleError = jest.spyOn(console, 'error').mockImplementation()
 
         Object.assign(globalThis, {
-            window: { showSaveFilePicker: jest.fn().mockRejectedValue(new Error('denied')) }
+            window: { showSaveFilePicker: jest.fn().mockRejectedValue(new Error('denied')) },
         })
 
         await Export.saveAs('name.png', BLOB, { accept: {} })
@@ -62,7 +64,7 @@ describe('Saving files with a file picker', () => {
 })
 
 describe('Saving files without a file picker', () => {
-    it('Should download the blob through an anchor', () => {
+    it('Should download the blob through an anchor', async () => {
         const url = 'blob:file'
         const createObjectURL = jest.fn(() => url)
         const revokeObjectURL = jest.fn()
@@ -70,7 +72,7 @@ describe('Saving files without a file picker', () => {
 
         Object.assign(globalThis, {
             window: {},
-            URL: { createObjectURL, revokeObjectURL }
+            URL: { createObjectURL, revokeObjectURL },
         })
 
         installFakeDocument()
@@ -79,7 +81,7 @@ describe('Saving files without a file picker', () => {
 
         jest.useFakeTimers()
 
-        Export.saveAs('file.csv', BLOB, { accept: {} })
+        await Export.saveAs('file.csv', BLOB, { accept: {} })
 
         expect(createObjectURL)
             .toHaveBeenCalledWith(BLOB)

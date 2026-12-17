@@ -1,15 +1,19 @@
-import TableToolbar, { TableToolbarOptions } from '@/export/TableToolbar'
-import TextResources from '@/static/TextResources'
+import type { TableToolbarOptions } from '@/export/TableToolbar'
+import TableToolbar from '@/export/TableToolbar'
 import { Attribute, Events, TableClasses, Tag } from '@/static/Enums'
-import { FakeElement, installFakeDocument } from './FakeDocument'
+import TextResources from '@/static/TextResources'
+
+import type { FakeElement } from './FakeDocument'
+import { installFakeDocument } from './FakeDocument'
 
 function installClipboard(clipboard: Partial<Clipboard> | undefined) {
     Object.defineProperty(globalThis, 'navigator', { value: { clipboard }, configurable: true })
 }
 
 async function flushPromises() {
-    for (let i = 0; i < 3; i++)
+    for (let i = 0; i < 3; i++) {
         await Promise.resolve()
+    }
 }
 
 function create(options: Partial<TableToolbarOptions> = {}) {
@@ -20,7 +24,7 @@ function create(options: Partial<TableToolbarOptions> = {}) {
         onFilter: jest.fn(),
         getText: jest.fn(() => 'text'),
         onSave: jest.fn(),
-        ...options
+        ...options,
     }
 
     const toolbar = TableToolbar.create(callbacks) as unknown as FakeElement
@@ -35,7 +39,7 @@ describe('Creating table toolbar', () => {
         const { toolbar } = create()
 
         expect(toolbar.elements.map(element => {
-            return element.tagName === Tag.Input ? element.placeholder : element.textContent
+            return element.tagName === (Tag.Input as string) ? element.placeholder : element.textContent
         }))
             .toEqual([TextResources.filter, TextResources.copy, TextResources.saveCsv])
     })
@@ -107,7 +111,7 @@ describe('Creating table toolbar', () => {
     it('Should show copy failure when the clipboard is unavailable', async () => {
         jest.useFakeTimers()
 
-        installClipboard(undefined)
+        installClipboard()
 
         const { toolbar } = create()
         const copy = toolbar.elements[1]

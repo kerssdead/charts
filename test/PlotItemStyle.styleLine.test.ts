@@ -1,20 +1,23 @@
-import { buildItems, createPlot, createSeries } from './PlotTestData'
-import QueueItemsBuilder from '@/builders/QueueItemsBuilder'
-import PlotSeries from '@/types/PlotSeries'
-import RenderItemLine from '@/types/RenderItemLine'
+import type QueueItemsBuilder from '@/builders/QueueItemsBuilder'
+import { getRenderItemLine } from '@/helpers/RenderItemShapes'
 import { AnimationTiming, DEFAULT_LINE_WIDTH, Layer } from '@/static/constants/Index'
 import { PlotType } from '@/static/Enums'
 import { ItemFlag as f } from '@/static/ItemFlag'
+import type PlotSeries from '@/types/PlotSeries'
+
+import { buildItems, createPlot, createSeries } from './PlotTestData'
 
 jest.mock('@/helpers/Text', () => ({
     ...jest.requireActual('@/helpers/Text'),
-    stringWidth: (text: string | undefined, font: number = 14) => (text?.length ?? 0) * font / 2
+    stringWidth: (text: string | undefined, font = 14) => (text?.length ?? 0) * font / 2,
 }))
 
 const styleLine = (all: PlotSeries[], series: PlotSeries, suffix: string) => {
     const { style } = createPlot(all)
 
-    return buildItems((items: QueueItemsBuilder) => style.styleLine(items.line(), series, suffix))[0]
+    return buildItems((items: QueueItemsBuilder) => {
+        style.styleLine(items.line(), series, suffix)
+    })[0]
 }
 
 describe('Styling plot line', () => {
@@ -29,7 +32,7 @@ describe('Styling plot line', () => {
         const series = createSeries(PlotType.Line, [1], { width: 4 })
         const item = styleLine([series], series, 'line')
 
-        expect((item.shape as RenderItemLine).width)
+        expect((getRenderItemLine(item.shape)).width)
             .toBe(4)
         expect(item.color)
             .toBe(series.color)
@@ -44,7 +47,7 @@ describe('Styling plot line', () => {
     it('Should draw series without width with default line width', () => {
         const series = createSeries(PlotType.Line, [1], { width: undefined })
 
-        expect((styleLine([series], series, 'line').shape as RenderItemLine).width)
+        expect((getRenderItemLine(styleLine([series], series, 'line').shape)).width)
             .toBe(DEFAULT_LINE_WIDTH)
     })
 

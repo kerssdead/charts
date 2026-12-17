@@ -1,5 +1,5 @@
-import { getCells } from '@/render/tree/TreeMapLayout'
 import Units from '@/helpers/Units'
+import { getCells } from '@/render/tree/TreeMapLayout'
 
 const UNITS = new Units({ x: 1, y: 1 })
 
@@ -14,7 +14,7 @@ describe('Getting tree cells', () => {
         expect(getBoxes([3, 1]))
             .toEqual([
                 { x: 0, y: 0, width: 75, height: 100 },
-                { x: 75, y: 0, width: 25, height: 100 }
+                { x: 75, y: 0, width: 25, height: 100 },
             ])
     })
 
@@ -27,7 +27,7 @@ describe('Getting tree cells', () => {
         expect(getBoxes([1, 1], { x: 10, y: 20, width: 100, height: 200 }))
             .toEqual([
                 { x: 10, y: 20, width: 100, height: 100 },
-                { x: 10, y: 120, width: 100, height: 100 }
+                { x: 10, y: 120, width: 100, height: 100 },
             ])
     })
 
@@ -40,12 +40,12 @@ describe('Getting tree cells', () => {
         expect(getBoxes([3, 1], BOX, 10))
             .toEqual([
                 { x: 0, y: 0, width: 65, height: 100 },
-                { x: 75, y: 0, width: 25, height: 100 }
+                { x: 75, y: 0, width: 25, height: 100 },
             ])
         expect(getBoxes([1, 1], { x: 0, y: 0, width: 100, height: 200 }, 10))
             .toEqual([
                 { x: 0, y: 0, width: 100, height: 90 },
-                { x: 0, y: 100, width: 100, height: 100 }
+                { x: 0, y: 100, width: 100, height: 100 },
             ])
     })
 
@@ -65,7 +65,7 @@ describe('Getting tree cells', () => {
                 { x: 0, y: 0, width: 50, height: 50 },
                 { x: 0, y: 50, width: 50, height: 50 },
                 { x: 50, y: 0, width: 50, height: 50 },
-                { x: 50, y: 50, width: 50, height: 50 }
+                { x: 50, y: 50, width: 50, height: 50 },
             ])
     })
 
@@ -73,7 +73,7 @@ describe('Getting tree cells', () => {
         expect(getBoxes([1, 1]))
             .toEqual([
                 { x: 0, y: 0, width: 50, height: 100 },
-                { x: 50, y: 0, width: 50, height: 100 }
+                { x: 50, y: 0, width: 50, height: 100 },
             ])
     })
 
@@ -83,7 +83,7 @@ describe('Getting tree cells', () => {
                 { x: 0, y: 0, width: 100, height: 25 },
                 { x: 0, y: 25, width: 100, height: 25 },
                 { x: 0, y: 50, width: 100, height: 25 },
-                { x: 0, y: 75, width: 100, height: 25 }
+                { x: 0, y: 75, width: 100, height: 25 },
             ])
     })
 
@@ -93,7 +93,7 @@ describe('Getting tree cells', () => {
                 { x: 0, y: 0, width: 40, height: 40 },
                 { x: 0, y: 50, width: 40, height: 50 },
                 { x: 50, y: 0, width: 50, height: 40 },
-                { x: 50, y: 50, width: 50, height: 50 }
+                { x: 50, y: 50, width: 50, height: 50 },
             ])
     })
 

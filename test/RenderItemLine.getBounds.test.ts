@@ -1,5 +1,5 @@
-import RenderItemLine from '@/types/RenderItemLine'
 import CanvasWindow from '@/types/CanvasWindow'
+import RenderItemLine from '@/types/RenderItemLine'
 
 const WINDOW = new CanvasWindow(500, 500)
 

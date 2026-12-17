@@ -1,31 +1,32 @@
-import ChartDefinition from '@/charts/ChartDefinition'
-import PlotDefinition from '@/charts/PlotDefinition'
-import PieDefinition from '@/charts/PieDefinition'
+import type ChartDefinition from '@/charts/ChartDefinition'
 import GaugeDefinition from '@/charts/GaugeDefinition'
-import TreeMapDefinition from '@/charts/TreeMapDefinition'
+import HeatMapDefinition from '@/charts/HeatMapDefinition'
+import PieDefinition from '@/charts/PieDefinition'
+import PlotDefinition from '@/charts/PlotDefinition'
 import SegmentedBarDefinition from '@/charts/SegmentedBarDefinition'
 import TreeBarDefinition from '@/charts/TreeBarDefinition'
-import HeatMapDefinition from '@/charts/HeatMapDefinition'
+import TreeMapDefinition from '@/charts/TreeMapDefinition'
 import UnknownDefinition from '@/charts/UnknownDefinition'
+import type ChartProcess from '@/render/ChartProcess'
+import type { ProcessContext } from '@/render/ChartProcess'
 import { ChartType } from '@/static/Enums'
-import ChartItem from '@/types/ChartItem'
-import ChartSettings from '@/types/ChartSettings'
-import Point from '@/types/Point'
-import TableData from '@/types/TableData'
-import Data from '@/types/interfaces/Data'
-import PlotData from '@/types/data/PlotData'
-import PieData from '@/types/data/PieData'
-import GaugeData from '@/types/data/GaugeData'
-import TreeData from '@/types/data/TreeData'
-import SegmentedBarData from '@/types/data/SegmentedBarData'
-import TreeBarData from '@/types/data/TreeBarData'
-import HeatMapData from '@/types/data/HeatMapData'
-import { IsDisabled } from '@/types/ChartViewState'
-import Value from '@/types/base/Value'
-import { ThemePalette } from '@/Theme'
-import { ProcessContext } from '@/render/ChartProcess'
+import type { ThemePalette } from '@/Theme'
+import type Value from '@/types/base/Value'
+import type ChartItem from '@/types/ChartItem'
+import type ChartSettings from '@/types/ChartSettings'
+import type { IsDisabled } from '@/types/ChartViewState'
+import type GaugeData from '@/types/data/GaugeData'
+import type HeatMapData from '@/types/data/HeatMapData'
+import type PieData from '@/types/data/PieData'
+import type PlotData from '@/types/data/PlotData'
+import type SegmentedBarData from '@/types/data/SegmentedBarData'
+import type TreeBarData from '@/types/data/TreeBarData'
+import type TreeData from '@/types/data/TreeData'
+import type Data from '@/types/interfaces/Data'
+import type Point from '@/types/Point'
+import type TableData from '@/types/TableData'
 
-type ChartDataByType = {
+interface ChartDataByType {
     [ChartType.Plot]: PlotData
     [ChartType.Pie]: PieData
     [ChartType.Gauge]: GaugeData
@@ -42,7 +43,7 @@ const definitions: { [Type in ChartType]: ChartDefinition<ChartDataByType[Type]>
     [ChartType.TreeMap]: TreeMapDefinition,
     [ChartType.SegmentedBar]: SegmentedBarDefinition,
     [ChartType.TreeBar]: TreeBarDefinition,
-    [ChartType.HeatMap]: HeatMapDefinition
+    [ChartType.HeatMap]: HeatMapDefinition,
 }
 
 export function getChartDefinition(type: ChartType): ChartDefinition<Data> {
@@ -51,31 +52,28 @@ export function getChartDefinition(type: ChartType): ChartDefinition<Data> {
     return definition ?? UnknownDefinition
 }
 
-export function hasLegend(chart: ChartItem) {
+export function hasLegend(chart: ChartItem): boolean {
     return getChartDefinition(chart.type).hasLegend(chart.data)
 }
 
-export function hasMenu(chart: ChartItem) {
+export function hasMenu(chart: ChartItem): boolean {
     return getChartDefinition(chart.type).hasMenu
 }
 
-export function hasFixedHeader(chart: ChartItem) {
+export function hasFixedHeader(chart: ChartItem): boolean {
     return getChartDefinition(chart.type).hasFixedHeader
 }
 
 export function getValuesWithChildren(chart: ChartItem): Value[] {
-    if (!chart.data)
-        return []
-
-    return getChartDefinition(chart.type).getValuesWithChildren?.(chart.data) ?? chart.data.values ?? []
+    return getChartDefinition(chart.type).getValuesWithChildren?.(chart.data) ?? chart.data.values
 }
 
 export function createProcess(
     chart: ChartItem,
     pixel: Point,
     settings: ChartSettings & { theme: ThemePalette },
-    context: ProcessContext
-) {
+    context: ProcessContext,
+): ChartProcess<Data> {
     return getChartDefinition(chart.type).createProcess(chart.data, pixel, settings, context)
 }
 

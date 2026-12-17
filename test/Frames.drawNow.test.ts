@@ -1,4 +1,5 @@
 import { LIGHT_THEME } from '@/Theme'
+
 import { createFrames, installAnimationFrames, pendingFrameCount, SCREEN, WINDOW } from './FramesTestScene'
 
 beforeEach(installAnimationFrames)

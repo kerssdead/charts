@@ -1,6 +1,7 @@
 import FloatingElement from '@/renderer/FloatingElement'
-import { FakeElement, installFakeDocument } from './FakeDocument'
 import { Events } from '@/static/Enums'
+
+import { FakeElement, installFakeDocument } from './FakeDocument'
 
 const listeners: [string, () => void][] = []
 
@@ -8,7 +9,7 @@ const observerCallbacks: (() => void)[] = []
 
 let observer: { observe: jest.Mock, disconnect: jest.Mock, targets: unknown[] } | null = null
 
-const installEnvironment = (offset: number = 8) => {
+const installEnvironment = (offset = 8) => {
     const body = installFakeDocument()
 
     const createElement = document.createElement.bind(document) as (tagName: string) => FakeElement
@@ -20,19 +21,20 @@ const installEnvironment = (offset: number = 8) => {
             Object.assign(element, {
                 getBoundingClientRect: () => ({ left: 0, top: 0, width: 0, height: 0, right: 0, bottom: 0 }),
                 offsetWidth: 0,
-                offsetHeight: 0
+                offsetHeight: 0,
             })
 
-            if (tagName === 'div')
+            if (tagName === 'div') {
                 Object.assign(element, { showPopover: jest.fn() })
+            }
 
             return element
-        }
+        },
     })
 
     Object.assign(document, {
         documentElement: { clientWidth: 800, clientHeight: 600 },
-        fullscreenElement: undefined
+        fullscreenElement: undefined,
     })
 
     const canvas = new FakeElement('canvas')
@@ -41,20 +43,20 @@ const installEnvironment = (offset: number = 8) => {
         getBoundingClientRect: () => ({ left: 10, top: 20, width: 100, height: 100 }),
         clientWidth: 100,
         clientHeight: 100,
-        closest: () => null
+        closest: () => null,
     })
 
     observer = {
         observe: jest.fn(),
         disconnect: jest.fn(),
-        targets: []
+        targets: [],
     }
 
     Object.assign(globalThis, {
         window: {
             devicePixelRatio: 1,
             visualViewport: undefined,
-            addEventListener: (type: string, listener: () => void) => listeners.push([type, listener])
+            addEventListener: (type: string, listener: () => void) => listeners.push([type, listener]),
         },
         ResizeObserver: class {
             callback: () => void
@@ -67,7 +69,7 @@ const installEnvironment = (offset: number = 8) => {
             observe = (target: unknown) => observer?.observe(target)
 
             disconnect = () => observer?.disconnect()
-        }
+        },
     })
 
     return {
@@ -75,19 +77,24 @@ const installEnvironment = (offset: number = 8) => {
         canvas: canvas as unknown as HTMLCanvasElement,
         floating: new FloatingElement(canvas as unknown as HTMLCanvasElement, offset),
         notifyElementResize() {
-            observerCallbacks.forEach(callback => callback())
+            observerCallbacks.forEach(callback => {
+                callback()
+            })
         },
         notifyResize() {
-            for (const [type, listener] of listeners.splice(0))
-                if (type === Events.Resize)
+            for (const [type, listener] of listeners.splice(0)) {
+                if (type === (Events.Resize as string)) {
                     listener()
-        }
+                }
+            }
+        },
     }
 }
 
 afterEach(() => {
-    for (const name of ['document', 'window', 'ResizeObserver'])
-        delete (globalThis as Record<string, unknown>)[name]
+    for (const name of ['document', 'window', 'ResizeObserver']) {
+        Reflect.deleteProperty((globalThis), name)
+    }
 
     listeners.length = 0
     observerCallbacks.length = 0
@@ -113,9 +120,9 @@ describe('Showing floating element', () => {
 
         expect(body.elements)
             .toContain(floating.element)
-        expect(parseInt(floating.element.style.left, 10))
+        expect(Number.parseInt(floating.element.style.left, 10))
             .toBeGreaterThanOrEqual(8)
-        expect(parseInt(floating.element.style.top, 10))
+        expect(Number.parseInt(floating.element.style.top, 10))
             .toBeGreaterThanOrEqual(8)
         expect(floating.element.style.maxWidth)
             .toBe('784px')
@@ -181,7 +188,7 @@ describe('Placing floating element', () => {
         Object.assign(canvas, { clientWidth: 0, clientHeight: 0 })
         floating.show({ x: 50, y: 50 })
 
-        expect(Number.isFinite(parseInt(floating.element.style.left, 10)))
+        expect(Number.isFinite(Number.parseInt(floating.element.style.left, 10)))
             .toBe(true)
     })
 
@@ -191,11 +198,11 @@ describe('Placing floating element', () => {
         Object.assign(canvas, {
             clientWidth: 0,
             clientHeight: 0,
-            getBoundingClientRect: () => ({ left: 0, top: 0, width: 0, height: 0 })
+            getBoundingClientRect: () => ({ left: 0, top: 0, width: 0, height: 0 }),
         })
         floating.show({ x: 50, y: 50 })
 
-        expect(Number.isFinite(parseInt(floating.element.style.left, 10)))
+        expect(Number.isFinite(Number.parseInt(floating.element.style.left, 10)))
             .toBe(true)
     })
 })

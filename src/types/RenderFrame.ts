@@ -1,7 +1,7 @@
-import CanvasWindow from '@/types/CanvasWindow'
-import { ThemePalette } from '@/Theme'
+import type { ThemePalette } from '@/Theme'
+import type CanvasWindow from '@/types/CanvasWindow'
 
-type RenderFrame = {
+interface RenderFrame {
     window: CanvasWindow
     screen: CanvasWindow
     now: DOMHighResTimeStamp

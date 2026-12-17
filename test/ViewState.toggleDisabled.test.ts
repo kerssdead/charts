@@ -1,7 +1,7 @@
-import ViewState from '@/charts/ViewState'
 import { normalize } from '@/charts/Settings'
+import ViewState from '@/charts/ViewState'
 import { ChartType } from '@/static/Enums'
-import ChartOptions from '@/types/ChartOptions'
+import type ChartOptions from '@/types/ChartOptions'
 
 const create = (charts: object[]) => {
     const settings = normalize({ charts } as unknown as ChartOptions)

@@ -1,13 +1,13 @@
-import Translations from '@/static/Translations'
 import TextResources from '@/static/TextResources'
+import Translations from '@/static/Translations'
 
-const GLYPH_KEYS = ['sortAscending', 'sortDescending']
+const GLYPH_KEYS = new Set(['sortAscending', 'sortDescending'])
 
-const textKeys = Object.keys(TextResources).filter(key => !GLYPH_KEYS.includes(key))
+const textKeys = Object.keys(TextResources).filter(key => !GLYPH_KEYS.has(key))
 
-const REGIONAL_LANGUAGES = ['zh-hant', 'zh-tw', 'zh-hk', 'zh-mo']
+const REGIONAL_LANGUAGES = new Set(['zh-hant', 'zh-tw', 'zh-hk', 'zh-mo'])
 
-const languages = Object.keys(Translations).filter(language => !REGIONAL_LANGUAGES.includes(language))
+const languages = Object.keys(Translations).filter(language => !REGIONAL_LANGUAGES.has(language))
 
 describe('Translations', () => {
     it('Should cover the planned languages', () => {
@@ -21,7 +21,7 @@ describe('Translations', () => {
     })
 
     it.each(Object.keys(Translations))('Should not leave empty texts in %s', language => {
-        expect(Object.values(Translations[language]).filter(text => !text?.trim()))
+        expect(Object.values(Translations[language]).filter(text => !text.trim()))
             .toEqual([])
     })
 

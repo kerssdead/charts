@@ -1,14 +1,15 @@
 import QueueItemsBuilder from '@/builders/QueueItemsBuilder'
-import RenderItemText from '@/types/RenderItemText'
 import Units from '@/helpers/Units'
 import { getAxisAction } from '@/render/heatMap/HeatMapAxisItems'
-import { getEdges } from '@/render/heatMap/HeatMapLayout'
 import { LABEL_GAP, PADDING } from '@/render/heatMap/HeatMapConstants'
+import { getEdges } from '@/render/heatMap/HeatMapLayout'
+import type RenderItemText from '@/types/RenderItemText'
+
 import { labeled } from './HeatMapTestData'
 
 jest.mock('@/helpers/Text', () => ({
     ...jest.requireActual('@/helpers/Text'),
-    stringWidth: (text: string | undefined, font: number = 14) => (text?.length ?? 0) * font / 2
+    stringWidth: (text: string | undefined, font = 14) => (text?.length ?? 0) * font / 2,
 }))
 
 const UNITS = new Units({ x: 5, y: 5 })
@@ -19,7 +20,7 @@ const FRAME = {
     units: UNITS,
     area: AREA,
     xEdges: getEdges(4, AREA.x, AREA.width),
-    yEdges: getEdges(2, AREA.y, AREA.height)
+    yEdges: getEdges(2, AREA.y, AREA.height),
 }
 
 const build = (extra: object = {}, cells: [string, string, number][] = []) => {
@@ -39,7 +40,7 @@ describe('Getting the axis action', () => {
                 'heat-x-label-2',
                 'heat-x-label-3',
                 'heat-y-label-0',
-                'heat-y-label-1'
+                'heat-y-label-1',
             ])
     })
 
@@ -56,15 +57,16 @@ describe('Getting the axis action', () => {
     it('Should write the labels', () => {
         const items = build()
 
-        expect([0, 1, 2, 3].map(index => textOf(items, `heat-x-label-${ index }`).value))
+        expect([0, 1, 2, 3].map(index => textOf(items, `heat-x-label-${ String(index) }`).value))
             .toEqual(['a', 'b', 'c', 'd'])
-        expect([0, 1].map(index => textOf(items, `heat-y-label-${ index }`).value))
+        expect([0, 1].map(index => textOf(items, `heat-y-label-${ String(index) }`).value))
             .toEqual(['p', 'q'])
     })
 
     it('Should skip column labels that would overlap', () => {
         const wide = [['LLLLLLLLLL', 'p', 1]] as [string, string, number][]
-        const items = build({ xLabels: Array.from({ length: 40 }, (_, index) => 'LLLLLLLLLL' + index) }, wide)
+        const xLabels = Array.from({ length: 40 }, (_, index) => `LLLLLLLLLL${ String(index) }`)
+        const items = build({ xLabels }, wide)
 
         expect([...items.keys()].filter(key => key.startsWith('heat-x-label')).length)
             .toBeLessThan(40)
@@ -73,7 +75,7 @@ describe('Getting the axis action', () => {
     })
 
     it('Should skip row labels that would overlap', () => {
-        const items = build({ yLabels: Array.from({ length: 40 }, (_, index) => 'row' + index) })
+        const items = build({ yLabels: Array.from({ length: 40 }, (_, index) => `row${ String(index) }`) })
 
         expect([...items.keys()].filter(key => key.startsWith('heat-y-label')).length)
             .toBeLessThan(40)

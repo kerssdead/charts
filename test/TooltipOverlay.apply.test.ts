@@ -1,6 +1,6 @@
-import TooltipOverlay from '@/renderer/TooltipOverlay'
 import CustomTooltip from '@/renderer/CustomTooltip'
-import ChartSettings from '@/types/ChartSettings'
+import TooltipOverlay from '@/renderer/TooltipOverlay'
+import type ChartSettings from '@/types/ChartSettings'
 
 const settings = (overrides: Partial<ChartSettings>) => overrides as ChartSettings
 

@@ -1,9 +1,9 @@
-import Queue from '@/render/Queue'
-import Layout from '@/renderer/Layout'
+import type Legend from '@/legend/Legend'
+import type Queue from '@/render/Queue'
 import ChartPanels from '@/renderer/ChartPanels'
-import RendererTheme from '@/renderer/RendererTheme'
-import Legend from '@/legend/Legend'
-import ChartSettings from '@/types/ChartSettings'
+import Layout from '@/renderer/Layout'
+import type RendererTheme from '@/renderer/RendererTheme'
+import type ChartSettings from '@/types/ChartSettings'
 
 export default class Scene {
     readonly layout = new Layout()

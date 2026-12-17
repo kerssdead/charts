@@ -1,6 +1,6 @@
-import RenderItemRectangle from '@/types/RenderItemRectangle'
-import CanvasWindow from '@/types/CanvasWindow'
 import { HorizontalAlignment, VerticalAlignment } from '@/static/Enums'
+import CanvasWindow from '@/types/CanvasWindow'
+import RenderItemRectangle from '@/types/RenderItemRectangle'
 
 describe('Getting rectangle focus point and bounds', () => {
     const create = () => {

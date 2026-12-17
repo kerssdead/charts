@@ -1,6 +1,7 @@
 import TableSorting from '@/export/TableSorting'
-import TableData from '@/types/TableData'
 import { Attribute, SortDirection, TableClasses } from '@/static/Enums'
+import type TableData from '@/types/TableData'
+
 import { FakeElement, installFakeDocument } from './FakeDocument'
 
 function attach() {
@@ -11,8 +12,8 @@ function attach() {
         values: [
             { name: 'b', values: new Map([['amount', 1]]) },
             { name: 'c', values: new Map([['amount', 3]]) },
-            { name: 'a', values: new Map([['amount', 2]]) }
-        ]
+            { name: 'a', values: new Map([['amount', 2]]) },
+        ],
     }
 
     const header = new FakeElement('div')
@@ -38,7 +39,7 @@ function attach() {
         header as unknown as HTMLElement,
         body as unknown as HTMLElement,
         data,
-        rows as unknown as HTMLElement[]
+        rows as unknown as HTMLElement[],
     )
 
     const [nameHeader, amountHeader] = header.elements
@@ -115,10 +116,10 @@ describe('Attaching table sorting', () => {
 
         expect([
             buttons.map(button => [button.tagName, button.type, button.text]),
-            [nameHeader, amountHeader].map(cell => cell.textContent)
+            [nameHeader, amountHeader].map(cell => cell.textContent),
         ]).toEqual([
             [['button', 'button', 'Name'], ['button', 'button', 'Amount']],
-            ['', '']
+            ['', ''],
         ])
     })
 
@@ -130,7 +131,7 @@ describe('Attaching table sorting', () => {
         expect([
             amountHeader.getAttribute(Attribute.AriaSort),
             amountHeader.elements[0].classList.contains(TableClasses.SortButton),
-            amountHeader.elements[0].getAttribute(Attribute.AriaSort)
+            amountHeader.elements[0].getAttribute(Attribute.AriaSort),
         ]).toEqual([SortDirection.Ascending, true, null])
     })
 })

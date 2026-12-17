@@ -1,6 +1,6 @@
-import ItemData from '@/types/ItemData'
+import type ItemData from '@/types/ItemData'
 
-type PlotPoint = {
+interface PlotPoint {
     x: number | Date | string
     y: number | Date | string | null
     label?: string
@@ -8,7 +8,7 @@ type PlotPoint = {
 }
 
 export function getY(point: PlotPoint): number | null {
-    return point.y == null ? null : Number(point.y)
+    return (point.y === null) ? null : Number(point.y)
 }
 
 export function getPointKeys(points: PlotPoint[]): string[] {
@@ -20,7 +20,7 @@ export function getPointKeys(points: PlotPoint[]): string[] {
 
         counts.set(x, count + 1)
 
-        return `${ x }-${ count }`
+        return `${ x }-${ String(count) }`
     })
 }
 

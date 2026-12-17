@@ -1,16 +1,16 @@
-import TableData from '@/types/TableData'
-import TableValue from '@/types/TableValue'
-import TableHeaderValue from '@/types/TableHeaderValue'
 import { sum } from '@/helpers/Collections'
-import TextResources from '@/static/TextResources'
 import { TableColumnKey } from '@/static/Enums'
+import TextResources from '@/static/TextResources'
+import type TableData from '@/types/TableData'
+import type TableHeaderValue from '@/types/TableHeaderValue'
+import type TableValue from '@/types/TableValue'
 
 function isTopLevel(value: TableValue) {
     return (value.level ?? 0) === 0
 }
 
 function getColumnTotal(table: TableData, column: string) {
-    return sum(table.values.filter(isTopLevel), row => Number(row.values.get(column) ?? 0))
+    return sum(table.values.filter(isTopLevel), row => row.values.get(column) ?? 0)
 }
 
 export function getTotals(table: TableData): number[] {
@@ -22,19 +22,20 @@ function withColumn(table: TableData, header: TableHeaderValue, getValue: (row: 
         headers: [...table.headers, header],
         values: table.values.map(row => ({
             ...row,
-            values: new Map([...row.values, [header.value, getValue(row)]])
-        }))
+            values: new Map([...row.values, [header.value, getValue(row)]]),
+        })),
     }
 }
 
 export function withRowTotals(table: TableData): TableData {
-    if (table.headers.length < 2)
+    if (table.headers.length < 2) {
         return table
+    }
 
     return withColumn(
         table,
         { value: TableColumnKey.RowTotal, display: TextResources.total },
-        row => sum(table.headers, header => row.values.get(header.value) ?? 0)
+        row => sum(table.headers, header => row.values.get(header.value) ?? 0),
     )
 }
 
@@ -45,6 +46,6 @@ export function withShares(table: TableData, column: string): TableData {
     return withColumn(
         table,
         { value: TableColumnKey.Share, display: TextResources.share, percent: true },
-        row => total && !row.disabled ? (row.values.get(column) ?? 0) / total * 100 : 0
+        row => total && !row.disabled ? (row.values.get(column) ?? 0) / total * 100 : 0,
     )
 }

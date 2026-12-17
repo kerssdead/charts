@@ -1,11 +1,11 @@
-import RenderItemField from '@/types/RenderItemField'
-import RenderItem from '@/types/RenderItem'
 import CanvasWindow from '@/types/CanvasWindow'
-import FieldRenderData from '@/types/FieldRenderData'
+import type FieldRenderData from '@/types/FieldRenderData'
+import RenderItem from '@/types/RenderItem'
+import RenderItemField from '@/types/RenderItemField'
 
 export const WINDOW = new CanvasWindow(1000, 1000)
 
-export const IDENTITY_LUT = Uint32Array.from({ length: 256 }, (_, index) => index)
+const IDENTITY_LUT = Uint32Array.from({ length: 256 }, (_, index) => index)
 
 export const OPAQUE_LUT = Uint32Array.from({ length: 256 }, (_, index) => (0xff000000 | index) >>> 0)
 
@@ -17,7 +17,7 @@ export const fieldData = (values: number[], extra: Partial<FieldRenderData> = {}
         min: 0,
         max: 100,
         lut: IDENTITY_LUT,
-        ...extra
+        ...extra,
     }
 }
 
@@ -42,6 +42,6 @@ export const context = () => {
     return {
         drawImage: jest.fn(),
         imageSmoothingEnabled: false,
-        imageSmoothingQuality: 'low'
+        imageSmoothingQuality: 'low',
     }
 }

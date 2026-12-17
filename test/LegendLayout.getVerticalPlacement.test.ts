@@ -1,10 +1,11 @@
 import { getVerticalPlacement } from '@/legend/LegendLayout'
 import { LegendPlace } from '@/static/Enums'
+
 import { sectors } from './LegendLayoutTestData'
 
 jest.mock('@/helpers/Text', () => ({
     ...jest.requireActual('@/helpers/Text'),
-    stringWidth: (text: string) => text.length * 10
+    stringWidth: (text: string) => text.length * 10,
 }))
 
 const place = (labels: string[], overrides: object = {}, size = { width: 400, height: 400 }) => {
@@ -13,7 +14,7 @@ const place = (labels: string[], overrides: object = {}, size = { width: 400, he
         place: LegendPlace.Left,
         top: 0,
         buttonWidth: 0,
-        ...overrides
+        ...overrides,
     })
 }
 

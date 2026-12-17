@@ -1,11 +1,13 @@
+import type * as NumbersModule from '@/helpers/Numbers'
 import { parseNumber } from '@/helpers/Numbers'
 
 const measureParsing = (text: string, locale?: string) => {
     const start = performance.now()
     let parsed = 0
 
-    for (let i = 0; i < 10000; i++)
+    for (let i = 0; i < 10000; i++) {
         parsed = parseNumber(text, locale)
+    }
 
     return { parsed, elapsed: performance.now() - start }
 }
@@ -17,10 +19,10 @@ const parseForViewer = (text: string, viewerLocale: string) => {
         return new NumberFormat(locale ?? viewerLocale, options)
     })
 
-    let parsed = NaN
+    let parsed = Number.NaN
 
     jest.isolateModules(() => {
-        const numbers: typeof import('@/helpers/Numbers') = require('@/helpers/Numbers')
+        const numbers = jest.requireActual<typeof NumbersModule>('@/helpers/Numbers')
 
         parsed = numbers.parseNumber(text)
     })
@@ -173,7 +175,7 @@ describe('Parsing string to number', () => {
 
     it('not a number', () => {
         expect(parseNumber('abc'))
-            .toStrictEqual(NaN)
+            .toStrictEqual(Number.NaN)
     })
 
     it('space as thousands separator', () => {
@@ -218,7 +220,7 @@ describe('Parsing string to number', () => {
 
     it('trailing garbage', () => {
         expect(parseNumber('12abc'))
-            .toStrictEqual(NaN)
+            .toStrictEqual(Number.NaN)
     })
 
     it('single comma with three digits is thousands for every viewer locale', () => {
@@ -263,7 +265,7 @@ describe('Parsing string to number', () => {
 
     it('locale, second decimal separator is not a number', () => {
         expect(parseNumber('1,2,3', 'de-DE'))
-            .toStrictEqual(NaN)
+            .toStrictEqual(Number.NaN)
     })
 
     it('locale, number is returned as is', () => {

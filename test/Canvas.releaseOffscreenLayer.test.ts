@@ -1,8 +1,11 @@
+import type * as CanvasModule from '@/helpers/Canvas'
+import noop from '@/helpers/Noop'
+
 const load = () => {
-    let canvas!: typeof import('@/helpers/Canvas')
+    let canvas!: typeof CanvasModule
 
     jest.isolateModules(() => {
-        canvas = require('@/helpers/Canvas')
+        canvas = jest.requireActual<typeof CanvasModule>('@/helpers/Canvas')
     })
 
     return canvas
@@ -12,10 +15,12 @@ const fakeCanvas = () => ({
     width: 0,
     height: 0,
     style: {},
-    setAttribute() {},
+    setAttribute() {
+        noop()
+    },
     getContext() {
         return { canvas: this }
-    }
+    },
 })
 
 beforeEach(() => {
@@ -52,7 +57,9 @@ describe('Releasing offscreen layer', () => {
     it('Should do nothing before any layer exists', () => {
         const { releaseOffscreenLayer } = load()
 
-        expect(() => releaseOffscreenLayer())
+        expect(() => {
+            releaseOffscreenLayer()
+        })
             .not.toThrow()
     })
 })

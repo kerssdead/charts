@@ -1,8 +1,8 @@
+import Queue from '@/render/Queue'
 import ChartPanels from '@/renderer/ChartPanels'
 import Layout from '@/renderer/Layout'
-import Queue from '@/render/Queue'
-import Panel from '@/types/Panel'
 import CanvasWindow from '@/types/CanvasWindow'
+import Panel from '@/types/Panel'
 
 const panel = () => {
     const result = new Panel(0, { x: 0, y: 0, width: 1, height: 1 })

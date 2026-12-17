@@ -1,10 +1,10 @@
-import CanvasWindow from '@/types/CanvasWindow'
-import Point from '@/types/Point'
-import ValueAxis from '@/types/ValueAxis'
-import ScrollDrag from '@/types/ScrollDrag'
-import RectangleDimensions from '@/types/RectangleDimensions'
 import { clamp } from '@/helpers/Geometry'
 import Rectangle from '@/helpers/Rectangle'
+import CanvasWindow from '@/types/CanvasWindow'
+import type Point from '@/types/Point'
+import type RectangleDimensions from '@/types/RectangleDimensions'
+import type ScrollDrag from '@/types/ScrollDrag'
+import type ValueAxis from '@/types/ValueAxis'
 
 const GAP = 16
 
@@ -22,7 +22,7 @@ const SCROLL_FRAME = 16
 
 const SCROLL_PRECISION = .5
 
-export type PanelScroll = {
+export interface PanelScroll {
     top: number
     height: number
 }
@@ -55,17 +55,18 @@ export default class Panel {
     constructor(readonly index: number, readonly rect: RectangleDimensions) {
     }
 
-    get maxOffset() {
+    get maxOffset(): number {
         return this.scroll ? Math.max(this.scroll.height - this.baseHeight, 0) : 0
     }
 
-    get canScroll() {
+    get canScroll(): boolean {
         return this.maxOffset > 0
     }
 
     get thumb(): RectangleDimensions | null {
-        if (!this.scroll || !this.canScroll)
+        if (!this.scroll || !this.canScroll) {
             return null
+        }
 
         const track = this.clip
         const { top, height: content } = this.scroll
@@ -73,18 +74,18 @@ export default class Panel {
         const height = clamp(
             track.height * (this.baseHeight - top) / (content - top),
             THUMB_MIN_HEIGHT,
-            track.height
+            track.height,
         )
 
         return {
             x: track.x + track.width - THUMB_WIDTH - THUMB_INSET,
             y: track.y + (track.height - height) * this.offset / this.maxOffset,
             width: THUMB_WIDTH,
-            height
+            height,
         }
     }
 
-    update(window: CanvasWindow) {
+    update(window: CanvasWindow): void {
         this.window.x = window.x + window.width * this.rect.x
         this.window.y = window.y + window.height * this.rect.y
         this.window.width = window.width * this.rect.width
@@ -106,27 +107,28 @@ export default class Panel {
             x: this.window.x,
             y: this.window.y + top,
             width: this.window.width,
-            height: Math.max(this.window.height - top, 0)
+            height: Math.max(this.window.height - top, 0),
         }
     }
 
-    keepScroll(previous: Panel | undefined) {
+    keepScroll(previous: Panel | undefined): void {
         this.offset = previous?.offset ?? 0
         this.target = previous?.target ?? 0
     }
 
-    setContentWindow(top: number, bottom: number) {
+    setContentWindow(top: number, bottom: number): void {
         this.contentWindow = { top, bottom }
     }
 
-    scrollTo(offset: number) {
+    scrollTo(offset: number): boolean {
         const next = this.clampOffset(offset)
         const isChanged = next !== this.offset
 
         this.offset = this.target = next
 
-        if (isChanged && this.isOutsideContent(next))
+        if (isChanged && this.isOutsideContent(next)) {
             this.onContentChange?.()
+        }
 
         return isChanged
     }
@@ -134,25 +136,27 @@ export default class Panel {
     private isOutsideContent(offset: number) {
         const content = this.contentWindow
 
-        if (content == null || this.scroll == null)
+        if ((content === null) || (this.scroll === null)) {
             return false
+        }
 
         return this.baseHeight + offset < content.top || this.scroll.top + offset > content.bottom
     }
 
-    glideTo(target: number) {
+    glideTo(target: number): boolean {
         const next = this.clampOffset(target)
         const isChanged = next !== this.target
 
         this.target = next
 
-        if (isChanged && this.isOutsideContent(next))
+        if (isChanged && this.isOutsideContent(next)) {
             this.onContentChange?.()
+        }
 
         return isChanged
     }
 
-    glideBy(delta: number) {
+    glideBy(delta: number): boolean {
         return this.glideTo(this.target + delta / this.zoom)
     }
 
@@ -166,11 +170,11 @@ export default class Panel {
         }
 
         return Rectangle.contains(this.clip, point)
-               ? dy => this.scrollTo(start - dy / this.zoom)
-               : null
+            ? dy => this.scrollTo(start - dy / this.zoom)
+            : null
     }
 
-    animateScroll(now: DOMHighResTimeStamp) {
+    animateScroll(now: DOMHighResTimeStamp): boolean {
         if (this.offset === this.target) {
             this.scrollTime = null
 
@@ -182,13 +186,14 @@ export default class Panel {
         this.scrollTime = now
         this.offset += (this.target - this.offset) * (1 - Math.exp(-elapsed / SCROLL_SMOOTHING))
 
-        if (Math.abs(this.target - this.offset) < SCROLL_PRECISION)
+        if (Math.abs(this.target - this.offset) < SCROLL_PRECISION) {
             this.offset = this.target
+        }
 
         return true
     }
 
-    isOnScrollbar(point: Point) {
+    isOnScrollbar(point: Point): boolean {
         const { x, y, width, height } = this.clip
 
         const hitArea = { x: x + width - THUMB_HIT_WIDTH, y, width: THUMB_HIT_WIDTH, height }
@@ -211,13 +216,14 @@ export default class Panel {
 
         return {
             x: x / (this.rect.width || 1),
-            y: y / (this.rect.height || 1)
+            y: y / (this.rect.height || 1),
         }
     }
 
     static grid(titles: number[], width: number, height: number, columns?: number): Panel[] {
-        if (titles.length === 1 && titles[0] === 0)
+        if (titles.length === 1 && titles[0] === 0) {
             return [new Panel(0, { x: 0, y: 0, width: 1, height: 1 })]
+        }
 
         const cols = clamp(columns ?? Panel.getColumns(titles.length, width, height), 1, titles.length)
         const rows = Math.ceil(titles.length / cols)
@@ -235,7 +241,7 @@ export default class Panel {
                 x: width > 0 ? x / width : 0,
                 y: height > 0 ? y / height : 0,
                 width: width > 0 ? cellWidth / width : 1,
-                height: height > 0 ? Math.max(cellHeight - title, 0) / height : 1
+                height: height > 0 ? Math.max(cellHeight - title, 0) / height : 1,
             })
         })
     }

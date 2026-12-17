@@ -1,11 +1,12 @@
-import { createSeries } from './PlotTestData'
 import Units from '@/helpers/Units'
 import { getCapRoom } from '@/render/plot/PlotCapMarks'
 import { PlotType } from '@/static/Enums'
 
+import { createSeries } from './PlotTestData'
+
 jest.mock('@/helpers/Text', () => ({
     ...jest.requireActual('@/helpers/Text'),
-    stringWidth: (text: string | undefined, font: number = 14) => (text?.length ?? 0) * font / 2
+    stringWidth: (text: string | undefined, font = 14) => (text?.length ?? 0) * font / 2,
 }))
 
 const UNITS = new Units({ x: 2, y: 3 })

@@ -1,3 +1,6 @@
+/* global document, readSettingValues, refresh */
+/* exported highlightAppliedExamples */
+
 const defaultSettingValues = readSettingValues()
 
 delete defaultSettingValues.width

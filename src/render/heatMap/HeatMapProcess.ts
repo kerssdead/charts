@@ -1,27 +1,29 @@
-import HeatMapData, { isPointData } from '@/types/data/HeatMapData'
-import QueueItemsBuilder, { QueueAction } from '@/builders/QueueItemsBuilder'
-import RectangleDimensions from '@/types/RectangleDimensions'
+import type { QueueAction } from '@/builders/QueueItemsBuilder'
+import type QueueItemsBuilder from '@/builders/QueueItemsBuilder'
 import ChartProcess from '@/render/ChartProcess'
-import { AnimationTiming, COORDS_MAX_X, COORDS_MAX_Y } from '@/static/constants/Index'
-import * as HeatMapLayout from '@/render/heatMap/HeatMapLayout'
-import { Extent } from '@/render/heatMap/HeatMapLayout'
-import { getImageExtent } from '@/render/heatMap/HeatMapImage'
-import { getExtent, getGrid } from '@/render/heatMap/HeatMapGrid'
-import { getField } from '@/render/heatMap/HeatMapField'
-import { createColors, createLut, createRamp } from '@/render/heatMap/HeatMapRamp'
 import { getAxisAction } from '@/render/heatMap/HeatMapAxisItems'
-import { getScaleAction } from '@/render/heatMap/HeatMapScaleItems'
 import HeatMapCellItems from '@/render/heatMap/HeatMapCellItems'
-import HeatMapFieldItem from '@/render/heatMap/HeatMapFieldItem'
 import { AXIS_FONT } from '@/render/heatMap/HeatMapConstants'
+import { getField } from '@/render/heatMap/HeatMapField'
+import HeatMapFieldItem from '@/render/heatMap/HeatMapFieldItem'
+import { getExtent, getGrid } from '@/render/heatMap/HeatMapGrid'
+import { getImageExtent } from '@/render/heatMap/HeatMapImage'
+import type { Extent } from '@/render/heatMap/HeatMapLayout'
+import * as HeatMapLayout from '@/render/heatMap/HeatMapLayout'
+import { createColors, createLut, createRamp } from '@/render/heatMap/HeatMapRamp'
+import { getScaleAction } from '@/render/heatMap/HeatMapScaleItems'
+import { AnimationTiming, COORDS_MAX_X, COORDS_MAX_Y } from '@/static/constants/Index'
+import type HeatMapData from '@/types/data/HeatMapData'
+import { isPointData } from '@/types/data/HeatMapData'
+import type RectangleDimensions from '@/types/RectangleDimensions'
 
-type Layout = {
+interface Layout {
     area: RectangleDimensions
     xEdges: number[]
     yEdges: number[]
 }
 
-type Content = {
+interface Content {
     columns: number
     rows: number
     extent: Extent | null
@@ -43,7 +45,7 @@ export default class HeatMapProcess extends ChartProcess<HeatMapData> {
         textColor: this.theme.text,
         hasImage: !!this.data.image,
         formatValue: value => this.formatValue(value),
-        tooltip: (...rows) => this.tooltip(...rows)
+        tooltip: (...rows) => this.tooltip(...rows),
     })
 
     private readonly fieldItem = new HeatMapFieldItem({
@@ -51,29 +53,32 @@ export default class HeatMapProcess extends ChartProcess<HeatMapData> {
         lut: this.lut,
         isAlive: this.data.alive,
         formatValue: value => this.formatValue(value),
-        tooltip: (...rows) => this.tooltip(...rows)
+        tooltip: (...rows) => this.tooltip(...rows),
     })
 
-    isEmpty() {
+    isEmpty(): boolean {
         return this.data.values.length === 0
     }
 
-    getData() {
+    getData(): QueueAction[] {
         const imageExtent = this.getImageExtent()
 
-        if (this.isWaitingForImage(imageExtent))
+        if (this.isWaitingForImage(imageExtent)) {
             return []
+        }
 
         const content = this.getContent(imageExtent)
         const height = this.units.toPxY(COORDS_MAX_Y)
         const layout = this.getLayout(content, height)
         const actions = content.getActions(layout)
 
-        if (this.data.image)
+        if (this.data.image) {
             actions.unshift(this.getImageAction(this.data.image, layout.area))
+        }
 
-        if (this.hasAxes)
+        if (this.hasAxes) {
             actions.push(getAxisAction(this.data, { units: this.units, ...layout }))
+        }
 
         actions.push(getScaleAction({
             units: this.units,
@@ -81,7 +86,7 @@ export default class HeatMapProcess extends ChartProcess<HeatMapData> {
             height,
             minText: this.formatValue(content.min),
             maxText: this.formatValue(content.max),
-            lut: this.lut
+            lut: this.lut,
         }))
 
         return actions
@@ -115,21 +120,22 @@ export default class HeatMapProcess extends ChartProcess<HeatMapData> {
         return {
             area,
             xEdges: HeatMapLayout.getEdges(columns, area.x, area.width),
-            yEdges: HeatMapLayout.getEdges(rows, area.y, area.height)
+            yEdges: HeatMapLayout.getEdges(rows, area.y, area.height),
         }
     }
 
     private getImageExtent() {
         const { image } = this.data
 
-        if (!image)
+        if (!image) {
             return null
+        }
 
         return getImageExtent({
             url: image,
             crossOrigin: this.settings.imageCrossOrigin,
             owner: this.state,
-            onLoad: this.onChange
+            onLoad: this.onChange,
         })
     }
 
@@ -138,10 +144,10 @@ export default class HeatMapProcess extends ChartProcess<HeatMapData> {
 
         return (items: QueueItemsBuilder) => {
             items.image(url)
-                 .box(box.x, box.y, box.width, box.height)
-                 .crossOrigin(this.settings.imageCrossOrigin)
-                 .init(AnimationTiming.heatMapInit, 0, true)
-                 .key('heat-image')
+                .box(box.x, box.y, box.width, box.height)
+                .crossOrigin(this.settings.imageCrossOrigin)
+                .init(AnimationTiming.heatMapInit, 0, true)
+                .key('heat-image')
         }
     }
 }

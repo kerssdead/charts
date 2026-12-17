@@ -1,10 +1,13 @@
 import { guard } from '@/helpers/Errors'
+import noop from '@/helpers/Noop'
 
 describe('Guarding an action', () => {
     it('Should run the action', () => {
         const action = jest.fn()
 
-        guard(action, () => {})
+        guard(action, () => {
+            noop()
+        })
 
         expect(action)
             .toHaveBeenCalledTimes(1)
@@ -14,7 +17,11 @@ describe('Guarding an action', () => {
         const error = new Error('Broken')
         const onError = jest.fn()
 
-        expect(() => guard(() => { throw error }, onError))
+        expect(() => {
+            guard(() => {
+                throw error
+            }, onError)
+        })
             .not.toThrow()
         expect(onError)
             .toHaveBeenCalledWith(error)
@@ -23,7 +30,9 @@ describe('Guarding an action', () => {
     it('Should not call the handler when the action succeeds', () => {
         const onError = jest.fn()
 
-        guard(() => {}, onError)
+        guard(() => {
+            noop()
+        }, onError)
 
         expect(onError)
             .not.toHaveBeenCalled()

@@ -1,24 +1,25 @@
-import ChartDefinition from '@/charts/ChartDefinition'
-import TreeMapProcess from '@/render/tree/TreeMapProcess'
-import TreeData, { getTreeSum } from '@/types/data/TreeData'
-import { prepareSectors } from '@/helpers/ValuePreparation'
-import { normalizeTreeValues } from '@/helpers/ValueNormalization'
-import { mergeTreeValues } from '@/helpers/ValueMerging'
+import type ChartDefinition from '@/charts/ChartDefinition'
 import { getValueRows } from '@/export/TableRows'
 import { withShares } from '@/export/TableTotals'
+import { mergeTreeValues } from '@/helpers/ValueMerging'
+import { normalizeTreeValues } from '@/helpers/ValueNormalization'
+import { prepareSectors } from '@/helpers/ValuePreparation'
+import TreeMapProcess from '@/render/tree/TreeMapProcess'
 import TextResources from '@/static/TextResources'
+import type TreeData from '@/types/data/TreeData'
+import { getTreeSum } from '@/types/data/TreeData'
 
 const TreeMapDefinition: ChartDefinition<TreeData> = {
     createProcess: (data, pixel, settings, context) => new TreeMapProcess(data, pixel, settings, context),
     prepareData: prepareSectors,
     normalizeData: normalizeTreeValues,
     mergeSameLabelValues: mergeTreeValues,
-    getPaletteValues: data => data.values ?? [],
+    getPaletteValues: data => data.values,
     getTableRows: (data, isDisabled) => getValueRows(data.values, isDisabled, getTreeSum),
     summarizeTable: table => withShares(table, TextResources.value),
-    hasLegend: data => (data?.values?.length ?? 0) > 1,
+    hasLegend: data => data.values.length > 1,
     hasMenu: true,
-    hasFixedHeader: false
+    hasFixedHeader: false,
 }
 
 export default TreeMapDefinition

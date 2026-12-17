@@ -1,15 +1,15 @@
-import { buildItems, createPlot, createSeries } from './PlotTestData'
-import PlotSeries from '@/types/PlotSeries'
-import RenderItemRectangle from '@/types/RenderItemRectangle'
-import RenderItemLine from '@/types/RenderItemLine'
+import { getRenderItemLine, getRenderItemRectangle } from '@/helpers/RenderItemShapes'
 import PlotSeriesItems from '@/render/plot/PlotSeriesItems'
 import { PlotType } from '@/static/Enums'
 import { ItemFlag as f } from '@/static/ItemFlag'
 import { LIGHT_THEME } from '@/Theme'
+import type PlotSeries from '@/types/PlotSeries'
+
+import { buildItems, createPlot, createSeries } from './PlotTestData'
 
 jest.mock('@/helpers/Text', () => ({
     ...jest.requireActual('@/helpers/Text'),
-    stringWidth: (text: string | undefined, font: number = 14) => (text?.length ?? 0) * font / 2
+    stringWidth: (text: string | undefined, font = 14) => (text?.length ?? 0) * font / 2,
 }))
 
 const create = (all: PlotSeries[]) => {
@@ -19,7 +19,7 @@ const create = (all: PlotSeries[]) => {
         all,
         plot.layout,
         plot.style.getValueTooltip,
-        LIGHT_THEME
+        LIGHT_THEME,
     )
 }
 
@@ -33,7 +33,7 @@ describe('Getting plot series items', () => {
 
             expect(getKeys([createSeries(type, [], { values })]))
                 .toEqual([`series-${ type }-rect-A-0`, `series-${ type }-rect-A-1`, `series-${ type }-rect-B-0`])
-        }
+        },
     )
 
     it('Should draw every series type in series order', () => {
@@ -42,14 +42,14 @@ describe('Getting plot series items', () => {
             createSeries(PlotType.Column, [1]),
             createSeries(PlotType.StackingColumn, [1]),
             createSeries(PlotType.Bar, [1]),
-            createSeries(PlotType.AttentionLine, [1])
+            createSeries(PlotType.AttentionLine, [1]),
         ]))
             .toEqual([
                 `series-${ PlotType.Line }-line-0`,
                 `series-${ PlotType.Column }-rect-C0-0`,
                 `series-${ PlotType.StackingColumn }-rect-C0-0`,
                 `series-${ PlotType.Bar }-rect-C0-0`,
-                `series-${ PlotType.AttentionLine }-attention`
+                `series-${ PlotType.AttentionLine }-attention`,
             ])
     })
 
@@ -57,7 +57,7 @@ describe('Getting plot series items', () => {
         expect(getKeys([
             createSeries(PlotType.Line, [1], { disabled: true }),
             createSeries(PlotType.AttentionLine, [1], { disabled: true }),
-            createSeries(PlotType.Column, [1])
+            createSeries(PlotType.Column, [1]),
         ]))
             .toEqual([`series-${ PlotType.Column }-rect-C0-0`])
     })
@@ -67,24 +67,24 @@ describe('Getting plot series items', () => {
             createSeries(PlotType.Column, [1], { disabled: true }),
             createSeries(PlotType.StackingColumn, [1], { disabled: true }),
             createSeries(PlotType.Bar, [1], { disabled: true }),
-            createSeries(PlotType.Line, [1])
+            createSeries(PlotType.Line, [1]),
         ]).getItems())
 
         expect(items.filter(item => item.is(f.Ghost)).map(item => item.key))
             .toEqual([
                 `series-${ PlotType.Column }-rect-C0-0`,
                 `series-${ PlotType.StackingColumn }-rect-C0-0`,
-                `series-${ PlotType.Bar }-rect-C0-0`
+                `series-${ PlotType.Bar }-rect-C0-0`,
             ])
     })
 
     it('Should restart stacks on every call', () => {
         const seriesItems = create([
             createSeries(PlotType.StackingColumn, [10]),
-            createSeries(PlotType.StackingColumn, [20])
+            createSeries(PlotType.StackingColumn, [20]),
         ])
         const getTops = () => {
-            return buildItems(seriesItems.getItems()).map(item => (item.shape as RenderItemRectangle).absolute.y)
+            return buildItems(seriesItems.getItems()).map(item => (getRenderItemRectangle(item.shape)).absolute.y)
         }
 
         expect(getTops())
@@ -94,14 +94,14 @@ describe('Getting plot series items', () => {
     it('Should draw area series as line with area', () => {
         const items = buildItems(create([createSeries(PlotType.Area, [1])]).getItems())
 
-        expect([items.map(item => item.key), (items[0].shape as RenderItemLine).area.baseline])
+        expect([items.map(item => item.key), (getRenderItemLine(items[0].shape)).area.baseline])
             .toEqual([[`series-${ PlotType.Area }-line-0`], expect.any(Number)])
     })
 
     it('Should skip disabled areas', () => {
         expect(getKeys([
             createSeries(PlotType.Area, [1], { disabled: true }),
-            createSeries(PlotType.Column, [1])
+            createSeries(PlotType.Column, [1]),
         ]))
             .toEqual([`series-${ PlotType.Column }-rect-C0-0`])
     })

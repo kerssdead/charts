@@ -1,20 +1,20 @@
-import Queue from '@/render/Queue'
-import Overlay from '@/renderer/Overlay'
-import CanvasWindow from '@/types/CanvasWindow'
-import Frame from '@/renderer/Frame'
-import Point from '@/types/Point'
-import RectangleDimensions from '@/types/RectangleDimensions'
-import ItemData from '@/types/ItemData'
-import ChartSettings from '@/types/ChartSettings'
-import RenderItem from '@/types/RenderItem'
-import HoverProgress from '@/types/HoverProgress'
-import CustomTooltip from '@/renderer/CustomTooltip'
-import { ThemePalette } from '@/Theme'
-import { Tooltip } from '@/static/constants/Index'
 import PointHelper from '@/helpers/PointHelper'
 import Rectangle from '@/helpers/Rectangle'
+import type Queue from '@/render/Queue'
+import CustomTooltip from '@/renderer/CustomTooltip'
+import type Frame from '@/renderer/Frame'
+import Overlay from '@/renderer/Overlay'
+import { Tooltip } from '@/static/constants/Index'
+import type { ThemePalette } from '@/Theme'
+import type CanvasWindow from '@/types/CanvasWindow'
+import type ChartSettings from '@/types/ChartSettings'
+import HoverProgress from '@/types/HoverProgress'
+import type ItemData from '@/types/ItemData'
+import type Point from '@/types/Point'
+import type RectangleDimensions from '@/types/RectangleDimensions'
+import type RenderItem from '@/types/RenderItem'
 
-type TooltipTarget = {
+interface TooltipTarget {
     template: string | null
     html: string | null
 }
@@ -48,30 +48,30 @@ export default class TooltipOverlay extends Overlay {
         this.custom = new CustomTooltip(canvas)
     }
 
-    apply(settings: ChartSettings) {
+    apply(settings: ChartSettings): void {
         this.custom.hide()
         this.scan = null
         this.state = null
         this.fade = new HoverProgress()
         this.isEnabled = settings.enableTooltip
         this.template = settings.enableTooltip && settings.templateId
-                        ? CustomTooltip.fromTemplate(settings.templateId)
-                        : null
+            ? CustomTooltip.fromTemplate(settings.templateId)
+            : null
     }
 
-    reset(queue: Queue) {
+    reset(queue: Queue): void {
         this.template = null
         this.clear(queue)
     }
 
-    clear(_queue: Queue) {
+    clear(_queue: Queue): void {
         this.custom.hide()
         this.scan = null
         this.state = null
         this.fade = new HoverProgress()
     }
 
-    update({ queue, window, mouse, context, now, theme, isInstant }: Frame) {
+    update({ queue, window, mouse, context, now, theme, isInstant }: Frame): boolean {
         if (context || !this.isEnabled) {
             this.clear(queue)
 
@@ -84,19 +84,21 @@ export default class TooltipOverlay extends Overlay {
     }
 
     private getHtml(target: TooltipTarget, theme: ThemePalette) {
-        if (target.html)
+        if (target.html) {
             return target.html
+        }
 
         return target.template ? CustomTooltip.fromText(target.template, theme) : null
     }
 
     private updateHtml(mouse: Point | null, html: string | null, { now, isInstant }: TextUpdate) {
-        const isVisible = mouse != null && html != null
+        const isVisible = (mouse !== null) && (html !== null)
 
-        if (isVisible)
+        if (isVisible) {
             this.state = { point: mouse, html }
-        else if (this.state && mouse)
+        } else if (this.state && mouse) {
             this.state = { point: mouse, html: this.state.html }
+        }
 
         this.fade.step(isVisible, now, Tooltip.fadeDuration, isInstant)
 
@@ -116,8 +118,9 @@ export default class TooltipOverlay extends Overlay {
     private getTarget(queue: Queue, window: CanvasWindow, point: Point): TooltipTarget {
         const scan = this.scan
 
-        if (scan != null && TooltipOverlay.isScanCurrent(scan, queue, window, point))
+        if ((scan !== null) && TooltipOverlay.isScanCurrent(scan, queue, window, point)) {
             return scan
+        }
 
         const target = queue.findTooltip(point)
 
@@ -126,7 +129,7 @@ export default class TooltipOverlay extends Overlay {
             version: queue.version,
             window: Rectangle.copy(window),
             template: target?.tooltipAt(point) ?? null,
-            html: target ? this.getTemplateHtml(target, point) : null
+            html: target ? this.getTemplateHtml(target, point) : null,
         }
 
         return this.scan

@@ -1,14 +1,15 @@
-import { LinePath } from '@/helpers/LineArea'
+import type { LinePath } from '@/helpers/LineArea'
 
 const PIECE_SEGMENTS = 16
 
 const OPAQUE_COLOR_PREFIX = '#'
 
-export function strokeLinePath(ctx: CanvasRenderingContext2D, path: LinePath) {
-    if (canStrokeInPieces(ctx, path))
+export function strokeLinePath(ctx: CanvasRenderingContext2D, path: LinePath): void {
+    if (canStrokeInPieces(ctx, path)) {
         strokePieces(ctx, path)
-    else
+    } else {
         strokeWhole(ctx, path)
+    }
 }
 
 function canStrokeInPieces(ctx: CanvasRenderingContext2D, path: LinePath) {
@@ -28,7 +29,7 @@ function strokePieces(ctx: CanvasRenderingContext2D, path: LinePath) {
         ctx.beginPath()
         path.traceSlice(ctx, {
             start: Math.max(start - 1, 0),
-            end: Math.min(start + PIECE_SEGMENTS, path.lastPointIndex)
+            end: Math.min(start + PIECE_SEGMENTS, path.lastPointIndex),
         })
         ctx.stroke()
     }

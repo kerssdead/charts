@@ -1,7 +1,7 @@
-import Color from '@/types/Color'
 import { clamp, lerp } from '@/helpers/Geometry'
 import { scratchContext } from '@/helpers/Text'
 import Palette from '@/static/constants/Palette'
+import type Color from '@/types/Color'
 
 const RESET_COLOR = '#000000'
 
@@ -21,20 +21,22 @@ const PALETTE_ROUND_SHIFT = 40
 
 const CSS_VARIABLE = /^(?:var\(\s*)?(--[\w-]+)\s*(?:,\s*([^)]+))?\)?$/
 
-export function adjustColor(color: string, amount: number) {
+export function adjustColor(color: string, amount: number): string {
     const rgb = hexToRgb(color)
 
-    if (!rgb)
+    if (!rgb) {
         return color
+    }
 
     return '#' + [rgb.r, rgb.g, rgb.b].map(channel => toHex(channel + amount)).join('')
 }
 
-export function spreadColor(base: string, index: number, count: number, range: number) {
+export function spreadColor(base: string, index: number, count: number, range: number): string {
     const rgb = hexToRgb(base)
 
-    if (count === 1 || !rgb)
+    if (count === 1 || !rgb) {
         return base
+    }
 
     const min = Math.min(rgb.r, rgb.g, rgb.b)
     const max = Math.max(rgb.r, rgb.g, rgb.b)
@@ -43,12 +45,13 @@ export function spreadColor(base: string, index: number, count: number, range: n
     return adjustColor(base, Math.round((index / (count - 1) * 2 - 1) * range) + shift) + expandHex(base).slice(7)
 }
 
-export function blendColors(from: string, to: string, ratio: number) {
+export function blendColors(from: string, to: string, ratio: number): string {
     const start = hexToRgb(from)
     const end = hexToRgb(to)
 
-    if (!start || !end)
+    if (!start || !end) {
         return to
+    }
 
     const channels = [[start.r, end.r], [start.g, end.g], [start.b, end.b]]
     const alpha = lerp(getAlpha(from), getAlpha(to), ratio)
@@ -60,21 +63,22 @@ export function blendColors(from: string, to: string, ratio: number) {
 function getAlpha(color: string) {
     const hex = expandHex(color)
 
-    return hex.length > 7 ? parseInt(hex.slice(7, 9), 16) : 255
+    return hex.length > 7 ? Number.parseInt(hex.slice(7, 9), 16) : 255
 }
 
 function toHex(channel: number) {
     return Math.round(clamp(channel, 0, 255)).toString(16).padStart(2, '0')
 }
 
-export function normalizeColor(color: string, scope?: Element) {
+export function normalizeColor(color: string, scope?: Element): string {
     color = resolveVariable(color, scope)
 
     if (color.startsWith('#')) {
         const hex = expandHex(color)
 
-        if (getHexValues(hex))
+        if (getHexValues(hex)) {
             return hex
+        }
     }
 
     const ctx = scratchContext()
@@ -82,13 +86,14 @@ export function normalizeColor(color: string, scope?: Element) {
     ctx.fillStyle = RESET_COLOR
     ctx.fillStyle = color
 
-    const style = String(ctx.fillStyle)
+    const style = ctx.fillStyle
     const rgba = /^rgba?\((\d+),\s*(\d+),\s*(\d+)(?:,\s*([\d.]+))?\)$/.exec(style)
 
-    if (!rgba)
+    if (!rgba) {
         return style.startsWith('#') ? style : readPixel(ctx)
+    }
 
-    const alpha = rgba[4] === undefined ? '' : toHex(+rgba[4] * 255)
+    const alpha = style.startsWith('rgba') ? toHex(+rgba[4] * 255) : ''
 
     return '#' + toHex(+rgba[1]) + toHex(+rgba[2]) + toHex(+rgba[3]) + alpha
 }
@@ -96,21 +101,30 @@ export function normalizeColor(color: string, scope?: Element) {
 function resolveVariable(color: string, scope?: Element) {
     const match = CSS_VARIABLE.exec(color.trim())
 
-    if (!match)
+    if (!match) {
         return color
+    }
 
-    const [, name, fallback] = match
+    const [, name, fallbackValue] = match
+    const fallback = typeof (fallbackValue as unknown) === 'string'
+        ? (fallbackValue).trim()
+        : undefined
 
-    if (!isStyleAvailable(scope))
-        return fallback?.trim() || color
+    if (!isStyleAvailable(scope)) {
+        return fallback && fallback.length > 0 ? fallback : color
+    }
 
     const value = getComputedStyle(scope ?? document.documentElement).getPropertyValue(name).trim()
 
-    return value || fallback?.trim() || color
+    if (value) {
+        return value
+    }
+
+    return fallback && fallback.length > 0 ? fallback : color
 }
 
 function isStyleAvailable(scope?: Element) {
-    return typeof getComputedStyle === 'function' && (scope != null || typeof document !== 'undefined')
+    return typeof getComputedStyle === 'function' && ((scope !== undefined) || typeof document !== 'undefined')
 }
 
 function readPixel(ctx: CanvasRenderingContext2D) {
@@ -122,14 +136,16 @@ function readPixel(ctx: CanvasRenderingContext2D) {
     return '#' + toHex(r) + toHex(g) + toHex(b) + (a === 255 ? '' : toHex(a))
 }
 
-export function grayScale(color: string, amount = 1) {
-    if (amount <= 0)
+export function grayScale(color: string, amount = 1): string {
+    if (amount <= 0) {
         return color
+    }
 
     const rgb = hexToRgb(color)
 
-    if (!rgb)
+    if (!rgb) {
         return color
+    }
 
     const gray = .3 * rgb.r + .59 * rgb.g + .11 * rgb.b
 
@@ -139,24 +155,26 @@ export function grayScale(color: string, amount = 1) {
     return '#' + grayChannels.map(toHex).join('') + alpha
 }
 
-export function paletteColor(index: number) {
+export function paletteColor(index: number): string {
     const round = Math.floor(index / Palette.length)
     const shift = Math.ceil(round / 2) * PALETTE_ROUND_SHIFT * (round % 2 ? -1 : 1)
 
     return adjustColor(Palette[index % Palette.length], shift)
 }
 
-export function contrastTextColor(background: string) {
+export function contrastTextColor(background: string): '#000000' | '#ffffff' {
     const value = luminance(background)
 
-    return contrastRatio(value, BLACK_LUMINANCE) > contrastRatio(WHITE_LUMINANCE, value) * WHITE_TEXT_BIAS ? BLACK : WHITE
+    return contrastRatio(value, BLACK_LUMINANCE) > contrastRatio(WHITE_LUMINANCE, value) * WHITE_TEXT_BIAS
+        ? BLACK
+        : WHITE
 }
 
 function contrastRatio(lighter: number, darker: number) {
     return (lighter + CONTRAST_FLARE) / (darker + CONTRAST_FLARE)
 }
 
-export function luminance(color: string) {
+export function luminance(color: string): number {
     const { r, g, b } = hexToRgb(color) ?? { r: 0, g: 0, b: 0 }
 
     const channel = (value: number) => {
@@ -171,7 +189,13 @@ export function luminance(color: string) {
 export function hexToRgb(hex: string): Color | null {
     const value = getHexValues(expandHex(hex))
 
-    return value ? { r: parseInt(value[1], 16), g: parseInt(value[2], 16), b: parseInt(value[3], 16) } : null
+    return value
+        ? {
+            r: Number.parseInt(value[1], 16),
+            g: Number.parseInt(value[2], 16),
+            b: Number.parseInt(value[3], 16),
+        }
+        : null
 }
 
 function getHexValues(str: string) {
@@ -184,7 +208,7 @@ function expandHex(str: string) {
     return short ? '#' + short.slice(1).filter(Boolean).map(value => value + value).join('') : str
 }
 
-export function withAlpha(color: string, alpha: number) {
+export function withAlpha(color: string, alpha: number): string {
     const value = Math.round(clamp(alpha, 0, 1) * 255)
 
     return color.slice(0, 7) + value.toString(16).padStart(2, '0')

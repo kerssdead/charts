@@ -1,5 +1,5 @@
-import RenderItemRectangle from '@/types/RenderItemRectangle'
 import CanvasWindow from '@/types/CanvasWindow'
+import RenderItemRectangle from '@/types/RenderItemRectangle'
 
 const WINDOW = new CanvasWindow(500, 500)
 

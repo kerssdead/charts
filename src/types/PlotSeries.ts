@@ -1,6 +1,6 @@
+import type { LineDrawMode, PlotType } from '@/static/Enums'
 import Value from '@/types/base/Value'
-import PlotPoint from '@/types/PlotPoint'
-import { LineDrawMode, PlotType } from '@/static/Enums'
+import type PlotPoint from '@/types/PlotPoint'
 
 export default class PlotSeries extends Value {
     label!: string
@@ -15,7 +15,7 @@ export default class PlotSeries extends Value {
 
     drawMode?: LineDrawMode
 
-    canToggle() {
+    canToggle(): boolean {
         return true
     }
 }

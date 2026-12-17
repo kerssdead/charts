@@ -1,17 +1,19 @@
-import Renderer from '@/renderer/Renderer'
-import ChartPanels from '@/renderer/ChartPanels'
-import ChartMenu from '@/renderer/ChartMenu'
-import TooltipOverlay from '@/renderer/TooltipOverlay'
-import ContextMenuOverlay from '@/renderer/ContextMenuOverlay'
-import InputRouter from '@/renderer/InputRouter'
-import Frames from '@/renderer/Frames'
-import FocusRing from '@/renderer/FocusRing'
-import Legend from '@/legend/Legend'
 import ViewState from '@/charts/ViewState'
-import ChartSettings from '@/types/ChartSettings'
+import noop from '@/helpers/Noop'
+import Legend from '@/legend/Legend'
+import ChartMenu from '@/renderer/ChartMenu'
+import ChartPanels from '@/renderer/ChartPanels'
+import ContextMenuOverlay from '@/renderer/ContextMenuOverlay'
+import FocusRing from '@/renderer/FocusRing'
+import Frames from '@/renderer/Frames'
+import InputRouter from '@/renderer/InputRouter'
+import Renderer from '@/renderer/Renderer'
+import type Scene from '@/renderer/Scene'
+import TooltipOverlay from '@/renderer/TooltipOverlay'
 import { ChartType } from '@/static/Enums'
-import { ThemePalette } from '@/Theme'
-import Scene from '@/renderer/Scene'
+import type { ThemePalette } from '@/Theme'
+import type ChartSettings from '@/types/ChartSettings'
+
 import { DARK_THEME } from './TestTheme'
 
 export let mockFrameScene: Scene | null = null
@@ -23,11 +25,13 @@ export let mockFrameCallbacks: {
 
 jest.mock('@/helpers/Canvas', () => ({
     ...jest.requireActual('@/helpers/Canvas'),
-    getContext: () => ({}) as CanvasRenderingContext2D
+    getContext: () => ({}) as CanvasRenderingContext2D,
 }))
 
 jest.mock('@/helpers/Images', () => ({
-    onImageLoad: jest.fn(() => () => {})
+    onImageLoad: jest.fn(() => () => {
+        noop()
+    }),
 }))
 
 jest.mock('@/renderer/ChartPanels', () => ({
@@ -37,8 +41,8 @@ jest.mock('@/renderer/ChartPanels', () => ({
         canScroll: false,
         build: jest.fn(),
         animate: jest.fn(() => false),
-        clear: jest.fn()
-    }))
+        clear: jest.fn(),
+    })),
 }))
 
 jest.mock('@/renderer/ChartMenu', () => ({
@@ -49,8 +53,8 @@ jest.mock('@/renderer/ChartMenu', () => ({
         apply: jest.fn(),
         remove: jest.fn(),
         getButtons: jest.fn(() => []),
-        open: jest.fn(() => false)
-    }))
+        open: jest.fn(() => false),
+    })),
 }))
 
 jest.mock('@/renderer/TooltipOverlay', () => ({
@@ -59,8 +63,8 @@ jest.mock('@/renderer/TooltipOverlay', () => ({
         apply: jest.fn(),
         reset: jest.fn(),
         clear: jest.fn(),
-        update: jest.fn(() => false)
-    }))
+        update: jest.fn(() => false),
+    })),
 }))
 
 jest.mock('@/renderer/ContextMenuOverlay', () => ({
@@ -69,16 +73,16 @@ jest.mock('@/renderer/ContextMenuOverlay', () => ({
         menu: undefined,
         fixedButtons: undefined,
         clear: jest.fn(),
-        update: jest.fn(() => false)
-    }))
+        update: jest.fn(() => false),
+    })),
 }))
 
 jest.mock('@/renderer/FocusRing', () => ({
     __esModule: true,
     default: jest.fn(() => ({
         clear: jest.fn(),
-        update: jest.fn(() => false)
-    }))
+        update: jest.fn(() => false),
+    })),
 }))
 
 jest.mock('@/renderer/InputRouter', () => ({
@@ -90,10 +94,10 @@ jest.mock('@/renderer/InputRouter', () => ({
             closeContext: jest.fn(),
             setScrollable: jest.fn(),
             openMenu: jest.fn(),
-            context: null
+            context: null,
         },
-        position: null
-    }))
+        position: null,
+    })),
 }))
 
 jest.mock('@/legend/Legend', () => ({
@@ -103,8 +107,8 @@ jest.mock('@/legend/Legend', () => ({
         resize: jest.fn(),
         applySettings: jest.fn(),
         destroy: jest.fn(),
-        clear: jest.fn()
-    }))
+        clear: jest.fn(),
+    })),
 }))
 
 jest.mock('@/renderer/Frames', () => ({
@@ -120,9 +124,9 @@ jest.mock('@/renderer/Frames', () => ({
             drawClean: jest.fn(),
             suspend: jest.fn(),
             resume: jest.fn(),
-            isSuspended: false
+            isSuspended: false,
         }
-    })
+    }),
 }))
 
 const lastResult = (mock: unknown) => {
@@ -135,7 +139,7 @@ export const mockPanelsQueue = () => (ChartPanels as unknown as jest.Mock).mock.
 export const mockTooltip = () => lastResult(TooltipOverlay)
 export const mockFocusRing = () => lastResult(FocusRing)
 export const mockContextMenu = () => lastResult(ContextMenuOverlay)
-export const mockInput = () => lastResult(InputRouter)
+const mockInput = () => lastResult(InputRouter)
 export const mockPointer = () => mockInput().pointer
 export const mockLegend = () => lastResult(Legend)
 export const mockFrames = () => lastResult(Frames)
@@ -150,7 +154,7 @@ export const createSettings = (overrides: Partial<ChartSettings> = {}) => {
         disableInteractions: false,
         disableMenu: false,
         charts: [{ type: ChartType.Plot, data: { values: [] } }],
-        ...overrides
+        ...overrides,
     } as ChartSettings
 }
 
@@ -164,7 +168,7 @@ export const createRenderer = (theme: ThemePalette = DARK_THEME) => {
         {} as HTMLCanvasElement,
         viewState,
         { getPalette: () => theme, sync: () => false },
-        onError
+        onError,
     )
 
     return { renderer, viewState, theme, onError }

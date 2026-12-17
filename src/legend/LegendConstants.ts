@@ -1,6 +1,6 @@
-import Paddings from '@/types/Paddings'
 import { Layer } from '@/static/constants/Index'
 import { LegendPlace } from '@/static/Enums'
+import type Paddings from '@/types/Paddings'
 
 export const PADDING_X = 12
 
@@ -36,9 +36,9 @@ export const CONTENT_LAYER = Layer.Legend + 2
 
 export const RESET_KEY = 'reset'
 
-export const SIDES: { [key in LegendPlace]: keyof Paddings } = {
+export const SIDES: Record<LegendPlace, keyof Paddings> = {
     [LegendPlace.Bottom]: 'bottom',
     [LegendPlace.Left]: 'left',
     [LegendPlace.Top]: 'top',
-    [LegendPlace.Right]: 'right'
+    [LegendPlace.Right]: 'right',
 }

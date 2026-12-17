@@ -1,6 +1,8 @@
 import { asNumberCell, cell } from '@/export/TableElements'
 import { TableClasses } from '@/static/Enums'
-import { FakeElement, installFakeDocument } from './FakeDocument'
+
+import type { FakeElement } from './FakeDocument'
+import { installFakeDocument } from './FakeDocument'
 
 describe('Marking table cell as number', () => {
     beforeEach(installFakeDocument)

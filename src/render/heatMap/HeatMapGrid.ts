@@ -1,11 +1,13 @@
-import HeatMapData, { isPointData } from '@/types/data/HeatMapData'
-import HeatMapCell from '@/types/HeatMapCell'
-import ItemData from '@/types/ItemData'
 import { maxOf } from '@/helpers/Collections'
 import { DEFAULT_RESOLUTION } from '@/render/heatMap/HeatMapConstants'
-import { Extent, getResolution } from '@/render/heatMap/HeatMapLayout'
+import type { Extent } from '@/render/heatMap/HeatMapLayout'
+import { getResolution } from '@/render/heatMap/HeatMapLayout'
+import type HeatMapData from '@/types/data/HeatMapData'
+import { isPointData } from '@/types/data/HeatMapData'
+import type HeatMapCell from '@/types/HeatMapCell'
+import type ItemData from '@/types/ItemData'
 
-export type GridCell = {
+export interface GridCell {
     column: number
     row: number
     value: number
@@ -14,7 +16,7 @@ export type GridCell = {
     data?: ItemData
 }
 
-export type Grid = {
+export interface Grid {
     columns: number
     rows: number
     cells: GridCell[]
@@ -37,14 +39,23 @@ export function getLabeledGrid(data: HeatMapData, extent: Extent | null): Grid {
     const columns = new Map(data.xLabels.map((label, index) => [label, index]))
     const rows = new Map(data.yLabels.map((label, index) => [label, index]))
 
-    const cells = data.values.map(cell => ({
-        column: columns.get(String(cell.x)) as number,
-        row: rows.get(String(cell.y)) as number,
-        value: cell.value,
-        label: cell.label,
-        color: cell.color,
-        data: cell.data
-    }))
+    const cells = data.values.flatMap(cell => {
+        const column = columns.get(String(cell.x))
+        const row = rows.get(String(cell.y))
+
+        if (column === undefined || row === undefined) {
+            return []
+        }
+
+        return [{
+            column,
+            row,
+            value: cell.value ?? 0,
+            label: cell.label,
+            color: cell.color,
+            data: cell.data,
+        }]
+    })
 
     return { columns: columns.size, rows: rows.size, cells, extent, ...getValueRange(cells) }
 }
@@ -58,14 +69,15 @@ function getPointGrid(data: HeatMapData, knownExtent: Extent | null): Grid {
         const x = Number(point.x)
         const y = Number(point.y)
 
-        if (!isInside(x, y, extent))
+        if (!isInside(x, y, extent)) {
             continue
+        }
 
         const column = Math.min(columns - 1, Math.floor(x / extent.width * columns))
         const row = Math.min(rows - 1, Math.floor(y / extent.height * rows))
         const index = row * columns + column
 
-        sums.set(index, (sums.get(index) ?? 0) + point.value)
+        sums.set(index, (sums.get(index) ?? 0) + (point.value ?? 0))
     }
 
     const cells = [...sums].map(([index, value]) => {
@@ -76,23 +88,24 @@ function getPointGrid(data: HeatMapData, knownExtent: Extent | null): Grid {
             column,
             row,
             value,
-            label: getBinLabel(extent, { column, row }, { columns, rows })
+            label: getBinLabel(extent, { column, row }, { columns, rows }),
         }
     })
 
     return { columns, rows, cells, extent, ...getValueRange(cells) }
 }
 
-export function getCellsByIndex({ columns, rows, cells }: Grid) {
-    const cellsByIndex: (GridCell | undefined)[] = new Array(columns * rows)
+export function getCellsByIndex({ columns, rows, cells }: Grid): (GridCell | undefined)[] {
+    const cellsByIndex: (GridCell | undefined)[] = new Array<GridCell | undefined>(columns * rows)
 
-    for (const cell of cells)
+    for (const cell of cells) {
         cellsByIndex[cell.row * columns + cell.column] = cell
+    }
 
     return cellsByIndex
 }
 
-export function getValueRange(cells: GridCell[]) {
+export function getValueRange(cells: GridCell[]): { min: number; max: number; } {
     let min = Infinity
     let max = -Infinity
 
@@ -107,32 +120,35 @@ export function getValueRange(cells: GridCell[]) {
 export function getPointsExtent(points: HeatMapCell[]): Extent {
     return {
         width: Math.max(maxOf(points, point => Number(point.x)), 1),
-        height: Math.max(maxOf(points, point => Number(point.y)), 1)
+        height: Math.max(maxOf(points, point => Number(point.y)), 1),
     }
 }
 
-type CellPosition = {
+interface CellPosition {
     column: number
     row: number
 }
 
-type GridSize = {
+interface GridSize {
     columns: number
     rows: number
 }
 
 function getBinLabel(extent: Extent, { column, row }: CellPosition, { columns, rows }: GridSize) {
     const range = (index: number, count: number, size: number) => {
-        return `${ roundCoordinate(index * size / count) }–${ roundCoordinate((index + 1) * size / count) }`
+        const start = roundCoordinate(index * size / count)
+        const end = roundCoordinate((index + 1) * size / count)
+
+        return `${ String(start) }–${ String(end) }`
     }
 
     return `x ${ range(column, columns, extent.width) }, y ${ range(row, rows, extent.height) }`
 }
 
-export function roundCoordinate(value: number) {
+export function roundCoordinate(value: number): number {
     return Number(value.toFixed(2))
 }
 
-export function isInside(x: number, y: number, extent: Extent) {
+export function isInside(x: number, y: number, extent: Extent): boolean {
     return x >= 0 && y >= 0 && x <= extent.width && y <= extent.height
 }

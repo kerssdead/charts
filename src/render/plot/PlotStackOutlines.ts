@@ -1,22 +1,22 @@
-import PlotSeries from '@/types/PlotSeries'
-import { getY } from '@/types/PlotPoint'
-import { PlotType } from '@/static/Enums'
-import PlotLayout from '@/render/plot/PlotLayout'
 import { getStackKey } from '@/render/plot/PlotColumnGroups'
 import { CORNER_RADIUS } from '@/render/plot/PlotConstants'
+import type PlotLayout from '@/render/plot/PlotLayout'
+import { PlotType } from '@/static/Enums'
+import { getY } from '@/types/PlotPoint'
+import type PlotSeries from '@/types/PlotSeries'
 
-export type StackOutline = {
+export interface StackOutline {
     far: number
     needsClip: boolean
 }
 
-type StackState = {
+interface StackState {
     total: number
     segments: number
     topStart: number
 }
 
-export function getStackOutlines(layout: PlotLayout, series: PlotSeries[]) {
+export function getStackOutlines(layout: PlotLayout, series: PlotSeries[]): Map<string, StackOutline> {
     const { baseline, valueScale } = layout.vertical
     const coordinate = (value: number) => {
         return value === 0 ? baseline : valueScale.getCoordinate(layout.capToYMax(value))
@@ -41,14 +41,16 @@ function getStackStates(layout: PlotLayout, series: PlotSeries[]) {
         for (const value of item.values) {
             const y = getY(value)
 
-            if (y == null || !layout.vertical.valueScale.canShow(y))
+            if ((y === null) || !layout.vertical.valueScale.canShow(y)) {
                 continue
+            }
 
             const key = getStackKey(value)
             const state = states.get(key) ?? { total: 0, segments: 0, topStart: 0 }
 
-            if (y !== 0)
+            if (y !== 0) {
                 addSegment(layout, state)
+            }
 
             state.total += y
 
@@ -62,6 +64,7 @@ function getStackStates(layout: PlotLayout, series: PlotSeries[]) {
 function addSegment(layout: PlotLayout, state: StackState) {
     state.segments++
 
-    if (layout.yMax === undefined || state.total < layout.yMax)
+    if (layout.yMax === undefined || state.total < layout.yMax) {
         state.topStart = state.total
+    }
 }

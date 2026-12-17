@@ -3,7 +3,7 @@ import TreeBarRow from '@/types/TreeBarRow'
 
 jest.mock('@/helpers/Text', () => ({
     ...jest.requireActual('@/helpers/Text'),
-    stringWidth: (text: string, font: number = 14) => text.length * font / 2
+    stringWidth: (text: string, font = 14) => text.length * font / 2,
 }))
 
 const COLUMNS = [{ key: 'name', title: 'Ab' }, { key: 'code', title: 'Ab' }]
@@ -15,7 +15,7 @@ describe('Getting tree bar columns', () => {
         expect(getColumns(COLUMNS, ENTRIES, 900, 1000))
             .toEqual([
                 { key: 'name', title: 'Ab', left: 860 - 66, right: 860, width: 66 },
-                { key: 'code', title: 'Ab', left: 900 - 24, right: 900, width: 24 }
+                { key: 'code', title: 'Ab', left: 900 - 24, right: 900, width: 24 },
             ])
     })
 

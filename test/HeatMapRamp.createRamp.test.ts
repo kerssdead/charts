@@ -1,6 +1,7 @@
-import { createRamp } from '@/render/heatMap/HeatMapRamp'
-import { DEFAULT_OPACITY, MIN_RAMP_STRENGTH } from '@/render/heatMap/HeatMapConstants'
 import { blendColors } from '@/helpers/Color'
+import { DEFAULT_OPACITY, MIN_RAMP_STRENGTH } from '@/render/heatMap/HeatMapConstants'
+import { createRamp } from '@/render/heatMap/HeatMapRamp'
+
 import { labeled } from './HeatMapTestData'
 
 const BACKGROUND = '#222222'

@@ -1,7 +1,8 @@
 import { mergeTreeValues } from '@/helpers/ValueMerging'
-import TreeData, { TreeValue } from '@/types/data/TreeData'
+import type Value from '@/types/base/Value'
+import type { TreeValue } from '@/types/data/TreeData'
+import type TreeData from '@/types/data/TreeData'
 import Sector from '@/types/Sector'
-import Value from '@/types/base/Value'
 
 const sector = (label: string | undefined, value?: number, extra: Partial<TreeValue> = {}) => {
     return new Sector({ label, value, ...extra }) as TreeValue

@@ -1,3 +1,5 @@
+import noop from '@/helpers/Noop'
+
 import { FakeElement, installFakeDocument } from './FakeDocument'
 
 export class FakeTemplate extends FakeElement {
@@ -20,17 +22,17 @@ export const installCustomTooltipEnvironment = () => {
             Object.assign(element, {
                 getBoundingClientRect: () => ({ left: 0, top: 0, width: 0, height: 0, right: 0, bottom: 0 }),
                 offsetWidth: 0,
-                offsetHeight: 0
+                offsetHeight: 0,
             })
 
             return element
-        }
+        },
     })
 
     Object.assign(document, {
         documentElement: { clientWidth: 800, clientHeight: 600 },
         fullscreenElement: undefined,
-        getElementById: () => null
+        getElementById: () => null,
     })
 
     const canvas = new FakeElement('canvas')
@@ -39,29 +41,32 @@ export const installCustomTooltipEnvironment = () => {
         getBoundingClientRect: () => ({ left: 10, top: 20, width: 100, height: 100 }),
         clientWidth: 100,
         clientHeight: 100,
-        closest: () => null
+        closest: () => null,
     })
 
     Object.assign(globalThis, {
         window: {
             devicePixelRatio: 1,
             visualViewport: undefined,
-            addEventListener: () => undefined
+            addEventListener: () => {
+                noop()
+            },
         },
         ResizeObserver: class {
             observe = jest.fn()
 
             disconnect = jest.fn()
-        }
+        },
     })
 
     return {
         body,
-        canvas: canvas as unknown as HTMLCanvasElement
+        canvas: canvas as unknown as HTMLCanvasElement,
     }
 }
 
 afterEach(() => {
-    for (const name of ['document', 'window', 'ResizeObserver', 'HTMLTemplateElement'])
-        delete (globalThis as Record<string, unknown>)[name]
+    for (const name of ['document', 'window', 'ResizeObserver', 'HTMLTemplateElement']) {
+        Reflect.deleteProperty((globalThis), name)
+    }
 })

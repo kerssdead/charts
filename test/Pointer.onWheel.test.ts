@@ -1,4 +1,5 @@
 import { Events } from '@/static/Enums'
+
 import { canvas, event, handlers, installPointerEnvironment, pointer } from './PointerTestData'
 
 installPointerEnvironment()
@@ -17,8 +18,13 @@ beforeEach(() => {
 const flushAnimationFrames = () => {
     let time = 0
 
-    while (animationFrames.length > 0)
-        animationFrames.shift()!(time += 16.7)
+    while (animationFrames.length > 0) {
+        const frame = animationFrames.shift()
+
+        if (frame) {
+            frame(time += 16.7)
+        }
+    }
 }
 
 describe('Pointer wheel', () => {

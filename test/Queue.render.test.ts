@@ -1,14 +1,19 @@
 import Queue from '@/render/Queue'
+import { ItemFlag as f } from '@/static/ItemFlag'
+import { LIGHT_THEME } from '@/Theme'
+import CanvasWindow from '@/types/CanvasWindow'
 import RenderItem from '@/types/RenderItem'
 import RenderItemRectangle from '@/types/RenderItemRectangle'
-import CanvasWindow from '@/types/CanvasWindow'
-import { LIGHT_THEME } from '@/Theme'
+
 import { DARK_THEME } from './TestTheme'
-import { ItemFlag as f } from '@/static/ItemFlag'
 
 const WINDOW = new CanvasWindow(100, 100)
 
-const context = () => ({ setTransform: jest.fn(), clearRect: jest.fn(), fillRect: jest.fn() }) as unknown as CanvasRenderingContext2D
+const context = () => ({
+    setTransform: jest.fn(),
+    clearRect: jest.fn(),
+    fillRect: jest.fn(),
+}) as unknown as CanvasRenderingContext2D
 
 function item(key: string, layer: number, rendered: string[]) {
     const result = new RenderItem(new RenderItemRectangle())
@@ -54,7 +59,7 @@ describe('Rendering queue', () => {
             setTransform: jest.fn(),
             clearRect: jest.fn(),
             fillRect: jest.fn(),
-            fillStyle: ''
+            fillStyle: '',
         } as unknown as CanvasRenderingContext2D
         const queue = new Queue(ctx)
 
@@ -87,10 +92,11 @@ describe('Rendering queue', () => {
 
         fixed.set(f.Fixed, true)
 
-        for (const result of [fixed, scrolled])
+        for (const result of [fixed, scrolled]) {
             result.render = (_ctx, frame) => {
                 windows.push(frame.window)
             }
+        }
 
         queue.add([fixed, scrolled])
         queue.render(0, WINDOW, screen, LIGHT_THEME)

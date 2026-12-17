@@ -1,4 +1,4 @@
-import { TextOverrides } from '@/static/TextResources'
+import type { TextOverrides } from '@/static/TextResources'
 
 const KEYS = [
     'exportPNG',
@@ -23,7 +23,7 @@ const KEYS = [
     'close',
     'defaultImageName',
     'defaultTableName',
-    'max'
+    'max',
 ] as const
 
 function createTextOverrides(texts: string): TextOverrides {
@@ -74,7 +74,7 @@ const Translations: Readonly<Record<string, TextOverrides>> = {
 
     hi: createTextOverrides('छवि के रूप में सहेजें...|तालिका के रूप में दिखाएँ...|रीसेट करें|तालिका के रूप में सहेजें...|अन्य|(कोई लेबल नहीं)|तालिका के रूप में डेटा|कुल|कोई डेटा नहीं|कुछ गलत हो गया|(कोई मान नहीं)|मान|नाम|हिस्सा|फ़िल्टर करें...|कॉपी करें|कॉपी हो गया|कॉपी विफल रहा|CSV के रूप में सहेजें|बंद करें|चार्ट|तालिका|अधिकतम'),
 
-    pl: createTextOverrides('Zapisz jako obraz...|Pokaż jako tabelę...|Resetuj|Zapisz jako tabelę...|Inne|(Brak etykiety)|Dane w postaci tabeli|Razem|Brak danych|Coś poszło nie tak|(brak wartości)|Wartość|Nazwa|Udział|Filtruj...|Kopiuj|Skopiowano|Nie udało się skopiować|Zapisz jako CSV|Zamknij|wykres|tabela|Maks.')
+    pl: createTextOverrides('Zapisz jako obraz...|Pokaż jako tabelę...|Resetuj|Zapisz jako tabelę...|Inne|(Brak etykiety)|Dane w postaci tabeli|Razem|Brak danych|Coś poszło nie tak|(brak wartości)|Wartość|Nazwa|Udział|Filtruj...|Kopiuj|Skopiowano|Nie udało się skopiować|Zapisz jako CSV|Zamknij|wykres|tabela|Maks.'),
 }
 
 export default Translations

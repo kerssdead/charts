@@ -22,16 +22,18 @@ const TABLE = Float64Array.from({ length: SAMPLES + 1 }, (_, i) => cubicBezier(s
 
 const APPEAR_SCALE = .05
 
-export function appearScale(progress: number) {
+export function appearScale(progress: number): number {
     return Math.round((1 + (1 - progress) * APPEAR_SCALE) * 1000) / 1000
 }
 
-export default function ease(value: number) {
-    if (value <= 0)
+export default function ease(value: number): number {
+    if (value <= 0) {
         return 0
+    }
 
-    if (value >= 1)
+    if (value >= 1) {
         return 1
+    }
 
     const position = value * SAMPLES
     const index = Math.floor(position)
@@ -45,8 +47,9 @@ function solve(x: number) {
     for (let i = 0; i < NEWTON_ITERATIONS; i++) {
         const error = cubicBezier(t, X1, X2) - x
 
-        if (Math.abs(error) < EPSILON)
+        if (Math.abs(error) < EPSILON) {
             return t
+        }
 
         t = clamp(t - error / cubicBezierDerivative(t, X1, X2), 0, 1)
     }
@@ -56,10 +59,11 @@ function solve(x: number) {
     while (high - low > EPSILON) {
         t = (low + high) / 2
 
-        if (cubicBezier(t, X1, X2) < x)
+        if (cubicBezier(t, X1, X2) < x) {
             low = t
-        else
+        } else {
             high = t
+        }
     }
 
     return (low + high) / 2

@@ -1,7 +1,8 @@
-import RenderItem from '@/types/RenderItem'
-import RenderItemBase from '@/types/interfaces/RenderItemBase'
-import Panel from '@/types/Panel'
+import noop from '@/helpers/Noop'
 import { ItemFlag as f } from '@/static/ItemFlag'
+import type RenderItemBase from '@/types/interfaces/RenderItemBase'
+import Panel from '@/types/Panel'
+import RenderItem from '@/types/RenderItem'
 
 const POINT = { x: 50, y: 50 }
 
@@ -19,7 +20,7 @@ const shape = (overrides: Partial<RenderItemBase> = {}) => {
         disappear: jest.fn(() => false),
         enterFromAxis: jest.fn(() => false),
         leaveToAxis: jest.fn(() => false),
-        ...overrides
+        ...overrides,
     } as unknown as RenderItemBase
 }
 
@@ -44,7 +45,9 @@ describe('Clicking item at point', () => {
     it('Should be clickable when a click handler is set', () => {
         const item = createItem(shape({ isMouseOver: jest.fn(() => true) }))
 
-        item.onClick = () => undefined
+        item.onClick = () => {
+            noop()
+        }
 
         expect(item.isClickableAt(POINT, false))
             .toBe(true)
@@ -58,7 +61,9 @@ describe('Clicking item at point', () => {
     it('Should not be clickable while initializing', () => {
         const item = createItem(shape({ isMouseOver: jest.fn(() => true) }))
 
-        item.onClick = () => undefined
+        item.onClick = () => {
+            noop()
+        }
         item.animation.initDuration = 300
 
         expect(item.isClickableAt(POINT, false))
@@ -68,7 +73,9 @@ describe('Clicking item at point', () => {
     it('Should not be clickable while the context menu is open', () => {
         const item = createItem(shape({ isMouseOver: jest.fn(() => true) }))
 
-        item.onClick = () => undefined
+        item.onClick = () => {
+            noop()
+        }
 
         expect(item.isClickableAt(POINT, true))
             .toBe(false)
@@ -77,7 +84,9 @@ describe('Clicking item at point', () => {
     it('Should stay clickable for a menu button with an open context menu', () => {
         const item = createItem(shape({ isMouseOver: jest.fn(() => true) }))
 
-        item.onClick = () => undefined
+        item.onClick = () => {
+            noop()
+        }
         item.set(f.MenuButton, true)
 
         expect(item.isClickableAt(POINT, true))
@@ -87,7 +96,9 @@ describe('Clicking item at point', () => {
     it('Should not be clickable outside of the item', () => {
         const item = createItem(shape())
 
-        item.onClick = () => undefined
+        item.onClick = () => {
+            noop()
+        }
 
         expect(item.isClickableAt(POINT, false))
             .toBe(false)

@@ -1,4 +1,4 @@
-import ItemData from '@/types/ItemData'
+import type ItemData from '@/types/ItemData'
 
 class Value {
     id!: string
@@ -13,25 +13,31 @@ class Value {
 
     data?: ItemData
 
-    value!: number
+    value!: number | null
 
     labelIndex!: number
 
     constructor(fields: object = {}) {
-        for (const [key, value] of Object.entries(fields))
-            if (!this.isGetterOrMethod(key))
+        for (const [key, value] of Object.entries(fields)) {
+            if (!this.isGetterOrMethod(key)) {
                 (this as Record<string, unknown>)[key] = value
+            }
+        }
     }
 
     private isGetterOrMethod(key: string) {
         return key in this
     }
 
-    get isBlank() {
+    get isBlank(): boolean {
+        return this.isBlankValue()
+    }
+
+    protected isBlankValue(): boolean {
         return false
     }
 
-    canToggle() {
+    canToggle(): boolean {
         return false
     }
 }

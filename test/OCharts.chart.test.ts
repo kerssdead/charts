@@ -1,27 +1,28 @@
-import ChartOptions from '@/types/ChartOptions'
+import type * as OChartsModule from '@/OCharts'
 import {
     ChartType,
     LegendPlace,
     LineDrawMode,
     PlotAxisType,
     PlotScaleType,
-    PlotType
+    PlotType,
 } from '@/static/Enums'
+import type ChartOptions from '@/types/ChartOptions'
 
 const mockChart = jest.fn()
 
 jest.mock('@/Chart', () => ({
     __esModule: true,
-    default: function(...args: unknown[]) {
+    default(...args: unknown[]) {
         mockChart(...args)
-    }
+    },
 }))
 
 const load = () => {
-    let OCharts!: typeof import('@/OCharts').default
+    let OCharts!: typeof OChartsModule.default
 
     jest.isolateModules(() => {
-        OCharts = require('@/OCharts').default
+        OCharts = jest.requireActual<typeof OChartsModule>('@/OCharts').default
     })
 
     return OCharts
@@ -55,25 +56,25 @@ describe('Creating chart through OCharts', () => {
     })
 
     it('Should expose chart and legend enums', () => {
-        const module = require('@/OCharts')
+        const module = jest.requireActual<typeof OChartsModule>('@/OCharts')
 
         expect([module.ChartType.Plot, module.LegendPlace.Top])
             .toEqual([ChartType.Plot, LegendPlace.Top])
     })
 
     it('Should expose plot enums', () => {
-        const module = require('@/OCharts')
+        const module = jest.requireActual<typeof OChartsModule>('@/OCharts')
 
         expect([
             module.PlotType.Line,
             module.PlotAxisType.Number,
             module.PlotScaleType.Linear,
-            module.LineDrawMode.Straight
+            module.LineDrawMode.Straight,
         ]).toEqual([
             PlotType.Line,
             PlotAxisType.Number,
             PlotScaleType.Linear,
-            LineDrawMode.Straight
+            LineDrawMode.Straight,
         ])
     })
 

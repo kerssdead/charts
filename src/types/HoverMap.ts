@@ -1,12 +1,12 @@
-import HoverProgress from '@/types/HoverProgress'
 import { AnimationTiming } from '@/static/constants/Index'
+import HoverProgress from '@/types/HoverProgress'
 
 export default class HoverMap<K> {
     isAnimating = false
 
     private items = new Map<K, HoverProgress>()
 
-    update(targets: [K, boolean][], now: DOMHighResTimeStamp, isInstant = false) {
+    update(targets: [K, boolean][], now: DOMHighResTimeStamp, isInstant = false): boolean {
         const items = new Map<K, HoverProgress>()
 
         let isChanged = false
@@ -28,23 +28,23 @@ export default class HoverMap<K> {
         return isChanged
     }
 
-    get(key: K) {
+    get(key: K): HoverProgress | undefined {
         return this.items.get(key)
     }
 
-    keys() {
+    keys(): MapIterator<K> {
         return this.items.keys()
     }
 
-    entries() {
+    entries(): MapIterator<[K, HoverProgress]> {
         return this.items.entries()
     }
 
-    value(key: K) {
+    value(key: K): number {
         return this.items.get(key)?.value ?? 0
     }
 
-    clear() {
+    clear(): void {
         this.items.clear()
         this.isAnimating = false
     }

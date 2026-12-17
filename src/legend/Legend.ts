@@ -1,28 +1,31 @@
-import Value from '@/types/base/Value'
+import QueueItemsBuilder from '@/builders/QueueItemsBuilder'
+import type ViewState from '@/charts/ViewState'
+import { clamp } from '@/helpers/Geometry'
 import Rectangle from '@/helpers/Rectangle'
 import { stringWidth } from '@/helpers/Text'
-import Point from '@/types/Point'
-import Frame from '@/renderer/Frame'
-import Size from '@/types/Size'
-import Paddings, { NO_PADDINGS } from '@/types/Paddings'
-import RenderItem from '@/types/RenderItem'
-import Overlay from '@/renderer/Overlay'
 import Units from '@/helpers/Units'
-import { hoverBackground, ThemePalette } from '@/Theme'
-import Queue from '@/render/Queue'
-import QueueItemsBuilder from '@/builders/QueueItemsBuilder'
-import TextResources from '@/static/TextResources'
-import { Layer } from '@/static/constants/Index'
-import { LegendPlace } from '@/static/Enums'
-import ChartSettings from '@/types/ChartSettings'
-import HoverMap from '@/types/HoverMap'
-import { clamp } from '@/helpers/Geometry'
+import { BUTTON_TEXT_PADDING, ITEM_HEIGHT, PADDING_X, PADDING_Y, RESET_KEY, SIDES } from '@/legend/LegendConstants'
+import { addLegendEntry, addResetButton } from '@/legend/LegendItems'
+import type { LegendEntry } from '@/legend/LegendLayout'
+import { getHorizontalPlacement, getVerticalPlacement } from '@/legend/LegendLayout'
 import LegendMotion from '@/legend/LegendMotion'
 import LegendValues from '@/legend/LegendValues'
-import ViewState from '@/charts/ViewState'
-import { addLegendEntry, addResetButton } from '@/legend/LegendItems'
-import { getHorizontalPlacement, getVerticalPlacement, LegendEntry } from '@/legend/LegendLayout'
-import { BUTTON_TEXT_PADDING, ITEM_HEIGHT, PADDING_X, PADDING_Y, RESET_KEY, SIDES } from '@/legend/LegendConstants'
+import type Queue from '@/render/Queue'
+import type Frame from '@/renderer/Frame'
+import Overlay from '@/renderer/Overlay'
+import { Layer } from '@/static/constants/Index'
+import { LegendPlace } from '@/static/Enums'
+import TextResources from '@/static/TextResources'
+import type { ThemePalette } from '@/Theme'
+import { hoverBackground } from '@/Theme'
+import type Value from '@/types/base/Value'
+import type ChartSettings from '@/types/ChartSettings'
+import HoverMap from '@/types/HoverMap'
+import type Paddings from '@/types/Paddings'
+import { NO_PADDINGS } from '@/types/Paddings'
+import type Point from '@/types/Point'
+import type RenderItem from '@/types/RenderItem'
+import type Size from '@/types/Size'
 
 export default class Legend extends Overlay {
     private area?: DOMRect
@@ -37,7 +40,7 @@ export default class Legend extends Overlay {
 
     private top = 0
 
-    private backgrounds: Map<string, RenderItem> = new Map()
+    private readonly backgrounds = new Map<string, RenderItem>()
 
     private readonly hover = new HoverMap<string>()
 
@@ -62,17 +65,18 @@ export default class Legend extends Overlay {
         return this.getReserved(this.area && this.motion.getArea(this.area, this.motion.getProgress(now)))
     }
 
-    get isMoving() {
+    get isMoving(): boolean {
         return this.motion.isMoving
     }
 
     private getReserved(area: DOMRect | undefined): Paddings {
         const reserved = { ...NO_PADDINGS }
 
-        if (!area)
+        if (!area) {
             return reserved
+        }
 
-        const side = SIDES[this.settings.legendPlace] ?? SIDES[LegendPlace.Bottom]
+        const side = SIDES[this.settings.legendPlace]
 
         reserved[side] = this.isVertical ? area.width : area.height
 
@@ -86,8 +90,8 @@ export default class Legend extends Overlay {
 
     private get buttonWidth() {
         return this.settings.disableInteractions
-               ? 0
-               : stringWidth(TextResources.reset) + BUTTON_TEXT_PADDING
+            ? 0
+            : stringWidth(TextResources.reset) + BUTTON_TEXT_PADDING
     }
 
     private get hasSize() {
@@ -98,15 +102,16 @@ export default class Legend extends Overlay {
         return this.hover.isAnimating || this.isMoving || this.values.isToggling
     }
 
-    applySettings(settings: ChartSettings) {
+    applySettings(settings: ChartSettings): void {
         const previous = this.entries
         const previousArea = this.area
 
         this.settings = settings
         this.values.apply(settings)
 
-        if (this.size)
+        if (this.size) {
             this.resize(this.size.width, this.size.height, this.top)
+        }
 
         if (previous.length > 0 && !settings.staticMode) {
             this.motion.move(previous, previousArea, this.entries)
@@ -114,7 +119,7 @@ export default class Legend extends Overlay {
         }
     }
 
-    resize(width: number, height: number, top = 0) {
+    resize(width: number, height: number, top = 0): void {
         this.size = { width, height }
         this.units = Units.fromSize(width, height)
         this.top = top
@@ -123,11 +128,11 @@ export default class Legend extends Overlay {
             values: this.values.getVisible(),
             place: this.settings.legendPlace,
             top,
-            buttonWidth: this.buttonWidth
+            buttonWidth: this.buttonWidth,
         }
         const { area, entries } = this.isVertical
-                                  ? getVerticalPlacement(this.size, options)
-                                  : getHorizontalPlacement(this.size, options)
+            ? getVerticalPlacement(this.size, options)
+            : getHorizontalPlacement(this.size, options)
 
         this.area = area
         this.entries = entries
@@ -135,18 +140,18 @@ export default class Legend extends Overlay {
         this.button = this.settings.disableInteractions
                       || width < this.buttonWidth + PADDING_X * 2
                       || height < ITEM_HEIGHT
-                      ? undefined
-                      : Rectangle.rect(
-                          area.x + area.width - PADDING_X - this.buttonWidth,
-                          clamp(area.y + PADDING_Y, 0, Math.max(height - ITEM_HEIGHT, 0)),
-                          this.buttonWidth,
-                          ITEM_HEIGHT
-                      )
+            ? undefined
+            : Rectangle.rect(
+                area.x + area.width - PADDING_X - this.buttonWidth,
+                clamp(area.y + PADDING_Y, 0, Math.max(height - ITEM_HEIGHT, 0)),
+                this.buttonWidth,
+                ITEM_HEIGHT,
+            )
 
         this.isDirty = true
     }
 
-    update({ queue, mouse, now, theme, isInstant }: Frame) {
+    update({ queue, mouse, now, theme, isInstant }: Frame): boolean {
         if (!this.area || !this.hasSize) {
             this.clear(queue)
 
@@ -159,8 +164,9 @@ export default class Legend extends Overlay {
         const isHoverChanged = this.updateHover(mouse, now, isInstant)
 
         if (!this.isDirty && !this.motion.isStarted) {
-            if (isHoverChanged)
+            if (isHoverChanged) {
                 this.updateBackgrounds(queue, theme)
+            }
 
             return this.isAnimating
         }
@@ -170,14 +176,14 @@ export default class Legend extends Overlay {
         return this.isAnimating
     }
 
-    clear(queue: Queue) {
+    clear(queue: Queue): void {
         this.isDirty = true
         this.backgrounds.clear()
 
         this.remove(queue)
     }
 
-    destroy(queue: Queue) {
+    destroy(queue: Queue): void {
         this.clear(queue)
         this.hover.clear()
         this.values.clear()
@@ -191,24 +197,27 @@ export default class Legend extends Overlay {
         const builder = new QueueItemsBuilder()
 
         builder.rect()
-               .box(this.units, this.motion.getArea(area, progress))
-               .fill()
-               .color(theme.canvasBackground)
-               .layer(Layer.Legend)
-               .fixed()
-               .onClick(() => {
-                   this.isDirty = true
-               })
+            .box(this.units, this.motion.getArea(area, progress))
+            .fill()
+            .color(theme.canvasBackground)
+            .layer(Layer.Legend)
+            .fixed()
+            .onClick(() => {
+                this.isDirty = true
+            })
 
         const resetBackground = this.button && addResetButton(builder, this.units, this.button, {
             hover: this.hover.value(RESET_KEY),
-            onClick: () => this.reset(),
-            theme
+            onClick: () => {
+                this.reset()
+            },
+            theme,
         })
         const added = builder.build()
 
-        if (resetBackground)
+        if (resetBackground) {
             this.backgrounds.set(RESET_KEY, resetBackground)
+        }
 
         this.entries.forEach(entry => {
             const current = this.motion.getCurrent(entry, progress)
@@ -220,11 +229,13 @@ export default class Legend extends Overlay {
             added.push(...items)
         })
 
-        for (const entry of this.motion.leaving)
+        for (const entry of this.motion.leaving) {
             added.push(...this.createEntry(entry, 0, 1 - progress, theme).items)
+        }
 
-        if (progress === 1)
+        if (progress === 1) {
             this.motion.finish()
+        }
 
         this.show(queue, added)
 
@@ -236,13 +247,16 @@ export default class Legend extends Overlay {
         const background = addLegendEntry(builder, this.units, entry, {
             hover,
             isDisabled: this.values.isDisabled(entry.value),
-            onClick: () => this.toggle(entry.value),
-            theme
+            onClick: () => {
+                this.toggle(entry.value)
+            },
+            theme,
         })
         const items = builder.build()
 
-        for (const item of items)
+        for (const item of items) {
             item.animation.alpha = alpha
+        }
 
         return { items, background }
     }
@@ -250,8 +264,9 @@ export default class Legend extends Overlay {
     private toggle(value: Value) {
         this.isDirty = true
 
-        if (this.values.toggle(value))
+        if (this.values.toggle(value)) {
             this.onChange?.()
+        }
     }
 
     private reset() {
@@ -270,15 +285,17 @@ export default class Legend extends Overlay {
             return [entry.value.id, Rectangle.contains({ x, y, width, height: ITEM_HEIGHT }, mouse)]
         })
 
-        if (this.button)
+        if (this.button) {
             targets.push([RESET_KEY, Rectangle.contains(this.button, mouse)])
+        }
 
         return this.hover.update(targets, now, isInstant)
     }
 
     private updateBackgrounds(queue: Queue, theme: ThemePalette) {
-        for (const [key, item] of this.backgrounds)
+        for (const [key, item] of this.backgrounds) {
             item.color = hoverBackground(theme, this.hover.value(key))
+        }
 
         queue.markChanged()
     }

@@ -1,12 +1,14 @@
-import PlotSeries from '@/types/PlotSeries'
+import type { QueueAction } from '@/builders/QueueItemsBuilder'
 import QueueItemsBuilder from '@/builders/QueueItemsBuilder'
+import type PlotItemStyle from '@/render/plot/PlotItemStyle'
+import type PlotLayout from '@/render/plot/PlotLayout'
 import { COORDS_MAX_X } from '@/static/constants/Index'
-import PlotLayout from '@/render/plot/PlotLayout'
-import PlotItemStyle from '@/render/plot/PlotItemStyle'
 import { PlotType } from '@/static/Enums'
-import PlotPoint, { getY } from '@/types/PlotPoint'
+import type PlotPoint from '@/types/PlotPoint'
+import { getY } from '@/types/PlotPoint'
+import type PlotSeries from '@/types/PlotSeries'
 
-type LineStop = {
+interface LineStop {
     value: PlotPoint
     y: number
     slot: number
@@ -20,7 +22,7 @@ export default class PlotLineItems {
         const { layout } = this
         const { categoryScale, valueScale, baseline } = layout.vertical
 
-        return (items: QueueItemsBuilder) => {
+        return (items: QueueItemsBuilder): void => {
             this.getUnbrokenRuns(series).forEach((run, runIndex) => {
                 const line = items.line()
 
@@ -28,7 +30,7 @@ export default class PlotLineItems {
                     line.stop(
                         categoryScale.getSlotCenter(slot),
                         valueScale.getCoordinate(y),
-                        () => this.style.getValueTooltip(series, value)
+                        () => this.style.getValueTooltip(series, value),
                     )
                 })
 
@@ -37,10 +39,11 @@ export default class PlotLineItems {
                     .drawMode(series.drawMode)
                     .gradient()
 
-                if (series.type === PlotType.Area)
+                if (series.type === PlotType.Area) {
                     line.area(baseline)
+                }
 
-                this.style.styleLine(line, series, `line-${ runIndex }`)
+                this.style.styleLine(line, series, `line-${ String(runIndex) }`)
             })
         }
     }
@@ -49,29 +52,31 @@ export default class PlotLineItems {
         const { categoryScale, valueScale } = this.layout.vertical
 
         const stops = series.values.map(value => ({ value, y: getY(value), slot: categoryScale.getSlot(value) }))
-                            .sort((a, b) => a.slot - b.slot)
+            .sort((a, b) => a.slot - b.slot)
 
         const runs: LineStop[][] = [[]]
 
         for (const { value, y, slot } of stops) {
-            if (valueScale.canShow(y))
+            if (valueScale.canShow(y)) {
                 runs[runs.length - 1].push({ value, y, slot })
-            else if (runs[runs.length - 1].length > 0)
+            } else if (runs[runs.length - 1].length > 0) {
                 runs.push([])
+            }
         }
 
         return runs.filter(run => run.length > 0)
     }
 
-    getAttentionItems(series: PlotSeries) {
+    getAttentionItems(series: PlotSeries): QueueAction {
         const { layout } = this
 
         const { valueScale } = layout.vertical
 
         const value = series.values.length > 0 ? getY(series.values[0]) : null
 
-        if (!valueScale.canShow(value))
+        if (!valueScale.canShow(value)) {
             return QueueItemsBuilder.empty
+        }
 
         const y = valueScale.getCoordinate(value)
 
@@ -91,7 +96,7 @@ export default class PlotLineItems {
             x: margin.left,
             y: top,
             width: COORDS_MAX_X - margin.left - margin.right,
-            height: bottom - top
+            height: bottom - top,
         }
     }
 }

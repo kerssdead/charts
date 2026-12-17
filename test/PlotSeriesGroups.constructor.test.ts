@@ -1,6 +1,7 @@
 import PlotSeriesGroups from '@/render/plot/PlotSeriesGroups'
-import PlotSeries from '@/types/PlotSeries'
 import { PlotType } from '@/static/Enums'
+import type PlotSeries from '@/types/PlotSeries'
+
 import { isDisabledByFlag } from './ViewStateTestData'
 
 const series = (type: PlotType, disabled = false, values: { x: string, y: number }[] = []) => {
@@ -36,7 +37,7 @@ describe('Creating plot series groups', () => {
             series(PlotType.Bar),
             stack,
             series(PlotType.AttentionLine),
-            line
+            line,
         ])
 
         expect(seriesGroups.verticalSeries)
@@ -67,7 +68,7 @@ describe('Creating plot series groups', () => {
     it('Should not be horizontal when bars are hidden and other series are shown', () => {
         expect(groups([
             series(PlotType.Bar, true, point),
-            series(PlotType.Line, false, point)
+            series(PlotType.Line, false, point),
         ]).isHorizontal)
             .toBe(false)
     })
@@ -75,7 +76,7 @@ describe('Creating plot series groups', () => {
     it('Should stay mixed when nothing has values to show', () => {
         expect(groups([
             series(PlotType.Bar, true, point),
-            series(PlotType.Line, true, point)
+            series(PlotType.Line, true, point),
         ]).isHorizontal)
             .toBe(false)
     })

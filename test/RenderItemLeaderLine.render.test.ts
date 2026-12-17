@@ -1,12 +1,12 @@
 import CanvasWindow from '@/types/CanvasWindow'
 import RenderItem from '@/types/RenderItem'
 import RenderItemArc, { HOVER_OFFSET } from '@/types/RenderItemArc'
-import RenderItemText from '@/types/RenderItemText'
 import RenderItemLeaderLine from '@/types/RenderItemLeaderLine'
+import RenderItemText from '@/types/RenderItemText'
 
 jest.mock('@/helpers/Text', () => ({
     ...jest.requireActual('@/helpers/Text'),
-    stringWidth: (text: string) => text.length * 10
+    stringWidth: (text: string) => text.length * 10,
 }))
 
 const CENTER = 2500
@@ -34,7 +34,7 @@ const context = () => ({
     beginPath: jest.fn(),
     fill: jest.fn(),
     stroke: jest.fn(),
-    bezierCurveTo: jest.fn()
+    bezierCurveTo: jest.fn(),
 })
 
 const sector = (labelOffset: number) => {
@@ -62,7 +62,7 @@ const sector = (labelOffset: number) => {
     return { arc, text, leader, label: leader.targetItem }
 }
 
-const leaderPath = (arc: RenderItemArc, leader: RenderItemLeaderLine, morph: number = 1) => {
+const leaderPath = (arc: RenderItemArc, leader: RenderItemLeaderLine, morph = 1) => {
     const ctx = context() as unknown as CanvasRenderingContext2D
     const recorder = ctx as unknown as ReturnType<typeof context>
 
@@ -74,7 +74,7 @@ const leaderPath = (arc: RenderItemArc, leader: RenderItemLeaderLine, morph: num
 
     return {
         start: recorder.moveTo.mock.lastCall,
-        curve: recorder.bezierCurveTo.mock.lastCall
+        curve: recorder.bezierCurveTo.mock.lastCall,
     }
 }
 

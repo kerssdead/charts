@@ -2,7 +2,7 @@ import { createPlot } from './PlotTestData'
 
 jest.mock('@/helpers/Text', () => ({
     ...jest.requireActual('@/helpers/Text'),
-    stringWidth: (text: string | undefined, font: number = 14) => (text?.length ?? 0) * font / 2
+    stringWidth: (text: string | undefined, font = 14) => (text?.length ?? 0) * font / 2,
 }))
 
 describe('Capping plot value to y max', () => {
@@ -21,7 +21,7 @@ describe('Capping plot value to y max', () => {
             .toBe(150)
     })
 
-    it.each([0, '', null, undefined, NaN, -5, 'abc'])('Should ignore unusable y max %p', yMax => {
+    it.each([0, '', null, undefined, Number.NaN, -5, 'abc'])('Should ignore unusable y max %p', yMax => {
         const { layout } = createPlot([], { yMax: yMax as unknown as number })
 
         expect([layout.yMax, layout.capToYMax(150), layout.isAboveYMax(150)])

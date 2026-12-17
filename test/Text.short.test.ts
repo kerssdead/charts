@@ -1,8 +1,10 @@
-import { setLocalization } from '@/static/Localization'
 import { short } from '@/helpers/Text'
+import { setLocalization } from '@/static/Localization'
 
 describe('Getting short number', () => {
-    afterEach(() => setLocalization(undefined, undefined))
+    afterEach(() => {
+        setLocalization(undefined, undefined)
+    })
 
     it('Should use full format', () => {
         expect(short(1234.567, false))

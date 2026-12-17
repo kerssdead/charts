@@ -1,5 +1,6 @@
-import { CurveSegment, getMonotoneSegments } from '@/helpers/MonotoneCurve'
-import Point from '@/types/Point'
+import type { CurveSegment } from '@/helpers/MonotoneCurve'
+import { getMonotoneSegments } from '@/helpers/MonotoneCurve'
+import type Point from '@/types/Point'
 
 const SAMPLES_PER_SEGMENT = 50
 
@@ -30,7 +31,7 @@ describe('Getting monotone curve segments', () => {
             .toEqual([{
                 firstControl: { x: 10, y: 20 },
                 secondControl: { x: 20, y: 40 },
-                end: { x: 30, y: 60 }
+                end: { x: 30, y: 60 },
             }])
     })
 
@@ -62,7 +63,7 @@ describe('Getting monotone curve segments', () => {
             { x: 40, y: 5 },
             { x: 42, y: 70 },
             { x: 43, y: 72 },
-            { x: 100, y: 0 }
+            { x: 100, y: 0 },
         ]
 
         sampleCurveY(stops).forEach((samples, i) => {
@@ -95,7 +96,13 @@ describe('Getting monotone curve segments', () => {
     })
 
     it('Should not spread a missing value past its neighbour segments', () => {
-        const segments = getMonotoneSegments([{ x: 0, y: 1 }, { x: 1, y: NaN }, { x: 2, y: 3 }, { x: 3, y: 4 }])
+        const points = [
+            { x: 0, y: 1 },
+            { x: 1, y: Number.NaN },
+            { x: 2, y: 3 },
+            { x: 3, y: 4 },
+        ]
+        const segments = getMonotoneSegments(points)
 
         expect([segments[2].firstControl.y, segments[2].secondControl.y].every(Number.isFinite))
             .toBe(true)

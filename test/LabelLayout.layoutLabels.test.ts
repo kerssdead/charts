@@ -1,4 +1,5 @@
-import layoutLabels, { LabelBox } from '@/render/LabelLayout'
+import type { LabelBox } from '@/render/LabelLayout'
+import layoutLabels from '@/render/LabelLayout'
 
 const DISTANCE = 40
 
@@ -37,7 +38,7 @@ describe('Laying out labels', () => {
     it('Should fit labels that start outside the bounds', () => {
         const placements = layoutLabels([
             { angle: Math.PI / 2, value: 1, halfWidth: 20, halfHeight: 5 },
-            { angle: 0, value: 2, halfWidth: 20, halfHeight: 5 }
+            { angle: 0, value: 2, halfWidth: 20, halfHeight: 5 },
         ], DISTANCE, { x: 100, y: 49 })
 
         expect(placements.length)
@@ -48,7 +49,7 @@ describe('Laying out labels', () => {
         const placements = layoutLabels([
             { angle: 0, value: 3, halfWidth: 20, halfHeight: 5 },
             { angle: 0, value: 2, halfWidth: 20, halfHeight: 5 },
-            { angle: 0, value: 1, halfWidth: 20, halfHeight: 5 }
+            { angle: 0, value: 1, halfWidth: 20, halfHeight: 5 },
         ], DISTANCE, BOUNDS)
 
         expect(placements)
@@ -61,7 +62,7 @@ describe('Laying out labels', () => {
             label(top, 3),
             label(top + .05, 2),
             label(top + .1, 1),
-            label(top + .15, 1)
+            label(top + .15, 1),
         ], DISTANCE, { x: 60, y: 46 })
 
         expect(placements)
@@ -75,7 +76,7 @@ describe('Laying out labels', () => {
             { angle: 1.732618541872417, value: 3, halfWidth: 12, halfHeight: 6 },
             { angle: 1.9519072893131093, value: 4, halfWidth: 26, halfHeight: 6 },
             { angle: 1.818054666546199, value: 3, halfWidth: 30, halfHeight: 6 },
-            { angle: 2.5407426751687856, value: 3, halfWidth: 29, halfHeight: 6 }
+            { angle: 2.5407426751687856, value: 3, halfWidth: 29, halfHeight: 6 },
         ], DISTANCE, { x: 120, y: 90 })
 
         expect(placements)
@@ -83,7 +84,7 @@ describe('Laying out labels', () => {
                 { angle: 1.209019766274118, isVisible: true },
                 { angle: 2.475506064911408, isVisible: true },
                 { angle: 1.818054666546199, isVisible: false },
-                { angle: 2.7807426751687805, isVisible: true }
+                { angle: 2.7807426751687805, isVisible: true },
             ])
     })
 

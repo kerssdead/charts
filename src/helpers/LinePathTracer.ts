@@ -1,8 +1,9 @@
-import Point from '@/types/Point'
-import Span from '@/types/Span'
-import { LineDrawMode } from '@/static/Enums'
 import { lerp } from '@/helpers/Geometry'
-import { CurveSegment, getMonotoneSegments, splitCurveSegment } from '@/helpers/MonotoneCurve'
+import type { CurveSegment } from '@/helpers/MonotoneCurve'
+import { getMonotoneSegments, splitCurveSegment } from '@/helpers/MonotoneCurve'
+import { LineDrawMode } from '@/static/Enums'
+import type Point from '@/types/Point'
+import type Span from '@/types/Span'
 
 function traceCurveSegment(ctx: CanvasRenderingContext2D, { firstControl, secondControl, end }: CurveSegment) {
     ctx.bezierCurveTo(firstControl.x, firstControl.y, secondControl.x, secondControl.y, end.x, end.y)
@@ -33,17 +34,18 @@ export default class LinePathTracer {
         this.isSmooth = drawMode === LineDrawMode.Smooth
     }
 
-    updateCurve(stops: Point[], isMorphing = false) {
+    updateCurve(stops: Point[], isMorphing = false): void {
         this.isMorphing = isMorphing
 
-        if (this.isSmooth)
+        if (this.isSmooth) {
             this.curveSegments = getMonotoneSegments(stops)
+        }
     }
 
-    placeProgress(stops: Point[], progress: number) {
+    placeProgress(stops: Point[], progress: number): number {
         const lengths = this.isMorphing || this.lengthStops !== stops
-                        ? this.cacheLengths(stops)
-                        : this.lengths
+            ? this.cacheLengths(stops)
+            : this.lengths
 
         let left = this.total * progress
 
@@ -70,8 +72,9 @@ export default class LinePathTracer {
         let total = 0
 
         this.lengths = stops.map((_, i) => {
-            if (i === 0)
+            if (i === 0) {
                 return 0
+            }
 
             const length = segmentLength(stops, i)
 
@@ -85,7 +88,7 @@ export default class LinePathTracer {
         return this.lengths
     }
 
-    placePartialStop(stops: Point[], endIndex: number, segmentProgress: number) {
+    placePartialStop(stops: Point[], endIndex: number, segmentProgress: number): void {
         const from = stops[endIndex - 1]
         const to = stops[endIndex]
 
@@ -101,19 +104,20 @@ export default class LinePathTracer {
         this.partialStop.y = lerp(from.y, to.y, segmentProgress)
     }
 
-    trace(ctx: CanvasRenderingContext2D, stops: Point[], drawnStopCount: number, hasPartialStop: boolean) {
+    trace(ctx: CanvasRenderingContext2D, stops: Point[], drawnStopCount: number, hasPartialStop: boolean): void {
         const end = hasPartialStop ? drawnStopCount : drawnStopCount - 1
 
         this.traceSlice(ctx, stops, drawnStopCount, { start: 0, end })
     }
 
-    traceSlice(ctx: CanvasRenderingContext2D, stops: Point[], drawnStopCount: number, { start, end }: Span) {
+    traceSlice(ctx: CanvasRenderingContext2D, stops: Point[], drawnStopCount: number, { start, end }: Span): void {
         const first = this.pointAt(stops, drawnStopCount, start)
 
         ctx.moveTo(first.x, first.y)
 
-        for (let i = start + 1; i <= end; i++)
+        for (let i = start + 1; i <= end; i++) {
             this.traceSegmentTo(ctx, stops, drawnStopCount, i)
+        }
     }
 
     private pointAt(stops: Point[], drawnStopCount: number, index: number) {
@@ -131,7 +135,8 @@ export default class LinePathTracer {
 
         const segment = index < drawnStopCount ? this.curveSegments[index - 1] : this.partialCurveSegment
 
-        if (segment)
+        if (segment) {
             traceCurveSegment(ctx, segment)
+        }
     }
 }

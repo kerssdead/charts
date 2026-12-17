@@ -3,7 +3,7 @@ import { fieldData, fieldItem, WINDOW } from './RenderItemFieldTestData'
 const aliveField = () => {
     return fieldData([1, 2, 3, 4], {
         alive: true,
-        diffusion: { sources: Float32Array.from([1, 2, 3, 4]), sigmaX: 1, sigmaY: 1 }
+        diffusion: { sources: Float32Array.from([1, 2, 3, 4]), sigmaX: 1, sigmaY: 1 },
     })
 }
 

@@ -1,7 +1,11 @@
+import path from 'node:path'
+import { pathToFileURL } from 'node:url'
+
 import { expect, test } from '@playwright/test'
+
+import noop from '@/helpers/Noop'
+
 import { createGenerator } from '../fuzz/generator'
-import { pathToFileURL } from 'url'
-import path from 'path'
 
 test('Issue #552 should keep labels in a multi-chart dashboard from overlapping', async ({ browser }) => {
     const generator = createGenerator(411600519)
@@ -10,7 +14,7 @@ test('Issue #552 should keep labels in a multi-chart dashboard from overlapping'
     const initialWait = generator.ri(50, 300)
     const context = await browser.newContext({
         viewport: { width: 1600, height: 1100 },
-        deviceScaleFactor: 2
+        deviceScaleFactor: 2,
     })
     const page = await context.newPage()
 
@@ -26,18 +30,24 @@ test('Issue #552 should keep labels in a multi-chart dashboard from overlapping'
 
         await page.goto(pathToFileURL(path.resolve('fuzz/page.html')).href)
         await page.evaluate(({ settings, size }) => {
-            const element = document.getElementById('chart')!
+            const element = document.getElementById('chart')
 
-            element.style.width = `${ size[0] }px`
-            element.style.height = `${ size[1] }px`
+            if (!element) {
+                throw new Error('Expected the chart element')
+            }
+
+            element.style.width = `${ String(size[0]) }px`
+            element.style.height = `${ String(size[1]) }px`
 
             const dark = settings.dark
             const options = { ...settings, isDarkThemeFunction: () => dark }
 
-            if (options.contextMenu)
-                options.contextMenu = options.contextMenu.map(button => ({ ...button, action: () => {} }))
+            if (options.contextMenu) {
+                options.contextMenu = options.contextMenu.map(button => ({ ...button, action: () => {
+                    noop()
+                } }))
 
-            ;(window as any).__chart = (window as any).OCharts.chart(element, options)
+            }(window as any).__chart = (window as any).OCharts.chart(element, options)
         }, initial)
 
         await page.waitForTimeout(initialWait)

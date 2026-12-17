@@ -1,7 +1,7 @@
 import { stringWidth } from '@/helpers/Text'
 import { RANGE_FONT_SIZE, START_ANGLE, STEP_DIVISIONS, SWEEP_ANGLE } from '@/render/gauge/GaugeConstants'
 
-export type GaugeStep = {
+export interface GaugeStep {
     angle: number
     text: string
     textWidth: number

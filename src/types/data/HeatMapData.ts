@@ -1,5 +1,5 @@
-import HeatMapCell from '@/types/HeatMapCell'
-import Data from '@/types/interfaces/Data'
+import type HeatMapCell from '@/types/HeatMapCell'
+import type Data from '@/types/interfaces/Data'
 
 export type HeatMapResolution = number | {
     columns: number
@@ -25,6 +25,6 @@ export default interface HeatMapData extends Data {
     opacity?: number
 }
 
-export function isPointData(data: HeatMapData) {
-    return data.resolution != null
+export function isPointData(data: HeatMapData): boolean {
+    return (data.resolution !== undefined)
 }

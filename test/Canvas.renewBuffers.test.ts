@@ -8,7 +8,7 @@ const canvasWithWidth = (width: number) => {
         },
         set width(value: number) {
             widths.push(value)
-        }
+        },
     }
 
     return { canvas: canvas as unknown as HTMLCanvasElement, widths }

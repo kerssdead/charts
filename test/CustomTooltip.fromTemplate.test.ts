@@ -1,11 +1,16 @@
 import CustomTooltip from '@/renderer/CustomTooltip'
+
 import { FakeTemplate, installCustomTooltipEnvironment } from './CustomTooltipTestData'
 
 describe('Building custom tooltip from template', () => {
     it('Should return nothing for a missing template', () => {
         installCustomTooltipEnvironment()
 
-        Object.assign(globalThis, { HTMLTemplateElement: class { } })
+        Object.assign(globalThis, {
+            HTMLTemplateElement: class {
+                content = document.createDocumentFragment()
+            },
+        })
 
         expect(CustomTooltip.fromTemplate('missing'))
             .toBeNull()

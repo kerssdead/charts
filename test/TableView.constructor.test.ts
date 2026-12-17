@@ -1,9 +1,11 @@
-import { setLocalization } from '@/static/Localization'
 import TableView from '@/export/TableView'
-import TableData from '@/types/TableData'
-import TextResources from '@/static/TextResources'
 import { AriaRole, Attribute, TableClasses } from '@/static/Enums'
-import { FakeElement, installFakeDocument } from './FakeDocument'
+import { setLocalization } from '@/static/Localization'
+import TextResources from '@/static/TextResources'
+import type TableData from '@/types/TableData'
+
+import type { FakeElement } from './FakeDocument'
+import { installFakeDocument } from './FakeDocument'
 
 const build = (data: TableData) => new TableView(data).element as unknown as FakeElement
 
@@ -15,8 +17,8 @@ const data: TableData = {
     headers: [{ value: 'amount', display: 'Amount' }, { value: 'share', display: 'Share', percent: true }],
     values: [
         { name: 'One', color: '#ff0000', values: new Map([['amount', 1], ['share', 25]]) },
-        { name: 'Two', level: 1, disabled: true, values: new Map([['amount', 3]]) }
-    ]
+        { name: 'Two', level: 1, disabled: true, values: new Map([['amount', 3]]) },
+    ],
 }
 
 describe('Building table view', () => {
@@ -48,7 +50,7 @@ describe('Building table view', () => {
         expect([
             amount.title,
             amount.classList.contains(TableClasses.Number),
-            name.classList.contains(TableClasses.Number)
+            name.classList.contains(TableClasses.Number),
         ])
             .toEqual(['Amount', true, false])
     })
@@ -58,7 +60,7 @@ describe('Building table view', () => {
         const roles = (row: FakeElement) => {
             return [
                 row.getAttribute(Attribute.Role),
-                ...row.elements.map(cell => cell.getAttribute(Attribute.Role))
+                ...row.elements.map(cell => cell.getAttribute(Attribute.Role)),
             ]
         }
 
@@ -67,7 +69,7 @@ describe('Building table view', () => {
                 [AriaRole.Row, AriaRole.ColumnHeader, AriaRole.ColumnHeader, AriaRole.ColumnHeader],
                 AriaRole.RowGroup,
                 [AriaRole.Row, AriaRole.RowHeader, AriaRole.Cell, AriaRole.Cell],
-                [AriaRole.Row, AriaRole.RowHeader, AriaRole.Cell, AriaRole.Cell]
+                [AriaRole.Row, AriaRole.RowHeader, AriaRole.Cell, AriaRole.Cell],
             ])
     })
 
@@ -123,7 +125,7 @@ describe('Building table view', () => {
     })
 
     it('Should build a body with more rows than the call stack argument limit', () => {
-        const values = Array.from({ length: 200000 }, (_, index) => ({ name: `${ index }`, values: new Map([['value', index]]) }))
+        const values = Array.from({ length: 200000 }, (_, index) => ({ name: String(index), values: new Map([['value', index]]) }))
 
         const table = build({ headers: [{ value: 'value', display: 'Value' }], values })
 

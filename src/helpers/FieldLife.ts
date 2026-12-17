@@ -1,18 +1,19 @@
-import { Diffusion, diffuse } from '@/helpers/FieldBlur'
-import FieldRenderData from '@/types/FieldRenderData'
+import type { Diffusion } from '@/helpers/FieldBlur'
+import { diffuse } from '@/helpers/FieldBlur'
 import { clamp, lerp, smoothstep } from '@/helpers/Geometry'
+import type FieldRenderData from '@/types/FieldRenderData'
 
-export type PointerTarget = {
+export interface PointerTarget {
     u: number
     v: number
 }
 
-type Grid = {
+interface Grid {
     columns: number
     rows: number
 }
 
-type Wave = {
+interface Wave {
     weight: number
     speed: number
     columnPhase: number
@@ -34,7 +35,7 @@ const SIGMA_SPEED = .9
 
 const WAVES: Wave[] = [
     { weight: .6, speed: 1.1, columnPhase: .31, rowPhase: .47, offset: 0 },
-    { weight: .4, speed: .7, columnPhase: -.23, rowPhase: .29, offset: 1.3 }
+    { weight: .4, speed: .7, columnPhase: -.23, rowPhase: .29, offset: 1.3 },
 ]
 
 const POINTER_HEAT = .45
@@ -58,35 +59,36 @@ export default class FieldLife {
 
     private pointer: PointerTarget = { u: .5, v: .5 }
 
-    get isActive() {
+    get isActive(): boolean {
         return this.startedAt !== null
     }
 
-    get frame() {
+    get frame(): number {
         return this.startedAt === null ? -1 : Math.floor(this.lastTick / FRAME_MS)
     }
 
-    stop() {
+    stop(): void {
         this.startedAt = null
         this.heat = 0
     }
 
-    tick(now: DOMHighResTimeStamp, target: PointerTarget | null) {
+    tick(now: DOMHighResTimeStamp, target: PointerTarget | null): void {
         const seconds = this.startedAt === null ? 0 : clamp((now - this.lastTick) / 1000, 0, MAX_TICK_SECONDS)
 
         this.startedAt ??= now
         this.lastTick = now
         this.heat += ((target ? 1 : 0) - this.heat) * (1 - Math.exp(-seconds * POINTER_FADE))
 
-        if (!target)
+        if (!target) {
             return
+        }
 
         const follow = this.heat < POINTER_SNAP_HEAT ? 1 : 1 - Math.exp(-seconds * POINTER_FOLLOW)
 
         this.pointer = { u: lerp(this.pointer.u, target.u, follow), v: lerp(this.pointer.v, target.v, follow) }
     }
 
-    getValues(field: FieldRenderData, diffusion: Diffusion) {
+    getValues(field: FieldRenderData, diffusion: Diffusion): Float32Array<ArrayBuffer> {
         const { columns, rows } = field
         const seconds = (this.lastTick - (this.startedAt ?? this.lastTick)) / 1000
         const strength = smoothstep(clamp(seconds / RAMP_SECONDS, 0, 1))
@@ -95,13 +97,14 @@ export default class FieldLife {
             diffusion.sources,
             { columns, rows },
             seconds,
-            AMPLITUDE * strength
+            AMPLITUDE * strength,
         )
         const spread = 1 + SIGMA_BREATH * strength * Math.sin(SIGMA_SPEED * seconds)
         const values = diffuse({ ...diffusion, sources }, spread * spread, { columns, rows })
 
-        if (this.heat > POINTER_MIN_HEAT)
+        if (this.heat > POINTER_MIN_HEAT) {
             this.addPointerHeat(values, field, diffusion)
+        }
 
         return values
     }
@@ -114,8 +117,9 @@ export default class FieldLife {
         for (let row = 0; row < rows; row++) {
             const rowAmount = amount * rowFalloff[row]
 
-            for (let column = 0; column < columns; column++)
+            for (let column = 0; column < columns; column++) {
                 values[row * columns + column] += rowAmount * columnFalloff[column]
+            }
         }
     }
 
@@ -131,29 +135,32 @@ export default class FieldLife {
         sources: Float32Array,
         { columns, rows }: Grid,
         seconds: number,
-        amplitude: number
+        amplitude: number,
     ) {
         const result = new Float32Array(sources.length)
         const waves = WAVES.map(wave => ({
             weight: wave.weight * amplitude,
             column: FieldLife.getPhases(columns, wave.columnPhase, wave.speed * seconds + wave.offset),
-            row: FieldLife.getPhases(rows, wave.rowPhase, 0)
+            row: FieldLife.getPhases(rows, wave.rowPhase, 0),
         }))
 
-        for (let row = 0; row < rows; row++)
+        for (let row = 0; row < rows; row++) {
             for (let column = 0; column < columns; column++) {
                 const index = row * columns + column
 
-                if (sources[index] === 0)
+                if (sources[index] === 0) {
                     continue
+                }
 
                 let wave = 0
 
-                for (const { weight, column: across, row: down } of waves)
+                for (const { weight, column: across, row: down } of waves) {
                     wave += weight * (across.sin[column] * down.cos[row] + across.cos[column] * down.sin[row])
+                }
 
                 result[index] = sources[index] * (1 + wave)
             }
+        }
 
         return result
     }

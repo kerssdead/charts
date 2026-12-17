@@ -1,17 +1,16 @@
-import { LIGHT_THEME } from '@/Theme'
-
 import SegmentedBarProcess from '@/render/segmentedBar/SegmentedBarProcess'
-import SegmentedBarData from '@/types/data/SegmentedBarData'
+import { LIGHT_THEME } from '@/Theme'
 import Sector from '@/types/Sector'
 import SegmentedBarStop from '@/types/SegmentedBarStop'
+
 import { createState } from './ViewStateTestData'
 
 const create = (values: Sector[], stops: SegmentedBarStop[]) => {
     return new SegmentedBarProcess(
-        { values, stops } as SegmentedBarData,
+        { values, stops },
         { x: 5, y: 125 },
         { valuePostfix: undefined, theme: LIGHT_THEME },
-        { state: createState({ values }) }
+        { state: createState({ values }) },
     )
 }
 

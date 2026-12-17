@@ -21,7 +21,7 @@ describe('Normalizing values', () => {
     })
 
     it('Should replace invalid numbers with null', () => {
-        expect(normalize([{ value: 'abc' }, { value: '' }, { value: NaN }, { value: Infinity }]).map(value => value.value))
+        expect(normalize([{ value: 'abc' }, { value: '' }, { value: Number.NaN }, { value: Infinity }]).map(value => value.value))
             .toEqual([null, null, null, null])
     })
 
@@ -36,7 +36,9 @@ describe('Normalizing values', () => {
     })
 
     it('Should accept missing values list', () => {
-        expect(() => normalizeValues(undefined, undefined))
+        expect(() => {
+            normalizeValues()
+        })
             .not
             .toThrow()
     })

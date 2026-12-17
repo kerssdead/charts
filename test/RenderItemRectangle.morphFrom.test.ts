@@ -1,5 +1,5 @@
-import RenderItemRectangle from '@/types/RenderItemRectangle'
 import RenderItem from '@/types/RenderItem'
+import RenderItemRectangle from '@/types/RenderItemRectangle'
 
 describe('Morphing rectangle', () => {
     it('Should not morph from a different shape', () => {

@@ -34,13 +34,14 @@ describe('Sampling field levels', () => {
         const source = field(4, 3, [0, 20, 40, 60, 80, 100, 10, 30, 50, 70, 90, 5])
         const levels = sampleLevels(source, 9, 6, 256)
 
-        for (let row = 0; row < 6; row++)
+        for (let row = 0; row < 6; row++) {
             for (let column = 0; column < 9; column++) {
                 const value = sampleField(source, (column + .5) / 9, (row + .5) / 6)
 
                 expect(Math.abs(levels[row * 9 + column] - value / 100 * 255))
                     .toBeLessThanOrEqual(.5001)
             }
+        }
     })
 
     it('Should match sampling every pixel on its own when the field is larger than the image', () => {
@@ -48,13 +49,14 @@ describe('Sampling field levels', () => {
         const source = field(8, 6, values)
         const levels = sampleLevels(source, 3, 2, 256)
 
-        for (let row = 0; row < 2; row++)
+        for (let row = 0; row < 2; row++) {
             for (let column = 0; column < 3; column++) {
                 const value = sampleField(source, (column + .5) / 3, (row + .5) / 2)
 
                 expect(Math.abs(levels[row * 3 + column] - value / 100 * 255))
                     .toBeLessThanOrEqual(.5001)
             }
+        }
     })
 
     it('Should interpolate along a single row', () => {

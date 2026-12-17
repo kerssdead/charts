@@ -1,8 +1,10 @@
+import type * as TextModule from '@/helpers/Text'
+
 const load = () => {
-    let text!: typeof import('@/helpers/Text')
+    let text!: typeof TextModule
 
     jest.isolateModules(() => {
-        text = require('@/helpers/Text')
+        text = jest.requireActual<typeof TextModule>('@/helpers/Text')
     })
 
     return text

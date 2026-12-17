@@ -1,26 +1,123 @@
-import { LIGHT_THEME } from '@/Theme'
-
-import PieProcess from '@/render/pie/PieProcess'
 import QueueItemsBuilder from '@/builders/QueueItemsBuilder'
-import RenderItemArc from '@/types/RenderItemArc'
-import RenderItemText from '@/types/RenderItemText'
-import RenderItemLeaderLine from '@/types/RenderItemLeaderLine'
-import PieData from '@/types/data/PieData'
-import Sector from '@/types/Sector'
-import PieProcessSettings from '@/render/pie/PieProcessSettings'
-import { createState } from './ViewStateTestData'
-import { DARK_THEME } from './TestTheme'
+import noop from '@/helpers/Noop'
+import {
+    getRenderItemArc,
+    getRenderItemLeaderLine,
+    getRenderItemText,
+} from '@/helpers/RenderItemShapes'
+import PieProcess from '@/render/pie/PieProcess'
+import type PieProcessSettings from '@/render/pie/PieProcessSettings'
 import { ItemFlag as f } from '@/static/ItemFlag'
+import { LIGHT_THEME } from '@/Theme'
 import CanvasWindow from '@/types/CanvasWindow'
+import type PieData from '@/types/data/PieData'
+import type RenderItem from '@/types/RenderItem'
+import type RenderItemArc from '@/types/RenderItemArc'
+import type RenderItemLeaderLine from '@/types/RenderItemLeaderLine'
+import type RenderItemText from '@/types/RenderItemText'
+import Sector from '@/types/Sector'
+
+import { DARK_THEME } from './TestTheme'
+import { createState } from './ViewStateTestData'
 
 jest.mock('@/helpers/Text', () => ({
     ...jest.requireActual('@/helpers/Text'),
-    stringWidth: (text: string | undefined, font: number = 14) => (text?.length ?? 0) * font / 2
+    stringWidth: (text: string | undefined, font = 14) => (text?.length ?? 0) * font / 2,
 }))
 
 const PIXEL = { x: 5000 / 800, y: 5000 / 600 }
 
 const SMALL_PIXEL = { x: 5000 / 200, y: 5000 / 200 }
+
+interface LeaderPath {
+    id: string
+    points: { x: number, y: number }[]
+}
+
+function traceLeaderPath(value: Sector, items: Map<string, RenderItem>, window: CanvasWindow): LeaderPath {
+    const arcItem = items.get(`sector-${value.id}`)
+    const labelItem = items.get(`sector-label-${value.id}`)
+    const leaderItem = items.get(`sector-leader-${value.id}`)
+
+    if (!arcItem || !labelItem || !leaderItem) {
+        throw new Error(`Missing render items for ${ value.id }`)
+    }
+
+    const arc = getRenderItemArc(arcItem.shape)
+    const label = getRenderItemText(labelItem.shape)
+    const leader = getRenderItemLeaderLine(leaderItem.shape)
+
+    arc.adjust(window)
+    const arcShape = arc as unknown as { shape: (progress: number) => unknown }
+    arcShape.shape(1)
+    label.adjust(window)
+    leader.adjust(window)
+
+    const points: { x: number, y: number }[] = []
+    const context = {
+        globalAlpha: 1,
+        beginPath: () => {
+            noop()
+        },
+        moveTo: (x: number, y: number) => points.push({ x, y }),
+        bezierCurveTo: (...coordinates: [number, number, number, number, number, number]) => {
+            const [x1, y1, x2, y2, x, y] = coordinates
+
+            for (let step = 1; step <= 60; step++) {
+                const t = step / 60
+                const inverse = 1 - t
+
+                points.push({
+                    x: inverse ** 3 * points[0].x
+                        + 3 * inverse ** 2 * t * x1
+                        + 3 * inverse * t ** 2 * x2
+                        + t ** 3 * x,
+                    y: inverse ** 3 * points[0].y
+                        + 3 * inverse ** 2 * t * y1
+                        + 3 * inverse * t ** 2 * y2
+                        + t ** 3 * y,
+                })
+            }
+        },
+        stroke: () => {
+            noop()
+        },
+    }
+
+    leader.render(context as unknown as CanvasRenderingContext2D)
+
+    return { id: value.id, points }
+}
+
+function minimumDistanceBetweenPaths(paths: LeaderPath[]): number {
+    let minimumDistance = Infinity
+
+    for (let first = 0; first < paths.length; first++) {
+        for (let second = first + 1; second < paths.length; second++) {
+            minimumDistance = Math.min(
+                minimumDistance,
+                distanceBetweenPaths(paths[first], paths[second]),
+            )
+        }
+    }
+
+    return minimumDistance
+}
+
+function distanceBetweenPaths(first: LeaderPath, second: LeaderPath): number {
+    let minimumDistance = Infinity
+
+    for (const pointA of first.points) {
+        for (const pointB of second.points) {
+            minimumDistance = Math.min(
+                minimumDistance,
+                Math.hypot(pointA.x - pointB.x, pointA.y - pointB.y),
+            )
+        }
+    }
+
+    return minimumDistance
+}
 
 const SETTINGS: PieProcessSettings = { valuePostfix: undefined, theme: LIGHT_THEME, enableOther: false }
 
@@ -206,62 +303,14 @@ describe('Getting pie data', () => {
                 sector('slow-request', 3),
                 sector('ram-growth', 2),
                 sector('rendered-nonvalue', 20),
-                ...Array.from({ length: count }, (_, index) => sector(`small-sector-${index}`, 1.75))
+                ...Array.from({ length: count }, (_, index) => sector(`small-sector-${String(index)}`, 1.75)),
             ]
             const process = create({ values, startAngle: 36 }, {}, { x: 5000 / width, y: 5000 / height })
             const items = new Map(QueueItemsBuilder.build(process.getData(), true).map(item => [item.key ?? '', item]))
             const window = new CanvasWindow(width, height)
-            const paths: { id: string, points: { x: number, y: number }[] }[] = []
+            const paths = values.map(value => traceLeaderPath(value, items, window))
 
-            for (const value of values) {
-                const arc = items.get(`sector-${value.id}`)?.shape as RenderItemArc
-                const label = items.get(`sector-label-${value.id}`)?.shape as RenderItemText
-                const item = items.get(`sector-leader-${value.id}`)
-                const leader = item?.shape as RenderItemLeaderLine
-
-                if (!label || !item || !leader.targetItem)
-                    continue
-
-                arc.adjust(window)
-                const arcShape = arc as unknown as { shape: (progress: number) => unknown }
-                arcShape.shape(1)
-                label.adjust(window)
-                leader.adjust(window)
-
-                const points: { x: number, y: number }[] = []
-                const context = {
-                    globalAlpha: 1,
-                    beginPath: () => undefined,
-                    moveTo: (x: number, y: number) => points.push({ x, y }),
-                    bezierCurveTo: (x1: number, y1: number, x2: number, y2: number, x: number, y: number) => {
-                        for (let step = 1; step <= 60; step++) {
-                            const t = step / 60
-                            const inverse = 1 - t
-                            points.push({
-                                x: inverse ** 3 * points[0].x + 3 * inverse ** 2 * t * x1 + 3 * inverse * t ** 2 * x2 + t ** 3 * x,
-                                y: inverse ** 3 * points[0].y + 3 * inverse ** 2 * t * y1 + 3 * inverse * t ** 2 * y2 + t ** 3 * y
-                            })
-                        }
-                    },
-                    stroke: () => undefined
-                }
-                leader.render(context as unknown as CanvasRenderingContext2D)
-                paths.push({ id: value.id, points })
-            }
-
-            let minimumDistance = Infinity
-
-            for (let i = 0; i < paths.length; i++)
-                for (let j = i + 1; j < paths.length; j++)
-                    for (const pointA of paths[i].points)
-                        for (const pointB of paths[j].points) {
-                            const distance = Math.hypot(pointA.x - pointB.x, pointA.y - pointB.y)
-
-                            if (distance < minimumDistance)
-                                minimumDistance = distance
-                        }
-
-            return minimumDistance
+            return minimumDistanceBetweenPaths(paths)
         }
 
         const overlappingLeaderLines = [undefined, 'server-exception']

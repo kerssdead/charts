@@ -1,7 +1,7 @@
-import { Diffusion } from '@/helpers/FieldBlur'
-import RectangleDimensions from '@/types/RectangleDimensions'
+import type { Diffusion } from '@/helpers/FieldBlur'
+import type RectangleDimensions from '@/types/RectangleDimensions'
 
-export type ViewportField = {
+export interface ViewportField {
     bounds: RectangleDimensions
     columns: number
     rows: number
@@ -11,7 +11,7 @@ export type ViewportField = {
     diffusion?: Diffusion
 }
 
-export type FieldViewport = {
+export interface FieldViewport {
     extent: { width: number; height: number }
     current?: ViewportField
     create: (bounds: RectangleDimensions, columns: number, rows: number) => ViewportField

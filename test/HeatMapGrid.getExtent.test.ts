@@ -1,5 +1,5 @@
 import { getExtent } from '@/render/heatMap/HeatMapGrid'
-import HeatMapData from '@/types/data/HeatMapData'
+import type HeatMapData from '@/types/data/HeatMapData'
 
 describe('Getting the data extent', () => {
     it('Should give the width and height', () => {

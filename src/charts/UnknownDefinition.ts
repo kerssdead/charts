@@ -1,6 +1,7 @@
-import ChartDefinition from '@/charts/ChartDefinition'
+import type ChartDefinition from '@/charts/ChartDefinition'
+import noop from '@/helpers/Noop'
 import ChartProcess from '@/render/ChartProcess'
-import Data from '@/types/interfaces/Data'
+import type Data from '@/types/interfaces/Data'
 
 class UnknownProcess extends ChartProcess<Data> {
     getData() {
@@ -14,13 +15,17 @@ class UnknownProcess extends ChartProcess<Data> {
 
 const UnknownDefinition: ChartDefinition<Data> = {
     createProcess: (data, pixel, settings, context) => new UnknownProcess(data, pixel, settings, context),
-    prepareData: () => {},
-    normalizeData: () => {},
+    prepareData: () => {
+        noop()
+    },
+    normalizeData: () => {
+        noop()
+    },
     getPaletteValues: () => [],
     getTableRows: () => ({ headers: [], values: [] }),
     hasLegend: () => false,
     hasMenu: false,
-    hasFixedHeader: false
+    hasFixedHeader: false,
 }
 
 export default UnknownDefinition

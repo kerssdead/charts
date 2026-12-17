@@ -1,13 +1,16 @@
-import { offscreenLayer } from '@/helpers/Canvas'
+import type * as CanvasModule from '@/helpers/Canvas'
+import noop from '@/helpers/Noop'
 
 class FakeCanvas {
     style = {}
 
-    setAttribute() {}
+    setAttribute() {
+        noop()
+    }
 
     resizes = 0
 
-    private size = { width: 0, height: 0 }
+    private readonly size = { width: 0, height: 0 }
 
     get width() {
         return this.size.width
@@ -35,10 +38,10 @@ class FakeCanvas {
 (globalThis as unknown as { document: unknown }).document = { createElement: () => new FakeCanvas() }
 
 const load = () => {
-    let canvas!: typeof import('@/helpers/Canvas')
+    let canvas!: typeof CanvasModule
 
     jest.isolateModules(() => {
-        canvas = require('@/helpers/Canvas')
+        canvas = jest.requireActual<typeof CanvasModule>('@/helpers/Canvas')
     })
 
     return canvas.offscreenLayer

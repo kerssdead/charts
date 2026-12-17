@@ -1,4 +1,6 @@
+import noop from '@/helpers/Noop'
 import { Events } from '@/static/Enums'
+
 import { installMenuPopup } from './MenuPopupTestData'
 import { DARK_THEME } from './TestTheme'
 
@@ -6,7 +8,7 @@ const keyEvent = (key: string) => {
     return {
         key,
         preventDefault: jest.fn(),
-        stopPropagation: jest.fn()
+        stopPropagation: jest.fn(),
     }
 }
 
@@ -19,8 +21,12 @@ const setActiveElement = (element: unknown) => {
 describe('Handling menu popup keys', () => {
     it('Should move focus with arrow, home and end keys', () => {
         const { element, buttons } = installMenuPopup([
-            { text: 'First', action: () => {} },
-            { text: 'Second', action: () => {} }
+            { text: 'First', action: () => {
+                noop()
+            } },
+            { text: 'Second', action: () => {
+                noop()
+            } },
         ])
 
         const down = keyEvent('ArrowDown')
@@ -55,8 +61,12 @@ describe('Handling menu popup keys', () => {
 
     it('Should reveal the highlight after a navigation key', () => {
         const { element, buttons } = installMenuPopup([
-            { text: 'First', action: () => {} },
-            { text: 'Second', action: () => {} }
+            { text: 'First', action: () => {
+                noop()
+            } },
+            { text: 'Second', action: () => {
+                noop()
+            } },
         ])
 
         setActiveElement(buttons[0])
@@ -70,8 +80,12 @@ describe('Handling menu popup keys', () => {
 
     it('Should reveal the highlight on enter without blocking the action', () => {
         const { element, buttons } = installMenuPopup([
-            { text: 'First', action: () => {} },
-            { text: 'Second', action: () => {} }
+            { text: 'First', action: () => {
+                noop()
+            } },
+            { text: 'Second', action: () => {
+                noop()
+            } },
         ])
 
         setActiveElement(buttons[1])
@@ -90,8 +104,12 @@ describe('Handling menu popup keys', () => {
 
     it('Should reveal the highlight on space without blocking the action', () => {
         const { element, buttons } = installMenuPopup([
-            { text: 'First', action: () => {} },
-            { text: 'Second', action: () => {} }
+            { text: 'First', action: () => {
+                noop()
+            } },
+            { text: 'Second', action: () => {
+                noop()
+            } },
         ])
 
         setActiveElement(buttons[0])
@@ -128,8 +146,12 @@ describe('Handling menu popup keys', () => {
 
     it('Should move focus to the previous button with the up key', () => {
         const { element, buttons } = installMenuPopup([
-            { text: 'First', action: () => {} },
-            { text: 'Second', action: () => {} }
+            { text: 'First', action: () => {
+                noop()
+            } },
+            { text: 'Second', action: () => {
+                noop()
+            } },
         ])
 
         setActiveElement(buttons[1])

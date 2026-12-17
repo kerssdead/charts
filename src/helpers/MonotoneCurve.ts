@@ -1,7 +1,7 @@
-import Point from '@/types/Point'
 import { lerp } from '@/helpers/Geometry'
+import type Point from '@/types/Point'
 
-export type CurveSegment = {
+export interface CurveSegment {
     firstControl: Point
     secondControl: Point
     end: Point
@@ -23,8 +23,9 @@ function getInnerTangent(stops: Point[], slopes: number[], index: number) {
     const slopeBefore = slopes[index - 1]
     const slopeAfter = slopes[index]
 
-    if (!(slopeBefore * slopeAfter > 0))
+    if (!(slopeBefore * slopeAfter > 0)) {
         return 0
+    }
 
     const widthBefore = stops[index].x - stops[index - 1].x
     const widthAfter = stops[index + 1].x - stops[index].x
@@ -38,8 +39,9 @@ function getTangents(stops: Point[]) {
     const slopes = getSecantSlopes(stops)
     const last = stops.length - 1
 
-    if (last === 1)
+    if (last === 1) {
         return [slopes[0], slopes[0]]
+    }
 
     const tangents = stops.map((_, i) => i === 0 || i === last ? 0 : getInnerTangent(stops, slopes, i))
 
@@ -50,8 +52,9 @@ function getTangents(stops: Point[]) {
 }
 
 export function getMonotoneSegments(stops: Point[]): CurveSegment[] {
-    if (stops.length < 2)
+    if (stops.length < 2) {
         return []
+    }
 
     const tangents = getTangents(stops)
 
@@ -62,7 +65,7 @@ export function getMonotoneSegments(stops: Point[]): CurveSegment[] {
         return {
             firstControl: { x: start.x + controlOffset, y: start.y + tangents[i] * controlOffset },
             secondControl: { x: end.x - controlOffset, y: end.y - tangents[i + 1] * controlOffset },
-            end
+            end,
         }
     })
 }
@@ -74,7 +77,7 @@ function lerpPoint(from: Point, to: Point, t: number): Point {
 export function splitCurveSegment(
     start: Point,
     { firstControl, secondControl, end }: CurveSegment,
-    fraction: number
+    fraction: number,
 ): CurveSegment {
     const startToFirst = lerpPoint(start, firstControl, fraction)
     const firstToSecond = lerpPoint(firstControl, secondControl, fraction)
@@ -85,6 +88,6 @@ export function splitCurveSegment(
     return {
         firstControl: startToFirst,
         secondControl: nearStart,
-        end: lerpPoint(nearStart, nearEnd, fraction)
+        end: lerpPoint(nearStart, nearEnd, fraction),
     }
 }

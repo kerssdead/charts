@@ -1,8 +1,9 @@
-import ChartViewState, { IsDisabled } from '@/types/ChartViewState'
-import Data from '@/types/interfaces/Data'
+import type { IsDisabled } from '@/types/ChartViewState'
+import ChartViewState from '@/types/ChartViewState'
+import { getAllTreeBarRows } from '@/types/data/TreeBarData'
+import type Data from '@/types/interfaces/Data'
 import Sector from '@/types/Sector'
 import TreeBarRow from '@/types/TreeBarRow'
-import { getAllTreeBarRows } from '@/types/data/TreeBarData'
 
 type StateData = Partial<Data> & {
     sortColumn?: string
@@ -15,9 +16,12 @@ export function createState(data: StateData = {}) {
     const state = new ChartViewState(isDisabledByFlag)
     const values = data.values ?? []
 
-    state.pinned.apply(values as Sector[], sector => sector.pinned)
-    state.expanded.apply(getAllTreeBarRows(values as TreeBarRow[]), row => row.expanded)
-    state.sort.apply(data.sortColumn, data.sortDescending)
+    const sectors = values.filter((value): value is Sector => value instanceof Sector)
+    const rows = values.filter((value): value is TreeBarRow => value instanceof TreeBarRow)
+
+    state.pinned.apply(sectors, sector => sector.pinned)
+    state.expanded.apply(getAllTreeBarRows(rows), row => row.expanded)
+    state.sort.update(data.sortColumn, data.sortDescending)
 
     return state
 }

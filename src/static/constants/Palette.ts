@@ -6,7 +6,7 @@ const Palette = [
     '#ffd84d',
     '#c39bff',
     '#22c3d6',
-    '#ff6fb5'
+    '#ff6fb5',
 ] as const
 
 export default Palette

@@ -1,5 +1,5 @@
-import { toUnits } from '@/render/heatMap/HeatMapLayout'
 import Units from '@/helpers/Units'
+import { toUnits } from '@/render/heatMap/HeatMapLayout'
 
 describe('Converting a pixel box to units', () => {
     it('Should scale every side by the pixel size', () => {

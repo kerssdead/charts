@@ -1,21 +1,21 @@
-import { LIGHT_THEME } from '@/Theme'
-
-import GaugeProcess from '@/render/gauge/GaugeProcess'
 import QueueItemsBuilder from '@/builders/QueueItemsBuilder'
-import RenderItemArc from '@/types/RenderItemArc'
-import RenderItemText from '@/types/RenderItemText'
-import GaugeData from '@/types/data/GaugeData'
-import Sector from '@/types/Sector'
-import ProcessSettings from '@/types/ProcessSettings'
-import { createState } from './ViewStateTestData'
-import { DARK_THEME } from './TestTheme'
-import { TRACK_ALPHA } from '@/render/gauge/GaugeConstants'
 import { withAlpha } from '@/helpers/Color'
 import { stringWidth } from '@/helpers/Text'
+import { TRACK_ALPHA } from '@/render/gauge/GaugeConstants'
+import GaugeProcess from '@/render/gauge/GaugeProcess'
+import { LIGHT_THEME } from '@/Theme'
+import type GaugeData from '@/types/data/GaugeData'
+import type ProcessSettings from '@/types/ProcessSettings'
+import type RenderItemArc from '@/types/RenderItemArc'
+import type RenderItemText from '@/types/RenderItemText'
+import Sector from '@/types/Sector'
+
+import { DARK_THEME } from './TestTheme'
+import { createState } from './ViewStateTestData'
 
 jest.mock('@/helpers/Text', () => ({
     ...jest.requireActual('@/helpers/Text'),
-    stringWidth: (text: string | undefined, font: number = 14) => (text?.length ?? 0) * font / 2
+    stringWidth: (text: string | undefined, font = 14) => (text?.length ?? 0) * font / 2,
 }))
 
 const PIXEL = { x: 5000 / 1000, y: 5000 / 400 }
@@ -59,7 +59,7 @@ describe('Getting gauge data', () => {
     })
 
     it('Should clamp value and treat not finite value as min', () => {
-        const items = getItems({ values: [sector('A', 150), sector('B', NaN)] })
+        const items = getItems({ values: [sector('A', 150), sector('B', Number.NaN)] })
 
         expect(getArc(items, 'gauge-value-A').endAngle)
             .toBeCloseTo(Math.PI * 2)
@@ -118,7 +118,7 @@ describe('Getting gauge data', () => {
         const items = getItems(
             { values: [sector('A', 1)], enableTrack: true },
             PIXEL,
-            { ...SETTINGS, theme: DARK_THEME }
+            { ...SETTINGS, theme: DARK_THEME },
         )
 
         expect(items.get('gauge-track-0')?.color)
@@ -141,7 +141,7 @@ describe('Getting gauge data', () => {
         const items = getItems(
             { values: [sector('A', 100000)], min: 0, max: 200000 },
             pixel,
-            { ...SETTINGS, decimals: 0 }
+            { ...SETTINGS, decimals: 0 },
         )
         const min = getText(items, 'gauge-min')
         const max = getText(items, 'gauge-max')

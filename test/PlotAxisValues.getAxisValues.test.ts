@@ -1,11 +1,11 @@
-import { getAxisValues } from '@/render/plot/PlotAxisValues'
-import { getRoundedValues } from '@/helpers/Numbers'
-import PlotSeries from '@/types/PlotSeries'
 import { getLogAxisValues } from '@/helpers/AxisTicks'
+import { getRoundedValues } from '@/helpers/Numbers'
+import { getAxisValues } from '@/render/plot/PlotAxisValues'
 import { PlotScaleType, PlotType } from '@/static/Enums'
+import PlotSeries from '@/types/PlotSeries'
 
 const series = (type: PlotType, ...ys: (number | null)[]) => {
-    return { type, values: ys.map((y, i) => ({ x: i, y })) } as PlotSeries
+    return new PlotSeries({ type, values: ys.map((y, i) => ({ x: i, y })) })
 }
 
 describe('Getting plot axis values', () => {
@@ -54,7 +54,7 @@ describe('Getting plot axis values', () => {
         const all = [
             series(PlotType.Column, 30, null),
             series(PlotType.StackingColumn, 50, null),
-            series(PlotType.Bar, null, 20)
+            series(PlotType.Bar, null, 20),
         ]
 
         expect(getAxisValues(all, undefined, false))

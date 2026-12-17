@@ -1,21 +1,11 @@
-import SegmentedBarData from '@/types/data/SegmentedBarData'
-import SegmentedBarStop from '@/types/SegmentedBarStop'
-import Sector from '@/types/Sector'
-import { formatPercent } from '@/helpers/Percent'
-import Point from '@/types/Point'
-import ProcessSettings from '@/types/ProcessSettings'
-import RectangleDimensions from '@/types/RectangleDimensions'
-import QueueItemsBuilder from '@/builders/QueueItemsBuilder'
-import { COORDS_MAX_X, COORDS_MAX_Y, Layer } from '@/static/constants/Index'
-import { HorizontalAlignment, TextAlignment, VerticalAlignment } from '@/static/Enums'
+import type QueueItemsBuilder from '@/builders/QueueItemsBuilder'
+import { sum } from '@/helpers/Collections'
 import { contrastTextColor, withAlpha } from '@/helpers/Color'
 import { clamp } from '@/helpers/Geometry'
-import { sum } from '@/helpers/Collections'
+import { formatPercent } from '@/helpers/Percent'
 import { truncate } from '@/helpers/TextFit'
-import ChartProcess, { ProcessContext } from '@/render/ChartProcess'
-import * as SegmentedBarLayout from '@/render/segmentedBar/SegmentedBarLayout'
-import * as SegmentedBarParts from '@/render/segmentedBar/SegmentedBarParts'
-import { Part, PartsLayout } from '@/render/segmentedBar/SegmentedBarParts'
+import type { ProcessContext } from '@/render/ChartProcess'
+import ChartProcess from '@/render/ChartProcess'
 import {
     LABEL_FONT_SIZE,
     LABEL_MAX_SHARE,
@@ -29,8 +19,19 @@ import {
     STOP_OVERFLOW,
     STOP_RADIUS,
     STOP_WIDTH,
-    TRACK_ALPHA
+    TRACK_ALPHA,
 } from '@/render/segmentedBar/SegmentedBarConstants'
+import * as SegmentedBarLayout from '@/render/segmentedBar/SegmentedBarLayout'
+import type { Part, PartsLayout } from '@/render/segmentedBar/SegmentedBarParts'
+import * as SegmentedBarParts from '@/render/segmentedBar/SegmentedBarParts'
+import { COORDS_MAX_X, COORDS_MAX_Y, Layer } from '@/static/constants/Index'
+import { HorizontalAlignment, TextAlignment, VerticalAlignment } from '@/static/Enums'
+import type SegmentedBarData from '@/types/data/SegmentedBarData'
+import type Point from '@/types/Point'
+import type ProcessSettings from '@/types/ProcessSettings'
+import type RectangleDimensions from '@/types/RectangleDimensions'
+import type Sector from '@/types/Sector'
+import type SegmentedBarStop from '@/types/SegmentedBarStop'
 
 export default class SegmentedBarProcess extends ChartProcess<SegmentedBarData> {
     private readonly total: number
@@ -44,16 +45,16 @@ export default class SegmentedBarProcess extends ChartProcess<SegmentedBarData> 
     constructor(data: SegmentedBarData, pixel: Point, settings: ProcessSettings, context: ProcessContext) {
         super(data, pixel, settings, context)
 
-        const positiveValues = data.values.filter(value => value.value > 0)
+        const positiveValues = data.values.filter(value => (value.value ?? 0) > 0)
 
-        this.total = sum(positiveValues, value => value.value)
+        this.total = sum(positiveValues, value => value.value ?? 0)
         this.isPercentageMode = !!data.percentageMode
         this.bar = SegmentedBarLayout.getBarBox(this.units, data.leftLabel, data.rightLabel)
         this.partsLayout = SegmentedBarParts.getParts(
             positiveValues,
             this.bar,
             SegmentedBarParts.getFullBarValue(positiveValues, data.stops, this.isPercentageMode),
-            this.units.x(MIN_PART_WIDTH)
+            this.units.x(MIN_PART_WIDTH),
         )
     }
 
@@ -73,38 +74,41 @@ export default class SegmentedBarProcess extends ChartProcess<SegmentedBarData> 
         return this.parts.length === 0 || (this.isPercentageMode && this.total < PERCENT_SCALE)
     }
 
-    isEmpty() {
+    isEmpty(): boolean {
         return this.parts.length === 0 && this.data.stops.length === 0
     }
 
-    getData() {
+    getData(): ((items: QueueItemsBuilder) => void)[] {
         return [
             (items: QueueItemsBuilder) => {
-                if (this.hasTrack)
+                if (this.hasTrack) {
                     this.addTrack(items)
+                }
 
-                for (const part of this.parts.filter(part => part.box.x < this.barEnd))
+                for (const part of this.parts.filter(part => part.box.x < this.barEnd)) {
                     this.addPart(items, part)
+                }
 
-                for (const stop of this.data.stops)
+                for (const stop of this.data.stops) {
                     this.addStop(items, stop)
+                }
 
                 this.addLabel(items, 'segmented-bar-left-label', this.data.leftLabel, TextAlignment.Left)
                 this.addLabel(items, 'segmented-bar-right-label', this.data.rightLabel, TextAlignment.Right)
-            }
+            },
         ]
     }
 
     private addTrack(items: QueueItemsBuilder) {
         items.rect()
-             .position(this.bar.x, this.bar.y)
-             .size(this.bar.width, this.bar.height)
-             .align(HorizontalAlignment.Left, VerticalAlignment.Top)
-             .round(this.barRadius)
-             .fill()
-             .color(withAlpha(this.theme.text, TRACK_ALPHA))
-             .layer(Layer.Base)
-             .key('segmented-bar-track')
+            .position(this.bar.x, this.bar.y)
+            .size(this.bar.width, this.bar.height)
+            .align(HorizontalAlignment.Left, VerticalAlignment.Top)
+            .round(this.barRadius)
+            .fill()
+            .color(withAlpha(this.theme.text, TRACK_ALPHA))
+            .layer(Layer.Base)
+            .key('segmented-bar-track')
     }
 
     private addPart(items: QueueItemsBuilder, { sector, box }: Part) {
@@ -114,33 +118,34 @@ export default class SegmentedBarProcess extends ChartProcess<SegmentedBarData> 
         const visibleWidth = Math.min(box.width, this.barEnd - box.x)
 
         items.rect()
-             .position(box.x, box.y)
-             .size(visibleWidth, box.height)
-             .align(HorizontalAlignment.Left, VerticalAlignment.Top)
-             .clip(this.bar, this.barRadius)
-             .fill()
-             .color(sector.color)
-             .layer(Layer.Data)
-             .key(key)
-             .hoverGroup(key)
-             .monochrome()
-             .interact()
-             .contextMenu()
-             .tooltip(this.valueTooltip(sector, sector.label, this.getPartValueText(sector)))
-             .data(SegmentedBarProcess.getItemData(sector))
+            .position(box.x, box.y)
+            .size(visibleWidth, box.height)
+            .align(HorizontalAlignment.Left, VerticalAlignment.Top)
+            .clip(this.bar, this.barRadius)
+            .fill()
+            .color(sector.color)
+            .layer(Layer.Data)
+            .key(key)
+            .hoverGroup(key)
+            .monochrome()
+            .interact()
+            .contextMenu()
+            .tooltip(this.valueTooltip(sector, sector.label, this.getPartValueText(sector)))
+            .data(SegmentedBarProcess.getItemData(sector))
 
         if (sector.label && visibleWidth > padding) {
             const label = truncate(sector.label, this.units.toPxX(visibleWidth - padding), PART_FONT_SIZE)
 
-            if (label)
+            if (label) {
                 items.text(label)
-                     .position(box.x + padding, box.y + box.height / 2)
-                     .size(PART_FONT_SIZE)
-                     .align(TextAlignment.Left)
-                     .color(contrastTextColor(sector.color))
-                     .layer(Layer.Data)
-                     .key(`${ key }-label`)
-                     .clip(visibleWidth - padding)
+                    .position(box.x + padding, box.y + box.height / 2)
+                    .size(PART_FONT_SIZE)
+                    .align(TextAlignment.Left)
+                    .color(contrastTextColor(sector.color))
+                    .layer(Layer.Data)
+                    .key(`${ key }-label`)
+                    .clip(visibleWidth - padding)
+            }
         }
     }
 
@@ -154,62 +159,67 @@ export default class SegmentedBarProcess extends ChartProcess<SegmentedBarData> 
         const x = clamp(
             SegmentedBarParts.getStopX(stop, this.partsLayout, this.bar),
             this.bar.x + outlinedHalfWidth,
-            this.barEnd - outlinedHalfWidth
+            this.barEnd - outlinedHalfWidth,
         )
         const y = this.bar.y + this.bar.height / 2
 
         items.rect()
-             .position(x, y)
-             .size(width + outline.x * 2, height + outline.y * 2)
-             .round(this.units.x(STOP_RADIUS + STOP_OUTLINE))
-             .fill()
-             .color(this.theme.canvasBackground)
-             .layer(STOP_LAYER)
-             .key(`${ key }-outline`)
+            .position(x, y)
+            .size(width + outline.x * 2, height + outline.y * 2)
+            .round(this.units.x(STOP_RADIUS + STOP_OUTLINE))
+            .fill()
+            .color(this.theme.canvasBackground)
+            .layer(STOP_LAYER)
+            .key(`${ key }-outline`)
 
         items.rect()
-             .position(x, y)
-             .size(width, height)
-             .round(this.units.x(STOP_RADIUS))
-             .fill()
-             .color(stop.color)
-             .layer(STOP_LAYER)
-             .key(key)
-             .hoverGroup(key)
-             .monochrome()
-             .interact()
-             .contextMenu()
-             .tooltip(this.valueTooltip(stop, stop.label, this.getStopValueText(stop)))
-             .data(SegmentedBarProcess.getItemData(stop))
+            .position(x, y)
+            .size(width, height)
+            .round(this.units.x(STOP_RADIUS))
+            .fill()
+            .color(stop.color)
+            .layer(STOP_LAYER)
+            .key(key)
+            .hoverGroup(key)
+            .monochrome()
+            .interact()
+            .contextMenu()
+            .tooltip(this.valueTooltip(stop, stop.label, this.getStopValueText(stop)))
+            .data(SegmentedBarProcess.getItemData(stop))
     }
 
     private addLabel(items: QueueItemsBuilder, key: string, text: string | undefined, alignment: TextAlignment) {
-        if (!text)
+        if (!text) {
             return
+        }
 
         const padding = this.units.x(PADDING_X)
         const x = alignment === TextAlignment.Left ? padding : COORDS_MAX_X - padding
         const available = alignment === TextAlignment.Left ? COORDS_MAX_X - x : x
-        const label = truncate(text, this.units.toPxX(Math.min(COORDS_MAX_X * LABEL_MAX_SHARE, available)), LABEL_FONT_SIZE)
+        const label = truncate(
+            text,
+            this.units.toPxX(Math.min(COORDS_MAX_X * LABEL_MAX_SHARE, available)),
+            LABEL_FONT_SIZE,
+        )
 
         items.text(label)
-             .position(x, COORDS_MAX_Y / 2)
-             .size(LABEL_FONT_SIZE)
-             .align(alignment)
-             .key(key)
-             .clip(COORDS_MAX_X * LABEL_MAX_SHARE)
+            .position(x, COORDS_MAX_Y / 2)
+            .size(LABEL_FONT_SIZE)
+            .align(alignment)
+            .key(key)
+            .clip(COORDS_MAX_X * LABEL_MAX_SHARE)
     }
 
     private getPartValueText(sector: Sector) {
         return this.isPercentageMode
-               ? SegmentedBarProcess.formatPercent(sector.value)
-               : this.share(sector.value, sector.value / this.total)
+            ? SegmentedBarProcess.formatPercent(sector.value ?? 0)
+            : this.share(sector.value ?? 0, (sector.value ?? 0) / this.total)
     }
 
     private getStopValueText(stop: SegmentedBarStop) {
         return stop.isPercent || this.isPercentageMode
-               ? SegmentedBarProcess.formatPercent(stop.value)
-               : this.formatValue(stop.value)
+            ? SegmentedBarProcess.formatPercent(stop.value ?? 0)
+            : this.formatValue(stop.value ?? 0)
     }
 
     private static formatPercent(value: number) {

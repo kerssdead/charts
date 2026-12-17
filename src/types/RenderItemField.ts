@@ -1,23 +1,51 @@
-import CanvasWindow from '@/types/CanvasWindow'
-import RenderItemBase from '@/types/interfaces/RenderItemBase'
-import RenderItem from '@/types/RenderItem'
-import Point from '@/types/Point'
-import RectangleDimensions from '@/types/RectangleDimensions'
-import Rectangle from '@/helpers/Rectangle'
 import { createCanvas, getContext } from '@/helpers/Canvas'
-import { sampleLevels } from '@/helpers/FieldSampling'
-import FieldRenderData, { ViewportField } from '@/types/FieldRenderData'
-import FieldMorph from '@/helpers/FieldMorph'
-import FieldReveal from '@/helpers/FieldReveal'
 import { diffuse } from '@/helpers/FieldBlur'
 import FieldLife from '@/helpers/FieldLife'
+import FieldMorph from '@/helpers/FieldMorph'
+import FieldReveal from '@/helpers/FieldReveal'
+import { sampleLevels } from '@/helpers/FieldSampling'
 import { clamp } from '@/helpers/Geometry'
+import Rectangle from '@/helpers/Rectangle'
+import type CanvasWindow from '@/types/CanvasWindow'
+import type { ViewportField } from '@/types/FieldRenderData'
+import type FieldRenderData from '@/types/FieldRenderData'
+import type { Bounds } from '@/types/interfaces/RenderItemBase'
+import RenderItemBase from '@/types/interfaces/RenderItemBase'
+import type Point from '@/types/Point'
+import type RectangleDimensions from '@/types/RectangleDimensions'
+import type RenderItem from '@/types/RenderItem'
 
 export type FieldLookup = (u: number, v: number) => string | null
 
 const BITMAP_DOWNSCALE = 2
 
 const BITMAP_MAX_SIZE = 1024
+
+interface ViewportIntersection {
+    left: number
+    top: number
+    right: number
+    bottom: number
+}
+
+function getViewportIntersection(
+    mapBox: RectangleDimensions,
+    viewport: RectangleDimensions,
+): ViewportIntersection {
+    return {
+        left: Math.max(mapBox.x, viewport.x),
+        top: Math.max(mapBox.y, viewport.y),
+        right: Math.min(mapBox.x + mapBox.width, viewport.x + viewport.width),
+        bottom: Math.min(mapBox.y + mapBox.height, viewport.y + viewport.height),
+    }
+}
+
+function isFullViewport(mapBox: RectangleDimensions, { left, top, right, bottom }: ViewportIntersection): boolean {
+    return Math.abs(left - mapBox.x) < 1
+           && Math.abs(top - mapBox.y) < 1
+           && Math.abs(right - mapBox.x - mapBox.width) < 1
+           && Math.abs(bottom - mapBox.y - mapBox.height) < 1
+}
 
 export default class RenderItemField extends RenderItemBase {
     box: RectangleDimensions = Rectangle.empty()
@@ -44,9 +72,9 @@ export default class RenderItemField extends RenderItemBase {
 
     private morph = 1
 
-    private paintedReveal = NaN
+    private paintedReveal = Number.NaN
 
-    private paintedMorph = NaN
+    private paintedMorph = Number.NaN
 
     private paintedFrame = -1
 
@@ -56,7 +84,7 @@ export default class RenderItemField extends RenderItemBase {
 
     private activeViewport: ViewportField | undefined
 
-    adjust(window: CanvasWindow, morph = 1, viewport?: RectangleDimensions) {
+    adjust(window: CanvasWindow, morph = 1, viewport?: RectangleDimensions): void {
         this.morph = morph
 
         window.mapBox(this.box, this.mapBox)
@@ -70,29 +98,25 @@ export default class RenderItemField extends RenderItemBase {
 
             return
         }
+        this.adjustViewport(field, fieldViewport, viewport)
+    }
 
-        const left = Math.max(this.mapBox.x, viewport.x),
-            top = Math.max(this.mapBox.y, viewport.y),
-            right = Math.min(this.mapBox.x + this.mapBox.width, viewport.x + viewport.width),
-            bottom = Math.min(this.mapBox.y + this.mapBox.height, viewport.y + viewport.height)
+    private adjustViewport(
+        field: FieldRenderData,
+        fieldViewport: NonNullable<FieldRenderData['viewport']>,
+        viewport: RectangleDimensions,
+    ): void {
+        const intersection = getViewportIntersection(this.mapBox, viewport)
+        const { left, top, right, bottom } = intersection
 
         if (right <= left || bottom <= top) {
-            fieldViewport.current = undefined
-            this.setVisibleField(field)
-            this.copyBox(Rectangle.empty())
+            this.resetViewport(field, fieldViewport, Rectangle.empty())
 
             return
         }
 
-        const fullView = Math.abs(left - this.mapBox.x) < 1
-                          && Math.abs(top - this.mapBox.y) < 1
-                          && Math.abs(right - this.mapBox.x - this.mapBox.width) < 1
-                          && Math.abs(bottom - this.mapBox.y - this.mapBox.height) < 1
-
-        if (fullView) {
-            fieldViewport.current = undefined
-            this.setVisibleField(field)
-            this.copyBox(this.mapBox)
+        if (isFullViewport(this.mapBox, intersection)) {
+            this.resetViewport(field, fieldViewport, this.mapBox)
 
             return
         }
@@ -101,7 +125,7 @@ export default class RenderItemField extends RenderItemBase {
                 x: (left - this.mapBox.x) / this.mapBox.width * fieldViewport.extent.width,
                 y: (top - this.mapBox.y) / this.mapBox.height * fieldViewport.extent.height,
                 width: (right - left) / this.mapBox.width * fieldViewport.extent.width,
-                height: (bottom - top) / this.mapBox.height * fieldViewport.extent.height
+                height: (bottom - top) / this.mapBox.height * fieldViewport.extent.height,
             },
             columns = clamp(Math.ceil((right - left) / BITMAP_DOWNSCALE), 1, BITMAP_MAX_SIZE),
             rows = clamp(Math.ceil((bottom - top) / BITMAP_DOWNSCALE), 1, BITMAP_MAX_SIZE)
@@ -114,8 +138,7 @@ export default class RenderItemField extends RenderItemBase {
         const current = fieldViewport.current
 
         if (!current) {
-            this.setVisibleField(field)
-            this.copyBox(this.mapBox)
+            this.resetViewport(field, fieldViewport, this.mapBox)
 
             return
         }
@@ -126,25 +149,36 @@ export default class RenderItemField extends RenderItemBase {
         this.canvasBox.height = current.bounds.height / fieldViewport.extent.height * this.mapBox.height
     }
 
-    render(ctx: CanvasRenderingContext2D, item: RenderItem) {
+    private resetViewport(
+        field: FieldRenderData,
+        fieldViewport: NonNullable<FieldRenderData['viewport']>,
+        box: RectangleDimensions,
+    ): void {
+        fieldViewport.current = undefined
+        this.setVisibleField(field)
+        this.copyBox(box)
+    }
+
+    render(ctx: CanvasRenderingContext2D, item: RenderItem): void {
         const { x, y, width, height } = this.canvasBox
         const field = this.visibleField ?? this.field
 
-        if (!field || width < 1 || height < 1)
+        if (!field || width < 1 || height < 1) {
             return
+        }
 
         const layer = this.paint(
             clamp(Math.ceil(width / BITMAP_DOWNSCALE), 1, BITMAP_MAX_SIZE),
             clamp(Math.ceil(height / BITMAP_DOWNSCALE), 1, BITMAP_MAX_SIZE),
             field,
-            item.animation.init
+            item.animation.init,
         )
 
         ctx.imageSmoothingEnabled = true
         ctx.drawImage(layer, x, y, width, height)
     }
 
-    animateHover(point: Point | null, now: DOMHighResTimeStamp, isInstant = false) {
+    animateHover(point: Point | null, now: DOMHighResTimeStamp, isInstant = false): boolean {
         if (!this.field?.alive || !this.field.diffusion || isInstant) {
             this.life.stop()
 
@@ -158,20 +192,21 @@ export default class RenderItemField extends RenderItemBase {
         return true
     }
 
-    morphFrom(previous: RenderItemBase, morph: number) {
-        if (!(previous instanceof RenderItemField) || !previous.field || !this.field)
+    morphFrom(previous: RenderItemBase, morph: number): boolean {
+        if (!(previous instanceof RenderItemField) || !previous.field || !this.field) {
             return false
+        }
 
         this.morphing.capture(previous.morphing, previous.field, morph, this.field)
 
         return true
     }
 
-    getBounds() {
+    getBounds(): Bounds {
         return Rectangle.toBounds(this.canvasBox)
     }
 
-    isMouseOver(point: Point) {
+    isMouseOver(point: Point): boolean {
         return Rectangle.contains(this.canvasBox, point)
     }
 
@@ -185,22 +220,16 @@ export default class RenderItemField extends RenderItemBase {
         const canvas = this.layer ??= createCanvas()
 
         if (canvas.width !== width || canvas.height !== height || source !== this.paintedSource) {
-            canvas.width = width
-            canvas.height = height
-
-            this.levels = sampleLevels(source, width, height, source.lut.length)
-            this.reveal.measure(this.levels, source.lut.length)
-            this.image = getContext(canvas).createImageData(width, height)
-            this.paintedReveal = NaN
-            this.paintedSource = source
+            this.resetLayer(canvas, width, height, source)
         }
 
         const isPainted = reveal === this.paintedReveal
                           && this.morph === this.paintedMorph
                           && this.life.frame === this.paintedFrame
 
-        if (isPainted || !this.image)
+        if (isPainted || !this.image) {
             return canvas
+        }
 
         this.paintedReveal = reveal
         this.paintedMorph = this.morph
@@ -209,36 +238,58 @@ export default class RenderItemField extends RenderItemBase {
         const { levels, lut } = this.getLevels(width, height, source, reveal)
         const pixels = new Uint32Array(this.image.data.buffer)
 
-        for (let index = 0; index < pixels.length; index++)
+        for (let index = 0; index < pixels.length; index++) {
             pixels[index] = lut[levels[index]]
+        }
 
         getContext(canvas).putImageData(this.image, 0, 0)
 
         return canvas
     }
 
+    private resetLayer(canvas: HTMLCanvasElement, width: number, height: number, source: FieldRenderData): void {
+        canvas.width = width
+        canvas.height = height
+
+        this.levels = sampleLevels(source, width, height, source.lut.length)
+        this.reveal.measure(this.levels, source.lut.length)
+        this.image = getContext(canvas).createImageData(width, height)
+        this.paintedReveal = Number.NaN
+        this.paintedSource = source
+    }
+
     private getLevels(width: number, height: number, source: FieldRenderData, reveal: number) {
         const { diffusion, lut } = source
         const levelsOf = (field: FieldRenderData) => sampleLevels(field, width, height, lut.length)
 
-        if (this.morphing.hasSource && this.morph < 1)
+        if (this.morphing.hasSource && this.morph < 1) {
             return { levels: levelsOf(this.morphing.blend(source, this.morph)), lut }
+        }
 
-        if (diffusion && this.life.isActive && reveal >= 1)
+        if (diffusion && this.life.isActive && reveal >= 1) {
             return { levels: levelsOf({ ...source, values: this.life.getValues(source, diffusion) }), lut }
+        }
 
-        if (!diffusion)
+        if (!diffusion) {
             return { levels: this.levels, lut: this.reveal.getLut(lut, reveal) }
+        }
 
-        if (reveal >= 1)
+        if (reveal >= 1) {
             return { levels: this.levels, lut }
+        }
 
         return { levels: levelsOf({ ...source, values: diffuse(diffusion, reveal, source) }), lut }
     }
 
-    private shouldRefreshViewport(bounds: RectangleDimensions, columns: number, rows: number, current: ViewportField | undefined) {
-        if (!current)
+    private shouldRefreshViewport(
+        bounds: RectangleDimensions,
+        columns: number,
+        rows: number,
+        current: ViewportField | undefined,
+    ) {
+        if (!current) {
             return true
+        }
 
         const xThreshold = Math.max(current.bounds.width / current.columns * 16, current.bounds.width * .04),
             yThreshold = Math.max(current.bounds.height / current.rows * 16, current.bounds.height * .04)
@@ -252,8 +303,9 @@ export default class RenderItemField extends RenderItemBase {
     }
 
     private setVisibleField(field: FieldRenderData | null, viewport?: ViewportField) {
-        if (this.activeViewport === viewport && this.visibleField?.viewport === field?.viewport)
+        if (this.activeViewport === viewport && this.visibleField?.viewport === field?.viewport) {
             return
+        }
 
         this.activeViewport = viewport
         this.visibleField = field && viewport ? { ...field, ...viewport } : field

@@ -1,7 +1,7 @@
 import Frames from '@/renderer/Frames'
-import ChartSettings from '@/types/ChartSettings'
-import Point from '@/types/Point'
 import { LIGHT_THEME } from '@/Theme'
+import type ChartSettings from '@/types/ChartSettings'
+import type Point from '@/types/Point'
 
 export const WINDOW = { name: 'window' }
 
@@ -26,7 +26,7 @@ export function installAnimationFrames() {
 
             return lastFrameId
         }),
-        cancelAnimationFrame: jest.fn((id: number) => pendingFrames.delete(id))
+        cancelAnimationFrame: jest.fn((id: number) => pendingFrames.delete(id)),
     })
 }
 
@@ -39,8 +39,9 @@ export function runFrame(timestamp: DOMHighResTimeStamp) {
 
     pendingFrames.clear()
 
-    for (const callback of callbacks)
+    for (const callback of callbacks) {
         callback(timestamp)
+    }
 }
 
 export function createFrames(settings: Partial<ChartSettings> = {}) {
@@ -64,7 +65,7 @@ export function createFrames(settings: Partial<ChartSettings> = {}) {
         panels,
         legend,
         settings: settings as ChartSettings,
-        theme: { getPalette: () => theme.current, sync: syncTheme }
+        theme: { getPalette: () => theme.current, sync: syncTheme },
     }
 
     const frames = new Frames(
@@ -75,8 +76,8 @@ export function createFrames(settings: Partial<ChartSettings> = {}) {
             rebuildForTheme,
             renewCanvas,
             releaseLayers,
-            onError
-        } as unknown as ConstructorParameters<typeof Frames>[2]
+            onError,
+        } as unknown as ConstructorParameters<typeof Frames>[2],
     )
 
     return {
@@ -91,6 +92,6 @@ export function createFrames(settings: Partial<ChartSettings> = {}) {
         rebuildForTheme,
         renewCanvas,
         releaseLayers,
-        onError
+        onError,
     }
 }

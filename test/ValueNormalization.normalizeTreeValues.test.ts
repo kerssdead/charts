@@ -1,11 +1,11 @@
 import { normalizeTreeValues } from '@/helpers/ValueNormalization'
-import TreeData from '@/types/data/TreeData'
+import type TreeData from '@/types/data/TreeData'
 import Sector from '@/types/Sector'
 
 describe('Normalizing tree values', () => {
     it('Should normalize tree values and their sectors', () => {
         const data = {
-            values: [new Sector({ value: '4', color: '#abc', sectors: [new Sector({ value: '1,5' })] })]
+            values: [new Sector({ value: '4', color: '#abc', sectors: [new Sector({ value: '1,5' })] })],
         } as TreeData
 
         normalizeTreeValues(data, 'de-DE')
@@ -17,14 +17,16 @@ describe('Normalizing tree values', () => {
     it('Should accept tree values without sectors', () => {
         const data = { values: [new Sector({ value: '4' })] } as TreeData
 
-        normalizeTreeValues(data, undefined)
+        normalizeTreeValues(data)
 
         expect(data.values[0].value)
             .toBe(4)
     })
 
     it('Should accept data without values', () => {
-        expect(() => normalizeTreeValues({} as TreeData, undefined))
+        expect(() => {
+            normalizeTreeValues({} as TreeData)
+        })
             .not.toThrow()
     })
 })

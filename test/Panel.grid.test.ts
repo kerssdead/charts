@@ -53,7 +53,7 @@ describe('Building panels grid', () => {
         expect(panels.map(panel => panel.rect))
             .toEqual([
                 { x: 0, y: 0, width: 1, height: 1 },
-                { x: 0, y: 0, width: 1, height: 1 }
+                { x: 0, y: 0, width: 1, height: 1 },
             ])
     })
 })

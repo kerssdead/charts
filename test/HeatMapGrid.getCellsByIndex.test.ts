@@ -1,4 +1,5 @@
 import { getCellsByIndex, getLabeledGrid } from '@/render/heatMap/HeatMapGrid'
+
 import { labeled } from './HeatMapTestData'
 
 describe('Getting heat map cells by index', () => {

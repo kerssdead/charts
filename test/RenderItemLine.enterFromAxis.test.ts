@@ -1,6 +1,6 @@
-import RenderItemLine from '@/types/RenderItemLine'
-import RenderItem from '@/types/RenderItem'
 import CanvasWindow from '@/types/CanvasWindow'
+import RenderItem from '@/types/RenderItem'
+import RenderItemLine from '@/types/RenderItemLine'
 
 const WINDOW = new CanvasWindow(500, 500)
 
@@ -94,7 +94,7 @@ describe('Rendering line', () => {
             restore: jest.fn(),
             rect: jest.fn(),
             clip: jest.fn(),
-            beginPath: jest.fn()
+            beginPath: jest.fn(),
         }
 
         target.render(ctx as unknown as CanvasRenderingContext2D, item)

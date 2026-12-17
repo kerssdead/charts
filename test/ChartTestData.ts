@@ -1,8 +1,10 @@
 import Chart from '@/Chart'
-import ChartOptions from '@/types/ChartOptions'
+import noop from '@/helpers/Noop'
 import { Tag } from '@/static/Enums'
-import { FakeElement, installFakeDocument } from './FakeDocument'
+import type ChartOptions from '@/types/ChartOptions'
+
 import { rendererCalls, rendererErrorHandlers, rendererFailures, rendererSettings } from './ChartRendererMock'
+import { FakeElement, installFakeDocument } from './FakeDocument'
 
 type Listener = () => void
 
@@ -16,7 +18,9 @@ export const installChartEnvironment = () => {
     const media = {
         matches: false,
         addEventListener: (_type: string, listener: Listener) => mediaListeners.push(listener),
-        removeEventListener: () => {}
+        removeEventListener: () => {
+            noop()
+        },
     }
     const host = new FakeElement(Tag.Div)
     const observers: { callback: (entries: unknown[]) => void }[] = []
@@ -39,10 +43,14 @@ export const installChartEnvironment = () => {
                 observers.push(this)
             }
 
-            observe() {}
+            observe() {
+                noop()
+            }
 
-            disconnect() {}
-        }
+            disconnect() {
+                noop()
+            }
+        },
     })
 
     return {
@@ -51,40 +59,51 @@ export const installChartEnvironment = () => {
         observer: () => observers[0],
         changeTheme: (isDark: boolean) => {
             media.matches = isDark
-            mediaListeners.forEach(listener => listener())
+            mediaListeners.forEach(listener => {
+                listener()
+            })
         },
-        canvas: () => host.elements.find(element => element.tagName === Tag.Canvas) as FakeElement,
-        create: (settings: ChartOptions = chartSettings()) => new Chart(host as unknown as HTMLElement, settings)
+        canvas: () => host.elements.find(element => element.tagName === (Tag.Canvas as string)),
+        create: (settings: ChartOptions = chartSettings()) => new Chart(host as unknown as HTMLElement, settings),
     }
 }
 
 export const installEnvironmentListeners = () => {
     const fontListeners = new Set<Listener>()
     const motionListeners = new Set<Listener>()
-    const theme = { matches: false, addEventListener() {}, removeEventListener() {} }
+    const theme = { matches: false, addEventListener() {
+        noop()
+    }, removeEventListener() {
+        noop()
+    } }
     const motion = {
         matches: false,
         addEventListener: (_type: string, listener: Listener) => motionListeners.add(listener),
-        removeEventListener: (_type: string, listener: Listener) => motionListeners.delete(listener)
+        removeEventListener: (_type: string, listener: Listener) => motionListeners.delete(listener),
     }
 
     Object.assign(document, {
         fonts: {
             addEventListener: (_type: string, listener: Listener) => fontListeners.add(listener),
-            removeEventListener: (_type: string, listener: Listener) => fontListeners.delete(listener)
-        }
+            removeEventListener: (_type: string, listener: Listener) => fontListeners.delete(listener),
+        },
     })
     Object.assign(globalThis, {
-        matchMedia: (query: string) => query.includes('reduced-motion') ? motion : theme
+        matchMedia: (query: string) => query.includes('reduced-motion') ? motion : theme,
     })
 
     return {
         count: () => fontListeners.size + motionListeners.size,
-        finishFontLoading: () => fontListeners.forEach(listener => listener())
+        finishFontLoading: () => {
+            fontListeners.forEach(listener => {
+                listener()
+            })
+        },
     }
 }
 
 export const removeChartEnvironment = () => {
-    for (const name of ['document', 'window', 'matchMedia', 'ResizeObserver'])
-        delete (globalThis as Record<string, unknown>)[name]
+    for (const name of ['document', 'window', 'matchMedia', 'ResizeObserver']) {
+        Reflect.deleteProperty((globalThis), name)
+    }
 }

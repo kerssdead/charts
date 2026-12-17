@@ -1,12 +1,14 @@
 import Chart from '@/Chart'
-import ChartOptions from '@/types/ChartOptions'
-import { Tag } from '@/static/Enums'
+import noop from '@/helpers/Noop'
 import { clearTextWidths } from '@/helpers/Text'
+import { Tag } from '@/static/Enums'
+import type ChartOptions from '@/types/ChartOptions'
+
 import { FakeElement, installFakeDocument } from './FakeDocument'
 
 jest.mock('@/helpers/Text', () => ({
     ...jest.requireActual('@/helpers/Text'),
-    clearTextWidths: jest.fn()
+    clearTextWidths: jest.fn(),
 }))
 
 const mockApplies: unknown[] = []
@@ -17,20 +19,31 @@ jest.mock('@/renderer/Renderer', () => ({
         apply(settings: { title?: string }) {
             mockApplies.push(settings)
 
-            if (settings.title === 'Broken')
+            if (settings.title === 'Broken') {
                 throw new Error('Broken')
+            }
         }
 
-        destroy() {}
+        destroy() {
+            noop()
+        }
 
-        suspend() {}
+        suspend() {
+            noop()
+        }
 
-        resume() {}
+        resume() {
+            noop()
+        }
 
-        render() {}
+        render() {
+            noop()
+        }
 
-        resize() {}
-    }
+        resize() {
+            noop()
+        }
+    },
 }))
 
 const settings = { title: 'Chart', data: { values: [] } } as unknown as ChartOptions
@@ -40,16 +53,24 @@ const listeners = new Set<() => void>()
 const fonts = {
     listeners,
     addEventListener: jest.fn((_type: string, listener: () => void) => listeners.add(listener)),
-    removeEventListener: jest.fn((_type: string, listener: () => void) => listeners.delete(listener))
+    removeEventListener: jest.fn((_type: string, listener: () => void) => listeners.delete(listener)),
 }
 
-const finishLoading = () => fonts.listeners.forEach(listener => listener())
+const finishLoading = () => {
+    fonts.listeners.forEach(listener => {
+        listener()
+    })
+}
 
 let host: FakeElement
 
 beforeEach(() => {
     const body = installFakeDocument()
-    const media = { matches: false, addEventListener() {}, removeEventListener() {} }
+    const media = { matches: false, addEventListener() {
+        noop()
+    }, removeEventListener() {
+        noop()
+    } }
 
     host = new FakeElement(Tag.Div)
     body.appendChild(host)
@@ -62,10 +83,14 @@ beforeEach(() => {
         window: { devicePixelRatio: 1, matchMedia: () => media },
         matchMedia: () => media,
         ResizeObserver: class {
-            observe() {}
+            observe() {
+                noop()
+            }
 
-            disconnect() {}
-        }
+            disconnect() {
+                noop()
+            }
+        },
     })
 })
 
@@ -87,7 +112,9 @@ describe('Reacting to loaded fonts', () => {
     })
 
     it('Should not retry a failed chart when fonts are loaded', () => {
-        jest.spyOn(console, 'error').mockImplementation(() => {})
+        jest.spyOn(console, 'error').mockImplementation(() => {
+            noop()
+        })
 
         new Chart(host as unknown as HTMLElement, { ...settings, title: 'Broken' })
 
@@ -110,7 +137,9 @@ describe('Reacting to loaded fonts', () => {
     it('Should not fail when the document has no font loading support', () => {
         Object.assign(document, { fonts: undefined })
 
-        expect(() => new Chart(host as unknown as HTMLElement, settings).destroy())
+        expect(() => {
+            new Chart(host as unknown as HTMLElement, settings).destroy()
+        })
             .not.toThrow()
     })
 })

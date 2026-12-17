@@ -1,15 +1,18 @@
-import QueueItemsBuilder, { QueueAction } from '@/builders/QueueItemsBuilder'
-import RectangleDimensions from '@/types/RectangleDimensions'
-import CellsRenderData, { CellLabel } from '@/types/CellsRenderData'
-import Units from '@/helpers/Units'
+import type { QueueAction } from '@/builders/QueueItemsBuilder'
+import type QueueItemsBuilder from '@/builders/QueueItemsBuilder'
 import { contrastTextColor } from '@/helpers/Color'
 import { packColor } from '@/helpers/PackedColor'
 import { stringWidth } from '@/helpers/Text'
-import { getColorRatio, toUnits } from '@/render/heatMap/HeatMapLayout'
-import { getCellsByIndex, Grid, GridCell } from '@/render/heatMap/HeatMapGrid'
+import type Units from '@/helpers/Units'
 import { CELL_FONT, CELL_PADDING, REVEAL_DURATION } from '@/render/heatMap/HeatMapConstants'
+import type { Grid, GridCell } from '@/render/heatMap/HeatMapGrid'
+import { getCellsByIndex } from '@/render/heatMap/HeatMapGrid'
+import { getColorRatio, toUnits } from '@/render/heatMap/HeatMapLayout'
+import type { CellLabel } from '@/types/CellsRenderData'
+import type CellsRenderData from '@/types/CellsRenderData'
+import type RectangleDimensions from '@/types/RectangleDimensions'
 
-export type CellItemsContext = {
+export interface CellItemsContext {
     units: Units
     colors: string[]
     textColor: string
@@ -18,7 +21,7 @@ export type CellItemsContext = {
     tooltip: (...rows: (string | undefined)[]) => string
 }
 
-type CellLayout = {
+interface CellLayout {
     area: RectangleDimensions
 }
 
@@ -35,21 +38,21 @@ export default class HeatMapCellItems {
         return [
             (items: QueueItemsBuilder) => {
                 items.cells()
-                     .box(box.x, box.y, box.width, box.height)
-                     .cells(cells)
-                     .lookup(index => {
-                         const cell = cellsByIndex[index]
+                    .box(box.x, box.y, box.width, box.height)
+                    .cells(cells)
+                    .lookup(index => {
+                        const cell = cellsByIndex[index]
 
-                         return cell ? tooltip(cell.label, formatValue(cell.value)) : null
-                     })
-                     .dataLookup(index => cellsByIndex[index]?.data ?? null)
-                     .init(REVEAL_DURATION)
-                     .appearDuration(REVEAL_DURATION)
-                     .fade(false)
-                     .interact()
-                     .contextMenu()
-                     .key('heat-cells')
-            }
+                        return cell ? tooltip(cell.label, formatValue(cell.value)) : null
+                    })
+                    .dataLookup(index => cellsByIndex[index]?.data ?? null)
+                    .init(REVEAL_DURATION)
+                    .appearDuration(REVEAL_DURATION)
+                    .fade(false)
+                    .interact()
+                    .contextMenu()
+                    .key('heat-cells')
+            },
         ]
     }
 
@@ -57,22 +60,24 @@ export default class HeatMapCellItems {
         const { columns, rows, min, max } = grid
         const colors = new Uint32Array(columns * rows)
         const delays = new Float32Array(columns * rows)
-        const labels: (CellLabel | null)[] = new Array(columns * rows).fill(null)
+        const labels: (CellLabel | null)[] = new Array<CellLabel | null>(columns * rows).fill(null)
         const ranks = [...grid.cells].sort((a, b) => b.value - a.value)
         const lastRank = Math.max(ranks.length - 1, 1)
-        const fitsHeight = CELL_FONT + CELL_PADDING * 2 <= area.height / rows
+        const isHeightFitting = CELL_FONT + CELL_PADDING * 2 <= area.height / rows
         let hasLabels = false
 
-        ranks.forEach((cell, rank) => {
+        for (const [rank, cell] of ranks.entries()) {
             const index = cell.row * columns + cell.column
-            const color = cell.color || this.getRampColor(getColorRatio(cell.value, min, max))
-            const label = fitsHeight ? this.getLabel(cell, color, area.width / columns) : null
+            const color = cell.color && cell.color.length > 0
+                ? cell.color
+                : this.getRampColor(getColorRatio(cell.value, min, max))
+            const label = isHeightFitting ? this.getLabel(cell, color, area.width / columns) : null
 
             colors[index] = packColor(color)
             delays[index] = rank / lastRank
             labels[index] = label
             hasLabels ||= label !== null
-        })
+        }
 
         return { columns, rows, colors, delays, labels: hasLabels ? labels : [], labelSize: CELL_FONT }
     }
@@ -86,8 +91,9 @@ export default class HeatMapCellItems {
     private getLabel(cell: GridCell, color: string, width: number): CellLabel | null {
         const text = this.context.formatValue(cell.value)
 
-        if (stringWidth(text, CELL_FONT) + CELL_PADDING * 2 > width)
+        if (stringWidth(text, CELL_FONT) + CELL_PADDING * 2 > width) {
             return null
+        }
 
         const { hasImage, textColor } = this.context
 

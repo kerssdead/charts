@@ -1,5 +1,5 @@
-import Panel from '@/types/Panel'
 import CanvasWindow from '@/types/CanvasWindow'
+import Panel from '@/types/Panel'
 
 function create(height: number) {
     const panel = new Panel(0, { x: 0, y: 0, width: 1, height: 1 })
@@ -66,7 +66,7 @@ describe('Scrolling panel', () => {
         expect([
             panel.isOnScrollbar({ x: 195, y: 50 }),
             panel.isOnScrollbar({ x: 150, y: 50 }),
-            panel.isOnScrollbar({ x: 195, y: 10 })
+            panel.isOnScrollbar({ x: 195, y: 10 }),
         ])
             .toEqual([true, false, false])
     })

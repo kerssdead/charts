@@ -1,8 +1,8 @@
 import Layout from '@/renderer/Layout'
-import ChartItem from '@/types/ChartItem'
 import { ChartType } from '@/static/Enums'
+import type ChartItem from '@/types/ChartItem'
 
-jest.mock('@/helpers/Text', () => ({ stringWidth: (text: string, font: number = 14) => text.length * font / 2 }))
+jest.mock('@/helpers/Text', () => ({ stringWidth: (text: string, font = 14) => text.length * font / 2 }))
 
 const chart = (title?: string) => ({ type: ChartType.Pie, title, data: { values: [] } }) as ChartItem
 

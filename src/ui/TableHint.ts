@@ -1,5 +1,5 @@
-import TextResources from '@/static/TextResources'
 import { Attribute, Tag } from '@/static/Enums'
+import TextResources from '@/static/TextResources'
 
 let hintCount = 0
 
@@ -8,7 +8,7 @@ export default class TableHint {
 
     constructor(parent: HTMLElement, private readonly canvas: HTMLCanvasElement) {
         this.element = document.createElement(Tag.Span)
-        this.element.id = `o-table-hint-${ ++hintCount }`
+        this.element.id = `o-table-hint-${ String(++hintCount) }`
 
         Object.assign(this.element.style, {
             position: 'absolute',
@@ -16,13 +16,13 @@ export default class TableHint {
             height: '1px',
             overflow: 'hidden',
             clip: 'rect(0 0 0 0)',
-            whiteSpace: 'nowrap'
+            whiteSpace: 'nowrap',
         })
 
         parent.append(this.element)
     }
 
-    apply(isAvailable: boolean) {
+    apply(isAvailable: boolean): void {
         if (isAvailable) {
             this.element.textContent = TextResources.decomposeToTable
             this.canvas.setAttribute(Attribute.AriaDescribedBy, this.element.id)
@@ -32,7 +32,7 @@ export default class TableHint {
         }
     }
 
-    remove() {
+    remove(): void {
         this.element.remove()
     }
 }

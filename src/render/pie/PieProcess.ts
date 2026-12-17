@@ -1,19 +1,12 @@
-import PieData from '@/types/data/PieData'
-import QueueItemsBuilder from '@/builders/QueueItemsBuilder'
-import QueueArcItemBuilder from '@/builders/QueueArcItemBuilder'
-import Sector from '@/types/Sector'
-import { AnimationTiming, CANVAS_CENTER } from '@/static/constants/Index'
-import Point from '@/types/Point'
-import { clamp } from '@/helpers/Geometry'
+import type QueueArcItemBuilder from '@/builders/QueueArcItemBuilder'
+import type QueueItemsBuilder from '@/builders/QueueItemsBuilder'
 import Angle from '@/helpers/Angle'
-import layoutLabels, { LabelPlacement } from '@/render/LabelLayout'
+import { clamp } from '@/helpers/Geometry'
 import { stringWidth } from '@/helpers/Text'
-import ChartProcess, { ProcessContext } from '@/render/ChartProcess'
-import { TextAlignment } from '@/static/Enums'
-import PieSizing from '@/render/pie/PieSizing'
-import PieProcessSettings from '@/render/pie/PieProcessSettings'
-import * as PieSlices from '@/render/pie/PieSlices'
-import { PieSlice } from '@/render/pie/PieSlices'
+import type { ProcessContext } from '@/render/ChartProcess'
+import ChartProcess from '@/render/ChartProcess'
+import type { LabelPlacement } from '@/render/LabelLayout'
+import layoutLabels from '@/render/LabelLayout'
 import {
     INNER_TITLE_FONT_SIZE,
     INNER_TITLE_MIN_FONT_SIZE,
@@ -26,8 +19,17 @@ import {
     PINNED_SECTOR_OFFSET,
     SECTOR_CORNER_RADIUS,
     SECTOR_GAP,
-    TOP_ANGLE
+    TOP_ANGLE,
 } from '@/render/pie/PieConstants'
+import type PieProcessSettings from '@/render/pie/PieProcessSettings'
+import PieSizing from '@/render/pie/PieSizing'
+import type { PieSlice } from '@/render/pie/PieSlices'
+import * as PieSlices from '@/render/pie/PieSlices'
+import { AnimationTiming, CANVAS_CENTER } from '@/static/constants/Index'
+import { TextAlignment } from '@/static/Enums'
+import type PieData from '@/types/data/PieData'
+import type Point from '@/types/Point'
+import type Sector from '@/types/Sector'
 
 export default class PieProcess extends ChartProcess<PieData, PieProcessSettings> {
     private readonly sizing: PieSizing
@@ -44,52 +46,55 @@ export default class PieProcess extends ChartProcess<PieData, PieProcessSettings
         this.visibleTotal = PieSlices.getVisibleTotal(this.data.values, this.state.isDisabled)
     }
 
-    getData() {
+    getData(): ((items: QueueItemsBuilder) => void)[] {
         const radiansPerUnit = PieSlices.getRadiansPerUnit(this.visibleTotal)
 
         const slices = PieSlices.getSlices(
             this.getKeyedSectors(radiansPerUnit),
             this.state.isDisabled,
             radiansPerUnit,
-            this.startAngle
+            this.startAngle,
         )
         const labelPlacements = this.getLabelPlacements(slices)
 
         return [
             (items: QueueItemsBuilder) => {
-                for (const [index, slice] of slices.entries())
+                for (const [index, slice] of slices.entries()) {
                     this.addSlice(items, slice, labelPlacements[index])
+                }
 
                 this.addInnerTitle(items)
-            }
+            },
         ]
     }
 
     private getKeyedSectors(radiansPerUnit: number) {
-        if (!this.settings.enableOther)
+        if (!this.settings.enableOther) {
             return PieSlices.toKeyedSectors(this.data.values)
+        }
 
         const minArcLength = this.units.toPxX(MIN_SECTOR_ARC_LENGTH)
 
         return PieSlices.getSectorsWithSmallGroupedIntoOther(
             this.data.values,
             this.state.isDisabled,
-            sector => sector.value * radiansPerUnit * this.sizing.radius < minArcLength,
-            this.theme.other
+            sector => (sector.value ?? 0) * radiansPerUnit * this.sizing.radius < minArcLength,
+            this.theme.other,
         )
     }
 
     private getLabelPlacements(slices: PieSlice[]): LabelPlacement[] {
-        if (this.sizing.areLabelsHidden)
+        if (this.sizing.areLabelsHidden) {
             return slices.map(slice => ({ angle: PieSlices.getMiddleAngle(slice), isVisible: false }))
+        }
 
         const placements: LabelPlacement[] = slices.map(slice => ({
             angle: PieSlices.getMiddleAngle(slice),
-            isVisible: this.state.isDisabled(slice.sector) || this.hasVisibleValue(slice.sector)
+            isVisible: this.state.isDisabled(slice.sector) || this.hasVisibleValue(slice.sector),
         }))
 
         const visibleSliceIndexes = slices.flatMap(
-            (slice, sliceIndex) => this.hasVisibleValue(slice.sector) ? [sliceIndex] : []
+            (slice, sliceIndex) => this.hasVisibleValue(slice.sector) ? [sliceIndex] : [],
         )
 
         const layoutPlacements = layoutLabels(
@@ -98,17 +103,18 @@ export default class PieProcess extends ChartProcess<PieData, PieProcessSettings
 
                 return {
                     angle: placements[sliceIndex].angle,
-                    value: sector.value,
+                    value: sector.value ?? 0,
                     halfWidth: stringWidth(this.getLabelText(sector), LABEL_FONT_SIZE) / 2,
-                    halfHeight: LABEL_FONT_SIZE / 2
+                    halfHeight: LABEL_FONT_SIZE / 2,
                 }
             }),
             this.sizing.labelDistance,
-            this.sizing.labelBounds
+            this.sizing.labelBounds,
         )
 
-        for (const [layoutIndex, sliceIndex] of visibleSliceIndexes.entries())
+        for (const [layoutIndex, sliceIndex] of visibleSliceIndexes.entries()) {
             placements[sliceIndex] = layoutPlacements[layoutIndex]
+        }
 
         return placements
     }
@@ -116,25 +122,27 @@ export default class PieProcess extends ChartProcess<PieData, PieProcessSettings
     private addInnerTitle(items: QueueItemsBuilder) {
         const title = this.data.innerTitle
 
-        if (!title)
+        if (!title) {
             return
+        }
 
         const fontSize = this.getFittingFontSizeInRing(
             title,
             this.sizing,
             INNER_TITLE_WIDTH_RATIO,
-            INNER_TITLE_FONT_SIZE
+            INNER_TITLE_FONT_SIZE,
         )
 
-        if (fontSize < INNER_TITLE_MIN_FONT_SIZE)
+        if (fontSize < INNER_TITLE_MIN_FONT_SIZE) {
             return
+        }
 
         items.text(title)
-             .position(CANVAS_CENTER.x, CANVAS_CENTER.y)
-             .size(fontSize)
-             .align(TextAlignment.Center)
-             .key('inner-title')
-             .init(AnimationTiming.pieInit, 0, true)
+            .position(CANVAS_CENTER.x, CANVAS_CENTER.y)
+            .size(fontSize)
+            .align(TextAlignment.Center)
+            .key('inner-title')
+            .init(AnimationTiming.pieInit, 0, true)
     }
 
     private addSlice(items: QueueItemsBuilder, slice: PieSlice, labelPlacement: LabelPlacement) {
@@ -143,18 +151,21 @@ export default class PieProcess extends ChartProcess<PieData, PieProcessSettings
         const leader = this.addLeader(items, slice, arc, labelPlacement)
         const label = labelPlacement.isVisible ? this.addLabel(items, slice, arc, labelPlacement) : null
 
-        if (label)
+        if (label) {
             leader.target(label)
+        }
 
-        if (isDisabled)
-            for (const builder of [arc, leader, label])
+        if (isDisabled) {
+            for (const builder of [arc, leader, label]) {
                 builder?.ghost()
+            }
+        }
     }
 
     private addArc(
         items: QueueItemsBuilder,
         { sector, key, groupedSectors, startAngle, angle }: PieSlice,
-        isDisabled: boolean
+        isDisabled: boolean,
     ) {
         const radius = this.units.x(this.sizing.radius)
 
@@ -178,11 +189,12 @@ export default class PieProcess extends ChartProcess<PieData, PieProcessSettings
             .data(sector.data)
             .contextMenu()
 
-        if (!isDisabled && !groupedSectors)
+        if (!isDisabled && !groupedSectors) {
             arc.focusable().onClick(() => {
                 this.state.pinned.toggle(sector)
                 this.onChange?.()
             })
+        }
 
         return arc
     }
@@ -191,7 +203,7 @@ export default class PieProcess extends ChartProcess<PieData, PieProcessSettings
         items: QueueItemsBuilder,
         slice: PieSlice,
         arc: QueueArcItemBuilder,
-        labelPlacement: LabelPlacement
+        labelPlacement: LabelPlacement,
     ) {
         const labelAngleOffset = Angle.normalize(labelPlacement.angle - PieSlices.getMiddleAngle(slice))
         const leaderAnchorRange = slice.angle / 2 - Math.min(slice.angle / 2, LEADER_ANCHOR_INSET_ANGLE)
@@ -208,12 +220,12 @@ export default class PieProcess extends ChartProcess<PieData, PieProcessSettings
         items: QueueItemsBuilder,
         { sector, key }: PieSlice,
         arc: QueueArcItemBuilder,
-        labelPlacement: LabelPlacement
+        labelPlacement: LabelPlacement,
     ) {
         const labelOrbit = {
             ...CANVAS_CENTER,
             radiusX: this.units.x(this.sizing.labelDistance),
-            radiusY: this.units.y(this.sizing.labelDistance)
+            radiusY: this.units.y(this.sizing.labelDistance),
         }
 
         return items.text(this.getLabelText(sector))
@@ -225,19 +237,24 @@ export default class PieProcess extends ChartProcess<PieData, PieProcessSettings
     }
 
     private getLabelText(sector: Sector) {
-        if (this.state.pinned.has(sector) && this.hasVisibleValue(sector))
-            return `${ sector.label }: ${ this.getValueWithPercentText(sector.value) }`
+        if (this.state.pinned.has(sector) && this.hasVisibleValue(sector)) {
+            return `${ String(sector.label) }: ${ this.getValueWithPercentText(sector.value ?? 0) }`
+        }
 
         return this.data.labelPercent && this.hasVisibleValue(sector)
-               ? `${ sector.label } ${ this.percent(sector.value / this.visibleTotal) }`
-               : sector.label ?? ''
+            ? `${ String(sector.label) } ${ this.percent((sector.value ?? 0) / this.visibleTotal) }`
+            : sector.label ?? ''
     }
 
     private getTooltipText(sector: Sector, groupedSectors: Sector[] | undefined) {
-        const rows = [sector.label, this.getValueWithPercentText(sector.value)]
+        const rows = [sector.label, this.getValueWithPercentText(sector.value ?? 0)]
 
-        for (const groupedSector of groupedSectors ?? [])
-            rows.push(`${ groupedSector.label }: ${ this.getValueWithPercentText(groupedSector.value) }`)
+        for (const groupedSector of groupedSectors ?? []) {
+            const label = String(groupedSector.label)
+            const valueText = this.getValueWithPercentText(groupedSector.value ?? 0)
+
+            rows.push(`${ label }: ${ valueText }`)
+        }
 
         return this.tooltip(...rows)
     }

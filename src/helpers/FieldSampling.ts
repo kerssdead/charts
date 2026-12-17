@@ -1,20 +1,21 @@
 import { clamp, smoothstep } from '@/helpers/Geometry'
 
-type Samples = {
+interface Samples {
     values: Float32Array
     columns: number
     rows: number
 }
 
-export function sampleField({ values, columns, rows }: Samples, u: number, v: number) {
+export function sampleField({ values, columns, rows }: Samples, u: number, v: number): number {
     const x = Math.min(Math.max(u * columns - .5, 0), columns - 1)
     const y = Math.min(Math.max(v * rows - .5, 0), rows - 1)
 
     const column = Math.min(Math.floor(x), columns - 2)
     const row = Math.min(Math.floor(y), rows - 2)
 
-    if (column < 0 || row < 0)
+    if (column < 0 || row < 0) {
         return values[Math.round(y) * columns + Math.round(x)]
+    }
 
     const tx = smoothstep(x - column)
     const ty = smoothstep(y - row)
@@ -31,20 +32,26 @@ type Levels = Samples & {
     max: number
 }
 
-type Axis = {
+interface Axis {
     first: Int32Array
     second: Int32Array
     weight: Float32Array
 }
 
-export function sampleLevels(field: Levels, width: number, height: number, levelCount: number) {
+export function sampleLevels(
+    field: Levels,
+    width: number,
+    height: number,
+    levelCount: number,
+): Uint8Array<ArrayBuffer> {
     const { min, max } = field
     const levels = new Uint8Array(width * height)
     const last = levelCount - 1
     const span = max - min
 
-    if (!(span > 0))
+    if (!(span > 0)) {
         return levels.fill(last)
+    }
 
     const scale = last / span
     const vertical = getAxis(height, field.rows)

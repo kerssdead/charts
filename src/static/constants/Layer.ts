@@ -9,7 +9,7 @@ const enum Layer {
 
     Tooltip = 800,
 
-    ContextMenu = 1000
+    ContextMenu = 1000,
 }
 
 export default Layer

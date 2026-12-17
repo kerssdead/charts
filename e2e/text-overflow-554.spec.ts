@@ -1,18 +1,114 @@
-import { expect, test } from '@playwright/test'
-import { createGenerator } from '../fuzz/generator'
-import { pathToFileURL } from 'url'
-import path from 'path'
+import path from 'node:path'
+import { pathToFileURL } from 'node:url'
 
-type Step = {
-    action: string
-    waitMs?: number
-    x?: number
-    y?: number
-    moveSteps?: number
-    toX?: number
-    toY?: number
-    key?: string
-    size?: number[]
+import type { Page } from '@playwright/test'
+import { expect, test } from '@playwright/test'
+
+import noop from '@/helpers/Noop'
+
+import type { FuzzCase } from '../fuzz/generator'
+import { createGenerator } from '../fuzz/generator'
+
+type Step =
+    | { action: 'resize', size: number[], waitMs?: number }
+    | { action: 'move', x: number, y: number, moveSteps?: number, waitMs?: number }
+    | { action: 'leave', waitMs?: number }
+    | { action: 'key', key: string, waitMs?: number }
+    | { action: 'click', x: number, y: number, waitMs?: number }
+    | { action: 'dblclick', x: number, y: number, waitMs?: number }
+    | { action: 'drag', x: number, y: number, toX: number, toY: number, waitMs?: number }
+    | { action: 'legendsweep', waitMs?: number }
+    | { action: 'applySettings', waitMs?: number }
+
+async function resizeChart(page: Page, size: number[]): Promise<void> {
+    await page.evaluate(chartSize => {
+        const element = document.getElementById('chart')
+
+        if (!element) {
+            throw new Error('Expected the chart element')
+        }
+
+        element.style.width = `${ String(chartSize[0]) }px`
+        element.style.height = `${ String(chartSize[1]) }px`
+    }, size)
+}
+
+async function drag(page: Page, step: Extract<Step, { action: 'drag' }>): Promise<void> {
+    await page.mouse.move(step.x, step.y)
+    await page.mouse.down()
+    await page.mouse.move(step.toX, step.toY, { steps: 5 })
+    await page.mouse.up()
+}
+
+async function sweepLegend(
+    page: Page,
+    box: { x: number, y: number, width: number, height: number },
+): Promise<void> {
+    const stepX = Math.max(40, Math.ceil(box.width / 16))
+
+    for (let y = box.y + box.height - 5; y > box.y + box.height - 60; y -= 15) {
+        for (let x = box.x + 5; x < box.x + box.width; x += stepX) {
+            await page.mouse.move(x, y)
+        }
+    }
+
+    await page.mouse.click(box.x + box.width / 2, box.y + box.height - 15)
+}
+
+async function applySettings(page: Page, settings: FuzzCase['settings']): Promise<void> {
+    await page.evaluate(newSettings => {
+        const dark = newSettings.dark
+
+        newSettings.isDarkThemeFunction = () => dark
+        ;(window as any).__chart.applySettings(newSettings)
+    }, settings)
+}
+
+async function performStep(
+    page: Page,
+    step: Step,
+    box: { x: number, y: number, width: number, height: number },
+    settings: FuzzCase['settings'],
+): Promise<void> {
+    if (step.action === 'applySettings') {
+        await applySettings(page, settings)
+        return
+    }
+
+    await performInteractionStep(page, step, box)
+}
+
+async function performInteractionStep(
+    page: Page,
+    step: Exclude<Step, { action: 'applySettings' }>,
+    box: { x: number, y: number, width: number, height: number },
+): Promise<void> {
+    switch (step.action) {
+        case 'resize':
+            await resizeChart(page, step.size)
+            break
+        case 'move':
+            await page.mouse.move(step.x, step.y, { steps: step.moveSteps ?? 1 })
+            break
+        case 'click':
+            await page.mouse.click(step.x, step.y)
+            break
+        case 'dblclick':
+            await page.mouse.dblclick(step.x, step.y)
+            break
+        case 'drag':
+            await drag(page, step)
+            break
+        case 'leave':
+            await page.mouse.move(1590, 1090)
+            break
+        case 'key':
+            await page.keyboard.press(step.key)
+            break
+        case 'legendsweep':
+            await sweepLegend(page, box)
+            break
+    }
 }
 
 test('Issue #554 should keep text inside the canvas after resizing and applying settings', async ({ browser }) => {
@@ -36,11 +132,11 @@ test('Issue #554 should keep text inside the canvas after resizing and applying 
         { action: 'leave', waitMs: 35 },
         { action: 'legendsweep', waitMs: 25 },
         { action: 'applySettings', waitMs: 339 },
-        { action: 'move', x: 100, y: 300, moveSteps: 4 }
+        { action: 'move', x: 100, y: 300, moveSteps: 4 },
     ]
     const context = await browser.newContext({
         viewport: { width: 1600, height: 1200 },
-        deviceScaleFactor: 2
+        deviceScaleFactor: 2,
     })
     const page = await context.newPage()
     const overflows: string[] = []
@@ -53,85 +149,49 @@ test('Issue #554 should keep text inside the canvas after resizing and applying 
 
         await page.goto(pathToFileURL(path.resolve('fuzz/page.html')).href)
         await page.evaluate(({ settings, size }) => {
-            const element = document.getElementById('chart')!
+            const element = document.getElementById('chart')
 
-            element.style.width = `${ size[0] }px`
-            element.style.height = `${ size[1] }px`
+            if (!element) {
+                throw new Error('Expected the chart element')
+            }
+
+            element.style.width = `${ String(size[0]) }px`
+            element.style.height = `${ String(size[1]) }px`
 
             const dark = settings.dark
             const options = { ...settings, isDarkThemeFunction: () => dark }
 
-            if (options.contextMenu)
-                options.contextMenu = options.contextMenu.map(button => ({ ...button, action: () => {} }))
+            if (options.contextMenu) {
+                options.contextMenu = options.contextMenu.map(button => ({ ...button, action: () => {
+                    noop()
+                } }))
 
-            ;(window as any).__chart = (window as any).OCharts.chart(element, options)
+            }(window as any).__chart = (window as any).OCharts.chart(element, options)
         }, initial)
 
         await page.waitForTimeout(initialWait)
-        const box = await page.locator('#chart canvas').first().boundingBox()
+        const canvasBox = await page.locator('#chart canvas').first().boundingBox()
 
-        if (!box || !updated)
+        if (!canvasBox || !updated) {
             throw new Error('Expected the generated chart and settings')
+        }
 
         for (const step of steps) {
-            switch (step.action) {
-                case 'resize':
-                    await page.evaluate(size => {
-                        const element = document.getElementById('chart')!
-
-                        element.style.width = `${ size[0] }px`
-                        element.style.height = `${ size[1] }px`
-                    }, step.size!)
-                    break
-                case 'move':
-                    await page.mouse.move(step.x!, step.y!, { steps: step.moveSteps ?? 1 })
-                    break
-                case 'click':
-                    await page.mouse.click(step.x!, step.y!)
-                    break
-                case 'dblclick':
-                    await page.mouse.dblclick(step.x!, step.y!)
-                    break
-                case 'drag':
-                    await page.mouse.move(step.x!, step.y!)
-                    await page.mouse.down()
-                    await page.mouse.move(step.toX!, step.toY!, { steps: 5 })
-                    await page.mouse.up()
-                    break
-                case 'leave':
-                    await page.mouse.move(1590, 1090)
-                    break
-                case 'key':
-                    await page.keyboard.press(step.key!)
-                    break
-                case 'legendsweep':
-                    for (let y = box.y + box.height - 5; y > box.y + box.height - 60; y -= 15)
-                        for (let x = box.x + 5; x < box.x + box.width; x += Math.max(40, Math.ceil(box.width / 16)))
-                            await page.mouse.move(x, y)
-
-                    await page.mouse.click(box.x + box.width / 2, box.y + box.height - 15)
-                    break
-                case 'applySettings':
-                    await page.evaluate(settings => {
-                        const dark = settings.dark
-
-                        settings.isDarkThemeFunction = () => dark
-                        ;(window as any).__chart.applySettings(settings)
-                    }, updated.settings)
-                    break
-            }
+            await performStep(page, step, canvasBox, updated.settings)
 
             await page.waitForTimeout(step.waitMs ?? 0)
             await page.evaluate(() => (window as any).__collectTextIssues())
 
-            const frameOverflows = await page.evaluate(() => {
+            const frameOverflows = await page.evaluate<string[]>(() => {
                 const frame = (window as any).__frame
 
                 return (window as any).__text
                     .filter((text: { frame: number, y: number, ch: number, alpha: number }) => {
                         return text.frame === frame && text.alpha >= 0.05 && (text.y < 0 || text.y > text.ch)
                     })
-                    .map((text: { s: string, y: number, ch: number }) => `${ text.s }: ${ text.y } > ${ text.ch }`)
+                    .map((text: { s: string, y: number, ch: number }) => {
+                        return `${ text.s }: ${ String(text.y) } > ${ String(text.ch) }`
+                    })
             })
 
             overflows.push(...frameOverflows)

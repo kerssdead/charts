@@ -1,7 +1,7 @@
 import { getChartDefinition } from '@/charts/ChartDefinitions'
-import ChartViewState from '@/types/ChartViewState'
-import Data from '@/types/interfaces/Data'
 import { ChartType } from '@/static/Enums'
+import type ChartViewState from '@/types/ChartViewState'
+import type Data from '@/types/interfaces/Data'
 
 const emptyData = {} as Data
 
@@ -12,18 +12,19 @@ const ALL_TYPES = [
     ChartType.TreeMap,
     ChartType.SegmentedBar,
     ChartType.TreeBar,
-    ChartType.HeatMap
+    ChartType.HeatMap,
 ]
 
 describe('Getting palette values from chart definitions', () => {
     it('Should return no values for data without values', () => {
-        for (const type of ALL_TYPES)
-            expect(getChartDefinition(type)?.getPaletteValues(emptyData))
+        for (const type of ALL_TYPES) {
+            expect(getChartDefinition(type).getPaletteValues(emptyData))
                 .toEqual([])
+        }
     })
 
     it('Should return no ungrouped values for segmented bar without stops', () => {
-        expect(getChartDefinition(ChartType.SegmentedBar)?.getUngroupedPaletteValues?.(emptyData))
+        expect(getChartDefinition(ChartType.SegmentedBar).getUngroupedPaletteValues(emptyData))
             .toEqual([])
     })
 
@@ -32,7 +33,7 @@ describe('Getting palette values from chart definitions', () => {
 
         const data = { stops } as unknown as Data
 
-        expect(getChartDefinition(ChartType.SegmentedBar)?.getUngroupedPaletteValues?.(data))
+        expect(getChartDefinition(ChartType.SegmentedBar).getUngroupedPaletteValues(data))
             .toBe(stops)
     })
 

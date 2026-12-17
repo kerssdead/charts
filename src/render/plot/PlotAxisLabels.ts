@@ -1,23 +1,23 @@
-import PlotData from '@/types/data/PlotData'
-import Point from '@/types/Point'
-import Units from '@/helpers/Units'
-import QueueItemsBuilder from '@/builders/QueueItemsBuilder'
+import type QueueItemsBuilder from '@/builders/QueueItemsBuilder'
 import { maxOf } from '@/helpers/Collections'
-import { short, stringWidth } from '@/helpers/Text'
-import { TextAlignment, TextBaseline } from '@/static/Enums'
-import { COORDS_MAX_X } from '@/static/constants/Index'
-import PlotLayout from '@/render/plot/PlotLayout'
-import PlotLabelSpacing from '@/render/plot/PlotLabelSpacing'
-import PlotSeriesGroups from '@/render/plot/PlotSeriesGroups'
-import PlotSection from '@/render/plot/PlotSection'
+import { stringWidth } from '@/helpers/Text'
+import type Units from '@/helpers/Units'
 import {
     AXIS_LABEL_FONT,
     LEFT_GAP,
     TOP_BASELINE_GAP,
     X_LABEL_FONT,
     X_LABEL_SPACING,
-    Y_LABEL_HEIGHT
+    Y_LABEL_HEIGHT,
 } from '@/render/plot/PlotConstants'
+import PlotLabelSpacing from '@/render/plot/PlotLabelSpacing'
+import type PlotLayout from '@/render/plot/PlotLayout'
+import type PlotSection from '@/render/plot/PlotSection'
+import type PlotSeriesGroups from '@/render/plot/PlotSeriesGroups'
+import { COORDS_MAX_X } from '@/static/constants/Index'
+import { TextAlignment, TextBaseline } from '@/static/Enums'
+import type PlotData from '@/types/data/PlotData'
+import type Point from '@/types/Point'
 
 export default class PlotAxisLabels {
     private readonly labelSpacing: PlotLabelSpacing
@@ -26,21 +26,23 @@ export default class PlotAxisLabels {
         private readonly data: PlotData,
         private readonly units: Units,
         private readonly layout: PlotLayout,
-        private readonly seriesGroups: PlotSeriesGroups
+        private readonly seriesGroups: PlotSeriesGroups,
     ) {
         this.labelSpacing = new PlotLabelSpacing(
             units,
             layout.margin.left + units.x(X_LABEL_SPACING * 2),
-            COORDS_MAX_X - layout.margin.right
+            COORDS_MAX_X - layout.margin.right,
         )
     }
 
-    addItems(items: QueueItemsBuilder) {
-        if (this.seriesGroups.rendersBars)
+    addItems(items: QueueItemsBuilder): void {
+        if (this.seriesGroups.rendersBars) {
             this.addHorizontalLabels(items)
+        }
 
-        if (!this.seriesGroups.isHorizontal)
+        if (!this.seriesGroups.isHorizontal) {
             this.addVerticalLabels(items)
+        }
     }
 
     private addHorizontalLabels(items: QueueItemsBuilder) {
@@ -51,18 +53,25 @@ export default class PlotAxisLabels {
         const positions = xValues.map(value => valueScale.getCoordinate(value))
 
         this.labelSpacing.getValueLabels(xValues, positions, this.data.shortLabels).forEach((label, i) => {
-            if (label)
-                this.bottomLabel(items, label, { x: positions[i], y: band.bottom }, `x-label-${ xValues[i] }`)
+            if (label) {
+                const key = `x-label-${ String(xValues[i]) }`
+
+                this.bottomLabel(items, label, { x: positions[i], y: band.bottom }, key)
+            }
         })
 
         const labelDistance = this.units.toPxY(categoryScale.minLabelDistance)
         const every = Math.max(1, Math.ceil(Y_LABEL_HEIGHT / labelDistance))
 
-        if (layout.margin.left < COORDS_MAX_X - layout.margin.right)
+        if (layout.margin.left < COORDS_MAX_X - layout.margin.right) {
             layout.getCategoryLabels(section).forEach((category, i) => {
-                if (i % every === 0)
-                    this.leftLabel(items, category, categoryScale.getLabelCoordinate(i), `y-category-${ i }`)
+                if (i % every === 0) {
+                    const key = `y-category-${ String(i) }`
+
+                    this.leftLabel(items, category, categoryScale.getLabelCoordinate(i), key)
+                }
             })
+        }
     }
 
     private addVerticalLabels(items: QueueItemsBuilder) {
@@ -70,13 +79,14 @@ export default class PlotAxisLabels {
         const section = layout.vertical
         const { band, categoryScale, valueScale } = section
 
-        for (const value of valueScale.values)
+        for (const value of valueScale.values) {
             this.leftLabel(
                 items,
                 layout.formatValueLabel(value),
                 valueScale.getCoordinate(value),
-                `y-label-${ value }`
+                `y-label-${ String(value) }`,
             ).axisValue(value)
+        }
 
         const categories = this.getBottomCategories(section)
 
@@ -88,15 +98,16 @@ export default class PlotAxisLabels {
         const every = this.labelSpacing.getLabelStep(
             labels,
             positions,
-            Math.ceil((widest + X_LABEL_SPACING) / labelDistance)
+            Math.ceil((widest + X_LABEL_SPACING) / labelDistance),
         )
 
         categories.forEach(({ label, index, position }, i) => {
             if (i % every === 0) {
                 const text = categoryScale.isContinuous ? label : this.labelSpacing.fitInPlot(label)
 
-                if (text)
-                    this.bottomLabel(items, text, { x: position, y: band.bottom }, `x-category-${ index }`)
+                if (text) {
+                    this.bottomLabel(items, text, { x: position, y: band.bottom }, `x-category-${ String(index) }`)
+                }
             }
         })
     }
@@ -108,8 +119,9 @@ export default class PlotAxisLabels {
             return { label, index, position: categoryScale.getLabelCoordinate(index) }
         })
 
-        if (!categoryScale.isContinuous)
+        if (!categoryScale.isContinuous) {
             return categories
+        }
 
         return categories.filter(({ label, position }) => this.labelSpacing.fitsInPlot(label, position))
     }
@@ -118,18 +130,18 @@ export default class PlotAxisLabels {
         const label = this.labelSpacing.clampLeftLabel(text, this.layout.margin.left - this.units.x(LEFT_GAP))
 
         return items.text(label.text)
-                    .position(label.x, y)
-                    .size(AXIS_LABEL_FONT)
-                    .align(TextAlignment.Right)
-                    .key(key)
+            .position(label.x, y)
+            .size(AXIS_LABEL_FONT)
+            .align(TextAlignment.Right)
+            .key(key)
     }
 
     private bottomLabel(items: QueueItemsBuilder, text: string, { x, y }: Point, key: string) {
         return items.text(text)
-                    .position(this.labelSpacing.clampLabel(text, x), y + this.units.y(TOP_BASELINE_GAP))
-                    .align(TextAlignment.Center)
-                    .baseline(TextBaseline.Top)
-                    .size(X_LABEL_FONT)
-                    .key(key)
+            .position(this.labelSpacing.clampLabel(text, x), y + this.units.y(TOP_BASELINE_GAP))
+            .align(TextAlignment.Center)
+            .baseline(TextBaseline.Top)
+            .size(X_LABEL_FONT)
+            .key(key)
     }
 }

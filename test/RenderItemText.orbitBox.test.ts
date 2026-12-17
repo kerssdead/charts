@@ -1,10 +1,10 @@
+import { boxEdgeDistance } from '@/helpers/Geometry'
 import CanvasWindow from '@/types/CanvasWindow'
 import RenderItemText from '@/types/RenderItemText'
-import { boxEdgeDistance } from '@/helpers/Geometry'
 
 jest.mock('@/helpers/Text', () => ({
     ...jest.requireActual('@/helpers/Text'),
-    stringWidth: (text: string) => text.length * 10
+    stringWidth: (text: string) => text.length * 10,
 }))
 
 const CENTER = 2500
@@ -37,7 +37,7 @@ const settledBox = (target: RenderItemText, window: CanvasWindow = WINDOW) => {
     return target.orbitBox()
 }
 
-const morphedBox = (previous: RenderItemText, next: RenderItemText, morph: number, previousMorph: number = 1) => {
+const morphedBox = (previous: RenderItemText, next: RenderItemText, morph: number, previousMorph = 1) => {
     previous.adjust(WINDOW, previousMorph)
     next.morphFrom(previous, previousMorph)
     next.adjust(WINDOW, morph)

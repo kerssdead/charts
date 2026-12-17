@@ -1,4 +1,4 @@
-export type CellLabel = {
+export interface CellLabel {
     text: string
     color: string
 }

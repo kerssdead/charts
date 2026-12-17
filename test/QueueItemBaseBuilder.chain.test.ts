@@ -1,4 +1,6 @@
 import QueueItemBaseBuilder from '@/builders/QueueItemBaseBuilder'
+import noop from '@/helpers/Noop'
+import { getRenderItemRectangle } from '@/helpers/RenderItemShapes'
 import RenderItemRectangle from '@/types/RenderItemRectangle'
 
 class TestBuilder extends QueueItemBaseBuilder<RenderItemRectangle> {
@@ -24,14 +26,16 @@ describe('Chaining builder updates', () => {
     it('Should return the same builder', () => {
         const builder = new TestBuilder()
 
-        expect(builder.run(() => {}))
+        expect(builder.run(() => {
+            noop()
+        }))
             .toBe(builder)
     })
 
     it('Should apply the update to the built item', () => {
         const builder = new TestBuilder()
 
-        expect((builder.run(() => builder.shape.isFill = true).build().shape as RenderItemRectangle).isFill)
+        expect((getRenderItemRectangle(builder.run(() => builder.shape.isFill = true).build().shape)).isFill)
             .toBe(true)
     })
 })

@@ -1,12 +1,12 @@
 import PlotCategoryScale from '@/render/plot/PlotCategoryScale'
 import { getSlots } from '@/render/plot/PlotSlots'
-import PlotSeries from '@/types/PlotSeries'
 import { PlotAxisType } from '@/static/Enums'
+import PlotSeries from '@/types/PlotSeries'
 
 const scale = PlotCategoryScale.fromLeft(
-    getSlots([{ values: [{ x: 'a', y: 1 }, { x: 'b', y: 1 }] } as PlotSeries], PlotAxisType.Text),
+    getSlots([new PlotSeries({ values: [{ x: 'a', y: 1 }, { x: 'b', y: 1 }] })], PlotAxisType.Text),
     0,
-    1000
+    1000,
 )
 
 describe('Getting plot category slot', () => {

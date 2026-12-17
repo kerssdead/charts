@@ -1,8 +1,8 @@
-import Value from '@/types/base/Value'
-import Sector from '@/types/Sector'
-import TreeBarRow from '@/types/TreeBarRow'
-import ToggleSet from '@/types/ToggleSet'
+import type Value from '@/types/base/Value'
+import type Sector from '@/types/Sector'
 import SortState from '@/types/SortState'
+import ToggleSet from '@/types/ToggleSet'
+import type TreeBarRow from '@/types/TreeBarRow'
 
 export type IsDisabled = (value: Value) => boolean
 

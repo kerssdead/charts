@@ -3,16 +3,18 @@ import {
     getContext,
     isCanvasLike,
     onCanvasFactoryChange,
-    setCanvasFactory
+    setCanvasFactory,
 } from '@/helpers/Canvas'
 import { AriaRole, Attribute } from '@/static/Enums'
+
 import { installFakeDocument } from './FakeDocument'
 
 afterEach(() => {
     setCanvasFactory(null)
 
-    for (const name of ['document', 'getComputedStyle'])
-        delete (globalThis as Record<string, unknown>)[name]
+    for (const name of ['document', 'getComputedStyle']) {
+        Reflect.deleteProperty((globalThis), name)
+    }
 })
 
 describe('Creating canvas', () => {
@@ -31,9 +33,10 @@ describe('Checking a canvas-like value', () => {
     })
 
     it('Should reject other values', () => {
-        for (const value of [null, undefined, 'canvas', {}])
+        for (const value of [null, undefined, 'canvas', {}]) {
             expect(isCanvasLike(value))
                 .toBe(false)
+        }
     })
 })
 

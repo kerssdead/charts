@@ -1,10 +1,11 @@
-import PlotData from '@/types/data/PlotData'
-import Units from '@/helpers/Units'
+import type { QueueAction } from '@/builders/QueueItemsBuilder'
 import QueueItemsBuilder from '@/builders/QueueItemsBuilder'
-import PlotLayout from '@/render/plot/PlotLayout'
+import type Units from '@/helpers/Units'
 import PlotAxisLabels from '@/render/plot/PlotAxisLabels'
 import PlotAxisLines from '@/render/plot/PlotAxisLines'
-import { ThemePalette } from '@/Theme'
+import type PlotLayout from '@/render/plot/PlotLayout'
+import type { ThemePalette } from '@/Theme'
+import type PlotData from '@/types/data/PlotData'
 
 export default class PlotAxes {
     private readonly labels: PlotAxisLabels
@@ -16,9 +17,10 @@ export default class PlotAxes {
         this.lines = new PlotAxisLines(layout, layout.seriesGroups, theme)
     }
 
-    getItems() {
-        if (this.data.simple)
+    getItems(): QueueAction {
+        if (this.data.simple) {
             return QueueItemsBuilder.empty
+        }
 
         return (items: QueueItemsBuilder) => {
             this.labels.addItems(items)

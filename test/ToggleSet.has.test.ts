@@ -1,5 +1,5 @@
-import ToggleSet from '@/types/ToggleSet'
 import Sector from '@/types/Sector'
+import ToggleSet from '@/types/ToggleSet'
 
 describe('Checking toggle set item', () => {
     it('Should not have items before toggling', () => {

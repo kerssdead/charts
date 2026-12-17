@@ -1,6 +1,6 @@
-import CanvasWindow from '@/types/CanvasWindow'
+import type CanvasWindow from '@/types/CanvasWindow'
 
-export type LeaderBox = {
+export interface LeaderBox {
     x: number
     y: number
     halfWidth: number

@@ -1,5 +1,5 @@
-import ToggleSet from '@/types/ToggleSet'
 import Sector from '@/types/Sector'
+import ToggleSet from '@/types/ToggleSet'
 
 describe('Clearing toggle set', () => {
     it('Should drop every toggled item', () => {

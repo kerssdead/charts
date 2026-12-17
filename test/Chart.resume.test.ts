@@ -1,10 +1,12 @@
+import noop from '@/helpers/Noop'
+
+import { rendererCalls } from './ChartRendererMock'
 import {
     chartSettings,
     installChartEnvironment,
     installEnvironmentListeners,
-    removeChartEnvironment
+    removeChartEnvironment,
 } from './ChartTestData'
-import { rendererCalls } from './ChartRendererMock'
 
 jest.mock('@/renderer/Renderer', () => jest.requireActual('./ChartRendererMock').mockRendererModule)
 
@@ -85,7 +87,9 @@ describe('Resuming chart', () => {
     it('Should start suspended when the canvas is not attached', () => {
         const { host, create } = installChartEnvironment()
 
-        Object.assign(host, { appendChild: () => {} })
+        Object.assign(host, { appendChild: () => {
+            noop()
+        } })
         create(chartSettings())
 
         expect(rendererCalls)

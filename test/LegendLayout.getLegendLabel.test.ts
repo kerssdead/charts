@@ -1,6 +1,6 @@
 import { getLegendLabel } from '@/legend/LegendLayout'
-import Sector from '@/types/Sector'
 import TextResources from '@/static/TextResources'
+import Sector from '@/types/Sector'
 
 describe('Getting legend label', () => {
     it('Should use the label of the value', () => {

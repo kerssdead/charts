@@ -1,13 +1,14 @@
-import TableValue from '@/types/TableValue'
 import { SortDirection } from '@/static/Enums'
+import type TableValue from '@/types/TableValue'
 
 export function sortTableValues(
     values: TableValue[],
     column: string | undefined,
-    direction: SortDirection
+    direction: SortDirection,
 ): TableValue[] {
-    if (direction === SortDirection.None)
+    if (direction === SortDirection.None) {
         return values
+    }
 
     const sign = direction === SortDirection.Ascending ? 1 : -1
 
@@ -19,8 +20,9 @@ export function sortTableValues(
         const first = a.values.get(key)
         const second = b.values.get(key)
 
-        if (first === undefined || second === undefined)
+        if (first === undefined || second === undefined) {
             return Number(first === undefined) - Number(second === undefined)
+        }
 
         return sign * (first - second)
     }
@@ -38,22 +40,23 @@ export function sortTableValues(
 
         const siblings = childrenByParent.get(parent)
 
-        if (siblings)
+        if (siblings) {
             siblings.push(value)
-        else
+        } else {
             childrenByParent.set(parent, [value])
+        }
     }
 
     const sorted: TableValue[] = []
 
-    const appendChildren = (parent: TableValue | undefined) => {
+    const appendChildren = (parent?: TableValue) => {
         for (const child of (childrenByParent.get(parent) ?? []).sort(compare)) {
             sorted.push(child)
             appendChildren(child)
         }
     }
 
-    appendChildren(undefined)
+    appendChildren()
 
     return sorted
 }
@@ -61,8 +64,9 @@ export function sortTableValues(
 export function getMatchingValues(values: TableValue[], query: string): Set<TableValue> {
     const search = query.trim().toLocaleLowerCase()
 
-    if (!search)
+    if (!search) {
         return new Set(values)
+    }
 
     const matching = new Set<TableValue>()
     const path: TableValue[] = []
@@ -72,9 +76,11 @@ export function getMatchingValues(values: TableValue[], query: string): Set<Tabl
 
         path[level] = value
 
-        if (value.name.toLocaleLowerCase().includes(search))
-            for (let index = 0; index <= level; index++)
+        if (value.name.toLocaleLowerCase().includes(search)) {
+            for (let index = 0; index <= level; index++) {
                 matching.add(path[index])
+            }
+        }
     }
 
     return matching

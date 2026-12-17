@@ -1,14 +1,14 @@
-import LegendValues from '@/legend/LegendValues'
-import ViewState from '@/charts/ViewState'
 import { normalize } from '@/charts/Settings'
+import ViewState from '@/charts/ViewState'
+import LegendValues from '@/legend/LegendValues'
 import { ChartType } from '@/static/Enums'
-import ChartOptions from '@/types/ChartOptions'
+import type ChartOptions from '@/types/ChartOptions'
 
-const create = (staticMode: boolean = false) => {
+const create = (staticMode = false) => {
     const settings = normalize({
         type: ChartType.Pie,
         staticMode,
-        data: { values: [{ label: 'A', value: 1 }, { label: 'B', value: 0 }] }
+        data: { values: [{ label: 'A', value: 1 }, { label: 'B', value: 0 }] },
     } as unknown as ChartOptions)
     const viewState = new ViewState()
 

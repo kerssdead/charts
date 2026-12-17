@@ -11,17 +11,20 @@ export default class AnimationFrame {
         }
     }
 
-    request() {
-        if (typeof requestAnimationFrame === 'function')
+    request(): void {
+        if (typeof requestAnimationFrame === 'function') {
             this.id ??= requestAnimationFrame(this.tick)
+        }
     }
 
-    cancel() {
-        if (this.id == null)
+    cancel(): void {
+        if ((this.id === null)) {
             return
+        }
 
-        if (typeof cancelAnimationFrame === 'function')
+        if (typeof cancelAnimationFrame === 'function') {
             cancelAnimationFrame(this.id)
+        }
 
         this.id = null
     }

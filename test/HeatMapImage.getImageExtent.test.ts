@@ -2,7 +2,7 @@ import { ImageCrossOrigin } from '@/static/Enums'
 
 jest.mock('@/helpers/Images', () => ({
     getImage: jest.fn(),
-    onImageLoad: jest.fn()
+    onImageLoad: jest.fn(),
 }))
 
 type Listener = () => void
@@ -10,7 +10,7 @@ type Listener = () => void
 const load = () => {
     jest.resetModules()
 
-    const images = jest.requireMock('@/helpers/Images') as { getImage: jest.Mock, onImageLoad: jest.Mock }
+    const images = jest.requireMock<{ getImage: jest.Mock, onImageLoad: jest.Mock }>('@/helpers/Images')
     const listeners: Listener[] = []
 
     images.getImage.mockReturnValue(null)
@@ -73,7 +73,9 @@ describe('Getting the extent of an image', () => {
         getImageExtent(request('a.png', {}, onLoad))
 
         images.getImage.mockReturnValue({ naturalWidth: 1, naturalHeight: 1 })
-        listeners.forEach(listener => listener())
+        listeners.forEach(listener => {
+            listener()
+        })
 
         expect(onLoad)
             .not.toHaveBeenCalled()
@@ -95,7 +97,9 @@ describe('Getting the extent of an image', () => {
         getImageExtent(request('a.png', {}, second))
 
         images.getImage.mockReturnValue({ naturalWidth: 1, naturalHeight: 1 })
-        listeners.forEach(listener => listener())
+        listeners.forEach(listener => {
+            listener()
+        })
         await Promise.resolve()
 
         expect(first)
@@ -113,7 +117,9 @@ describe('Getting the extent of an image', () => {
         getImageExtent(request('b.png', {}, shared))
 
         images.getImage.mockReturnValue({ naturalWidth: 1, naturalHeight: 1 })
-        listeners.forEach(listener => listener())
+        listeners.forEach(listener => {
+            listener()
+        })
         await Promise.resolve()
 
         expect(shared)
@@ -130,7 +136,9 @@ describe('Getting the extent of an image', () => {
         getImageExtent(request('a.png', owner, fresh))
 
         images.getImage.mockReturnValue({ naturalWidth: 1, naturalHeight: 1 })
-        listeners.forEach(listener => listener())
+        listeners.forEach(listener => {
+            listener()
+        })
         await Promise.resolve()
 
         expect(stale)
@@ -147,14 +155,18 @@ describe('Getting the extent of an image', () => {
         getImageExtent(request('b.png', {}, onLoad))
 
         images.getImage.mockImplementation((url: string) => url === 'a.png' ? { naturalWidth: 1, naturalHeight: 1 } : null)
-        listeners.forEach(listener => listener())
+        listeners.forEach(listener => {
+            listener()
+        })
         await Promise.resolve()
 
         expect(onLoad)
             .not.toHaveBeenCalled()
 
         images.getImage.mockReturnValue({ naturalWidth: 1, naturalHeight: 1 })
-        listeners.forEach(listener => listener())
+        listeners.forEach(listener => {
+            listener()
+        })
         await Promise.resolve()
 
         expect(onLoad)
@@ -171,7 +183,9 @@ describe('Getting the extent of an image', () => {
         getImageExtent(request('broken.png', {}, onLoad))
 
         images.getImage.mockImplementation((url: string) => url === 'a.png' ? { naturalWidth: 1, naturalHeight: 1 } : null)
-        listeners.forEach(listener => listener())
+        listeners.forEach(listener => {
+            listener()
+        })
         jest.advanceTimersByTime(1500)
         await Promise.resolve()
 

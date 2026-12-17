@@ -1,20 +1,21 @@
-import PlotData from '@/types/data/PlotData'
-import PlotPoint from '@/types/PlotPoint'
-import Paddings from '@/types/Paddings'
-import Units from '@/helpers/Units'
 import Formatter from '@/helpers/Formatter'
 import { short } from '@/helpers/Text'
-import TextResources from '@/static/TextResources'
-import { COORDS_MAX_X, COORDS_MAX_Y } from '@/static/constants/Index'
-import { PlotOrientation, PlotScaleType } from '@/static/Enums'
-import PlotSection from '@/render/plot/PlotSection'
-import PlotSeriesGroups from '@/render/plot/PlotSeriesGroups'
-import PlotContinuousAxis from '@/render/plot/PlotContinuousAxis'
+import type Units from '@/helpers/Units'
 import { getAxisValues } from '@/render/plot/PlotAxisValues'
-import { getSlots, Slots } from '@/render/plot/PlotSlots'
-import { getMargin } from '@/render/plot/PlotMargins'
 import { getCapRoom } from '@/render/plot/PlotCapMarks'
 import { BAND_SPACING, BAR_BAND_RATIO, X_LABEL_HEIGHT } from '@/render/plot/PlotConstants'
+import PlotContinuousAxis from '@/render/plot/PlotContinuousAxis'
+import { getMargin } from '@/render/plot/PlotMargins'
+import PlotSection from '@/render/plot/PlotSection'
+import type PlotSeriesGroups from '@/render/plot/PlotSeriesGroups'
+import type { Slots } from '@/render/plot/PlotSlots'
+import { getSlots } from '@/render/plot/PlotSlots'
+import { COORDS_MAX_X, COORDS_MAX_Y } from '@/static/constants/Index'
+import { PlotOrientation, PlotScaleType } from '@/static/Enums'
+import TextResources from '@/static/TextResources'
+import type PlotData from '@/types/data/PlotData'
+import type Paddings from '@/types/Paddings'
+import type PlotPoint from '@/types/PlotPoint'
 
 export default class PlotLayout {
     readonly yMax?: number
@@ -42,14 +43,14 @@ export default class PlotLayout {
             seriesGroups.enabledSeries,
             this.yMax,
             seriesGroups.hasOnlyBarSeries,
-            yScale
+            yScale,
         )
 
         const margin = getMargin(
             units,
             data.simple,
             { left: this.leftTitle, bottom: this.bottomTitle },
-            this.getLeftLabels(horizontalAxis, horizontalSlots, yAxisValues)
+            this.getLeftLabels(horizontalAxis, horizontalSlots, yAxisValues),
         )
         const capRoom = getCapRoom(units, seriesGroups.enabledSeries, this.yMax, seriesGroups.hasOnlyBarSeries)
 
@@ -65,7 +66,7 @@ export default class PlotLayout {
             left,
             width,
             continuousAxis: horizontalAxis,
-            valueScaleType: yScale
+            valueScaleType: yScale,
         })
 
         this.vertical = new PlotSection({
@@ -76,7 +77,7 @@ export default class PlotLayout {
             left,
             width,
             continuousAxis: verticalAxis,
-            valueScaleType: yScale
+            valueScaleType: yScale,
         })
     }
 
@@ -91,39 +92,39 @@ export default class PlotLayout {
             left,
             width,
             horizontalBand: { top, bottom: barBottom },
-            verticalBand: { top: this.isMixed ? barBottom + this.bandGap : top, bottom }
+            verticalBand: { top: this.isMixed ? barBottom + this.bandGap : top, bottom },
         }
     }
 
-    get leftTitle() {
+    get leftTitle(): string {
         return this.seriesGroups.isHorizontal ? this.data.xTitle : this.data.yTitle
     }
 
-    get bottomTitle() {
+    get bottomTitle(): string {
         return this.seriesGroups.isHorizontal ? this.data.yTitle : this.data.xTitle
     }
 
-    getCategoryLabels(section: PlotSection) {
+    getCategoryLabels(section: PlotSection): string[] {
         const { isContinuous, labelValues } = section.categoryScale
 
         return isContinuous ? this.formatTicks(labelValues) : this.formatCategories(labelValues)
     }
 
-    formatX(x: PlotPoint['x']) {
+    formatX(x: PlotPoint['x']): string {
         return Formatter.axis(x, this.data.xType)
     }
 
-    formatValueLabel(value: number) {
+    formatValueLabel(value: number): string {
         const label = short(value, this.data.shortLabels)
 
         return value === this.yMax ? `${ TextResources.max } ${ label }` : label
     }
 
-    capToYMax(y: number) {
+    capToYMax(y: number): number {
         return this.yMax === undefined ? y : Math.min(y, this.yMax)
     }
 
-    isAboveYMax(y: number) {
+    isAboveYMax(y: number): boolean {
         return this.yMax !== undefined && y > this.yMax
     }
 
@@ -145,21 +146,21 @@ export default class PlotLayout {
 
     private getHorizontalCategoryLabels(horizontalAxis: PlotContinuousAxis | null, horizontalSlots: Slots) {
         return horizontalAxis
-               ? this.formatTicks(horizontalAxis.ticks)
-               : this.formatCategories(horizontalSlots.values)
+            ? this.formatTicks(horizontalAxis.ticks)
+            : this.formatCategories(horizontalSlots.values)
     }
 
     private getLeftLabels(
         horizontalAxis: PlotContinuousAxis | null,
         horizontalSlots: Slots,
-        yAxisValues: number[]
+        yAxisValues: number[],
     ) {
         const categoryLabels = this.seriesGroups.rendersBars
-                               ? this.getHorizontalCategoryLabels(horizontalAxis, horizontalSlots)
-                               : []
+            ? this.getHorizontalCategoryLabels(horizontalAxis, horizontalSlots)
+            : []
         const valueLabels = this.seriesGroups.isHorizontal
-                            ? []
-                            : yAxisValues.map(value => this.formatValueLabel(value))
+            ? []
+            : yAxisValues.map(value => this.formatValueLabel(value))
 
         return [...categoryLabels, ...valueLabels]
     }

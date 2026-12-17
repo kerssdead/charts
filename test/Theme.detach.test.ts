@@ -1,5 +1,5 @@
-import Theme from '@/Theme'
 import { Events } from '@/static/Enums'
+import Theme from '@/Theme'
 
 describe('Detaching theme', () => {
     let media: { matches: boolean, addEventListener: jest.Mock, removeEventListener: jest.Mock }

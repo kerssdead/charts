@@ -1,8 +1,17 @@
+import { diffuse } from '@/helpers/FieldBlur'
 import { getField } from '@/render/heatMap/HeatMapField'
-import { Diffusion, diffuse } from '@/helpers/FieldBlur'
+
 import { labeled, points } from './HeatMapTestData'
 
 const EXTENT = { width: 100, height: 100 }
+
+const getDiffusion = (field: ReturnType<typeof getField>) => {
+    if (!field.diffusion) {
+        throw new Error('Expected a point field diffusion result')
+    }
+
+    return field.diffusion
+}
 
 describe('Getting a field', () => {
     it('Should place labeled cells at their nodes', () => {
@@ -41,12 +50,12 @@ describe('Getting a field', () => {
         expect(field.diffusion)
             .toBeDefined()
         expect([...field.values])
-            .toEqual([...diffuse(field.diffusion as Diffusion, 1, field)])
+            .toEqual([...diffuse(getDiffusion(field), 1, field)])
     })
 
     it('Should conserve the point values in the sources', () => {
         const field = getField(points([[10, 10, 3], [55, 70, 4], [90, 20, 5]], EXTENT), null)
-        const total = [...(field.diffusion as Diffusion).sources].reduce((sum, value) => sum + value, 0)
+        const total = [...getDiffusion(field).sources].reduce((sum, value) => sum + value, 0)
 
         expect(total)
             .toBeCloseTo(12)
@@ -54,7 +63,7 @@ describe('Getting a field', () => {
 
     it('Should ignore points outside the extent', () => {
         const field = getField(points([[10, 10, 3], [500, 10, 100]], EXTENT), null)
-        const total = [...(field.diffusion as Diffusion).sources].reduce((sum, value) => sum + value, 0)
+        const total = [...getDiffusion(field).sources].reduce((sum, value) => sum + value, 0)
 
         expect(total)
             .toBeCloseTo(3)

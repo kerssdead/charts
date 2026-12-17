@@ -1,4 +1,5 @@
-import { traceSector, ArcShape, SectorOutline } from '@/helpers/ArcSector'
+import type { ArcShape, SectorOutline } from '@/helpers/ArcSector'
+import { traceSector } from '@/helpers/ArcSector'
 
 const shape = (start: number, end: number): ArcShape => {
     return { x: 0, y: 0, start, end, middle: (start + end) / 2 }
@@ -9,7 +10,7 @@ const outline: SectorOutline = { radius: 10, innerRadius: 2, gap: 0, cornerRadiu
 const context = () => ({
     arc: jest.fn(),
     lineTo: jest.fn(),
-    closePath: jest.fn()
+    closePath: jest.fn(),
 })
 
 describe('Tracing sector outline', () => {
@@ -36,13 +37,13 @@ describe('Tracing sector outline', () => {
     it('Should trace the apex when the inner radius is too small for the gap', () => {
         const ctx = context()
 
-        const traced = traceSector(
+        const isTraced = traceSector(
             ctx as unknown as CanvasRenderingContext2D,
             shape(0, Math.PI / 2),
-            { ...outline, gap: 6 }
+            { ...outline, gap: 6 },
         )
 
-        expect(traced)
+        expect(isTraced)
             .toBe(true)
         expect(ctx.lineTo)
             .toHaveBeenCalled()

@@ -1,6 +1,6 @@
-import GaugeSizing from '@/render/gauge/GaugeSizing'
 import Units from '@/helpers/Units'
-import { GaugeStep } from '@/render/gauge/GaugeSteps'
+import GaugeSizing from '@/render/gauge/GaugeSizing'
+import type { GaugeStep } from '@/render/gauge/GaugeSteps'
 import { COORDS_MAX_X, COORDS_MAX_Y } from '@/static/constants/Index'
 
 const units = (width: number, height: number) => new Units({ x: COORDS_MAX_X / width, y: COORDS_MAX_Y / height })
@@ -11,7 +11,7 @@ const create = (units: Units, innerRadiusPercent: number, steps: GaugeStep[], ri
 
 describe('Creating gauge sizing', () => {
     it('Should fit radius to height and compute ring and center', () => {
-        const sizing = create(units(1000, 400), NaN, [], 1)
+        const sizing = create(units(1000, 400), Number.NaN, [], 1)
 
         expect(sizing.innerRadiusRatio)
             .toBe(.7)

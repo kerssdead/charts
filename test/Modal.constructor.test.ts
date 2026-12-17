@@ -1,15 +1,16 @@
-import Modal from '@/ui/Modal'
-import { FakeElement, installFakeDocument } from './FakeDocument'
 import { Attribute, Tag } from '@/static/Enums'
 import TextResources from '@/static/TextResources'
 import { setFontFamily, SYSTEM_FONT_FAMILY } from '@/static/Typography'
+import Modal from '@/ui/Modal'
+
+import { FakeElement, installFakeDocument } from './FakeDocument'
 
 const create = (isDark?: boolean) => {
     const body = installFakeDocument()
 
     const modal = new Modal(undefined, 'Title', isDark)
 
-    const element = body.elements[0] as FakeElement
+    const element = body.elements[0]
 
     element.showModal = jest.fn()
     element.close = jest.fn()
@@ -18,13 +19,21 @@ const create = (isDark?: boolean) => {
 }
 
 const closeButton = (element: FakeElement) => {
-    const header = element.elements.find(child => child.tagName === Tag.Div)
+    const header = element.elements.find(child => child.tagName === (Tag.Div as string))
 
-    return header?.elements.find(child => child.tagName === Tag.Button) as FakeElement
+    const button = header?.elements.find(child => child.tagName === (Tag.Button as string))
+
+    if (!button) {
+        throw new Error('Expected the modal close button')
+    }
+
+    return button
 }
 
 describe('Creating modal', () => {
-    afterEach(() => setFontFamily(undefined))
+    afterEach(() => {
+        setFontFamily(undefined)
+    })
 
     it('Should not use the dark theme by default', () => {
         expect([...create().element.classes])
@@ -112,7 +121,7 @@ describe('Modal content', () => {
 
         new Modal(content as unknown as HTMLElement, 'Title')
 
-        const modal = body.elements[0] as FakeElement
+        const modal = body.elements[0]
 
         expect(modal.text)
             .toContain('Title')
@@ -125,9 +134,9 @@ describe('Modal content', () => {
 
         new Modal(undefined, undefined)
 
-        const header = (body.elements[0] as FakeElement).elements.find(child => child.tagName === Tag.Div)
+        const header = (body.elements[0]).elements.find(child => child.tagName === (Tag.Div as string))
 
-        expect(header?.elements.find(child => child.tagName === Tag.Span)?.textContent)
+        expect(header?.elements.find(child => child.tagName === (Tag.Span as string))?.textContent)
             .toBe('')
     })
 
@@ -141,7 +150,11 @@ describe('Modal content', () => {
     it('Should label the dialog with its title', () => {
         const { element } = create()
 
-        const title = element.elements[0].elements.find(child => child.tagName === Tag.Span) as FakeElement
+        const title = element.elements[0].elements.find(child => child.tagName === (Tag.Span as string))
+
+        if (!title) {
+            throw new Error('Expected the modal title')
+        }
 
         expect([title.id !== '', element.getAttribute(Attribute.AriaLabelledBy)])
             .toEqual([true, title.id])
@@ -159,7 +172,7 @@ describe('Modal content', () => {
 
         new Modal(undefined, undefined)
 
-        expect((body.elements[0] as FakeElement).getAttribute(Attribute.AriaLabelledBy))
+        expect((body.elements[0]).getAttribute(Attribute.AriaLabelledBy))
             .toBeNull()
     })
 })

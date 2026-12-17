@@ -1,12 +1,13 @@
-import { buildItems, createPlot, createSeries, UNITS } from './PlotTestData'
-import PlotData from '@/types/data/PlotData'
-import RenderItemText from '@/types/RenderItemText'
+import { getRenderItemText } from '@/helpers/RenderItemShapes'
 import PlotTitles from '@/render/plot/PlotTitles'
 import { PlotType } from '@/static/Enums'
+import type PlotData from '@/types/data/PlotData'
+
+import { buildItems, createPlot, createSeries, UNITS } from './PlotTestData'
 
 jest.mock('@/helpers/Text', () => ({
     ...jest.requireActual('@/helpers/Text'),
-    stringWidth: (text: string | undefined, font: number = 14) => (text?.length ?? 0) * font / 2
+    stringWidth: (text: string | undefined, font = 14) => (text?.length ?? 0) * font / 2,
 }))
 
 const getTitles = (data: Partial<PlotData>, type = PlotType.Line) => {
@@ -18,7 +19,7 @@ const getTitles = (data: Partial<PlotData>, type = PlotType.Line) => {
 describe('Getting plot titles', () => {
     it('Should draw rotated left title at middle height', () => {
         const [title] = getTitles({ yTitle: 'Orders' })
-        const text = title.shape as RenderItemText
+        const text = getRenderItemText(title.shape)
 
         expect(title.key)
             .toBe('axis-title-left')
@@ -32,7 +33,7 @@ describe('Getting plot titles', () => {
 
     it('Should draw bottom title at center', () => {
         const [title] = getTitles({ xTitle: 'Days' })
-        const text = title.shape as RenderItemText
+        const text = getRenderItemText(title.shape)
 
         expect(title.key)
             .toBe('axis-title-bottom')
@@ -45,7 +46,7 @@ describe('Getting plot titles', () => {
     it('Should swap titles for horizontal chart', () => {
         const titles = getTitles({ xTitle: 'Days', yTitle: 'Orders' }, PlotType.Bar)
 
-        expect(titles.map(title => (title.shape as RenderItemText).value))
+        expect(titles.map(title => (getRenderItemText(title.shape)).value))
             .toEqual(['Days', 'Orders'])
     })
 

@@ -1,4 +1,4 @@
-type Bitmap = {
+interface Bitmap {
     canvas: { width: number, height: number }
     image: { data: Uint8ClampedArray }
     put: jest.Mock
@@ -17,7 +17,11 @@ export const canvasModule = () => {
             return canvas
         },
         getContext: (canvas: { width: number, height: number }) => {
-            const bitmap = bitmaps.find(item => item.canvas === canvas) as Bitmap
+            const bitmap = bitmaps.find(item => item.canvas === canvas)
+
+            if (!bitmap) {
+                throw new Error('Expected a bitmap for the canvas')
+            }
 
             return {
                 createImageData: (width: number, height: number) => {
@@ -25,9 +29,9 @@ export const canvasModule = () => {
 
                     return bitmap.image
                 },
-                putImageData: bitmap.put
+                putImageData: bitmap.put,
             }
-        }
+        },
     }
 }
 

@@ -1,5 +1,6 @@
-import Panel from '@/types/Panel'
 import { ItemFlag as f } from '@/static/ItemFlag'
+import Panel from '@/types/Panel'
+
 import { createFocus, key, stop } from './KeyboardFocusTestData'
 
 const targetPoint = (focus: ReturnType<typeof createFocus>['focus']) => focus.point
@@ -8,7 +9,7 @@ describe('Handling key down in keyboard focus', () => {
     it('Should focus the first stop on the first next key and wrap around', () => {
         const { focus } = createFocus([
             stop({ focusPoint: { x: 1, y: 1 } }),
-            stop({ focusPoint: { x: 2, y: 2 } })
+            stop({ focusPoint: { x: 2, y: 2 } }),
         ])
 
         focus.onKeyDown(key('ArrowRight'))
@@ -28,7 +29,7 @@ describe('Handling key down in keyboard focus', () => {
     it('Should focus the last stop on the first previous key and wrap around', () => {
         const { focus } = createFocus([
             stop({ focusPoint: { x: 1, y: 1 } }),
-            stop({ focusPoint: { x: 2, y: 2 } })
+            stop({ focusPoint: { x: 2, y: 2 } }),
         ])
 
         focus.onKeyDown(key('ArrowLeft'))
@@ -46,7 +47,7 @@ describe('Handling key down in keyboard focus', () => {
         const { focus } = createFocus([
             stop({ focusPoint: { x: 1, y: 1 } }),
             stop({ focusPoint: { x: 2, y: 2 } }),
-            stop({ focusPoint: { x: 3, y: 3 } })
+            stop({ focusPoint: { x: 3, y: 3 } }),
         ])
 
         focus.onKeyDown(key('End'))
@@ -64,7 +65,7 @@ describe('Handling key down in keyboard focus', () => {
             stop({ focusOrder: 2, focusPoint: { x: 3, y: 3 } }),
             stop({ focusOrder: 0, focusPoint: { x: 1, y: 1 } }),
             stop({ focusOrder: 1, focusPoint: { x: 2, y: 2 } }),
-            stop({ focusOrder: 0, focusPoint: { x: 4, y: 4 } })
+            stop({ focusOrder: 0, focusPoint: { x: 4, y: 4 } }),
         ])
         const points = []
 
@@ -81,7 +82,7 @@ describe('Handling key down in keyboard focus', () => {
         const { focus } = createFocus([
             stop({ focusOrder: null, focusPoint: { x: 1, y: 1 } }),
             stop({ flags: f.Ghost, focusPoint: { x: 2, y: 2 } }),
-            stop({ focusPoint: { x: 3, y: 3 } })
+            stop({ focusPoint: { x: 3, y: 3 } }),
         ])
 
         focus.onKeyDown(key('ArrowRight'))
@@ -119,7 +120,7 @@ describe('Handling key down in keyboard focus', () => {
             focus.onKeyDown(key('ArrowRight', { altKey: true })),
             focus.onKeyDown(key('ArrowRight', { ctrlKey: true })),
             focus.onKeyDown(key('ArrowRight', { metaKey: true })),
-            focus.point
+            focus.point,
         ])
             .toEqual([false, false, false, null])
     })
@@ -171,8 +172,8 @@ describe('Handling key down in keyboard focus', () => {
                 stop({
                     flags: f.Scrollable,
                     panel,
-                    focusBounds: { left: 0, right: 10, ...bounds }
-                })
+                    focusBounds: { left: 0, right: 10, ...bounds },
+                }),
             ])
 
             focus.onKeyDown(key('ArrowRight'))

@@ -1,3 +1,5 @@
+/* global CanvasRenderingContext2D, URLSearchParams, location, performance, window */
+
 window.__issues = []
 window.__text = []
 window.__frame = 0

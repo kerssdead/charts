@@ -1,46 +1,49 @@
-import Sector from '@/types/Sector'
-import SegmentedBarStop from '@/types/SegmentedBarStop'
-import RectangleDimensions from '@/types/RectangleDimensions'
-import { clamp } from '@/helpers/Geometry'
 import { sum } from '@/helpers/Collections'
+import { clamp } from '@/helpers/Geometry'
 import { PERCENT_SCALE } from '@/render/segmentedBar/SegmentedBarConstants'
+import type RectangleDimensions from '@/types/RectangleDimensions'
+import type Sector from '@/types/Sector'
+import type SegmentedBarStop from '@/types/SegmentedBarStop'
 
-export type Part = {
+export interface Part {
     sector: Sector
     box: RectangleDimensions
 }
 
-export type PartsLayout = {
+export interface PartsLayout {
     parts: Part[]
     widthPerValue: number
 }
 
-export function getFullBarValue(values: Sector[], stops: SegmentedBarStop[], isPercentageMode: boolean) {
-    if (isPercentageMode)
+export function getFullBarValue(values: Sector[], stops: SegmentedBarStop[], isPercentageMode: boolean): number {
+    if (isPercentageMode) {
         return PERCENT_SCALE
+    }
 
-    const largestStopValue = Math.max(...stops.filter(stop => !stop.isPercent).map(stop => stop.value), 0)
+    const largestStopValue = Math.max(...stops.filter(stop => !stop.isPercent).map(stop => stop.value ?? 0), 0)
 
-    return sum(values, value => value.value) || largestStopValue || 1
+    return sum(values, value => value.value ?? 0) || largestStopValue || 1
 }
 
 export function getParts(
     values: Sector[],
     bar: RectangleDimensions,
     fullBarValue: number,
-    minPartWidth: number
+    minPartWidth: number,
 ): PartsLayout {
-    const valuesBelowMinWidth = values.filter(value => value.value / fullBarValue * bar.width < minPartWidth)
+    const valuesBelowMinWidth = values.filter(value => {
+        return (value.value ?? 0) / fullBarValue * bar.width < minPartWidth
+    })
     const canFitMinWidths = valuesBelowMinWidth.length * minPartWidth < bar.width
     const minWidthValues = canFitMinWidths ? valuesBelowMinWidth : []
 
     const widthPerValue = (bar.width - minWidthValues.length * minPartWidth)
-                          / (fullBarValue - sum(minWidthValues, value => value.value))
+                          / (fullBarValue - sum(minWidthValues, value => value.value ?? 0))
 
     let x = bar.x
 
     const parts = values.map(sector => {
-        const width = minWidthValues.includes(sector) ? minPartWidth : sector.value * widthPerValue
+        const width = minWidthValues.includes(sector) ? minPartWidth : (sector.value ?? 0) * widthPerValue
         const box = { x, y: bar.y, width, height: bar.height }
 
         x += width
@@ -51,20 +54,32 @@ export function getParts(
     return { parts, widthPerValue }
 }
 
-export function getStopX(stop: SegmentedBarStop, { parts, widthPerValue }: PartsLayout, bar: RectangleDimensions) {
-    if (stop.isPercent)
-        return bar.x + bar.width * clamp(stop.value / PERCENT_SCALE, 0, 1)
+export function getStopX(
+    stop: SegmentedBarStop,
+    { parts, widthPerValue }: PartsLayout,
+    bar: RectangleDimensions,
+): number {
+    if (stop.isPercent) {
+        return bar.x + bar.width * clamp((stop.value ?? 0) / PERCENT_SCALE, 0, 1)
+    }
 
-    let remainingValue = Math.max(stop.value, 0)
+    let remainingValue = Math.max(stop.value ?? 0, 0)
 
     for (const { sector, box } of parts) {
-        if (remainingValue <= sector.value)
-            return box.x + box.width * remainingValue / sector.value
+        const value = sector.value ?? 0
 
-        remainingValue -= sector.value
+        if (remainingValue <= value) {
+            return value === 0 ? box.x : box.x + box.width * remainingValue / value
+        }
+
+        remainingValue -= value
+    }
+
+    if (parts.length === 0) {
+        return bar.x + remainingValue * widthPerValue
     }
 
     const lastPart = parts[parts.length - 1]
 
-    return (lastPart ? lastPart.box.x + lastPart.box.width : bar.x) + remainingValue * widthPerValue
+    return lastPart.box.x + lastPart.box.width + remainingValue * widthPerValue
 }

@@ -1,5 +1,6 @@
 import PlotSeriesGroups from '@/render/plot/PlotSeriesGroups'
 import PlotSeries from '@/types/PlotSeries'
+
 import { isDisabledByFlag } from './ViewStateTestData'
 
 const groups = (series: PlotSeries[]) => new PlotSeriesGroups(series, isDisabledByFlag)
@@ -14,7 +15,7 @@ describe('Getting plot series index', () => {
     })
 
     it('Should return minus one for unknown series', () => {
-        expect(groups([]).indexOf({} as PlotSeries))
+        expect(groups([]).indexOf(new PlotSeries({})))
             .toBe(-1)
     })
 })

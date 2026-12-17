@@ -1,4 +1,4 @@
-import { createRenderer, createSettings, mockContextMenu, mockFocusRing, mockFrames, mockPointer, mockMenu, mockPanels, mockTooltip } from './RendererTestData'
+import { createRenderer, createSettings, mockContextMenu, mockFocusRing, mockFrames, mockMenu, mockPanels, mockPointer, mockTooltip } from './RendererTestData'
 
 describe('Destroying renderer', () => {
     it('Should clear every render dependency', () => {
@@ -14,7 +14,7 @@ describe('Destroying renderer', () => {
             mockContextMenu().clear,
             mockFocusRing().clear,
             mockFrames().cancel,
-            mockPanels().clear
+            mockPanels().clear,
         ].every(mock => mock.mock.calls.length > 0))
             .toBe(true)
     })

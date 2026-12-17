@@ -1,5 +1,5 @@
 import FieldMorph from '@/helpers/FieldMorph'
-import FieldRenderData from '@/types/FieldRenderData'
+import type FieldRenderData from '@/types/FieldRenderData'
 
 const field = (values: number[], min: number, max: number) => {
     const lut = new Uint32Array(1)

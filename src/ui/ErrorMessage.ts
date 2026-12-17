@@ -1,8 +1,8 @@
-import { Tag } from '@/static/Enums'
 import Styles from '@/static/constants/Styles'
+import { Tag } from '@/static/Enums'
 import TextResources from '@/static/TextResources'
 
-export function createErrorMessage() {
+export function createErrorMessage(): HTMLDivElement {
     const message = document.createElement(Tag.Div)
 
     message.textContent = TextResources.somethingWentWrong

@@ -1,5 +1,5 @@
-import ToggleSet from '@/types/ToggleSet'
 import Sector from '@/types/Sector'
+import ToggleSet from '@/types/ToggleSet'
 
 const sector = (id: string, pinned?: boolean) => new Sector({ id, pinned })
 

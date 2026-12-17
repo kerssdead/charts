@@ -1,4 +1,5 @@
 import QueueCellsItemBuilder from '@/builders/QueueCellsItemBuilder'
+
 import { cellsData } from './RenderItemCellsTestData'
 
 describe('Giving cells item its cells', () => {

@@ -1,4 +1,4 @@
-export type LeaderStart = {
+export interface LeaderStart {
     x: number
     y: number
     angle: number

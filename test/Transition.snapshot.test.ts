@@ -1,4 +1,5 @@
 import Transition from '@/renderer/Transition'
+
 import { createItem, createQueue } from './TransitionTestData'
 
 describe('Taking a transition snapshot', () => {

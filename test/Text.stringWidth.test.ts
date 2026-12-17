@@ -15,7 +15,7 @@ describe('Calculating string width', () => {
     })
 
     it('Should calculate undefined string', () => {
-        expect(stringWidth(undefined))
+        expect(stringWidth())
             .toBe(0)
     })
 
@@ -35,8 +35,9 @@ describe('Calculating string width', () => {
     it('Should prune the measurement cache when it is full', () => {
         stringWidth('first')
 
-        for (let i = 0; i < 10001; i++)
-            stringWidth(`text ${ i }`)
+        for (let i = 0; i < 10001; i++) {
+            stringWidth(`text ${ String(i) }`)
+        }
 
         stringWidth('first')
 

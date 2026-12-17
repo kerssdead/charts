@@ -1,6 +1,6 @@
 import { getChartDefinition } from '@/charts/ChartDefinitions'
-import { ChartType } from '@/static/Enums'
 import UnknownDefinition from '@/charts/UnknownDefinition'
+import { ChartType } from '@/static/Enums'
 
 describe('Getting chart definitions', () => {
     it.each([
@@ -10,7 +10,7 @@ describe('Getting chart definitions', () => {
         ChartType.Gauge,
         ChartType.SegmentedBar,
         ChartType.TreeBar,
-        ChartType.HeatMap
+        ChartType.HeatMap,
     ])('Should define chart type %s', type => {
         expect(getChartDefinition(type))
             .not.toBe(UnknownDefinition)

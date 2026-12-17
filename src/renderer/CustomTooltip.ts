@@ -1,12 +1,12 @@
-import Point from '@/types/Point'
-import { DEFAULT_LINE_WIDTH, Tooltip } from '@/static/constants/Index'
-import { getFontFamily } from '@/static/Typography'
-import { ThemePalette } from '@/Theme'
-import { escapeHtml } from '@/helpers/Text'
-import FloatingElement from '@/renderer/FloatingElement'
 import { appearScale } from '@/animation/Animations'
 import { floatingPanelHighlight } from '@/helpers/FloatingStyle'
-import ItemData from '@/types/ItemData'
+import { escapeHtml } from '@/helpers/Text'
+import FloatingElement from '@/renderer/FloatingElement'
+import { DEFAULT_LINE_WIDTH, Tooltip } from '@/static/constants/Index'
+import { getFontFamily } from '@/static/Typography'
+import type { ThemePalette } from '@/Theme'
+import type ItemData from '@/types/ItemData'
+import type Point from '@/types/Point'
 
 const PLACEHOLDER = /\$\{\s*([^}\s]+)\s*}/g
 
@@ -23,33 +23,35 @@ export default class CustomTooltip {
     static fromTemplate(templateId: string): ((data: ItemData) => string) | null {
         const template = document.getElementById(templateId)
 
-        if (!(template instanceof HTMLTemplateElement))
+        if (!(template instanceof HTMLTemplateElement)) {
             return null
+        }
 
         let last: { data: ItemData, html: string } | null = null
 
         return data => {
-            if (last?.data !== data)
+            if (last?.data !== data) {
                 last = {
                     data,
-                    html: template.innerHTML.replace(PLACEHOLDER, (_, key: string) => escapeHtml(data[key]))
+                    html: template.innerHTML.replace(PLACEHOLDER, (_, key: string) => escapeHtml(data[key])),
                 }
+            }
 
             return last.html
         }
     }
 
-    static fromText(text: string, theme: ThemePalette) {
+    static fromText(text: string, theme: ThemePalette): string {
         let style = TEXT_STYLES.get(theme)
 
         if (style === undefined) {
-            style = `padding: ${ Tooltip.padding }px;
-                       border: ${ DEFAULT_LINE_WIDTH }px solid ${ theme.dropdownBorder };
-                       border-radius: ${ Tooltip.radius }px;
+            style = `padding: ${ String(Tooltip.padding) }px;
+                       border: ${ String(DEFAULT_LINE_WIDTH) }px solid ${ theme.dropdownBorder };
+                       border-radius: ${ String(Tooltip.radius) }px;
                        background: ${ theme.background };
                        box-shadow: ${ floatingPanelHighlight(theme.isDark) };
                        color: ${ theme.text };
-                       font: ${ Tooltip.fontSize }px/${ Tooltip.rowHeight }px ${ getFontFamily() };
+                       font: ${ String(Tooltip.fontSize) }px/${ String(Tooltip.rowHeight) }px ${ getFontFamily() };
                        box-sizing: border-box;
                        user-select: none;
                        white-space: pre-wrap;
@@ -61,7 +63,7 @@ export default class CustomTooltip {
         return `<div style="${ style }">${ escapeHtml(text) }</div>`
     }
 
-    show(html: string, point: Point) {
+    show(html: string, point: Point): void {
         if (!this.floating) {
             const floating = new FloatingElement(this.canvas, Tooltip.offset)
 
@@ -81,22 +83,25 @@ export default class CustomTooltip {
         this.floating.show(point)
     }
 
-    setAppearProgress(progress: number) {
-        if (!this.floating)
+    setAppearProgress(progress: number): void {
+        if (!this.floating) {
             return
+        }
 
         const { style } = this.floating.element
         const opacity = String(progress)
-        const transform = `scale(${ appearScale(progress) })`
+        const transform = `scale(${ String(appearScale(progress)) })`
 
-        if (style.opacity !== opacity)
+        if (style.opacity !== opacity) {
             style.opacity = opacity
+        }
 
-        if (style.transform !== transform)
+        if (style.transform !== transform) {
             style.transform = transform
+        }
     }
 
-    hide() {
+    hide(): void {
         this.floating?.remove()
         this.floating = null
         this.html = null

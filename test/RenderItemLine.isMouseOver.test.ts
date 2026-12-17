@@ -1,6 +1,6 @@
-import RenderItemLine from '@/types/RenderItemLine'
 import CanvasWindow from '@/types/CanvasWindow'
-import RectangleDimensions from '@/types/RectangleDimensions'
+import type RectangleDimensions from '@/types/RectangleDimensions'
+import RenderItemLine from '@/types/RenderItemLine'
 
 const WINDOW = new CanvasWindow(500, 500)
 
@@ -54,7 +54,7 @@ describe('Checking whether pointer is over line', () => {
         expect([
             shape.isMouseOver({ x: 302, y: 51 }),
             shape.isMouseOver({ x: 102, y: 51 }),
-            shape.isMouseOver({ x: 202, y: 51 })
+            shape.isMouseOver({ x: 202, y: 51 }),
         ])
             .toEqual([true, true, true])
     })

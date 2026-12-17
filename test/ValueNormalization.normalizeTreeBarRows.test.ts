@@ -1,6 +1,6 @@
 import { normalizeTreeBarRows } from '@/helpers/ValueNormalization'
-import TreeBarRow from '@/types/TreeBarRow'
 import Sector from '@/types/Sector'
+import TreeBarRow from '@/types/TreeBarRow'
 
 describe('Normalizing tree bar rows', () => {
     it('Should normalize rows, parts and nested rows', () => {
@@ -16,14 +16,16 @@ describe('Normalizing tree bar rows', () => {
     it('Should accept rows without parts and children', () => {
         const row = new TreeBarRow({ value: '1' })
 
-        normalizeTreeBarRows([row], undefined)
+        normalizeTreeBarRows([row])
 
         expect(row.value)
             .toBe(1)
     })
 
     it('Should accept missing rows', () => {
-        expect(() => normalizeTreeBarRows(undefined, undefined))
+        expect(() => {
+            normalizeTreeBarRows()
+        })
             .not
             .toThrow()
     })

@@ -1,5 +1,5 @@
-import ToggleSet from '@/types/ToggleSet'
 import Sector from '@/types/Sector'
+import ToggleSet from '@/types/ToggleSet'
 
 describe('Toggling toggle set item', () => {
     it('Should toggle item by id without changing it', () => {

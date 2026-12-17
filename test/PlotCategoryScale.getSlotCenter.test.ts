@@ -1,12 +1,13 @@
 import PlotCategoryScale from '@/render/plot/PlotCategoryScale'
 import { getSlots } from '@/render/plot/PlotSlots'
-import PlotSeries from '@/types/PlotSeries'
 import { PlotAxisType } from '@/static/Enums'
+import PlotSeries from '@/types/PlotSeries'
+
 import { CONTINUOUS_AXIS, CONTINUOUS_SLOTS } from './PlotCategoryScaleTestData'
 
 const slots = getSlots(
-    [{ values: Array.from({ length: 4 }, (_, i) => ({ x: i, y: 1 })) } as PlotSeries],
-    PlotAxisType.Number
+    [new PlotSeries({ values: Array.from({ length: 4 }, (_, i) => ({ x: i, y: 1 })) })],
+    PlotAxisType.Number,
 )
 
 describe('Getting plot category slot center', () => {

@@ -1,22 +1,10 @@
-import GaugeData from '@/types/data/GaugeData'
-import QueueItemsBuilder from '@/builders/QueueItemsBuilder'
-import Sector from '@/types/Sector'
-import { AnimationTiming, COORDS_MAX_X, Layer } from '@/static/constants/Index'
-import Point from '@/types/Point'
-import ProcessSettings from '@/types/ProcessSettings'
+import type QueueItemsBuilder from '@/builders/QueueItemsBuilder'
 import { withAlpha } from '@/helpers/Color'
+import fail from '@/helpers/Errors'
 import { clamp } from '@/helpers/Geometry'
 import { stringWidth } from '@/helpers/Text'
-import ChartProcess, { ProcessContext } from '@/render/ChartProcess'
-import { ErrorType, TextAlignment } from '@/static/Enums'
-import fail from '@/helpers/Errors'
-import GaugeSizing from '@/render/gauge/GaugeSizing'
-import * as GaugeSteps from '@/render/gauge/GaugeSteps'
-import { GaugeStep } from '@/render/gauge/GaugeSteps'
-import * as GaugeLegend from '@/render/gauge/GaugeLegend'
-import { LegendItem } from '@/render/gauge/GaugeLegend'
-import * as GaugeValueLabels from '@/render/gauge/GaugeValueLabels'
-import { ValueLabel } from '@/render/gauge/GaugeValueLabels'
+import type { ProcessContext } from '@/render/ChartProcess'
+import ChartProcess from '@/render/ChartProcess'
 import {
     ABOVE_MAX_MARK,
     BELOW_MIN_MARK,
@@ -34,8 +22,20 @@ import {
     TRACK_ALPHA,
     VALUE_FONT_SIZE,
     VALUE_MIN_FONT_SIZE,
-    VALUE_WIDTH_RATIO
+    VALUE_WIDTH_RATIO,
 } from '@/render/gauge/GaugeConstants'
+import type { LegendItem } from '@/render/gauge/GaugeLegend'
+import * as GaugeLegend from '@/render/gauge/GaugeLegend'
+import GaugeSizing from '@/render/gauge/GaugeSizing'
+import type { GaugeStep } from '@/render/gauge/GaugeSteps'
+import * as GaugeSteps from '@/render/gauge/GaugeSteps'
+import * as GaugeValueLabels from '@/render/gauge/GaugeValueLabels'
+import { AnimationTiming, COORDS_MAX_X, Layer } from '@/static/constants/Index'
+import { ErrorType } from '@/static/Enums'
+import type GaugeData from '@/types/data/GaugeData'
+import type Point from '@/types/Point'
+import type ProcessSettings from '@/types/ProcessSettings'
+import type Sector from '@/types/Sector'
 
 export default class GaugeProcess extends ChartProcess<GaugeData> {
     private readonly enabledSectors: Sector[]
@@ -49,32 +49,33 @@ export default class GaugeProcess extends ChartProcess<GaugeData> {
     constructor(data: GaugeData, pixel: Point, settings: ProcessSettings, context: ProcessContext) {
         super(data, pixel, settings, context)
 
-        if (this.min > this.max)
+        if (this.min > this.max) {
             fail(ErrorType.InvalidGaugeRange)
+        }
 
         const formatValue = (value: number) => this.formatValue(value)
         const legendAvailableWidth = this.units.toPxX(COORDS_MAX_X) - this.units.toPxX(CANVAS_PADDING) * 2
 
-        this.enabledSectors = data.values.filter(sector => !this.state.isDisabled(sector))
+        this.enabledSectors = data.values.filter(sector => !this.state.isDisabled(sector) && sector.value !== null)
         this.legendLines = GaugeLegend.getLegendLines(
             GaugeLegend.getLegendItems(this.enabledSectors, value => this.formatValueWithRangeMark(value)),
-            legendAvailableWidth
+            legendAvailableWidth,
         )
         this.steps = this.data.disableStepLabels ? [] : GaugeSteps.getSteps(this.min, this.max, formatValue)
         this.sizing = new GaugeSizing(this.units, {
             innerRadiusPercent: this.data.innerRadius,
             steps: this.steps,
             labelRowCount: this.labelRowCount,
-            ringCount: this.enabledSectors.length
+            ringCount: this.enabledSectors.length,
         })
     }
 
     private get min() {
-        return this.data.min ?? 0
+        return this.data.min
     }
 
     private get max() {
-        return this.data.max ?? 100
+        return this.data.max
     }
 
     private get hasSingleValue() {
@@ -85,13 +86,14 @@ export default class GaugeProcess extends ChartProcess<GaugeData> {
         return this.hasSingleValue ? 2 : this.legendLines.length + 1
     }
 
-    isEmpty() {
+    isEmpty(): boolean {
         return !this.enabledSectors.length
     }
 
-    getData() {
-        if (this.isEmpty() || this.sizing.radius <= 0)
+    getData(): ((items: QueueItemsBuilder) => void)[] {
+        if (this.isEmpty() || this.sizing.radius <= 0) {
             return []
+        }
 
         return [
             (items: QueueItemsBuilder) => {
@@ -101,7 +103,7 @@ export default class GaugeProcess extends ChartProcess<GaugeData> {
                 }
 
                 this.addLabels(items)
-            }
+            },
         ]
     }
 
@@ -118,11 +120,13 @@ export default class GaugeProcess extends ChartProcess<GaugeData> {
     private formatValueWithRangeMark(value: number) {
         const text = this.formatValue(value)
 
-        if (!Number.isFinite(value))
+        if (!Number.isFinite(value)) {
             return text
+        }
 
-        if (value > this.max)
+        if (value > this.max) {
             return `${ text } ${ ABOVE_MAX_MARK }`
+        }
 
         return value < this.min ? `${ text } ${ BELOW_MIN_MARK }` : text
     }
@@ -131,30 +135,31 @@ export default class GaugeProcess extends ChartProcess<GaugeData> {
         const radius = this.sizing.radius - this.sizing.ringThickness * ringIndex
 
         return items.arc()
-                    .position(this.sizing.centerInCoords.x, this.sizing.centerInCoords.y)
-                    .startAngle(START_ANGLE)
-                    .endAngle(endAngle)
-                    .radius(this.units.x(radius))
-                    .innerRadius(this.units.x(radius - this.sizing.ringThickness))
-                    .gap(RING_GAP)
-                    .cornerRadius(RING_CORNER_RADIUS)
-                    .fill()
-                    .gradient()
+            .position(this.sizing.centerInCoords.x, this.sizing.centerInCoords.y)
+            .startAngle(START_ANGLE)
+            .endAngle(endAngle)
+            .radius(this.units.x(radius))
+            .innerRadius(this.units.x(radius - this.sizing.ringThickness))
+            .gap(RING_GAP)
+            .cornerRadius(RING_CORNER_RADIUS)
+            .fill()
+            .gradient()
     }
 
     private addTrack(items: QueueItemsBuilder, ringIndex: number) {
-        if (!this.data.enableTrack)
+        if (!this.data.enableTrack) {
             return
+        }
 
         this.addRingShape(items, ringIndex, START_ANGLE + SWEEP_ANGLE)
             .color(withAlpha(this.theme.text, TRACK_ALPHA))
             .layer(Layer.Base)
-            .key(`gauge-track-${ ringIndex }`)
+            .key(`gauge-track-${ String(ringIndex) }`)
             .init(AnimationTiming.gaugeInit, 0, true)
     }
 
     private addRing(items: QueueItemsBuilder, sector: Sector, ringIndex: number) {
-        this.addRingShape(items, ringIndex, START_ANGLE + SWEEP_ANGLE * this.getValueRatio(sector.value))
+        this.addRingShape(items, ringIndex, START_ANGLE + SWEEP_ANGLE * this.getValueRatio(sector.value ?? 0))
             .grow(START_ANGLE)
             .color(sector.color)
             .layer(Layer.Data)
@@ -171,16 +176,17 @@ export default class GaugeProcess extends ChartProcess<GaugeData> {
         const centerY = this.sizing.centerInCoords.y
         const labelRowYs = Array.from(
             { length: this.labelRowCount },
-            (_, rowIndex) => centerY + this.units.y(LABEL_GAP + LABEL_FONT_SIZE * (rowIndex + .5))
+            (_, rowIndex) => centerY + this.units.y(LABEL_GAP + LABEL_FONT_SIZE * (rowIndex + .5)),
         )
 
         this.addRangeLabels(items, labelRowYs[0])
         this.addStepLabels(items)
 
-        if (this.hasSingleValue)
+        if (this.hasSingleValue) {
             this.addValueLabels(items, labelRowYs)
-        else
+        } else {
             this.addLegend(items, labelRowYs.slice(1))
+        }
     }
 
     private addRangeLabels(items: QueueItemsBuilder, y: number) {
@@ -197,23 +203,24 @@ export default class GaugeProcess extends ChartProcess<GaugeData> {
         const minX = Math.max(this.units.toPxX(x) - rangeLabelOffset, minWidth / 2 + padding)
         const maxX = Math.min(this.units.toPxX(x) + rangeLabelOffset, width - maxWidth / 2 - padding)
 
-        this.addText(items, minLabel, { x: this.units.x(minX), y }, RANGE_FONT_SIZE)
-        this.addText(items, maxLabel, { x: this.units.x(maxX), y }, RANGE_FONT_SIZE)
+        GaugeValueLabels.addText(items, minLabel, { x: this.units.x(minX), y }, RANGE_FONT_SIZE)
+        GaugeValueLabels.addText(items, maxLabel, { x: this.units.x(maxX), y }, RANGE_FONT_SIZE)
     }
 
     private addStepLabels(items: QueueItemsBuilder) {
         const stepOrbit = {
             ...this.sizing.centerInCoords,
             radiusX: this.units.x(this.sizing.radius + LABEL_GAP),
-            radiusY: this.units.y(this.sizing.radius + LABEL_GAP)
+            radiusY: this.units.y(this.sizing.radius + LABEL_GAP),
         }
 
-        for (const [stepIndex, step] of this.steps.entries())
+        for (const [stepIndex, step] of this.steps.entries()) {
             items.text(step.text)
-                 .orbit(step.angle, stepOrbit)
-                 .size(RANGE_FONT_SIZE)
-                 .key(`gauge-step-${ stepIndex }`)
-                 .init(AnimationTiming.gaugeLabelInit, AnimationTiming.gaugeInit, true)
+                .orbit(step.angle, stepOrbit)
+                .size(RANGE_FONT_SIZE)
+                .key(`gauge-step-${ String(stepIndex) }`)
+                .init(AnimationTiming.gaugeLabelInit, AnimationTiming.gaugeInit, true)
+        }
     }
 
     private addLegend(items: QueueItemsBuilder, lineYs: number[]) {
@@ -226,7 +233,7 @@ export default class GaugeProcess extends ChartProcess<GaugeData> {
                 const textCenter = { x: this.units.x(textCenterX), y: lineYs[lineIndex] }
 
                 this.addMarker(items, legendItem, this.units.x(itemLeft + MARKER_RADIUS), lineYs[lineIndex])
-                this.addText(items, legendItem, textCenter, LABEL_FONT_SIZE)
+                GaugeValueLabels.addText(items, legendItem, textCenter, LABEL_FONT_SIZE)
 
                 itemLeft += legendItem.width + LEGEND_ITEM_SPACING
             }
@@ -237,11 +244,11 @@ export default class GaugeProcess extends ChartProcess<GaugeData> {
         const { x, y } = this.sizing.centerInCoords
 
         const singleSector = this.enabledSectors[0]
-        const valueText = this.formatValueWithRangeMark(singleSector.value)
+        const valueText = this.formatValueWithRangeMark(singleSector.value ?? 0)
 
         const rangeLabelWidth = Math.max(
             stringWidth(this.formatValue(this.min), RANGE_FONT_SIZE),
-            stringWidth(this.formatValue(this.max), RANGE_FONT_SIZE)
+            stringWidth(this.formatValue(this.max), RANGE_FONT_SIZE),
         )
         const widthBetweenRangeLabels = (this.sizing.ringMiddleRadius - rangeLabelWidth / 2 - LABEL_GAP * 2) * 2
 
@@ -249,53 +256,48 @@ export default class GaugeProcess extends ChartProcess<GaugeData> {
             valueText,
             this.sizing,
             VALUE_WIDTH_RATIO,
-            VALUE_FONT_SIZE
+            VALUE_FONT_SIZE,
         )
         const isValueInside = valueFontSize >= VALUE_MIN_FONT_SIZE
 
-        if (isValueInside)
-            this.addText(
+        if (isValueInside) {
+            GaugeValueLabels.addText(
                 items,
                 { key: 'gauge-value-label', text: valueText },
                 { x, y: y - this.units.y(valueFontSize / 2) },
-                valueFontSize
+                valueFontSize,
             )
+        }
 
         const labelsBelow = [
             ...(isValueInside ? [] : [{ key: 'gauge-value-label', text: valueText }]),
-            { key: 'gauge-label', text: singleSector.label ?? '' }
+            { key: 'gauge-label', text: singleSector.label ?? '' },
         ].filter(label => label.text)
 
         const labelsInRows = GaugeValueLabels.getLabelsInRows(
             labelsBelow,
             widthBetweenRangeLabels,
-            labelRowYs.length
+            labelRowYs.length,
         )
 
-        for (const label of labelsInRows)
-            this.addText(items, label, { x, y: labelRowYs[label.rowIndex] }, LABEL_FONT_SIZE)
+        for (const label of labelsInRows) {
+            GaugeValueLabels.addText(items, label, { x, y: labelRowYs[label.rowIndex] }, LABEL_FONT_SIZE)
+        }
     }
 
     private addMarker(items: QueueItemsBuilder, legendItem: LegendItem, x: number, y: number) {
         items.arc()
-             .position(x, y)
-             .radius(this.units.x(MARKER_RADIUS))
-             .fill()
-             .color(legendItem.color)
-             .key(`${ legendItem.key }-marker`)
-             .init(AnimationTiming.gaugeLabelInit, AnimationTiming.gaugeInit, true)
-    }
-
-    private addText(items: QueueItemsBuilder, { key, text }: ValueLabel, { x, y }: Point, fontSize: number) {
-        items.text(text)
-             .position(x, y)
-             .size(fontSize)
-             .align(TextAlignment.Center)
-             .key(key)
-             .init(AnimationTiming.gaugeLabelInit, AnimationTiming.gaugeInit, true)
+            .position(x, y)
+            .radius(this.units.x(MARKER_RADIUS))
+            .fill()
+            .color(legendItem.color)
+            .key(`${ legendItem.key }-marker`)
+            .init(AnimationTiming.gaugeLabelInit, AnimationTiming.gaugeInit, true)
     }
 
     private getTooltipText(sector: Sector) {
-        return this.tooltip(sector.label, this.share(sector.value, this.getUnclampedRatio(sector.value)))
+        const value = sector.value ?? 0
+
+        return this.tooltip(sector.label, this.share(value, this.getUnclampedRatio(value)))
     }
 }

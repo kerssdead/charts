@@ -1,7 +1,8 @@
+import type Queue from '@/render/Queue'
 import ContextMenuOverlay from '@/renderer/ContextMenuOverlay'
+import type Frame from '@/renderer/Frame'
 import MenuPopup from '@/renderer/MenuPopup'
-import Queue from '@/render/Queue'
-import Frame from '@/renderer/Frame'
+
 import { DARK_THEME } from './TestTheme'
 
 jest.mock('@/renderer/MenuPopup', () => ({
@@ -9,11 +10,11 @@ jest.mock('@/renderer/MenuPopup', () => ({
     default: jest.fn(() => ({
         show: jest.fn(),
         update: jest.fn(),
-        remove: jest.fn()
-    }))
+        remove: jest.fn(),
+    })),
 }))
 
-const frame = (queue: Queue, context: unknown, isInstant: boolean = true) => {
+const frame = (queue: Queue, context: unknown, isInstant = true) => {
     return { queue, context, now: 0, theme: DARK_THEME, isInstant } as unknown as Frame
 }
 
@@ -31,7 +32,7 @@ describe('Updating context menu overlay', () => {
             context: { isOpenedFromButton: true, point: { x: 10, y: 20 } },
             now: 0,
             theme: DARK_THEME,
-            isInstant: true
+            isInstant: true,
         } as unknown as Frame
 
         overlay.fixedButtons = () => buttons
@@ -42,7 +43,7 @@ describe('Updating context menu overlay', () => {
                 options: buttons,
                 theme: DARK_THEME,
                 select: expect.any(Function),
-                dismiss: expect.any(Function)
+                dismiss: expect.any(Function),
             })
     })
 
@@ -58,7 +59,7 @@ describe('Updating context menu overlay', () => {
             context: { isOpenedFromButton: true, point: { x: 10, y: 20 } },
             now: 0,
             theme: DARK_THEME,
-            isInstant: true
+            isInstant: true,
         } as unknown as Frame
 
         overlay.fixedButtons = () => buttons
@@ -87,7 +88,7 @@ describe('Updating context menu overlay', () => {
                 predicate({ hasContextMenuAt: () => true })
 
                 return target
-            })
+            }),
         } as unknown as Queue
         const action = jest.fn()
 
@@ -97,7 +98,7 @@ describe('Updating context menu overlay', () => {
             context: { isOpenedFromButton: false, point: { x: 1, y: 2 } },
             now: 0,
             theme: DARK_THEME,
-            isInstant: true
+            isInstant: true,
         } as unknown as Frame)
 
         const options = (MenuPopup as unknown as jest.Mock).mock.calls[0][1].options

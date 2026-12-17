@@ -3,7 +3,9 @@ import TextResources from '@/static/TextResources'
 import Translations from '@/static/Translations'
 
 describe('Setting localization', () => {
-    afterEach(() => setLocalization(undefined, undefined))
+    afterEach(() => {
+        setLocalization(undefined, undefined)
+    })
 
     it('Should use English texts by default', () => {
         expect([TextResources.reset, getLocale()])

@@ -1,6 +1,6 @@
-import PlotSeries from '@/types/PlotSeries'
 import { PlotType } from '@/static/Enums'
-import { IsDisabled } from '@/types/ChartViewState'
+import type { IsDisabled } from '@/types/ChartViewState'
+import type PlotSeries from '@/types/PlotSeries'
 
 export default class PlotSeriesGroups {
     readonly enabledSeries: PlotSeries[]
@@ -33,7 +33,7 @@ export default class PlotSeriesGroups {
         this.indexes = new Map(series.map((item, index) => [item, index]))
     }
 
-    indexOf(series: PlotSeries) {
+    indexOf(series: PlotSeries): number {
         return this.indexes.get(series) ?? -1
     }
 }

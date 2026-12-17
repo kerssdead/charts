@@ -1,33 +1,36 @@
-import ChartMenu from '@/renderer/ChartMenu'
-import Export from '@/export/Export'
-import Modal from '@/ui/Modal'
 import Decomposition from '@/export/Decomposition'
+import Export from '@/export/Export'
 import Queue from '@/render/Queue'
-import ChartSettings from '@/types/ChartSettings'
-import TextResources from '@/static/TextResources'
+import ChartMenu from '@/renderer/ChartMenu'
 import { ChartType } from '@/static/Enums'
+import TextResources from '@/static/TextResources'
+import type ChartSettings from '@/types/ChartSettings'
+import Modal from '@/ui/Modal'
+
 import { DARK_THEME } from './TestTheme'
 
 jest.mock('@/export/Export', () => ({
     __esModule: true,
-    default: { asPng: jest.fn(), asCsv: jest.fn() }
+    default: { asPng: jest.fn(), asCsv: jest.fn() },
 }))
 
 jest.mock('@/ui/Modal', () => ({
     __esModule: true,
-    default: jest.fn(() => ({ open: jest.fn() }))
+    default: jest.fn(() => ({ open: jest.fn() })),
 }))
 
 jest.mock('@/export/Decomposition', () => ({
     __esModule: true,
-    default: { fromCharts: jest.fn(() => 'table') }
+    default: { fromCharts: jest.fn(() => 'table') },
 }))
 
 const settings = {
     title: 'Chart',
     decimals: 2,
-    charts: [{ type: ChartType.Plot, data: { values: [] } }]
+    charts: [{ type: ChartType.Plot, data: { values: [] } }],
 } as unknown as ChartSettings
+
+const createQueue = () => new Queue({} as CanvasRenderingContext2D)
 
 describe('Getting chart menu buttons', () => {
     afterEach(() => {
@@ -38,7 +41,7 @@ describe('Getting chart menu buttons', () => {
     it('Should export PNG without passing a theme', () => {
         jest.useFakeTimers()
 
-        const menu = new ChartMenu({} as HTMLCanvasElement, {} as Queue, jest.fn(), jest.fn())
+        const menu = new ChartMenu({} as HTMLCanvasElement, createQueue(), jest.fn(), jest.fn())
 
         menu.apply(settings, () => false, DARK_THEME)
 
@@ -54,13 +57,13 @@ describe('Getting chart menu buttons', () => {
                     ratio: 1,
                     title: 'Chart',
                     exclude: undefined,
-                    prepare: expect.any(Function)
-                })
+                    prepare: expect.any(Function),
+                }),
             )
     })
 
     it('Should export CSV with the chart data', () => {
-        const menu = new ChartMenu({} as HTMLCanvasElement, {} as Queue, jest.fn(), jest.fn())
+        const menu = new ChartMenu({} as HTMLCanvasElement, createQueue(), jest.fn(), jest.fn())
 
         menu.apply(settings, () => false, DARK_THEME)
 
@@ -73,7 +76,7 @@ describe('Getting chart menu buttons', () => {
     })
 
     it('Should pass the dark flag to the table dialog', () => {
-        const menu = new ChartMenu({} as HTMLCanvasElement, {} as Queue, jest.fn(), jest.fn())
+        const menu = new ChartMenu({} as HTMLCanvasElement, createQueue(), jest.fn(), jest.fn())
 
         menu.apply(settings, () => false, DARK_THEME)
 
@@ -91,7 +94,7 @@ describe('Getting chart menu buttons', () => {
         jest.useFakeTimers()
 
         const drawClean = jest.fn()
-        const menu = new ChartMenu({} as HTMLCanvasElement, {} as Queue, jest.fn(), drawClean)
+        const menu = new ChartMenu({} as HTMLCanvasElement, createQueue(), jest.fn(), drawClean)
 
         menu.ratio = 2
         menu.apply(settings, () => false, DARK_THEME)
@@ -107,12 +110,12 @@ describe('Getting chart menu buttons', () => {
                 ratio: 2,
                 title: 'Chart',
                 exclude: undefined,
-                prepare: drawClean
+                prepare: drawClean,
             })
     })
 
     it('Should reuse buttons until settings are applied again', () => {
-        const menu = new ChartMenu({} as HTMLCanvasElement, {} as Queue, jest.fn(), jest.fn())
+        const menu = new ChartMenu({} as HTMLCanvasElement, createQueue(), jest.fn(), jest.fn())
 
         menu.apply(settings, () => false, DARK_THEME)
 
@@ -128,7 +131,7 @@ describe('Getting chart menu buttons', () => {
     })
 
     it('Should separate export actions from the table action with a divider', () => {
-        const menu = new ChartMenu({} as HTMLCanvasElement, {} as Queue, jest.fn(), jest.fn())
+        const menu = new ChartMenu({} as HTMLCanvasElement, createQueue(), jest.fn(), jest.fn())
 
         menu.apply(settings, () => false, DARK_THEME)
 
@@ -141,7 +144,7 @@ describe('Getting chart menu buttons', () => {
 
         ;(Modal as unknown as jest.Mock).mockImplementationOnce(() => ({ open }))
 
-        const menu = new ChartMenu({} as HTMLCanvasElement, {} as Queue, jest.fn(), jest.fn())
+        const menu = new ChartMenu({} as HTMLCanvasElement, createQueue(), jest.fn(), jest.fn())
 
         menu.apply({ ...settings, title: '' }, () => false, DARK_THEME)
         menu.getButtons().find(item => item.text === TextResources.decomposeToTable)?.action()
@@ -153,7 +156,7 @@ describe('Getting chart menu buttons', () => {
     })
 
     it('Should export CSV from the table dialog', () => {
-        const menu = new ChartMenu({} as HTMLCanvasElement, {} as Queue, jest.fn(), jest.fn())
+        const menu = new ChartMenu({} as HTMLCanvasElement, createQueue(), jest.fn(), jest.fn())
 
         menu.apply(settings, () => false, DARK_THEME)
         menu.getButtons().find(item => item.text === TextResources.decomposeToTable)?.action()

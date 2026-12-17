@@ -1,7 +1,7 @@
-import RenderItem from '@/types/RenderItem'
-import RenderItemBase from '@/types/interfaces/RenderItemBase'
-import Span from '@/types/Span'
 import { ItemFlag as f } from '@/static/ItemFlag'
+import type RenderItemBase from '@/types/interfaces/RenderItemBase'
+import type RenderItem from '@/types/RenderItem'
+import type Span from '@/types/Span'
 
 type ShapeChanges = Map<RenderItemBase, boolean>
 
@@ -10,7 +10,7 @@ export default class ItemChanges {
 
     private previous = new Set<RenderItem>()
 
-    beginStep() {
+    beginStep(): void {
         const previous = this.previous
 
         this.previous = this.current
@@ -18,11 +18,11 @@ export default class ItemChanges {
         this.current.clear()
     }
 
-    add(item: RenderItem) {
+    add(item: RenderItem): void {
         this.current.add(item)
     }
 
-    clear() {
+    clear(): void {
         this.current.clear()
         this.previous.clear()
     }
@@ -30,8 +30,9 @@ export default class ItemChanges {
     findChangedSpan(items: readonly RenderItem[]): Span | null {
         const ownChanges: ShapeChanges = new Map()
 
-        for (const item of items)
+        for (const item of items) {
             ownChanges.set(item.shape, this.isChangedItself(item))
+        }
 
         const changes: ShapeChanges = new Map()
 
@@ -39,11 +40,13 @@ export default class ItemChanges {
         let end = -1
 
         for (let i = 0; i < items.length; i++) {
-            if (!isChanged(items[i].shape, ownChanges, changes))
+            if (!isChanged(items[i].shape, ownChanges, changes)) {
                 continue
+            }
 
-            if (start < 0)
+            if (start < 0) {
                 start = i
+            }
 
             end = i
         }
@@ -62,15 +65,17 @@ export default class ItemChanges {
 }
 
 function isChanged(shape: RenderItemBase, ownChanges: ShapeChanges, changes: ShapeChanges): boolean {
-    const known = changes.get(shape)
+    const isKnown = changes.get(shape)
 
-    if (known !== undefined)
-        return known
+    if (isKnown !== undefined) {
+        return isKnown
+    }
 
     changes.set(shape, true)
 
-    const isShapeChanged = (ownChanges.get(shape) ?? true)
-                           || shape.getDependencies().some(dependency => isChanged(dependency, ownChanges, changes))
+    const isDependencyChanged = shape.getDependencies()
+        .some(dependency => isChanged(dependency, ownChanges, changes))
+    const isShapeChanged = (ownChanges.get(shape) ?? true) || isDependencyChanged
 
     changes.set(shape, isShapeChanged)
 

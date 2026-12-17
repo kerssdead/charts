@@ -1,9 +1,11 @@
-import { setLocalization } from '@/static/Localization'
-import { PlotAxisType } from '@/static/Enums'
 import Formatter from '@/helpers/Formatter'
+import { PlotAxisType } from '@/static/Enums'
+import { setLocalization } from '@/static/Localization'
 
 describe('Getting formatted values', () => {
-    afterEach(() => setLocalization(undefined, undefined))
+    afterEach(() => {
+        setLocalization(undefined, undefined)
+    })
 
     it('Number', () => {
         expect(Formatter.format(1000, PlotAxisType.Number))

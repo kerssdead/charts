@@ -1,5 +1,5 @@
+import type ChartSettings from '@/types/ChartSettings'
 import { createErrorMessage } from '@/ui/ErrorMessage'
-import ChartSettings from '@/types/ChartSettings'
 
 export default class ChartFailure {
     isActive = false
@@ -9,7 +9,7 @@ export default class ChartFailure {
     constructor(private readonly element: HTMLElement | null) {
     }
 
-    report(error: unknown, details: object, onError?: ChartSettings['onError']) {
+    report(error: unknown, details: object, onError?: ChartSettings['onError']): void {
         this.isActive = true
 
         const message = error instanceof Error ? error.message : String(error)
@@ -18,13 +18,13 @@ export default class ChartFailure {
 
         const isHandled = ChartFailure.isHandled(error, onError)
 
-        if (!isHandled && this.isActive && this.element && typeof document !== 'undefined') {
+        if (!isHandled && this.element && typeof document !== 'undefined') {
             this.message = createErrorMessage()
             this.element.appendChild(this.message)
         }
     }
 
-    clear() {
+    clear(): void {
         this.isActive = false
 
         this.message?.remove()

@@ -1,20 +1,21 @@
-import PlotSeries from '@/types/PlotSeries'
-import { getY } from '@/types/PlotPoint'
-import QueueItemsBuilder from '@/builders/QueueItemsBuilder'
-import { HorizontalAlignment, VerticalAlignment, Axis } from '@/static/Enums'
-import PlotLayout from '@/render/plot/PlotLayout'
-import PlotItemStyle from '@/render/plot/PlotItemStyle'
-import PlotSeriesGroups from '@/render/plot/PlotSeriesGroups'
-import { ColumnGroup, getColumnGroup } from '@/render/plot/PlotColumnGroups'
-import { CORNER_RADIUS } from '@/render/plot/PlotConstants'
+import type QueueItemsBuilder from '@/builders/QueueItemsBuilder'
 import { addColumnCapMarks } from '@/render/plot/PlotCapMarks'
+import type { ColumnGroup } from '@/render/plot/PlotColumnGroups'
+import { getColumnGroup } from '@/render/plot/PlotColumnGroups'
+import { CORNER_RADIUS } from '@/render/plot/PlotConstants'
+import type PlotItemStyle from '@/render/plot/PlotItemStyle'
+import type PlotLayout from '@/render/plot/PlotLayout'
+import type PlotSeriesGroups from '@/render/plot/PlotSeriesGroups'
+import { Axis,HorizontalAlignment, VerticalAlignment } from '@/static/Enums'
+import { getY } from '@/types/PlotPoint'
+import type PlotSeries from '@/types/PlotSeries'
 
 export default class PlotColumnItems {
     constructor(
         private readonly layout: PlotLayout,
         private readonly style: PlotItemStyle,
         private readonly seriesGroups: PlotSeriesGroups,
-        private readonly columnGroups: Map<string, ColumnGroup>
+        private readonly columnGroups: Map<string, ColumnGroup>,
     ) {
     }
 
@@ -25,12 +26,13 @@ export default class PlotColumnItems {
         const index = this.seriesGroups.indexOf(series)
         const isDisabled = this.seriesGroups.isDisabled(series)
 
-        return (items: QueueItemsBuilder) => {
+        return (items: QueueItemsBuilder): void => {
             series.values.forEach((value, valueIndex) => {
                 const y = getY(value)
 
-                if (!valueScale.canShow(y))
+                if (!valueScale.canShow(y)) {
                     return
+                }
 
                 const slot = categoryScale.getSlot(value)
 
@@ -44,11 +46,11 @@ export default class PlotColumnItems {
                 const top = valueScale.getCoordinate(layout.capToYMax(y))
 
                 const column = items.rect()
-                     .position(left + width / 2, baseline)
-                     .size(width, isDisabled ? 0 : baseline - top)
-                     .round([CORNER_RADIUS, CORNER_RADIUS, 0, 0])
-                     .align(HorizontalAlignment.Center, VerticalAlignment.Bottom)
-                     .grow(Axis.Y, baseline)
+                    .position(left + width / 2, baseline)
+                    .size(width, isDisabled ? 0 : baseline - top)
+                    .round([CORNER_RADIUS, CORNER_RADIUS, 0, 0])
+                    .align(HorizontalAlignment.Center, VerticalAlignment.Bottom)
+                    .grow(Axis.Y, baseline)
 
                 this.style.styleRect(column, series, slot, valueIndex)
 
@@ -56,7 +58,7 @@ export default class PlotColumnItems {
                     const marks = addColumnCapMarks(items, layout.units, {
                         span: { start: left, end: left + width },
                         edge: top,
-                        value: y
+                        value: y,
                     })
 
                     this.style.styleCapMarks(marks, series, slot, valueIndex)

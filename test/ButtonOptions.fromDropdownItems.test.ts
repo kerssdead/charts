@@ -1,21 +1,28 @@
+import noop from '@/helpers/Noop'
 import { fromDropdownItems } from '@/types/ButtonOptions'
 
 describe('Building buttons from dropdown items', () => {
-    const divider = { text: '', action: () => { }, isDivider: true }
+    const divider = { text: '', action: () => {
+        noop()
+    }, isDivider: true }
 
     it('Should return empty array for undefined items', () => {
-        expect(fromDropdownItems(undefined))
+        expect(fromDropdownItems())
             .toEqual([])
     })
 
     it('Should collapse dividers and trim them at edges', () => {
         const buttons = fromDropdownItems([
             divider,
-            { text: 'A', action: () => { } },
+            { text: 'A', action: () => {
+                noop()
+            } },
             divider,
             divider,
-            { text: 'B', action: () => { } },
-            divider
+            { text: 'B', action: () => {
+                noop()
+            } },
+            divider,
         ])
 
         expect(buttons.map(button => button.isDivider ? '-' : button.text))
@@ -24,9 +31,13 @@ describe('Building buttons from dropdown items', () => {
 
     it('Should skip items by condition', () => {
         const buttons = fromDropdownItems([
-            { text: 'A', action: () => { }, condition: data => data?.type === 'visible' },
+            { text: 'A', action: () => {
+                noop()
+            }, condition: data => data?.type === 'visible' },
             divider,
-            { text: 'B', action: () => { }, condition: data => data?.type !== 'visible' }
+            { text: 'B', action: () => {
+                noop()
+            }, condition: data => data?.type !== 'visible' },
         ], { type: 'visible' })
 
         expect(buttons.map(button => button.text))
@@ -44,10 +55,16 @@ describe('Building buttons from dropdown items', () => {
     })
 
     it('Should use a divider that does nothing when run', () => {
-        const [button] = fromDropdownItems([{ text: 'A', action: () => { } }, divider, { text: 'B', action: () => { } }])
-            .filter(item => item.isDivider)
+        const button = fromDropdownItems([{ text: 'A', action: () => {
+            noop()
+        } }, divider, { text: 'B', action: () => {
+            noop()
+        } }])
+            .find(item => item.isDivider)
 
-        expect(button.action())
-            .toBeUndefined()
+        expect(() => {
+            button.action()
+        })
+            .not.toThrow()
     })
 })

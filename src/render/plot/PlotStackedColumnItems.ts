@@ -1,17 +1,19 @@
-import PlotSeries from '@/types/PlotSeries'
-import { getY } from '@/types/PlotPoint'
-import QueueItemsBuilder from '@/builders/QueueItemsBuilder'
-import { HorizontalAlignment, VerticalAlignment, Axis } from '@/static/Enums'
-import PlotLayout from '@/render/plot/PlotLayout'
-import PlotItemStyle from '@/render/plot/PlotItemStyle'
-import PlotSeriesGroups from '@/render/plot/PlotSeriesGroups'
-import { ColumnGroup, getColumnGroup, getStackKey, getStackTops } from '@/render/plot/PlotColumnGroups'
-import { CORNER_RADIUS } from '@/render/plot/PlotConstants'
+import type QueueItemsBuilder from '@/builders/QueueItemsBuilder'
 import { addColumnCapMarks } from '@/render/plot/PlotCapMarks'
-import { getStackOutlines, StackOutline } from '@/render/plot/PlotStackOutlines'
-import RectangleDimensions from '@/types/RectangleDimensions'
+import type { ColumnGroup } from '@/render/plot/PlotColumnGroups'
+import { getColumnGroup, getStackKey, getStackTops } from '@/render/plot/PlotColumnGroups'
+import { CORNER_RADIUS } from '@/render/plot/PlotConstants'
+import type PlotItemStyle from '@/render/plot/PlotItemStyle'
+import type PlotLayout from '@/render/plot/PlotLayout'
+import type PlotSeriesGroups from '@/render/plot/PlotSeriesGroups'
+import type { StackOutline } from '@/render/plot/PlotStackOutlines'
+import { getStackOutlines } from '@/render/plot/PlotStackOutlines'
+import { Axis,HorizontalAlignment, VerticalAlignment } from '@/static/Enums'
+import { getY } from '@/types/PlotPoint'
+import type PlotSeries from '@/types/PlotSeries'
+import type RectangleDimensions from '@/types/RectangleDimensions'
 
-type StackedColumn = {
+interface StackedColumn {
     valueIndex: number
     slot: number
     x: number
@@ -33,7 +35,7 @@ export default class PlotStackedColumnItems {
         private readonly layout: PlotLayout,
         private readonly style: PlotItemStyle,
         private readonly seriesGroups: PlotSeriesGroups,
-        private readonly columnGroups: Map<string, ColumnGroup>
+        private readonly columnGroups: Map<string, ColumnGroup>,
     ) {
         this.stackTops = getStackTops(seriesGroups.enabledSeries, layout.yMax)
         this.outlines = getStackOutlines(layout, seriesGroups.enabledSeries)
@@ -42,7 +44,9 @@ export default class PlotStackedColumnItems {
     getItems(series: PlotSeries, stacks: Map<string, number>) {
         const stacked = this.stackColumns(series, stacks)
 
-        return (items: QueueItemsBuilder) => this.addColumns(items, series, stacked)
+        return (items: QueueItemsBuilder): void => {
+            this.addColumns(items, series, stacked)
+        }
     }
 
     private stackColumns(series: PlotSeries, stacks: Map<string, number>): StackedColumn[] {
@@ -54,8 +58,9 @@ export default class PlotStackedColumnItems {
         return series.values.flatMap((value, valueIndex) => {
             const y = getY(value)
 
-            if (!valueScale.canShow(y))
+            if (!valueScale.canShow(y)) {
                 return []
+            }
 
             const slot = categoryScale.getSlot(value)
 
@@ -83,7 +88,7 @@ export default class PlotStackedColumnItems {
                 isTop: this.stackTops.get(key) === series,
                 isCapped: !isDisabled && layout.isAboveYMax(top) && !layout.isAboveYMax(stack),
                 total: top,
-                clip: this.getClip(key, x, width)
+                clip: this.getClip(key, x, width),
             }]
         })
     }
@@ -91,8 +96,9 @@ export default class PlotStackedColumnItems {
     private getClip(key: string, x: number, width: number): RectangleDimensions | null {
         const outline = this.outlines.get(key)
 
-        if (!outline?.needsClip)
+        if (!outline?.needsClip) {
             return null
+        }
 
         const { baseline } = this.layout.vertical
         const { units } = this.layout
@@ -107,22 +113,23 @@ export default class PlotStackedColumnItems {
     private addColumns(
         items: QueueItemsBuilder,
         series: PlotSeries,
-        stacked: StackedColumn[]
+        stacked: StackedColumn[],
     ) {
         const { layout } = this
         const { baseline } = layout.vertical
 
         for (const { valueIndex, slot, x, y, width, height, isTop, isCapped, total, clip } of stacked) {
             const column = items.rect()
-                 .position(x, y)
-                 .size(width, height)
-                 .collapse(false, true)
-                 .round(isTop ? [CORNER_RADIUS, CORNER_RADIUS, 0, 0] : [0, 0, 0, 0])
-                 .align(HorizontalAlignment.Left, VerticalAlignment.Bottom)
-                 .grow(Axis.Y, baseline)
+                .position(x, y)
+                .size(width, height)
+                .collapse(false, true)
+                .round(isTop ? [CORNER_RADIUS, CORNER_RADIUS, 0, 0] : [0, 0, 0, 0])
+                .align(HorizontalAlignment.Left, VerticalAlignment.Bottom)
+                .grow(Axis.Y, baseline)
 
-            if (clip)
+            if (clip) {
                 column.clip(clip, CORNER_RADIUS)
+            }
 
             this.style.styleRect(column, series, slot, valueIndex)
                 .fade(false)
@@ -131,7 +138,7 @@ export default class PlotStackedColumnItems {
                 const marks = addColumnCapMarks(items, layout.units, {
                     span: { start: x, end: x + width },
                     edge: y - height,
-                    value: total
+                    value: total,
                 })
 
                 this.style.styleCapMarks(marks, series, slot, valueIndex)

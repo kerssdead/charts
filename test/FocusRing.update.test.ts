@@ -1,9 +1,10 @@
-import FocusRing from '@/renderer/FocusRing'
+import { getRenderItemRectangle } from '@/helpers/RenderItemShapes'
 import Queue from '@/render/Queue'
-import Frame from '@/renderer/Frame'
-import RenderItemRectangle from '@/types/RenderItemRectangle'
-import { Bounds } from '@/types/interfaces/RenderItemBase'
+import FocusRing from '@/renderer/FocusRing'
+import type Frame from '@/renderer/Frame'
+import { ItemFlag } from '@/static/ItemFlag'
 import { LIGHT_THEME } from '@/Theme'
+import type { Bounds } from '@/types/interfaces/RenderItemBase'
 
 const create = (bounds: Bounds | null) => {
     const queue = new Queue({} as CanvasRenderingContext2D)
@@ -24,7 +25,7 @@ describe('Updating focus ring', () => {
 
         update()
 
-        const shape = queue.items[0].shape as RenderItemRectangle
+        const shape = getRenderItemRectangle(queue.items[0].shape)
 
         expect([queue.items.length, shape.isFill, shape.absolute.width, shape.absolute.height])
             .toEqual([1, true, 1500, 2000])
@@ -35,7 +36,7 @@ describe('Updating focus ring', () => {
 
         update()
 
-        expect([queue.items[0].stroke, queue.items[0].is(8)])
+        expect([queue.items[0].stroke, queue.items[0].is(ItemFlag.Fixed)])
             .toEqual([LIGHT_THEME.text, true])
         expect(queue.items[0].layer)
             .toBeGreaterThan(700)
@@ -61,7 +62,7 @@ describe('Updating focus ring', () => {
         state.bounds = { ...BOUNDS, right: 50 }
         update()
 
-        const shape = queue.items[0].shape as RenderItemRectangle
+        const shape = getRenderItemRectangle(queue.items[0].shape)
 
         expect([queue.items.length, shape.absolute.width])
             .toEqual([1, 2000])

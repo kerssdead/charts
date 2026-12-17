@@ -1,9 +1,9 @@
-import CellLabelsLayer, { LabelAlpha } from '@/helpers/CellLabelsLayer'
-import CellsRenderData from '@/types/CellsRenderData'
+import CellLabelsLayer from '@/helpers/CellLabelsLayer'
+import type CellsRenderData from '@/types/CellsRenderData'
 
-type Layer = { width: number, height: number }
+interface Layer { width: number, height: number }
 
-type LayerContext = {
+interface LayerContext {
     setTransform: jest.Mock
     fillText: jest.Mock
     font: string
@@ -25,14 +25,14 @@ jest.mock('@/helpers/Canvas', () => ({
             fills: [],
             fillText: jest.fn((text: string, x: number, y: number) => {
                 ctx.fills.push({ text, x, y, alpha: ctx.globalAlpha, color: ctx.fillStyle })
-            })
+            }),
         }
 
         layers.push({ canvas, ctx })
 
         return canvas
     },
-    getContext: (canvas: Layer) => layers.find(layer => layer.canvas === canvas)?.ctx
+    getContext: (canvas: Layer) => layers.find(layer => layer.canvas === canvas)?.ctx,
 }))
 
 const cells = (labels: CellsRenderData['labels']): CellsRenderData => ({
@@ -41,7 +41,7 @@ const cells = (labels: CellsRenderData['labels']): CellsRenderData => ({
     colors: new Uint32Array(2),
     delays: new Float32Array(2),
     labels,
-    labelSize: 10
+    labelSize: 10,
 })
 
 const TWO = cells([{ text: 'a', color: '#000000' }, { text: 'b', color: '#ffffff' }])
@@ -53,7 +53,7 @@ const target = (ratio = 1) => ({ getTransform: () => ({ a: ratio }), drawImage: 
 const render = (
     layer: CellLabelsLayer,
     data = TWO,
-    { ctx = target(), getAlpha = (() => 1) as LabelAlpha, isChanging = false, box = BOX } = {}
+    { ctx = target(), getAlpha = (() => 1), isChanging = false, box = BOX } = {},
 ) => {
     layer.render(ctx as unknown as CanvasRenderingContext2D, data, { box, getAlpha, isChanging })
 

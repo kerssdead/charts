@@ -1,10 +1,10 @@
-import { getContext, isPixelBusy } from '@/helpers/Canvas'
-import { Tag } from '@/static/Enums'
-import ChartItem from '@/types/ChartItem'
 import { getTableRows } from '@/charts/ChartDefinitions'
 import { getTotals } from '@/export/TableTotals'
+import { getContext, isPixelBusy } from '@/helpers/Canvas'
+import { Tag } from '@/static/Enums'
 import TextResources from '@/static/TextResources'
-import Size from '@/types/Size'
+import type ChartItem from '@/types/ChartItem'
+import type Size from '@/types/Size'
 
 const PNG_MARGIN = 4
 
@@ -12,16 +12,34 @@ const REVOKE_DELAY = 1000
 
 const CSV_FORMULA = /^[=+\-@\t\r]/
 
-const escapeCsvValue = (value: unknown) => {
-    let text = String(value ?? '')
+const toCsvText = (value: unknown): string => {
+    if (typeof value === 'string' || typeof value === 'number' || typeof value === 'boolean') {
+        return String(value)
+    }
 
-    if (typeof value == 'string' && CSV_FORMULA.test(text) && isNaN(Number(text)))
-        text = '\'' + text
+    if (value instanceof Date) {
+        return value.toISOString()
+    }
 
-    return '"' + text.replace(/"/g, '""') + '"'
+    if (value === null || value === undefined || typeof value === 'symbol') {
+        return ''
+    }
+
+    const serialized: unknown = JSON.stringify(value)
+
+    return typeof serialized === 'string' ? serialized : ''
 }
 
-type PngOptions = {
+const escapeCsvValue = (value: unknown) => {
+    const text = toCsvText(value)
+    const escaped = typeof value === 'string' && CSV_FORMULA.test(text) && Number.isNaN(Number(text))
+        ? '\'' + text
+        : text
+
+    return '"' + escaped.replace(/"/g, '""') + '"'
+}
+
+interface PngOptions {
     ratio: number
     title: string
     exclude?: DOMRect
@@ -46,9 +64,11 @@ const copyCanvas = (canvas: HTMLCanvasElement, { ratio, exclude }: PngOptions) =
 }
 
 const isEmptyColumn = (pixels: Uint32Array, { width, height }: Size, background: number, x: number) => {
-    for (let y = 0; y < height; y++)
-        if (isPixelBusy(pixels[x + y * width], background))
+    for (let y = 0; y < height; y++) {
+        if (isPixelBusy(pixels[x + y * width], background)) {
             return false
+        }
+    }
 
     return true
 }
@@ -58,13 +78,15 @@ const getEmptyEdgeWidth = (pixels: Uint32Array, size: Size, background: number) 
 
     let left = 0
 
-    while (left < width && isEmptyColumn(pixels, size, background, left))
+    while (left < width && isEmptyColumn(pixels, size, background, left)) {
         left++
+    }
 
     let right = 0
 
-    while (right < width - left && isEmptyColumn(pixels, size, background, width - 1 - right))
+    while (right < width - left && isEmptyColumn(pixels, size, background, width - 1 - right)) {
         right++
+    }
 
     return Math.min(left, right)
 }
@@ -81,48 +103,37 @@ const cropHorizontally = (source: HTMLCanvasElement, trim: number) => {
     return destination
 }
 
-export default class Export {
-    static asPng(canvas: HTMLCanvasElement, options: PngOptions) {
+const Export = {
+    asPng(canvas: HTMLCanvasElement, options: PngOptions): void {
         const { ratio, title, prepare } = options
 
         requestAnimationFrame(() => {
             prepare?.()
 
             const { source, ctx } = copyCanvas(canvas, options)
-            const pixels = Export.readPixels(ctx, canvas.width, canvas.height)
+            const pixels = readPixels(ctx, canvas.width, canvas.height)
 
-            if (!pixels)
+            if (!pixels) {
                 return
+            }
 
             const emptyWidth = getEmptyEdgeWidth(pixels, canvas, 0)
             const margin = Math.round(PNG_MARGIN * ratio)
             const trim = emptyWidth > margin ? emptyWidth - margin : emptyWidth
 
             cropHorizontally(source, trim).toBlob(blob => {
-                if (blob)
-                    Export.saveAs(
+                if (blob) {
+                    void Export.saveAs(
                         (title || TextResources.defaultImageName) + '.png',
                         blob,
-                        { accept: { 'image/png': '.png' } }
+                        { accept: { 'image/png': '.png' } },
                     )
+                }
             }, 'image/png')
         })
-    }
+    },
 
-    private static readPixels(ctx: CanvasRenderingContext2D, width: number, height: number) {
-        try {
-            return new Uint32Array(ctx.getImageData(0, 0, width, height).data.buffer)
-        } catch (error) {
-            if (!(error instanceof DOMException && error.name === 'SecurityError'))
-                throw error
-
-            console.warn('OCharts: PNG export is unavailable because an image was loaded without CORS')
-
-            return null
-        }
-    }
-
-    static asCsv(charts: ChartItem[], title: string) {
+    asCsv(charts: ChartItem[], title: string): void {
         const blocks = charts.map(chart => {
             const table = getTableRows(chart, () => false)
             const { headers, values } = table
@@ -138,20 +149,22 @@ export default class Export {
 
         const csv = blocks.join('\n\n')
 
-        Export.saveAs(
+        void Export.saveAs(
             (title || TextResources.defaultTableName) + '.csv',
             new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8' }),
-            { accept: { 'text/csv': '.csv' } }
+            { accept: { 'text/csv': '.csv' } },
         )
-    }
+    },
 
-    static async saveAs(name: string, blob: Blob, type: FilePickerAcceptType) {
-        if (window.showSaveFilePicker !== undefined) {
+    async saveAs(name: string, blob: Blob, type: FilePickerAcceptType): Promise<void> {
+        const saveFilePicker = Reflect.get(window, 'showSaveFilePicker') as typeof window.showSaveFilePicker | undefined
+
+        if (saveFilePicker) {
             try {
-                const fileHandle = await window.showSaveFilePicker({
+                const fileHandle = await saveFilePicker({
                     suggestedName: name,
                     types: [type],
-                    excludeAcceptAllOption: true
+                    excludeAcceptAllOption: true,
                 })
 
                 const writableStream = await fileHandle.createWritable()
@@ -159,8 +172,9 @@ export default class Export {
                 await writableStream.write(blob)
                 await writableStream.close()
             } catch (error) {
-                if (!(error instanceof DOMException && error.name === 'AbortError'))
+                if (!(error instanceof DOMException && error.name === 'AbortError')) {
                     console.error(error)
+                }
             }
 
             return
@@ -173,6 +187,24 @@ export default class Export {
         download.download = name
         download.click()
 
-        setTimeout(() => URL.revokeObjectURL(url), REVOKE_DELAY)
+        setTimeout(() => {
+            URL.revokeObjectURL(url)
+        }, REVOKE_DELAY)
+    },
+}
+
+function readPixels(ctx: CanvasRenderingContext2D, width: number, height: number): Uint32Array | null {
+    try {
+        return new Uint32Array(ctx.getImageData(0, 0, width, height).data.buffer)
+    } catch (error) {
+        if (!(error instanceof DOMException && error.name === 'SecurityError')) {
+            throw error
+        }
+
+        console.warn('OCharts: PNG export is unavailable because an image was loaded without CORS')
+
+        return null
     }
 }
+
+export default Export

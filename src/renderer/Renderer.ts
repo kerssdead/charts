@@ -1,22 +1,22 @@
+import { hasFixedHeader } from '@/charts/ChartDefinitions'
+import type ViewState from '@/charts/ViewState'
 import { getContext, releaseOffscreenLayer, renewBuffers } from '@/helpers/Canvas'
-import ChartSettings from '@/types/ChartSettings'
+import { guard } from '@/helpers/Errors'
+import { onImageLoad } from '@/helpers/Images'
 import Legend from '@/legend/Legend'
 import Queue from '@/render/Queue'
-import { hasFixedHeader } from '@/charts/ChartDefinitions'
-import Transition from '@/renderer/Transition'
-import Overlay from '@/renderer/Overlay'
-import TooltipOverlay from '@/renderer/TooltipOverlay'
+import ChartMenu from '@/renderer/ChartMenu'
 import ContextMenuOverlay from '@/renderer/ContextMenuOverlay'
 import FocusRing from '@/renderer/FocusRing'
-import ChartMenu from '@/renderer/ChartMenu'
-import { AnimationTiming } from '@/static/constants/Index'
-import RendererTheme from '@/renderer/RendererTheme'
-import { onImageLoad } from '@/helpers/Images'
-import { guard } from '@/helpers/Errors'
-import InputRouter from '@/renderer/InputRouter'
 import Frames from '@/renderer/Frames'
-import ViewState from '@/charts/ViewState'
+import InputRouter from '@/renderer/InputRouter'
+import type Overlay from '@/renderer/Overlay'
+import type RendererTheme from '@/renderer/RendererTheme'
 import Scene from '@/renderer/Scene'
+import TooltipOverlay from '@/renderer/TooltipOverlay'
+import Transition from '@/renderer/Transition'
+import { AnimationTiming } from '@/static/constants/Index'
+import type ChartSettings from '@/types/ChartSettings'
 
 export default class Renderer {
     private static readonly RESIZE_REBUILD_DELAY = 150
@@ -47,38 +47,50 @@ export default class Renderer {
         canvas: HTMLCanvasElement,
         private readonly viewState: ViewState,
         theme: RendererTheme,
-        onError: (error: unknown) => void
+        onError: (error: unknown) => void,
     ) {
         this.scene = new Scene(new Queue(getContext(canvas)), theme)
 
         const { queue } = this.scene
 
         this.tooltip = new TooltipOverlay(canvas)
-        this.menu = new ChartMenu(canvas, queue, point => this.input.pointer.openMenu(point), () => {
+        this.menu = new ChartMenu(canvas, queue, point => {
+            this.input.pointer.openMenu(point)
+        }, () => {
             this.frames.drawClean()
         })
-        this.contextMenu = new ContextMenuOverlay(canvas, () => this.input.pointer.closeContext(), action => {
-            guard(() => action(), onError)
+        this.contextMenu = new ContextMenuOverlay(canvas, () => {
+            this.input.pointer.closeContext()
+        }, action => {
+            guard(() => {
+                action()
+            }, onError)
         })
         this.contextMenu.fixedButtons = () => this.menu.getButtons()
         this.listenToImages()
 
         this.input = new InputRouter(canvas, this.scene, {
             openChartMenu: () => this.menu.open(),
-            onChange: () => this.render(),
-            onError
+            onChange: () => {
+                this.render()
+            },
+            onError,
         })
         this.focusRing = new FocusRing(() => this.input.focusBounds)
 
         this.frames = new Frames(this.scene, this.input, {
             getOverlays: () => this.overlays,
-            rebuildForTheme: () => this.rebuildAnimated(),
-            renewCanvas: () => renewBuffers(canvas),
+            rebuildForTheme: () => {
+                this.rebuildAnimated()
+            },
+            renewCanvas: () => {
+                renewBuffers(canvas)
+            },
             releaseLayers: () => {
                 releaseOffscreenLayer()
                 queue.releaseLayers()
             },
-            onError
+            onError,
         })
     }
 
@@ -86,7 +98,7 @@ export default class Renderer {
         return this.scene.settings
     }
 
-    apply(settings: ChartSettings) {
+    apply(settings: ChartSettings): void {
         this.scene.settings = settings
 
         this.cancelPendingRebuild()
@@ -98,15 +110,17 @@ export default class Renderer {
 
         this.tooltip.apply(settings)
 
-        if (settings.disableInteractions)
+        if (settings.disableInteractions) {
             this.input.pointer.detach()
-        else if (!this.frames.isSuspended)
+        } else if (!this.frames.isSuspended) {
             this.input.pointer.attach(this.settings.enableMove)
+        }
 
-        if (this.isApplied)
+        if (this.isApplied) {
             this.rebuildAnimated()
-        else
+        } else {
             this.rebuild({ isInitialized: false })
+        }
 
         this.isApplied = true
     }
@@ -116,8 +130,9 @@ export default class Renderer {
 
         queue.clear()
 
-        for (const overlay of this.overlays)
+        for (const overlay of this.overlays) {
             overlay.clear(queue)
+        }
 
         this.input.pointer.closeContext()
 
@@ -126,8 +141,10 @@ export default class Renderer {
                 settings: this.settings,
                 viewState: this.viewState,
                 isInitialized,
-                onChange: () => this.rebuildAnimated(),
-                theme: theme.getPalette()
+                onChange: () => {
+                    this.rebuildAnimated()
+                },
+                theme: theme.getPalette(),
             })
             this.input.pointer.setScrollable(panels.canScroll)
         } else {
@@ -138,8 +155,9 @@ export default class Renderer {
     }
 
     private rebuildAnimated() {
-        if (this.settings.staticMode)
-            return this.rebuild({ isInitialized: true })
+        if (this.settings.staticMode) {
+            this.rebuild({ isInitialized: true }); return
+        }
 
         const { queue, panels } = this.scene
         const previous = Transition.snapshot(queue)
@@ -150,7 +168,7 @@ export default class Renderer {
         new Transition(queue, previousPanels, panels.list, AnimationTiming.rebuild).apply(previous)
     }
 
-    resize(width: number, height: number, ratio: number) {
+    resize(width: number, height: number, ratio: number): void {
         const { layout } = this.scene
 
         layout.width = width
@@ -158,18 +176,20 @@ export default class Renderer {
         this.menu.ratio = ratio
         this.scene.queue.ratio = ratio
 
-        if (!this.isApplied)
+        if (!this.isApplied) {
             return
+        }
 
         const isResized = this.updateLayout()
 
         if (isResized && layout.hasArea) {
-            if (this.settings.staticMode)
+            if (this.settings.staticMode) {
                 this.rebuild({ isInitialized: this.isLaidOut })
-            else if (this.isLaidOut)
+            } else if (this.isLaidOut) {
                 this.scheduleRebuild()
-            else
+            } else {
                 this.rebuild({ isInitialized: false })
+            }
         } else {
             this.render()
         }
@@ -180,8 +200,9 @@ export default class Renderer {
     }
 
     private scheduleRebuild() {
-        if (this.rebuildTimer != null)
+        if ((this.rebuildTimer !== null)) {
             clearTimeout(this.rebuildTimer)
+        }
 
         this.rebuildTimer = setTimeout(() => {
             this.rebuildTimer = null
@@ -193,14 +214,15 @@ export default class Renderer {
     }
 
     private cancelPendingRebuild() {
-        if (this.rebuildTimer == null)
+        if ((this.rebuildTimer === null)) {
             return
+        }
 
         clearTimeout(this.rebuildTimer)
         this.rebuildTimer = null
     }
 
-    destroy() {
+    destroy(): void {
         const { queue, panels, layout } = this.scene
 
         this.cancelPendingRebuild()
@@ -225,7 +247,7 @@ export default class Renderer {
         this.isLaidOut = false
     }
 
-    suspend() {
+    suspend(): void {
         const { queue } = this.scene
 
         this.frames.suspend()
@@ -237,9 +259,10 @@ export default class Renderer {
         this.focusRing.clear(queue)
     }
 
-    resume() {
-        if (!this.settings.disableInteractions)
+    resume(): void {
+        if (!this.settings.disableInteractions) {
             this.input.pointer.attach(this.settings.enableMove)
+        }
 
         this.listenToImages()
 
@@ -247,7 +270,9 @@ export default class Renderer {
     }
 
     private listenToImages() {
-        this.removeImageListener ??= onImageLoad(() => this.render())
+        this.removeImageListener ??= onImageLoad(() => {
+            this.render()
+        })
     }
 
     private stopListeningToImages() {
@@ -256,12 +281,15 @@ export default class Renderer {
     }
 
     private syncLegend() {
-        if (!this.settings.enableLegend)
+        if (!this.settings.enableLegend) {
             this.removeLegend()
-        else if (this.scene.legend)
+        } else if (this.scene.legend) {
             this.scene.legend.applySettings(this.settings)
-        else
-            this.scene.legend = new Legend(this.settings, this.viewState, () => this.rebuildAnimated())
+        } else {
+            this.scene.legend = new Legend(this.settings, this.viewState, () => {
+                this.rebuildAnimated()
+            })
+        }
 
         this.updateLayout()
     }
@@ -271,11 +299,12 @@ export default class Renderer {
         this.scene.legend = undefined
     }
 
-    render() {
-        if (this.settings?.staticMode)
+    render(): void {
+        if (this.settings.staticMode) {
             this.frames.drawNow()
-        else
+        } else {
             this.frames.request()
+        }
     }
 
     private get overlays(): Overlay[] {
@@ -284,13 +313,13 @@ export default class Renderer {
     }
 
     private updateLayout() {
-        const reserveMenuRow = this.settings.charts.some(hasFixedHeader)
+        const shouldReserveMenuRow = this.settings.charts.some(hasFixedHeader)
 
         return this.scene.layout.update({
             title: this.settings.title,
             legend: this.scene.legend,
             menu: this.menu.button,
-            reserveMenuRow
+            reserveMenuRow: shouldReserveMenuRow,
         })
     }
 }

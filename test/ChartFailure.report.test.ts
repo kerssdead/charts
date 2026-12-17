@@ -1,5 +1,7 @@
-import ChartFailure from '@/ui/ChartFailure'
+import noop from '@/helpers/Noop'
 import TextResources from '@/static/TextResources'
+import ChartFailure from '@/ui/ChartFailure'
+
 import { FakeElement, installFakeDocument } from './FakeDocument'
 
 const error = new Error('Broken')
@@ -15,7 +17,9 @@ beforeEach(() => {
 
     host = new FakeElement('div')
     failure = new ChartFailure(host as unknown as HTMLElement)
-    consoleError = jest.spyOn(console, 'error').mockImplementation(() => {})
+    consoleError = jest.spyOn(console, 'error').mockImplementation(() => {
+        noop()
+    })
 })
 
 afterEach(() => {
@@ -63,7 +67,9 @@ describe('Reporting chart failure', () => {
     })
 
     it('Should show the error message when onError does not return true', () => {
-        failure.report(error, {}, () => {})
+        failure.report(error, {}, () => {
+            noop()
+        })
 
         expect(host.text)
             .toBe(TextResources.somethingWentWrong)
@@ -83,7 +89,9 @@ describe('Reporting chart failure', () => {
     })
 
     it('Should not show the error message when onError clears the failure', () => {
-        failure.report(error, {}, () => failure.clear())
+        failure.report(error, {}, () => {
+            failure.clear()
+        })
 
         expect(host.children)
             .toEqual([])

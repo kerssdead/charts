@@ -1,10 +1,10 @@
-import Queue from '@/render/Queue'
-import CanvasWindow from '@/types/CanvasWindow'
-import Point from '@/types/Point'
-import PointerContext from '@/types/PointerContext'
-import { ThemePalette } from '@/Theme'
+import type Queue from '@/render/Queue'
+import type { ThemePalette } from '@/Theme'
+import type CanvasWindow from '@/types/CanvasWindow'
+import type Point from '@/types/Point'
+import type PointerContext from '@/types/PointerContext'
 
-type Frame = {
+interface Frame {
     queue: Queue
     window: CanvasWindow
     screen: CanvasWindow

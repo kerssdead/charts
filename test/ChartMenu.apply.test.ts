@@ -1,13 +1,13 @@
-import ChartMenu from '@/renderer/ChartMenu'
-import MenuButton from '@/renderer/MenuButton'
 import Queue from '@/render/Queue'
-import ChartSettings from '@/types/ChartSettings'
+import ChartMenu from '@/renderer/ChartMenu'
 import { ChartType } from '@/static/Enums'
+import type ChartSettings from '@/types/ChartSettings'
+
 import { DARK_THEME } from './TestTheme'
 
 const settings = {
     title: 'Chart',
-    charts: [{ type: ChartType.Plot, data: { values: [] } }]
+    charts: [{ type: ChartType.Plot, data: { values: [] } }],
 } as unknown as ChartSettings
 
 const createMenu = (onOpen: () => void = jest.fn()) => {
@@ -19,7 +19,13 @@ const createMenu = (onOpen: () => void = jest.fn()) => {
 const applied = (menu: ChartMenu, overrides: Partial<ChartSettings> = {}) => {
     menu.apply({ ...settings, ...overrides }, () => false, DARK_THEME)
 
-    return menu.button as MenuButton
+    const button = menu.button
+
+    if (!button) {
+        throw new Error('Expected the chart menu button to be created')
+    }
+
+    return button
 }
 
 describe('Applying chart menu settings', () => {

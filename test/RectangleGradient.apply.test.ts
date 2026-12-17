@@ -1,4 +1,5 @@
 import RectangleGradient from '@/helpers/RectangleGradient'
+
 import { gradientContext } from './RectangleGradientTestData'
 
 const COLOR = '#336699'
@@ -14,7 +15,7 @@ describe('Applying rectangle gradient', () => {
             ctx.translate.mock.calls,
             ctx.scale.mock.calls,
             ctx.lineWidth,
-            createLinearGradient.mock.calls
+            createLinearGradient.mock.calls,
         ])
             .toEqual([0, [], [], 1, [[0, 10, 0, 50]]])
     })
@@ -48,8 +49,9 @@ describe('Applying rectangle gradient', () => {
         const { canvas, createLinearGradient } = gradientContext()
         const gradient = new RectangleGradient()
 
-        for (let i = 0; i < 4; i++)
+        for (let i = 0; i < 4; i++) {
             gradient.apply(canvas, COLOR, 10, 40)
+        }
 
         expect(createLinearGradient.mock.calls)
             .toEqual([[0, 10, 0, 50]])

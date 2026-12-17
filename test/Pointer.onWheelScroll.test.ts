@@ -1,3 +1,4 @@
+import noop from '@/helpers/Noop'
 import Pointer from '@/renderer/Pointer'
 import CanvasWindow from '@/types/CanvasWindow'
 
@@ -25,18 +26,26 @@ function create(enableMove: boolean | undefined) {
     const scrollBy = jest.fn(() => true)
 
     const pointer = new Pointer(canvas as unknown as HTMLCanvasElement, () => new CanvasWindow(100, 100), {
-        onClick: () => {},
-        onChange: () => {},
+        onClick: () => {
+            noop()
+        },
+        onChange: () => {
+            noop()
+        },
         canDrag: () => false,
         hasContextMenuAt: () => false,
         scrollBy,
         getScrollDrag: () => null,
         onKeyDown: () => false,
-        onPointerMove: () => {},
-        onBlur: () => {}
+        onPointerMove: () => {
+            noop()
+        },
+        onBlur: () => {
+            noop()
+        },
     })
 
-    pointer.attach(enableMove as boolean)
+    pointer.attach(enableMove ?? false)
     pointer.setScrollable(true)
 
     return { pointer, scrollBy }
@@ -57,7 +66,7 @@ describe('Pointer scrolling', () => {
     })
 
     it('Should not scroll after detach', () => {
-        const { pointer, scrollBy } = create(undefined)
+        const { pointer, scrollBy } = create()
 
         pointer.detach()
         wheel()

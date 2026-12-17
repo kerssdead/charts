@@ -1,22 +1,23 @@
-import CanvasWindow from '@/types/CanvasWindow'
-import RenderItemBase from '@/types/interfaces/RenderItemBase'
-import RenderItem from '@/types/RenderItem'
-import Point from '@/types/Point'
-import ItemData from '@/types/ItemData'
-import RectangleDimensions from '@/types/RectangleDimensions'
-import CellsRenderData from '@/types/CellsRenderData'
-import Rectangle from '@/helpers/Rectangle'
-import CellsHover from '@/helpers/CellsHover'
-import CellLabelsLayer from '@/helpers/CellLabelsLayer'
 import ease from '@/animation/Animations'
 import { createCanvas, getContext } from '@/helpers/Canvas'
-import { blendPacked, getPackedAlpha, scalePackedAlpha } from '@/helpers/PackedColor'
+import CellLabelsLayer from '@/helpers/CellLabelsLayer'
+import CellsHover from '@/helpers/CellsHover'
 import { clamp } from '@/helpers/Geometry'
+import { blendPacked, getPackedAlpha, scalePackedAlpha } from '@/helpers/PackedColor'
+import Rectangle from '@/helpers/Rectangle'
 import { AnimationTiming } from '@/static/constants/Index'
+import type CanvasWindow from '@/types/CanvasWindow'
+import type CellsRenderData from '@/types/CellsRenderData'
+import type { Bounds } from '@/types/interfaces/RenderItemBase'
+import RenderItemBase from '@/types/interfaces/RenderItemBase'
+import type ItemData from '@/types/ItemData'
+import type Point from '@/types/Point'
+import type RectangleDimensions from '@/types/RectangleDimensions'
+import type RenderItem from '@/types/RenderItem'
 
 export type CellLookup<T> = (index: number) => T | null
 
-type MorphSource = {
+interface MorphSource {
     box: RectangleDimensions
     colors: Uint32Array
 }
@@ -46,23 +47,24 @@ export default class RenderItemCells extends RenderItemBase {
 
     private morph = 1
 
-    private paintedInit = NaN
+    private paintedInit = Number.NaN
 
-    private paintedMorph = NaN
+    private paintedMorph = Number.NaN
 
     private paintedHover = -1
 
-    adjust(window: CanvasWindow, morph = 1) {
+    adjust(window: CanvasWindow, morph = 1): void {
         this.morph = morph
 
         window.mapBox(this.currentBox(), this.canvasBox)
     }
 
-    render(ctx: CanvasRenderingContext2D, item: RenderItem) {
+    render(ctx: CanvasRenderingContext2D, item: RenderItem): void {
         const { x, y, width, height } = this.canvasBox
 
-        if (!this.cells || width < 1 || height < 1)
+        if (!this.cells || width < 1 || height < 1) {
             return
+        }
 
         const { init } = item.animation
 
@@ -73,39 +75,41 @@ export default class RenderItemCells extends RenderItemBase {
         this.labels.render(ctx, this.cells, {
             box: this.canvasBox,
             getAlpha: index => this.getReveal(index, init),
-            isChanging: init < 1 || this.morph < 1
+            isChanging: init < 1 || this.morph < 1,
         })
     }
 
-    animateHover(point: Point | null, now: DOMHighResTimeStamp, isInstant = false) {
+    animateHover(point: Point | null, now: DOMHighResTimeStamp, isInstant = false): boolean {
         return this.hover.step(point && this.indexAt(point), now, isInstant)
     }
 
-    morphFrom(previous: RenderItemBase, morph: number) {
-        if (!(previous instanceof RenderItemCells) || !previous.cells || !this.cells)
+    morphFrom(previous: RenderItemBase, morph: number): boolean {
+        if (!(previous instanceof RenderItemCells) || !previous.cells || !this.cells) {
             return false
+        }
 
         const { columns, rows } = this.cells
         const colors = new Uint32Array(columns * rows)
 
-        for (let row = 0; row < rows; row++)
+        for (let row = 0; row < rows; row++) {
             for (let column = 0; column < columns; column++) {
                 const u = (column + .5) / columns
                 const v = (row + .5) / rows
 
                 colors[row * columns + column] = previous.colorAt(u, v, morph)
             }
+        }
 
         this.from = { box: previous.currentBox(morph), colors }
 
         return true
     }
 
-    getBounds() {
+    getBounds(): Bounds {
         return Rectangle.toBounds(this.canvasBox)
     }
 
-    isMouseOver(point: Point) {
+    isMouseOver(point: Point): boolean {
         return this.indexAt(point) !== null
     }
 
@@ -124,8 +128,9 @@ export default class RenderItemCells extends RenderItemBase {
     private indexAt(point: Point) {
         const { x, y, width, height } = this.canvasBox
 
-        if (!this.cells || !Rectangle.contains(this.canvasBox, point))
+        if (!this.cells || !Rectangle.contains(this.canvasBox, point)) {
             return null
+        }
 
         const { columns, rows, colors } = this.cells
         const column = clamp(Math.floor((point.x - x) / width * columns), 0, columns - 1)
@@ -139,8 +144,16 @@ export default class RenderItemCells extends RenderItemBase {
         return this.from && morph < 1 ? Rectangle.lerp(this.from.box, this.box, morph) : this.box
     }
 
+    private getCells(): CellsRenderData {
+        if (!this.cells) {
+            throw new Error('Cell render data is not initialized')
+        }
+
+        return this.cells
+    }
+
     private colorAt(u: number, v: number, morph: number) {
-        const { columns, rows } = this.cells as CellsRenderData
+        const { columns, rows } = this.getCells()
         const column = clamp(Math.floor(u * columns), 0, columns - 1)
         const row = clamp(Math.floor(v * rows), 0, rows - 1)
 
@@ -148,16 +161,17 @@ export default class RenderItemCells extends RenderItemBase {
     }
 
     private getColor(index: number, morph: number) {
-        const color = (this.cells as CellsRenderData).colors[index]
+        const color = this.getCells().colors[index]
 
         return this.from && morph < 1 ? blendPacked(this.from.colors[index], color, morph) : color
     }
 
     private getReveal(index: number, init: number) {
-        if (init >= 1)
+        if (init >= 1) {
             return 1
+        }
 
-        const delay = (this.cells as CellsRenderData).delays[index] * (1 - CELL_SHARE)
+        const delay = this.getCells().delays[index] * (1 - CELL_SHARE)
 
         return ease(clamp((init - delay) / CELL_SHARE, 0, 1))
     }
@@ -171,15 +185,16 @@ export default class RenderItemCells extends RenderItemBase {
             canvas.height = rows
 
             this.image = getContext(canvas).createImageData(columns, rows)
-            this.paintedInit = NaN
+            this.paintedInit = Number.NaN
         }
 
         const isPainted = init === this.paintedInit
                           && this.morph === this.paintedMorph
                           && this.hover.version === this.paintedHover
 
-        if (isPainted || !this.image)
+        if (isPainted || !this.image) {
             return canvas
+        }
 
         this.paintedInit = init
         this.paintedMorph = this.morph
@@ -187,11 +202,12 @@ export default class RenderItemCells extends RenderItemBase {
 
         const pixels = new Uint32Array(this.image.data.buffer)
 
-        for (let index = 0; index < pixels.length; index++)
+        for (let index = 0; index < pixels.length; index++) {
             pixels[index] = scalePackedAlpha(
                 this.getColor(index, this.morph),
-                this.getReveal(index, init) * this.hover.getAlpha(index)
+                this.getReveal(index, init) * this.hover.getAlpha(index),
             )
+        }
 
         getContext(canvas).putImageData(this.image, 0, 0)
 

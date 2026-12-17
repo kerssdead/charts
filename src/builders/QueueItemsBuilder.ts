@@ -1,27 +1,28 @@
-import QueueItemBaseBuilder from '@/builders/QueueItemBaseBuilder'
-import RenderItem from '@/types/RenderItem'
+import QueueArcItemBuilder from '@/builders/QueueArcItemBuilder'
+import QueueCellsItemBuilder from '@/builders/QueueCellsItemBuilder'
+import QueueFieldItemBuilder from '@/builders/QueueFieldItemBuilder'
+import QueueImageItemBuilder from '@/builders/QueueImageItemBuilder'
+import type QueueItemBaseBuilder from '@/builders/QueueItemBaseBuilder'
+import QueueLeaderLineItemBuilder from '@/builders/QueueLeaderLineItemBuilder'
 import QueueLineItemBuilder from '@/builders/QueueLineItemBuilder'
 import QueueRectangleItemBuilder from '@/builders/QueueRectangleItemBuilder'
-import QueueArcItemBuilder from '@/builders/QueueArcItemBuilder'
 import QueueTextItemBuilder from '@/builders/QueueTextItemBuilder'
-import QueueImageItemBuilder from '@/builders/QueueImageItemBuilder'
-import QueueFieldItemBuilder from '@/builders/QueueFieldItemBuilder'
-import QueueCellsItemBuilder from '@/builders/QueueCellsItemBuilder'
-import QueueLeaderLineItemBuilder from '@/builders/QueueLeaderLineItemBuilder'
-import RenderItemBase from '@/types/interfaces/RenderItemBase'
-import LeaderOrigin from '@/types/interfaces/LeaderOrigin'
+import noop from '@/helpers/Noop'
+import type LeaderOrigin from '@/types/interfaces/LeaderOrigin'
+import type RenderItemBase from '@/types/interfaces/RenderItemBase'
+import type RenderItem from '@/types/RenderItem'
 
 export type QueueAction = (items: QueueItemsBuilder) => void
 
 export default class QueueItemsBuilder {
-    private items: RenderItem[] = []
+    private readonly items: RenderItem[] = []
 
     private current: QueueItemBaseBuilder | null = null
 
-    constructor(private readonly isInitialized: boolean = false) {
+    constructor(private readonly isInitialized = false) {
     }
 
-    build() {
+    build(): RenderItem[] {
         this.add()
 
         return this.items
@@ -35,51 +36,54 @@ export default class QueueItemsBuilder {
         return builder
     }
 
-    line() {
+    line(): QueueLineItemBuilder {
         return this.next(new QueueLineItemBuilder())
     }
 
-    rect() {
+    rect(): QueueRectangleItemBuilder {
         return this.next(new QueueRectangleItemBuilder())
     }
 
-    arc() {
+    arc(): QueueArcItemBuilder {
         return this.next(new QueueArcItemBuilder())
     }
 
-    leaderLine(origin: QueueItemBaseBuilder<RenderItemBase & LeaderOrigin>) {
+    leaderLine(origin: QueueItemBaseBuilder<RenderItemBase & LeaderOrigin>): QueueLeaderLineItemBuilder {
         return this.next(new QueueLeaderLineItemBuilder(origin))
     }
 
-    text(text: string) {
+    text(text: string): QueueTextItemBuilder {
         return this.next(new QueueTextItemBuilder(text))
     }
 
-    field() {
+    field(): QueueFieldItemBuilder {
         return this.next(new QueueFieldItemBuilder())
     }
 
-    cells() {
+    cells(): QueueCellsItemBuilder {
         return this.next(new QueueCellsItemBuilder())
     }
 
-    image(url: string) {
+    image(url: string): QueueImageItemBuilder {
         return this.next(new QueueImageItemBuilder(url))
     }
 
-    static build(actions: QueueAction | QueueAction[], isInitialized = false) {
+    static build(actions: QueueAction | QueueAction[], isInitialized = false): RenderItem[] {
         const builder = new QueueItemsBuilder(isInitialized)
 
-        for (const action of Array.isArray(actions) ? actions : [actions])
+        for (const action of Array.isArray(actions) ? actions : [actions]) {
             action(builder)
+        }
 
         return builder.build()
     }
 
-    static readonly empty: QueueAction = () => { }
+    static readonly empty: QueueAction = () => {
+        noop()
+    }
 
     private add() {
-        if (this.current == null) {
+        if (this.current === null) {
             return
         }
 

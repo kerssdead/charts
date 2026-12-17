@@ -1,5 +1,5 @@
 import { findRegressions } from '../e2e/utils/Baseline'
-import { Metrics } from '../e2e/utils/Metrics'
+import type { Metrics } from '../e2e/utils/Metrics'
 
 const baseline: Metrics = {
     create: 100,
@@ -8,7 +8,7 @@ const baseline: Metrics = {
     hoverExtra: 20,
     idleFrames: 2,
     update: 30,
-    updateFrameAvg: 8
+    updateFrameAvg: 8,
 }
 
 describe('Finding performance regressions', () => {
@@ -43,7 +43,7 @@ describe('Finding performance regressions', () => {
         expect(findRegressions(baseline, actual))
             .toEqual([
                 'idleFrames: 20.00 (baseline 2.00, limit 7.00)',
-                'update: 500.00 (baseline 30.00, limit 85.00)'
+                'update: 500.00 (baseline 30.00, limit 85.00)',
             ])
     })
 })

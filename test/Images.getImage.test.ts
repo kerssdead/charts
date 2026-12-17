@@ -1,3 +1,5 @@
+import type * as ImagesModule from '@/helpers/Images'
+import noop from '@/helpers/Noop'
 import { ImageCrossOrigin } from '@/static/Enums'
 
 const RETRY_DELAY = 30000
@@ -24,9 +26,7 @@ class FakeImage {
     }
 }
 
-type ImagesModule = typeof import('@/helpers/Images')
-
-let Images: ImagesModule
+let Images: typeof ImagesModule
 
 let warn: jest.SpyInstance
 
@@ -37,9 +37,11 @@ beforeEach(() => {
     FakeImage.created = [];
     (globalThis as any).Image = FakeImage
 
-    warn = jest.spyOn(console, 'warn').mockImplementation(() => {})
+    warn = jest.spyOn(console, 'warn').mockImplementation(() => {
+        noop()
+    })
 
-    Images = require('@/helpers/Images')
+    Images = jest.requireActual<typeof ImagesModule>('@/helpers/Images')
 })
 
 afterEach(() => {

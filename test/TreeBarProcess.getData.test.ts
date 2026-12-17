@@ -1,28 +1,29 @@
-import { LIGHT_THEME } from '@/Theme'
-
-import TreeBarProcess from '@/render/treeBar/TreeBarProcess'
-import { ProcessContext } from '@/render/ChartProcess'
 import QueueItemsBuilder from '@/builders/QueueItemsBuilder'
-import RenderItem from '@/types/RenderItem'
-import RenderItemRectangle from '@/types/RenderItemRectangle'
-import RenderItemText from '@/types/RenderItemText'
-import TreeBarData from '@/types/data/TreeBarData'
-import TreeBarRow from '@/types/TreeBarRow'
-import Sector from '@/types/Sector'
-import ProcessSettings from '@/types/ProcessSettings'
-import RenderItemImage from '@/types/RenderItemImage'
-import { ImageCrossOrigin } from '@/static/Enums'
-import Panel from '@/types/Panel'
-import CanvasWindow from '@/types/CanvasWindow'
-import { createState } from './ViewStateTestData'
-import { DARK_THEME } from './TestTheme'
-import { MUTED_ALPHA } from '@/render/treeBar/TreeBarConstants'
 import { withAlpha } from '@/helpers/Color'
+import { getRenderItemText } from '@/helpers/RenderItemShapes'
 import { stringWidth } from '@/helpers/Text'
+import type { ProcessContext } from '@/render/ChartProcess'
+import { MUTED_ALPHA } from '@/render/treeBar/TreeBarConstants'
+import TreeBarProcess from '@/render/treeBar/TreeBarProcess'
+import { ImageCrossOrigin } from '@/static/Enums'
+import { LIGHT_THEME } from '@/Theme'
+import CanvasWindow from '@/types/CanvasWindow'
+import type TreeBarData from '@/types/data/TreeBarData'
+import Panel from '@/types/Panel'
+import type ProcessSettings from '@/types/ProcessSettings'
+import type RenderItem from '@/types/RenderItem'
+import type RenderItemImage from '@/types/RenderItemImage'
+import type RenderItemRectangle from '@/types/RenderItemRectangle'
+import type RenderItemText from '@/types/RenderItemText'
+import Sector from '@/types/Sector'
+import TreeBarRow from '@/types/TreeBarRow'
+
+import { DARK_THEME } from './TestTheme'
+import { createState } from './ViewStateTestData'
 
 jest.mock('@/helpers/Text', () => ({
     ...jest.requireActual('@/helpers/Text'),
-    stringWidth: (text: string | undefined, font: number = 14) => (text?.length ?? 0) * font / 2
+    stringWidth: (text: string | undefined, font = 14) => (text?.length ?? 0) * font / 2,
 }))
 
 const PIXEL = { x: 5000 / 1000, y: 5000 / 400 }
@@ -41,9 +42,9 @@ function create(
     data: Partial<TreeBarData>,
     state = createState(data),
     settings = SETTINGS,
-    context: Partial<ProcessContext> = {}
+    context: Partial<ProcessContext> = {},
 ) {
-    return new TreeBarProcess({ values: [], ...data } as TreeBarData, PIXEL, settings, { state, ...context })
+    return new TreeBarProcess({ values: [], ...data }, PIXEL, settings, { state, ...context })
 }
 
 function getItems(process: TreeBarProcess) {
@@ -55,8 +56,8 @@ const rect = (items: Map<string, RenderItem>, key: string) => items.get(key)?.sh
 const texts = (items: Map<string, RenderItem>, suffix: string) => {
     return [...items.values()]
         .filter(item => item.key?.endsWith(suffix))
-        .sort((a, b) => (a.shape as RenderItemText).absolute.y - (b.shape as RenderItemText).absolute.y)
-        .map(item => (item.shape as RenderItemText).value)
+        .sort((a, b) => (getRenderItemText(a.shape)).absolute.y - (getRenderItemText(b.shape)).absolute.y)
+        .map(item => (getRenderItemText(item.shape)).value)
 }
 
 describe('Getting tree bar data', () => {
@@ -111,27 +112,36 @@ describe('Getting tree bar data', () => {
     it('Should truncate row labels to the available width on narrow charts', () => {
         const label = 'Supercalifragilisticexpialidocious0'
         const process = new TreeBarProcess(
-            { values: [row('a', [1], { label, cells: { col0: '0' } })], columns: [{ key: 'col0', title: '' }] } as TreeBarData,
+            { values: [row('a', [1], { label, cells: { col0: '0' } })], columns: [{ key: 'col0', title: '' }] },
             { x: 5000 / 320, y: 5000 / 247 },
             SETTINGS,
-            { state: createState() }
+            { state: createState() },
         )
         const text = getItems(process).get('tree-bar-row-a-label-0')?.shape as RenderItemText
 
         expect(text.value)
             .not.toBe(label)
+        const clipWidth = text.clipWidth
+
+        if ((clipWidth === null)) {
+            throw new Error('Expected the text to be clipped')
+        }
+
         expect(stringWidth(text.value, 12))
-            .toBeLessThanOrEqual(text.clipWidth! / (5000 / 320))
+            .toBeLessThanOrEqual(clipWidth / (5000 / 320))
     })
 
     it('Should keep cell values within narrow charts with multiple columns', () => {
-        const columns = Array.from({ length: 4 }, (_, index) => ({ key: `col${ index }`, title: '0' }))
+        const columns = Array.from({ length: 4 }, (_, index) => ({ key: `col${ String(index) }`, title: '0' }))
         const data = {
             values: [row('a', [0], { cells: { col0: '0', col1: '0', col2: '0', col3: '0' } })],
-            columns
+            columns,
         } as TreeBarData
-        const items = getItems(new TreeBarProcess(data, { x: 100, y: 100 }, SETTINGS, { state: createState(data) }))
-        const cellTexts = columns.map(column => items.get(`tree-bar-row-a-cell-${ column.key }`)?.shape as RenderItemText)
+        const process = new TreeBarProcess(data, { x: 100, y: 100 }, SETTINGS, { state: createState(data) })
+        const items = getItems(process)
+        const cellTexts = columns.map(column => items.get(
+            `tree-bar-row-a-cell-${ column.key }`,
+        )?.shape as RenderItemText)
 
         expect(cellTexts.every(text => text.absolute.x >= 0 && text.absolute.x <= 5000))
             .toBe(true)
@@ -145,7 +155,7 @@ describe('Getting tree bar data', () => {
         const values = [
             row('a', [1], { ...cells(5), expanded: true, children: [row('a1', [1], cells(2)), row('a2', [1], cells(1))] }),
             row('b', [1], cells()),
-            row('c', [1], cells('1,000'))
+            row('c', [1], cells('1,000')),
         ]
 
         const columns = [{ key: 'amount', title: 'Amount' }]
@@ -191,13 +201,13 @@ describe('Getting tree bar data', () => {
     it('Should format number cells and show bar label', () => {
         const items = getItems(create({
             values: [row('a', [1], { cells: { amount: 1234.5, code: 'XY' }, barLabel: '1.2K' })],
-            columns: [{ key: 'amount', title: 'Amount' }, { key: 'code', title: 'Code' }]
+            columns: [{ key: 'amount', title: 'Amount' }, { key: 'code', title: 'Code' }],
         }))
 
         expect([
             (items.get('tree-bar-row-a-cell-amount')?.shape as RenderItemText).value,
             (items.get('tree-bar-row-a-cell-code')?.shape as RenderItemText).value,
-            (items.get('tree-bar-row-a-bar-label')?.shape as RenderItemText).value
+            (items.get('tree-bar-row-a-bar-label')?.shape as RenderItemText).value,
         ]).toEqual([(1234.5).toLocaleString(undefined, { maximumFractionDigits: 2 }), 'XY', '1.2K'])
     })
 
@@ -205,7 +215,7 @@ describe('Getting tree bar data', () => {
         const items = getItems(create(
             { values: [row('A', [1])] },
             undefined,
-            { ...SETTINGS, theme: DARK_THEME }
+            { ...SETTINGS, theme: DARK_THEME },
         ))
         const tickKey = [...items.keys()].find(key => {
             return key.startsWith('tree-bar-tick-') && !key.includes('-line-')
@@ -238,10 +248,10 @@ describe('Getting tree bar data', () => {
     it('Should build only rows near the scroll window', () => {
         const panel = new Panel(0, { x: 0, y: 0, width: 1, height: 1 })
         const process = create(
-            { values: Array.from({ length: 50 }, (_, i) => row(`r${ i }`, [1])) },
+            { values: Array.from({ length: 50 }, (_, i) => row(`r${ String(i) }`, [1])) },
             undefined,
             SETTINGS,
-            { panel }
+            { panel },
         )
 
         panel.scroll = process.getScroll()
@@ -260,10 +270,10 @@ describe('Getting tree bar data', () => {
     it('Should recenter the built window after scrolling', () => {
         const panel = new Panel(0, { x: 0, y: 0, width: 1, height: 1 })
         const process = create(
-            { values: Array.from({ length: 50 }, (_, i) => row(`r${ i }`, [1])) },
+            { values: Array.from({ length: 50 }, (_, i) => row(`r${ String(i) }`, [1])) },
             undefined,
             SETTINGS,
-            { panel }
+            { panel },
         )
 
         panel.scroll = process.getScroll()
@@ -279,7 +289,7 @@ describe('Getting tree bar data', () => {
     })
 
     it('Should not draw row labels below the canvas while scroll animation trails its target', () => {
-        const values = Array.from({ length: 20 }, (_, index) => row(`row-${ index }`, [1]))
+        const values = Array.from({ length: 20 }, (_, index) => row(`row-${ String(index) }`, [1]))
         const data = { values } as TreeBarData
         const panel = new Panel(0, { x: 0, y: 0, width: 1, height: 1 })
         const process = new TreeBarProcess(data, PIXEL, SETTINGS, { state: createState(data), panel })
@@ -294,7 +304,7 @@ describe('Getting tree bar data', () => {
             rotate: jest.fn(),
             rect: jest.fn(),
             clip: jest.fn(),
-            fillText: jest.fn()
+            fillText: jest.fn(),
         }
 
         panel.scroll = process.getScroll()
@@ -303,7 +313,7 @@ describe('Getting tree bar data', () => {
 
         const labels = [...getItems(process).values()]
             .filter(item => item.key?.endsWith('-label-0'))
-            .map(item => item.shape as RenderItemText)
+            .map(item => getRenderItemText(item.shape))
 
         for (const label of labels) {
             label.adjust(panel.body, 1, panel.window)
@@ -318,7 +328,7 @@ describe('Getting tree bar data', () => {
 
     it('Should not render cell text below the canvas after scrolling and resizing expanded rows', () => {
         const children = Array.from({ length: 40 }, (_, index) => {
-            return row(`child-${ index }`, [1], { cells: { col0: 'n/a' } })
+            return row(`child-${ String(index) }`, [1], { cells: { col0: 'n/a' } })
         })
         const values = [row('root', [1], { expanded: true, children, cells: { col0: 'n/a' } })]
         const data = { values, columns: [{ key: 'col0', title: 'Value' }] } as TreeBarData
@@ -326,7 +336,7 @@ describe('Getting tree bar data', () => {
         const initialWindow = new CanvasWindow(830, 225)
         const initialProcess = new TreeBarProcess(data, { x: 5000 / 830, y: 5000 / 225 }, SETTINGS, {
             state: createState(data),
-            panel
+            panel,
         })
 
         panel.scroll = initialProcess.getScroll()
@@ -342,7 +352,7 @@ describe('Getting tree bar data', () => {
 
         const cellTexts = [...getItems(process).entries()]
             .filter(([key]) => key.endsWith('-cell-col0'))
-            .map(([, item]) => item.shape as RenderItemText)
+            .map(([, item]) => getRenderItemText(item.shape))
 
         expect(cellTexts.length)
             .toBeGreaterThan(0)
@@ -352,10 +362,10 @@ describe('Getting tree bar data', () => {
 
     it('Should load row images with the chart cross-origin mode', () => {
         const process = new TreeBarProcess(
-            { values: [row('a', [1], { image: 'a.png' })] } as TreeBarData,
+            { values: [row('a', [1], { image: 'a.png' })] },
             PIXEL,
             { ...SETTINGS, imageCrossOrigin: ImageCrossOrigin.None },
-            { state: createState() }
+            { state: createState() },
         )
 
         expect((getItems(process).get('tree-bar-row-a-image')?.shape as RenderItemImage).crossOrigin)

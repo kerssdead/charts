@@ -1,11 +1,11 @@
-import CanvasWindow from '@/types/CanvasWindow'
-import Point from '@/types/Point'
-import RenderItem from '@/types/RenderItem'
-import { ThemePalette } from '@/Theme'
-import ItemData from '@/types/ItemData'
-import RectangleDimensions from '@/types/RectangleDimensions'
+import type { ThemePalette } from '@/Theme'
+import type CanvasWindow from '@/types/CanvasWindow'
+import type ItemData from '@/types/ItemData'
+import type Point from '@/types/Point'
+import type RectangleDimensions from '@/types/RectangleDimensions'
+import type RenderItem from '@/types/RenderItem'
 
-export type Bounds = {
+export interface Bounds {
     left: number
     top: number
     right: number
@@ -18,18 +18,19 @@ export default abstract class RenderItemBase {
     abstract render(ctx: CanvasRenderingContext2D, item: RenderItem): void
 
     // todo: add animation builder
-    animate(_item: RenderItem, _isBackward: boolean, _now: DOMHighResTimeStamp) {
+    animate(_item: RenderItem, _isBackward: boolean, _now: DOMHighResTimeStamp): void {
+        return undefined
     }
 
-    animateHover(_point: Point | null, _now: DOMHighResTimeStamp, _isInstant = false) {
+    animateHover(_point: Point | null, _now: DOMHighResTimeStamp, _isInstant = false): boolean {
         return false
     }
 
-    canBeCached() {
+    canBeCached(): boolean {
         return true
     }
 
-    isHoverVisible() {
+    isHoverVisible(): boolean {
         return false
     }
 
@@ -37,7 +38,7 @@ export default abstract class RenderItemBase {
         return []
     }
 
-    isMouseOver(_point: Point) {
+    isMouseOver(_point: Point): boolean {
         return false
     }
 
@@ -71,7 +72,7 @@ export default abstract class RenderItemBase {
         return bounds && { x: (bounds.left + bounds.right) / 2, y: (bounds.top + bounds.bottom) / 2 }
     }
 
-    morphFrom(_previous: RenderItemBase, _morph: number) {
+    morphFrom(_previous: RenderItemBase, _morph: number): boolean {
         return false
     }
 
@@ -83,11 +84,11 @@ export default abstract class RenderItemBase {
         return false
     }
 
-    enterFromAxis(_y: number) {
+    enterFromAxis(_y: number): boolean {
         return false
     }
 
-    leaveToAxis(_y: number, _morph: number) {
+    leaveToAxis(_y: number, _morph: number): boolean {
         return false
     }
 }

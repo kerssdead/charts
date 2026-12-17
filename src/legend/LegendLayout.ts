@@ -1,12 +1,8 @@
-import Value from '@/types/base/Value'
-import Size from '@/types/Size'
-import { clamp } from '@/helpers/Geometry'
 import { maxOf, sum } from '@/helpers/Collections'
+import { clamp } from '@/helpers/Geometry'
+import Rectangle from '@/helpers/Rectangle'
 import { stringWidth } from '@/helpers/Text'
 import { truncate } from '@/helpers/TextFit'
-import TextResources from '@/static/TextResources'
-import Rectangle from '@/helpers/Rectangle'
-import { LegendPlace } from '@/static/Enums'
 import {
     ITEM_EXTRA_WIDTH,
     ITEM_GAP,
@@ -14,10 +10,14 @@ import {
     MAX_AREA_SHARE,
     PADDING_X,
     PADDING_Y,
-    ROW_GAP
+    ROW_GAP,
 } from '@/legend/LegendConstants'
+import { LegendPlace } from '@/static/Enums'
+import TextResources from '@/static/TextResources'
+import type Value from '@/types/base/Value'
+import type Size from '@/types/Size'
 
-export type LegendEntry = {
+export interface LegendEntry {
     value: Value
     label: string
     x: number
@@ -25,20 +25,20 @@ export type LegendEntry = {
     width: number
 }
 
-export type LegendLayoutOptions = {
+export interface LegendLayoutOptions {
     values: Value[]
     place: LegendPlace
     top: number
     buttonWidth: number
 }
 
-export type LegendPlacement = {
+export interface LegendPlacement {
     area: DOMRect
     entries: LegendEntry[]
 }
 
-export function getLegendLabel(value: Value) {
-    return value.isBlank ? `${ value.label } ${ TextResources.noValue }` : value.label ?? ''
+export function getLegendLabel(value: Value): string {
+    return value.isBlank ? `${ String(value.label) } ${ TextResources.noValue }` : value.label ?? ''
 }
 
 export function getHorizontalPlacement({ width, height }: Size, options: LegendLayoutOptions): LegendPlacement {
@@ -92,8 +92,9 @@ export function getVerticalPlacement({ width, height }: Size, options: LegendLay
 
     const blockWidth = maxOf(entries, entry => entry.width)
 
-    for (const entry of entries)
+    for (const entry of entries) {
         entry.x = areaX + (areaWidth - blockWidth) / 2
+    }
 
     return { area: Rectangle.rect(areaX, top, areaWidth, height - top), entries }
 }
@@ -120,16 +121,18 @@ function getRows(values: Value[], available: number, maxRows: number) {
             rowWidth = 0
         }
 
-        if (rows.length === maxRows)
+        if (rows.length === maxRows) {
             break
+        }
 
         rowWidth += (row.length > 0 ? ITEM_GAP : 0) + entry.width
 
         row.push(entry)
     }
 
-    if (row.length > 0 && rows.length < maxRows)
+    if (row.length > 0 && rows.length < maxRows) {
         rows.push(row)
+    }
 
     return rows
 }

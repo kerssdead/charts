@@ -10,14 +10,14 @@ describe('Getting date ticks', () => {
                 time(2025, 0, 5, 9, 17, 15),
                 time(2025, 0, 5, 9, 17, 30),
                 time(2025, 0, 5, 9, 17, 45),
-                time(2025, 0, 5, 9, 18)
+                time(2025, 0, 5, 9, 18),
             ])
     })
 
     it('Should step by minutes aligned to step for 1 hour range', () => {
         expect(getDateTicks(time(2025, 0, 5, 9, 17), time(2025, 0, 5, 10, 17), 10))
             .toEqual(
-                [[9, 30], [9, 45], [10, 0], [10, 15]].map(([hours, minutes]) => time(2025, 0, 5, hours, minutes))
+                [[9, 30], [9, 45], [10, 0], [10, 15]].map(([hours, minutes]) => time(2025, 0, 5, hours, minutes)),
             )
     })
 
@@ -36,7 +36,7 @@ describe('Getting date ticks', () => {
                 time(2025, 0, 6, 12),
                 time(2025, 0, 6, 18),
                 time(2025, 0, 7),
-                time(2025, 0, 7, 6)
+                time(2025, 0, 7, 6),
             ])
     })
 
@@ -71,7 +71,7 @@ describe('Getting date ticks', () => {
                 time(2025, 1, 12),
                 time(2025, 1, 26),
                 time(2025, 2, 12),
-                time(2025, 2, 26)
+                time(2025, 2, 26),
             ])
     })
 

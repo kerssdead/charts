@@ -1,4 +1,3 @@
-import TreeBarRow from '@/types/TreeBarRow'
 import { short } from '@/helpers/Text'
 import {
     IMAGE_GAP,
@@ -8,10 +7,11 @@ import {
     ROW_MIN_HEIGHT,
     ROW_PADDING,
     SUB_LABEL_FONT_SIZE,
-    TOGGLE_WIDTH
+    TOGGLE_WIDTH,
 } from '@/render/treeBar/TreeBarConstants'
+import type TreeBarRow from '@/types/TreeBarRow'
 
-export type Line = {
+export interface Line {
     text: string
     isSubLabel: boolean
 }
@@ -22,18 +22,18 @@ export function getLines(node: TreeBarRow): Line[] {
     return node.subLabel ? [...lines, { text: node.subLabel, isSubLabel: true }] : lines
 }
 
-export function getLineFontSize(line: Line) {
+export function getLineFontSize(line: Line): 12 | 11 {
     return line.isSubLabel ? SUB_LABEL_FONT_SIZE : LABEL_FONT_SIZE
 }
 
-export function getRowHeight(node: TreeBarRow) {
+export function getRowHeight(node: TreeBarRow): number {
     return Math.max(ROW_MIN_HEIGHT, getLines(node).length * LINE_HEIGHT + ROW_PADDING * 2)
 }
 
-export function getTextOffset(node: TreeBarRow) {
+export function getTextOffset(node: TreeBarRow): number {
     return TOGGLE_WIDTH + (node.image ? IMAGE_SIZE + IMAGE_GAP : 0)
 }
 
-export function formatCell(value: string | number | undefined) {
-    return typeof value == 'number' ? short(value, false) : value ?? ''
+export function formatCell(value: string | number | undefined): string {
+    return typeof value === 'number' ? short(value, false) : value ?? ''
 }

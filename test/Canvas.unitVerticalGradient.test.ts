@@ -50,8 +50,9 @@ describe('Getting unit vertical gradient', () => {
     it('Should drop cached gradients when the limit is reached', () => {
         const { ctx, createLinearGradient } = context()
 
-        for (let i = 0; i < 256; i++)
+        for (let i = 0; i < 256; i++) {
             unitVerticalGradient(ctx, `#${ i.toString(16).padStart(6, '0') }`)
+        }
 
         unitVerticalGradient(ctx, '#ffffff')
         unitVerticalGradient(ctx, '#000000')

@@ -1,11 +1,11 @@
-import CanvasWindow from '@/types/CanvasWindow'
-import Span from '@/types/Span'
-import RectangleDimensions from '@/types/RectangleDimensions'
-import { Bounds } from '@/types/interfaces/RenderItemBase'
-import { lerp } from '@/helpers/Geometry'
-import { withAlpha } from '@/helpers/Color'
 import { edgeFadeMask, fadingGradient, GradientCache, offscreenLayer } from '@/helpers/Canvas'
+import { withAlpha } from '@/helpers/Color'
+import { lerp } from '@/helpers/Geometry'
 import { CompositeOperation } from '@/static/Enums'
+import type CanvasWindow from '@/types/CanvasWindow'
+import type { Bounds } from '@/types/interfaces/RenderItemBase'
+import type RectangleDimensions from '@/types/RectangleDimensions'
+import type Span from '@/types/Span'
 
 const AREA_EDGE_FADE = 12
 
@@ -15,10 +15,10 @@ const intersect = (a: Bounds, b: Bounds): Bounds => ({
     left: Math.max(a.left, b.left),
     top: Math.max(a.top, b.top),
     right: Math.min(a.right, b.right),
-    bottom: Math.min(a.bottom, b.bottom)
+    bottom: Math.min(a.bottom, b.bottom),
 })
 
-export type LinePath = {
+export interface LinePath {
     left: number
     right: number
     lastPointIndex: number
@@ -37,33 +37,63 @@ export default class LineArea {
     private readonly gradient = new GradientCache(fadingGradient)
 
     current(morph = 1): number | null {
-        if (this.baseline == null || this.fromBaseline == null || morph >= 1)
+        if ((this.baseline === null) || (this.fromBaseline === null) || morph >= 1) {
             return this.baseline
+        }
 
         return lerp(this.fromBaseline, this.baseline, morph)
     }
 
-    morphFrom(previous: LineArea, morph: number) {
+    morphFrom(previous: LineArea, morph: number): void {
         this.fromBaseline = previous.current(morph)
     }
 
-    adjust(window: CanvasWindow, morph: number) {
+    adjust(window: CanvasWindow, morph: number): void {
         const baseline = this.current(morph)
 
-        if (baseline != null)
+        if ((baseline !== null)) {
             this.canvasBaseline = window.mapY(baseline)
+        }
     }
 
-    fill(ctx: CanvasRenderingContext2D, color: string, { top, bottom }: Bounds, path: LinePath) {
+    fill(ctx: CanvasRenderingContext2D, color: string, { top, bottom }: Bounds, path: LinePath): void {
         const { left, right, trace, clip } = path
         const scale = ctx.getTransform().a
         const area = LineArea.clampBounds(ctx, { left, top, right, bottom }, scale, clip)
         const pixelWidth = Math.ceil((area.right - area.left) * scale)
         const pixelHeight = Math.ceil((area.bottom - area.top) * scale)
 
-        if (!(pixelWidth > 0 && pixelHeight > 0))
+        if (!(pixelWidth > 0 && pixelHeight > 0)) {
             return
+        }
 
+        const layer = this.createLayer({
+            color,
+            area,
+            pixelWidth,
+            pixelHeight,
+            scale,
+            left,
+            right,
+            trace,
+        })
+
+        ctx.drawImage(layer.canvas, 0, 0, pixelWidth, pixelHeight,
+            area.left, area.top, pixelWidth / scale, pixelHeight / scale)
+    }
+
+    private createLayer(
+        { color, area, pixelWidth, pixelHeight, scale, left, right, trace }: {
+            color: string
+            area: Bounds
+            pixelWidth: number
+            pixelHeight: number
+            scale: number
+            left: number
+            right: number
+            trace: LinePath['trace']
+        },
+    ): CanvasRenderingContext2D {
         const layer = offscreenLayer(pixelWidth, pixelHeight)
 
         layer.setTransform(1, 0, 0, 1, 0, 0)
@@ -84,20 +114,10 @@ export default class LineArea {
         layer.fillRect(area.left, area.top, area.right - area.left, area.bottom - area.top)
         layer.globalCompositeOperation = CompositeOperation.SourceOver
 
-        ctx.drawImage(
-            layer.canvas,
-            0,
-            0,
-            pixelWidth,
-            pixelHeight,
-            area.left,
-            area.top,
-            pixelWidth / scale,
-            pixelHeight / scale
-        )
+        return layer
     }
 
-    clip(ctx: CanvasRenderingContext2D, { top, bottom }: Bounds, { left, right }: LinePath) {
+    clip(ctx: CanvasRenderingContext2D, { top, bottom }: Bounds, { left, right }: LinePath): void {
         ctx.rect(left, top, right - left, bottom - top)
         ctx.clip()
 
@@ -108,16 +128,16 @@ export default class LineArea {
         ctx: CanvasRenderingContext2D,
         bounds: Bounds,
         scale: number,
-        clip?: RectangleDimensions
+        clip?: RectangleDimensions,
     ) {
         let result = bounds
 
-        if (ctx.canvas && scale > 0) {
+        if (scale > 0) {
             result = intersect(result, {
                 left: 0,
                 top: 0,
                 right: ctx.canvas.width / scale,
-                bottom: ctx.canvas.height / scale
+                bottom: ctx.canvas.height / scale,
             })
         }
 
@@ -126,7 +146,7 @@ export default class LineArea {
                 left: clip.x,
                 top: clip.y,
                 right: clip.x + clip.width,
-                bottom: clip.y + clip.height
+                bottom: clip.y + clip.height,
             })
         }
 

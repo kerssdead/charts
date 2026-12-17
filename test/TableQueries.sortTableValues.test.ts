@@ -1,6 +1,6 @@
 import { sortTableValues } from '@/export/TableQueries'
-import TableValue from '@/types/TableValue'
 import { SortDirection } from '@/static/Enums'
+import type TableValue from '@/types/TableValue'
 
 const row = (name: string, amount: number, level?: number): TableValue => {
     return { name, level, values: new Map([['amount', amount]]) }
@@ -64,7 +64,7 @@ describe('Sorting table values', () => {
             row('B', 9),
             row('B1', 1, 1),
             row('B1b', 3, 2),
-            row('B1a', 1, 2)
+            row('B1a', 1, 2),
         ]
 
         expect(names(sortTableValues(values, 'amount', SortDirection.Descending)))

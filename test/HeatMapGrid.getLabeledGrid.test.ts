@@ -1,4 +1,5 @@
 import { getLabeledGrid } from '@/render/heatMap/HeatMapGrid'
+
 import { labeled } from './HeatMapTestData'
 
 describe('Getting a labeled grid', () => {

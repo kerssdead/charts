@@ -1,5 +1,4 @@
-import { Events } from '@/static/Enums'
-import { canvas, event, handlers, installPointerEnvironment, pointer } from './PointerTestData'
+import { canvas, handlers, installPointerEnvironment, pointer } from './PointerTestData'
 
 installPointerEnvironment()
 

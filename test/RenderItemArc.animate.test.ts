@@ -1,4 +1,5 @@
 import RenderItem from '@/types/RenderItem'
+
 import { arc } from './RenderItemArcTestData'
 
 describe('Animating arc hover', () => {

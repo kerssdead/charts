@@ -5,7 +5,7 @@ const START = { x: 0, y: 0 }
 const SEGMENT = {
     firstControl: { x: 1, y: 2 },
     secondControl: { x: 2, y: 2 },
-    end: { x: 3, y: 0 }
+    end: { x: 3, y: 0 },
 }
 
 describe('Splitting curve segment', () => {
@@ -24,7 +24,7 @@ describe('Splitting curve segment', () => {
             .toEqual({
                 firstControl: { x: 0.5, y: 1 },
                 secondControl: { x: 1, y: 1.5 },
-                end: { x: 1.5, y: 1.5 }
+                end: { x: 1.5, y: 1.5 },
             })
     })
 

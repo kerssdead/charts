@@ -1,19 +1,10 @@
-import TreeBarData, { TreeBarEntry, flattenTreeBarRows, getTreeBarTotal } from '@/types/data/TreeBarData'
-import Point from '@/types/Point'
-import ProcessSettings from '@/types/ProcessSettings'
-import type { PanelScroll } from '@/types/Panel'
-import QueueItemsBuilder, { QueueAction } from '@/builders/QueueItemsBuilder'
-import { COORDS_MAX_X, COORDS_MAX_Y, Layer } from '@/static/constants/Index'
-import { TextAlignment } from '@/static/Enums'
-import { getRoundedValues } from '@/helpers/Numbers'
+import type { QueueAction } from '@/builders/QueueItemsBuilder'
+import type QueueItemsBuilder from '@/builders/QueueItemsBuilder'
 import { maxOf } from '@/helpers/Collections'
+import { getRoundedValues } from '@/helpers/Numbers'
 import { short, stringWidth } from '@/helpers/Text'
-import ChartProcess, { ProcessContext } from '@/render/ChartProcess'
-import * as TreeBarLayout from '@/render/treeBar/TreeBarLayout'
-import * as TreeBarRowText from '@/render/treeBar/TreeBarRowText'
-import * as TreeBarSorting from '@/render/treeBar/TreeBarSorting'
-import TreeBarRowItems, { TreeBarGeometry, TreeBarRowEntry } from '@/render/treeBar/TreeBarRowItems'
-import { addClickArea, getMutedTextColor } from '@/render/treeBar/TreeBarItems'
+import type { ProcessContext } from '@/render/ChartProcess'
+import ChartProcess from '@/render/ChartProcess'
 import {
     BAR_LABEL_FONT_SIZE,
     BAR_LABEL_GAP,
@@ -21,9 +12,23 @@ import {
     HEADER_HEIGHT,
     PADDING,
     SCROLLBAR_SPACE,
-    TICKS
+    TICKS,
 } from '@/render/treeBar/TreeBarConstants'
-import ChartViewState from '@/types/ChartViewState'
+import { addClickArea, getMutedTextColor } from '@/render/treeBar/TreeBarItems'
+import * as TreeBarLayout from '@/render/treeBar/TreeBarLayout'
+import type { TreeBarGeometry, TreeBarRowEntry } from '@/render/treeBar/TreeBarRowItems'
+import TreeBarRowItems from '@/render/treeBar/TreeBarRowItems'
+import * as TreeBarRowText from '@/render/treeBar/TreeBarRowText'
+import * as TreeBarSorting from '@/render/treeBar/TreeBarSorting'
+import { COORDS_MAX_X, COORDS_MAX_Y, Layer } from '@/static/constants/Index'
+import { TextAlignment } from '@/static/Enums'
+import type ChartViewState from '@/types/ChartViewState'
+import type { TreeBarEntry } from '@/types/data/TreeBarData'
+import type TreeBarData from '@/types/data/TreeBarData'
+import { flattenTreeBarRows, getTreeBarTotal } from '@/types/data/TreeBarData'
+import type { PanelScroll } from '@/types/Panel'
+import type Point from '@/types/Point'
+import type ProcessSettings from '@/types/ProcessSettings'
 
 const layoutRows = (data: TreeBarData, state: ChartViewState) => {
     const rows: TreeBarRowEntry[] = []
@@ -60,15 +65,15 @@ export default class TreeBarProcess extends ChartProcess<TreeBarData> {
         this.geometry = this.getGeometry(allEntries, this.ticks)
         this.rowItems = new TreeBarRowItems(this.units, this.geometry, {
             imageCrossOrigin: settings.imageCrossOrigin,
-            theme: this.theme
+            theme: this.theme,
         }, {
-            getPartTooltip: (part, label) => this.valueTooltip(part, label, this.formatValue(part.value)),
+            getPartTooltip: (part, label) => this.valueTooltip(part, label, this.formatValue(part.value ?? 0)),
             getPartData: part => TreeBarProcess.getItemData(part),
             isExpanded: row => this.state.expanded.has(row),
             onToggle: row => {
                 this.state.expanded.toggle(row)
                 this.onChange?.()
-            }
+            },
         })
 
         const { rows, height } = layoutRows(data, this.state)
@@ -77,7 +82,7 @@ export default class TreeBarProcess extends ChartProcess<TreeBarData> {
         this.height = height
     }
 
-    isEmpty() {
+    isEmpty(): boolean {
         return this.data.values.length === 0
     }
 
@@ -86,14 +91,18 @@ export default class TreeBarProcess extends ChartProcess<TreeBarData> {
     }
 
     getFixedData(): QueueAction[] {
-        return [(items: QueueItemsBuilder) => this.addHeader(items)]
+        return [(items: QueueItemsBuilder) => {
+            this.addHeader(items)
+        }]
     }
 
     getData(): QueueAction[] {
         const range = this.getVisibleRowRange()
 
         return this.rows.slice(range.start, range.end)
-                        .map(row => (items: QueueItemsBuilder) => this.rowItems.add(items, row))
+            .map(row => (items: QueueItemsBuilder) => {
+                this.rowItems.add(items, row)
+            })
     }
 
     private getGeometry(entries: TreeBarEntry[], ticks: number[]): TreeBarGeometry {
@@ -112,7 +121,7 @@ export default class TreeBarProcess extends ChartProcess<TreeBarData> {
             columns,
             barArea: TreeBarLayout.getBarArea(nameWidth, columns, contentRight, barLabelWidth),
             barLabelWidth,
-            maxTickValue: ticks[ticks.length - 1] || 1
+            maxTickValue: ticks[ticks.length - 1] || 1,
         }
     }
 
@@ -120,8 +129,9 @@ export default class TreeBarProcess extends ChartProcess<TreeBarData> {
         const { panel, rows } = this
         const all = { start: 0, end: rows.length }
 
-        if (panel?.scroll == null)
+        if ((panel?.scroll === null || panel?.scroll === undefined)) {
             return all
+        }
 
         const visibleTop = panel.scroll.top + panel.target
         const visibleBottom = panel.baseHeight + panel.target
@@ -130,7 +140,7 @@ export default class TreeBarProcess extends ChartProcess<TreeBarData> {
 
         return {
             start: this.findRowIndex(row => row.y + row.height / 2 >= visibleTop),
-            end: this.findRowIndex(row => row.y + row.height / 2 >= visibleBottom)
+            end: this.findRowIndex(row => row.y + row.height / 2 >= visibleBottom),
         }
     }
 
@@ -141,10 +151,11 @@ export default class TreeBarProcess extends ChartProcess<TreeBarData> {
         while (low < high) {
             const mid = (low + high) >> 1
 
-            if (!predicate(this.rows[mid]))
-                low = mid + 1
-            else
+            if (predicate(this.rows[mid])) {
                 high = mid
+            } else {
+                low = mid + 1
+            }
         }
 
         return low
@@ -163,18 +174,19 @@ export default class TreeBarProcess extends ChartProcess<TreeBarData> {
         this.addColumnHeaders(items)
 
         items.line()
-             .stop(this.x(PADDING), this.y(HEADER_HEIGHT))
-             .stop(this.x(this.geometry.width - PADDING), this.y(HEADER_HEIGHT))
-             .color(this.theme.lineAxis)
-             .layer(Layer.Base)
-             .key('tree-bar-header-line')
+            .stop(this.x(PADDING), this.y(HEADER_HEIGHT))
+            .stop(this.x(this.geometry.width - PADDING), this.y(HEADER_HEIGHT))
+            .color(this.theme.lineAxis)
+            .layer(Layer.Base)
+            .key('tree-bar-header-line')
     }
 
     private addTicks(items: QueueItemsBuilder) {
         const { barArea, maxTickValue } = this.geometry
 
-        if (!barArea.width)
+        if (!barArea.width) {
             return
+        }
 
         const bodyBottom = this.y(Math.min(this.height, this.units.toPxY(COORDS_MAX_Y)))
 
@@ -182,17 +194,17 @@ export default class TreeBarProcess extends ChartProcess<TreeBarData> {
             const x = this.x(barArea.x + tick / maxTickValue * barArea.width)
 
             items.text(short(tick, false))
-                 .position(x, this.y(HEADER_HEIGHT / 2))
-                 .size(HEADER_FONT_SIZE)
-                 .color(getMutedTextColor(this.theme))
-                 .key(`tree-bar-tick-${ tick }`)
+                .position(x, this.y(HEADER_HEIGHT / 2))
+                .size(HEADER_FONT_SIZE)
+                .color(getMutedTextColor(this.theme))
+                .key(`tree-bar-tick-${ String(tick) }`)
 
             items.line()
-                 .stop(x, this.y(HEADER_HEIGHT))
-                 .stop(x, bodyBottom)
-                 .color(this.theme.lineAxis)
-                 .layer(Layer.Base)
-                 .key(`tree-bar-tick-line-${ tick }`)
+                .stop(x, this.y(HEADER_HEIGHT))
+                .stop(x, bodyBottom)
+                .color(this.theme.lineAxis)
+                .layer(Layer.Base)
+                .key(`tree-bar-tick-line-${ String(tick) }`)
         }
     }
 
@@ -201,22 +213,24 @@ export default class TreeBarProcess extends ChartProcess<TreeBarData> {
             const sortIndicator = TreeBarSorting.getSortIndicator(
                 column.key,
                 this.state.sort.column,
-                this.state.sort.isDescending
+                this.state.sort.isDescending,
             )
 
             items.text(column.title + sortIndicator)
-                 .position(this.x(column.right), this.y(HEADER_HEIGHT / 2))
-                 .size(HEADER_FONT_SIZE)
-                 .align(TextAlignment.Right)
-                 .clip(this.x(column.width))
-                 .key(`tree-bar-column-${ column.key }`)
+                .position(this.x(column.right), this.y(HEADER_HEIGHT / 2))
+                .size(HEADER_FONT_SIZE)
+                .align(TextAlignment.Right)
+                .clip(this.x(column.width))
+                .key(`tree-bar-column-${ column.key }`)
 
             addClickArea(items, this.units, {
                 x: column.left,
                 y: 0,
                 width: column.width,
-                height: HEADER_HEIGHT
-            }, () => this.sortBy(column.key)).key(`tree-bar-column-${ column.key }-area`)
+                height: HEADER_HEIGHT,
+            }, () => {
+                this.sortBy(column.key)
+            }).key(`tree-bar-column-${ column.key }-area`)
         }
     }
 

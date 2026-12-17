@@ -1,7 +1,8 @@
 import CellLabelsLayer from '@/helpers/CellLabelsLayer'
 import { getPackedAlpha } from '@/helpers/PackedColor'
-import { bitmaps, pixels } from './RenderItemFieldCanvasMock'
+
 import { BLUE, cellsData, cellsItem, RED, render, WINDOW } from './RenderItemCellsTestData'
+import { bitmaps, pixels } from './RenderItemFieldCanvasMock'
 
 jest.mock('@/helpers/Canvas', () => jest.requireActual('./RenderItemFieldCanvasMock').canvasModule())
 

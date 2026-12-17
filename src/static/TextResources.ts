@@ -47,22 +47,26 @@ const DEFAULT_TEXTS = {
 
     sortAscending: ' ▲',
 
-    sortDescending: ' ▼'
+    sortDescending: ' ▼',
 }
 
-export type TextKey = keyof typeof DEFAULT_TEXTS
+type TextKey = keyof typeof DEFAULT_TEXTS
 
 export type TextOverrides = Partial<Record<TextKey, string>>
 
 let overrides: TextOverrides = {}
 
-export function setTextOverrides(value: TextOverrides | undefined) {
+export function setTextOverrides(value: TextOverrides | undefined): void {
     overrides = value ?? {}
 }
 
 const TextResources = {} as Readonly<Record<TextKey, string>>
 
-for (const key of Object.keys(DEFAULT_TEXTS) as TextKey[])
-    Object.defineProperty(TextResources, key, { get: () => overrides[key] ?? DEFAULT_TEXTS[key], enumerable: true })
+for (const key of Object.keys(DEFAULT_TEXTS) as TextKey[]) {
+    Object.defineProperty(TextResources, key, {
+        get: () => overrides[key] ?? DEFAULT_TEXTS[key],
+        enumerable: true,
+    })
+}
 
 export default TextResources

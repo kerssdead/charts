@@ -1,21 +1,20 @@
-import { LIGHT_THEME } from '@/Theme'
-
 import TreeBarProcess from '@/render/treeBar/TreeBarProcess'
-import TreeBarData from '@/types/data/TreeBarData'
+import { LIGHT_THEME } from '@/Theme'
 import TreeBarRow from '@/types/TreeBarRow'
+
 import { createState } from './ViewStateTestData'
 
 jest.mock('@/helpers/Text', () => ({
     ...jest.requireActual('@/helpers/Text'),
-    stringWidth: (text: string, font: number = 14) => text.length * font / 2
+    stringWidth: (text: string, font = 14) => text.length * font / 2,
 }))
 
 const create = (values: TreeBarRow[]) => {
     return new TreeBarProcess(
-        { values } as TreeBarData,
+        { values },
         { x: 5, y: 12.5 },
         { valuePostfix: undefined, theme: LIGHT_THEME },
-        { state: createState({ values }) }
+        { state: createState({ values }) },
     )
 }
 

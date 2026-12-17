@@ -1,15 +1,16 @@
-import { buildItems, createPlot, createSeries } from './PlotTestData'
-import PlotSeries from '@/types/PlotSeries'
-import PlotData from '@/types/data/PlotData'
-import RenderItemRectangle from '@/types/RenderItemRectangle'
-import RenderItemText from '@/types/RenderItemText'
-import PlotStackedColumnItems from '@/render/plot/PlotStackedColumnItems'
+import { getRenderItemRectangle, getRenderItemText } from '@/helpers/RenderItemShapes'
 import { getColumnGroups } from '@/render/plot/PlotColumnGroups'
+import PlotStackedColumnItems from '@/render/plot/PlotStackedColumnItems'
 import { PlotScaleType, PlotType } from '@/static/Enums'
+import type PlotData from '@/types/data/PlotData'
+import type PlotSeries from '@/types/PlotSeries'
+import RenderItemRectangle from '@/types/RenderItemRectangle'
+
+import { buildItems, createPlot, createSeries } from './PlotTestData'
 
 jest.mock('@/helpers/Text', () => ({
     ...jest.requireActual('@/helpers/Text'),
-    stringWidth: (text: string | undefined, font: number = 14) => (text?.length ?? 0) * font / 2
+    stringWidth: (text: string | undefined, font = 14) => (text?.length ?? 0) * font / 2,
 }))
 
 const getStacks = (all: PlotSeries[], data: Partial<PlotData> = {}) => {
@@ -18,14 +19,14 @@ const getStacks = (all: PlotSeries[], data: Partial<PlotData> = {}) => {
         plot.layout,
         plot.style,
         plot.seriesGroups,
-        getColumnGroups(plot.seriesGroups.enabledSeries)
+        getColumnGroups(plot.seriesGroups.enabledSeries),
     )
     const stacks = new Map<string, number>()
     const items = all.filter(series => series.type === PlotType.StackingColumn)
-                     .map(series => buildItems(stackedColumns.getItems(series, stacks)))
+        .map(series => buildItems(stackedColumns.getItems(series, stacks)))
     const rects = items.map(seriesItems => {
         return seriesItems.filter(item => item.shape instanceof RenderItemRectangle && !(item.key ?? '').includes('-cap-'))
-                          .map(item => item.shape as RenderItemRectangle)
+            .map(item => getRenderItemRectangle(item.shape))
     })
     const marks = items.map(seriesItems => seriesItems.filter(item => (item.key ?? '').includes('-cap-')))
 
@@ -36,7 +37,7 @@ describe('Getting plot stacked column items', () => {
     it('Should stack next series on top of previous ones', () => {
         const { layout, rects } = getStacks([
             createSeries(PlotType.StackingColumn, [10]),
-            createSeries(PlotType.StackingColumn, [30])
+            createSeries(PlotType.StackingColumn, [30]),
         ])
         const { baseline, valueScale } = layout.vertical
         const [bottom, top] = rects.map(series => series[0].absolute)
@@ -55,7 +56,7 @@ describe('Getting plot stacked column items', () => {
         const { layout, rects } = getStacks([
             createSeries(PlotType.StackingColumn, [10]),
             createSeries(PlotType.StackingColumn, [-20]),
-            createSeries(PlotType.StackingColumn, [-5])
+            createSeries(PlotType.StackingColumn, [-5]),
         ])
         const { baseline, valueScale } = layout.vertical
 
@@ -68,7 +69,7 @@ describe('Getting plot stacked column items', () => {
     it('Should round only top of stack', () => {
         const { rects } = getStacks([
             createSeries(PlotType.StackingColumn, [10]),
-            createSeries(PlotType.StackingColumn, [30])
+            createSeries(PlotType.StackingColumn, [30]),
         ])
 
         expect(rects[0][0].radii)
@@ -80,7 +81,7 @@ describe('Getting plot stacked column items', () => {
     it('Should limit stack height to y max', () => {
         const { layout, rects } = getStacks(
             [createSeries(PlotType.StackingColumn, [80]), createSeries(PlotType.StackingColumn, [80])],
-            { yMax: 100 }
+            { yMax: 100 },
         )
         const { baseline, valueScale } = layout.vertical
 
@@ -93,7 +94,7 @@ describe('Getting plot stacked column items', () => {
     it('Should round last visible part when stack top is clipped by y max', () => {
         const { rects } = getStacks(
             [createSeries(PlotType.StackingColumn, [100]), createSeries(PlotType.StackingColumn, [20])],
-            { yMax: 100 }
+            { yMax: 100 },
         )
 
         expect(rects[0][0].radii)
@@ -105,7 +106,7 @@ describe('Getting plot stacked column items', () => {
     it('Should skip stack parts with missing values', () => {
         const { layout, rects } = getStacks([
             createSeries(PlotType.StackingColumn, [10, null]),
-            createSeries(PlotType.StackingColumn, [20, 30])
+            createSeries(PlotType.StackingColumn, [20, 30]),
         ])
         const { baseline, valueScale } = layout.vertical
 
@@ -120,33 +121,33 @@ describe('Getting plot stacked column items', () => {
             [
                 createSeries(PlotType.StackingColumn, [60], { id: 'a' }),
                 createSeries(PlotType.StackingColumn, [60], { id: 'b' }),
-                createSeries(PlotType.StackingColumn, [60], { id: 'c' })
+                createSeries(PlotType.StackingColumn, [60], { id: 'c' }),
             ],
-            { yMax: 100 }
+            { yMax: 100 },
         )
         const top = layout.vertical.valueScale.getCoordinate(100)
         const { x, width } = rects[1][0].absolute
 
         expect(marks.map(seriesMarks => seriesMarks.map(mark => mark.key)))
             .toEqual([[], ['b-cap-fade-C0-0', 'b-cap-caret-C0-0', 'b-cap-value-C0-0'], []])
-        expect((marks[1][0].shape as RenderItemRectangle).absolute)
+        expect((getRenderItemRectangle(marks[1][0].shape)).absolute)
             .toMatchObject({ x, y: top, width })
     })
 
     it('Should label capped stack with its total', () => {
         const { marks } = getStacks(
             [createSeries(PlotType.StackingColumn, [60]), createSeries(PlotType.StackingColumn, [70])],
-            { yMax: 100 }
+            { yMax: 100 },
         )
 
-        expect((marks[1][2].shape as RenderItemText).value)
+        expect((getRenderItemText(marks[1][2].shape)).value)
             .toBe('130')
     })
 
     it('Should not mark stack that fits y max', () => {
         const { marks } = getStacks(
             [createSeries(PlotType.StackingColumn, [40]), createSeries(PlotType.StackingColumn, [60])],
-            { yMax: 100 }
+            { yMax: 100 },
         )
 
         expect(marks.flat())
@@ -156,14 +157,14 @@ describe('Getting plot stacked column items', () => {
     it('Should place stack after regular columns in slot', () => {
         const { layout, rects } = getStacks([
             createSeries(PlotType.Column, [10]),
-            createSeries(PlotType.StackingColumn, [10])
+            createSeries(PlotType.StackingColumn, [10]),
         ])
         const { categoryScale } = layout.vertical
 
         expect(rects[0][0].absolute)
             .toMatchObject({
                 x: categoryScale.getSlotStart(0) + categoryScale.step / 2,
-                width: categoryScale.step / 2
+                width: categoryScale.step / 2,
             })
     })
 
@@ -178,7 +179,7 @@ describe('Getting plot stacked column items', () => {
     it('Should stack from log baseline between stacked values on log scale', () => {
         const { layout, rects } = getStacks(
             [createSeries(PlotType.StackingColumn, [10]), createSeries(PlotType.StackingColumn, [30])],
-            { yScale: PlotScaleType.Log }
+            { yScale: PlotScaleType.Log },
         )
         const { baseline, valueScale } = layout.vertical
         const [bottom, top] = rects.map(series => series[0].absolute)
@@ -194,7 +195,7 @@ describe('Getting plot stacked column items', () => {
     it('Should skip stack parts that are not positive on log scale', () => {
         const { rects } = getStacks(
             [createSeries(PlotType.StackingColumn, [10]), createSeries(PlotType.StackingColumn, [-5])],
-            { yScale: PlotScaleType.Log }
+            { yScale: PlotScaleType.Log },
         )
 
         expect(rects.map(series => series.length))
@@ -205,7 +206,7 @@ describe('Getting plot stacked column items', () => {
         const disabled = createSeries(PlotType.StackingColumn, [10], { disabled: true })
         const { rects } = getStacks(
             [disabled, createSeries(PlotType.StackingColumn, [10])],
-            { yScale: PlotScaleType.Log }
+            { yScale: PlotScaleType.Log },
         )
 
         expect(rects[0][0].absolute.height)
@@ -215,7 +216,7 @@ describe('Getting plot stacked column items', () => {
     it('Should clip every segment of a stack with a thin top to one rounded outline', () => {
         const { layout, rects } = getStacks(
             [createSeries(PlotType.StackingColumn, [99], { id: 'a' }), createSeries(PlotType.StackingColumn, [10], { id: 'b' })],
-            { yMax: 100 }
+            { yMax: 100 },
         )
         const { baseline, valueScale } = layout.vertical
         const { x, width } = rects[0][0].absolute
@@ -228,7 +229,7 @@ describe('Getting plot stacked column items', () => {
     it('Should extend the clip below the baseline so the stack bottom stays square', () => {
         const { layout, rects } = getStacks(
             [createSeries(PlotType.StackingColumn, [99], { id: 'a' }), createSeries(PlotType.StackingColumn, [10], { id: 'b' })],
-            { yMax: 100 }
+            { yMax: 100 },
         )
         const clip = rects[0][0].clip
 
@@ -239,7 +240,7 @@ describe('Getting plot stacked column items', () => {
     it('Should extend the clip above the baseline for negative stacks', () => {
         const { layout, rects } = getStacks([
             createSeries(PlotType.StackingColumn, [-1000], { id: 'a' }),
-            createSeries(PlotType.StackingColumn, [-1], { id: 'b' })
+            createSeries(PlotType.StackingColumn, [-1], { id: 'b' }),
         ])
         const clip = rects[0][0].clip
 
@@ -250,7 +251,7 @@ describe('Getting plot stacked column items', () => {
     it('Should not clip stacks whose top segment shows its own rounded corners', () => {
         const { rects } = getStacks(
             [createSeries(PlotType.StackingColumn, [40], { id: 'a' }), createSeries(PlotType.StackingColumn, [60], { id: 'b' })],
-            { yMax: 100 }
+            { yMax: 100 },
         )
 
         expect(rects.flat().map(rect => rect.clip))

@@ -1,8 +1,9 @@
+import noop from '@/helpers/Noop'
 import { normalizeSeries } from '@/helpers/ValueNormalization'
-import PlotData from '@/types/data/PlotData'
-import PlotSeries from '@/types/PlotSeries'
 import { PlotAxisType, PlotScaleType } from '@/static/Enums'
 import TextResources from '@/static/TextResources'
+import type PlotData from '@/types/data/PlotData'
+import PlotSeries from '@/types/PlotSeries'
 
 const normalize = (points: object[], xType?: PlotAxisType, numberLocale?: string) => {
     const data = { xType, values: [new PlotSeries({ label: 'A', value: '5', values: points })] } as PlotData
@@ -14,7 +15,9 @@ const normalize = (points: object[], xType?: PlotAxisType, numberLocale?: string
 
 describe('Normalizing plot series', () => {
     beforeEach(() => {
-        jest.spyOn(console, 'warn').mockImplementation(() => {})
+        jest.spyOn(console, 'warn').mockImplementation(() => {
+            noop()
+        })
     })
 
     afterEach(() => {
@@ -59,14 +62,16 @@ describe('Normalizing plot series', () => {
     })
 
     it('Should accept data without series', () => {
-        expect(() => normalizeSeries({ xType: PlotAxisType.Date } as PlotData, undefined))
+        expect(() => {
+            normalizeSeries({ xType: PlotAxisType.Date } as PlotData)
+        })
             .not.toThrow()
     })
 
     it('Should accept series without points', () => {
         const data = { xType: PlotAxisType.Date, values: [new PlotSeries({ label: 'A' })] } as PlotData
 
-        normalizeSeries(data, undefined)
+        normalizeSeries(data)
 
         expect(data.values[0].values)
             .toBeUndefined()
@@ -75,7 +80,7 @@ describe('Normalizing plot series', () => {
     it('Should convert legacy numeric axis type and scales', () => {
         const data = { xType: 1, xScale: 2, yScale: 1, values: [] } as unknown as PlotData
 
-        normalizeSeries(data, undefined)
+        normalizeSeries(data)
 
         expect([data.xType, data.xScale, data.yScale])
             .toEqual([PlotAxisType.Date, PlotScaleType.Log, PlotScaleType.Linear])

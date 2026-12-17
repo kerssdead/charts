@@ -2,7 +2,7 @@ import CanvasWindow from '@/types/CanvasWindow'
 
 export const WINDOW = new CanvasWindow(500, 500)
 
-export const context = (ratio: number = 1) => ({
+export const context = (ratio = 1) => ({
     lineWidth: 1,
     fillStyle: '',
     strokeStyle: '',
@@ -19,7 +19,7 @@ export const context = (ratio: number = 1) => ({
     save: jest.fn(),
     restore: jest.fn(),
     rect: jest.fn(),
-    clip: jest.fn()
+    clip: jest.fn(),
 })
 
 export const layerContext = () => {
@@ -37,7 +37,7 @@ export const layerContext = () => {
         closePath: jest.fn(),
         fill: jest.fn(),
         fillRect: jest.fn(),
-        createLinearGradient: jest.fn(() => ({ addColorStop: jest.fn() }))
+        createLinearGradient: jest.fn(() => ({ addColorStop: jest.fn() })),
     }
 
     layer.fillRect.mockImplementation(() => layer.maskOperations.push(layer.globalCompositeOperation))

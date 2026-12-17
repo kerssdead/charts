@@ -1,7 +1,9 @@
 import TextResources, { setTextOverrides } from '@/static/TextResources'
 
 describe('Setting text overrides', () => {
-    afterEach(() => setTextOverrides(undefined))
+    afterEach(() => {
+        setTextOverrides(undefined)
+    })
 
     it('Should return default texts without overrides', () => {
         expect([TextResources.noData, TextResources.sortAscending, TextResources.sortDescending])

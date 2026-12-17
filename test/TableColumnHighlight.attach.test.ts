@@ -28,7 +28,7 @@ function createElement(): FakeHighlight {
         style: {},
         classList: { add: name => element.className = name },
         attributes: {},
-        setAttribute: (name, value) => element.attributes[name] = value
+        setAttribute: (name, value) => element.attributes[name] = value,
     }
 
     return element
@@ -43,7 +43,7 @@ function attach() {
     const table = {
         scrollHeight: 500,
         addEventListener: (type: string, listener: (event?: unknown) => void) => listeners.set(type, listener),
-        append: (child: FakeHighlight) => children.push(child)
+        append: (child: FakeHighlight) => children.push(child),
     }
 
     TableColumnHighlight.attach(table as unknown as HTMLElement)

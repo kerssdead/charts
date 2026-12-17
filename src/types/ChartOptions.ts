@@ -1,11 +1,11 @@
-import Data from '@/types/interfaces/Data'
-import DropdownItem from '@/types/DropdownItem'
-import { ChartType, ImageCrossOrigin, LegendPlace } from '@/static/Enums'
-import { TextOverrides } from '@/static/TextResources'
-import ChartItem from '@/types/ChartItem'
-import EnumInput from '@/types/EnumInput'
+import type { ChartType, ImageCrossOrigin, LegendPlace } from '@/static/Enums'
+import type { TextOverrides } from '@/static/TextResources'
+import type ChartItem from '@/types/ChartItem'
+import type DropdownItem from '@/types/DropdownItem'
+import type EnumInput from '@/types/EnumInput'
+import type Data from '@/types/interfaces/Data'
 
-export interface CommonOptions {
+interface CommonOptions {
     enableLegend?: boolean
     enableTooltip?: boolean
     enableOther?: boolean
@@ -34,19 +34,19 @@ export interface CommonOptions {
     contextMenu?: DropdownItem[]
     imageCrossOrigin?: ImageCrossOrigin
     isDarkThemeFunction?: () => boolean
-    onError?: (error: unknown) => boolean | void
+    onError?: (error: unknown) => unknown
 }
 
-export type ChartItemOptions = Omit<ChartItem, 'type'> & { type?: EnumInput<ChartType> }
+type ChartItemOptions = Omit<ChartItem, 'type'> & { type?: EnumInput<ChartType> }
 
-export type SingleChart = {
+interface SingleChart {
     type?: EnumInput<ChartType>
     data: Data
     charts?: never
     columns?: never
 }
 
-export type MultipleCharts = {
+interface MultipleCharts {
     charts: ChartItemOptions[]
     columns?: number
     type?: never

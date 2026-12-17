@@ -1,12 +1,13 @@
 import PlotSection from '@/render/plot/PlotSection'
 import { getSlots } from '@/render/plot/PlotSlots'
-import PlotSeries from '@/types/PlotSeries'
 import { PlotAxisType, PlotOrientation, PlotScaleType } from '@/static/Enums'
+import PlotSeries from '@/types/PlotSeries'
+
 import { CONTINUOUS_AXIS, CONTINUOUS_SLOTS } from './PlotCategoryScaleTestData'
 
 const SLOTS = getSlots(
-    [{ values: Array.from({ length: 4 }, (_, i) => ({ x: i, y: 1 })) } as PlotSeries],
-    PlotAxisType.Number
+    [new PlotSeries({ values: Array.from({ length: 4 }, (_, i) => ({ x: i, y: 1 })) })],
+    PlotAxisType.Number,
 )
 
 const BAND = { top: 100, bottom: 1100 }
@@ -56,7 +57,7 @@ describe('Creating plot section', () => {
             band: BAND,
             left: 50,
             width: 1000,
-            valueScaleType: PlotScaleType.Log
+            valueScaleType: PlotScaleType.Log,
         })
 
         expect(section.baseline)
@@ -73,7 +74,7 @@ describe('Creating plot section', () => {
             band: BAND,
             left: 0,
             width: 1000,
-            continuousAxis: CONTINUOUS_AXIS
+            continuousAxis: CONTINUOUS_AXIS,
         })
 
         expect(section.categoryScale.getSlotCenter(1))

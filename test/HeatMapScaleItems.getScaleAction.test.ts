@@ -1,16 +1,16 @@
 import QueueItemsBuilder from '@/builders/QueueItemsBuilder'
-import RenderItemField from '@/types/RenderItemField'
-import RenderItemText from '@/types/RenderItemText'
 import Units from '@/helpers/Units'
-import { getScaleAction } from '@/render/heatMap/HeatMapScaleItems'
 import {
     LABEL_GAP,
     PADDING,
     SCALE_BAR_HEIGHT,
     SCALE_HEIGHT,
     SCALE_SAMPLES,
-    SCALE_WIDTH
+    SCALE_WIDTH,
 } from '@/render/heatMap/HeatMapConstants'
+import { getScaleAction } from '@/render/heatMap/HeatMapScaleItems'
+import type RenderItemField from '@/types/RenderItemField'
+import type RenderItemText from '@/types/RenderItemText'
 
 const UNITS = new Units({ x: 5, y: 5 })
 
@@ -38,7 +38,7 @@ describe('Getting the scale action', () => {
                 x: UNITS.x(100),
                 y: UNITS.y(TOP),
                 width: UNITS.x(SCALE_WIDTH),
-                height: UNITS.y(SCALE_BAR_HEIGHT)
+                height: UNITS.y(SCALE_BAR_HEIGHT),
             })
     })
 

@@ -1,9 +1,9 @@
 import { createCanvas } from '@/helpers/Canvas'
 import { getPixelSize } from '@/helpers/HostSize'
 import { ChartClasses, Events, PrintEvents } from '@/static/Enums'
-import Size from '@/types/Size'
+import type Size from '@/types/Size'
 
-type CanvasHostEvents = {
+interface CanvasHostEvents {
     onResize: (width: number, height: number, ratio: number) => void
     onDetach: () => void
     onAttach: () => void
@@ -40,7 +40,7 @@ export default class CanvasHost {
         return { width: this.width, height: this.height }
     }
 
-    get isAttached() {
+    get isAttached(): boolean {
         return this.canvas.isConnected
     }
 
@@ -57,7 +57,7 @@ export default class CanvasHost {
         this.watchRatio()
     }
 
-    destroy() {
+    destroy(): void {
         this.observer.disconnect()
         this.visibility?.disconnect()
         this.printWatcher.abort()
@@ -70,26 +70,28 @@ export default class CanvasHost {
         width = Math.floor(width)
         height = Math.floor(height)
 
-        if (width === 0 || height === 0)
+        if (width === 0 || height === 0) {
             return
+        }
 
         const pixelSize = getPixelSize(
             { width, height },
             Math.min(window.devicePixelRatio || 1, MAX_PIXEL_RATIO),
-            device
+            device,
         )
 
         if (this.width === width && this.height === height
-            && this.pixelSize.width === pixelSize.width && this.pixelSize.height === pixelSize.height)
+            && this.pixelSize.width === pixelSize.width && this.pixelSize.height === pixelSize.height) {
             return
+        }
 
         this.width = width
         this.height = height
         this.pixelSize = pixelSize
 
         this.applyPixelSize()
-        this.canvas.style.width = `${ width }px`
-        this.canvas.style.height = `${ height }px`
+        this.canvas.style.width = `${ String(width) }px`
+        this.canvas.style.height = `${ String(height) }px`
 
         this.events.onResize(width, height, pixelSize.width / width)
     }
@@ -97,41 +99,49 @@ export default class CanvasHost {
     private applyPixelSize() {
         const { width, height } = this.isVisible ? this.pixelSize : RELEASED_SIZE
 
-        if (this.canvas.width !== width)
+        if (this.canvas.width !== width) {
             this.canvas.width = width
+        }
 
-        if (this.canvas.height !== height)
+        if (this.canvas.height !== height) {
             this.canvas.height = height
+        }
     }
 
     private updateVisibility(isInViewport: boolean, isPrinting: boolean) {
-        const wasVisible = this.isVisible
+        const isVisibleBeforeUpdate = this.isVisible
 
         this.isInViewport = isInViewport
         this.isPrinting = isPrinting
 
-        if (this.isVisible === wasVisible)
+        if (this.isVisible === isVisibleBeforeUpdate) {
             return
+        }
 
         this.applyPixelSize()
 
-        if (!this.isAttached)
+        if (!this.isAttached) {
             return
+        }
 
-        if (!this.isVisible)
-            return this.events.onDetach()
+        if (!this.isVisible) {
+            this.events.onDetach(); return
+        }
 
         this.events.onAttach()
 
-        if (this.width > 0 && this.height > 0)
+        if (this.width > 0 && this.height > 0) {
             this.events.onResize(this.width, this.height, this.pixelSize.width / this.width)
+        }
     }
 
     private watchRatio() {
         this.stopWatchingRatio()
         this.ratioWatcher = new AbortController()
 
-        matchMedia(`(resolution: ${ window.devicePixelRatio }dppx)`).addEventListener(Events.Change, () => {
+        const resolution = `(resolution: ${ String(window.devicePixelRatio) }dppx)`
+
+        matchMedia(resolution).addEventListener(Events.Change, () => {
             this.resize(this.width, this.height)
             this.watchRatio()
         }, { once: true, signal: this.ratioWatcher.signal })
@@ -151,17 +161,23 @@ export default class CanvasHost {
                 return
             }
 
-            if (!this.ratioWatcher)
+            if (!this.ratioWatcher) {
                 this.watchRatio()
+            }
 
-            if (this.isVisible)
+            if (this.isVisible) {
                 this.events.onAttach()
+            }
 
             for (const entry of entries) {
-                if (entry.target === this.canvas)
-                    this.resize(this.width, this.height, entry.devicePixelContentBoxSize?.[0])
-                else
+                if (entry.target === this.canvas) {
+                    const devicePixelContentBoxSize = Reflect.get(entry, 'devicePixelContentBoxSize') as
+                        ResizeObserverSize[] | undefined
+
+                    this.resize(this.width, this.height, devicePixelContentBoxSize?.[0])
+                } else {
                     this.resize(entry.contentRect.width, entry.contentRect.height)
+                }
             }
         })
 
@@ -177,8 +193,9 @@ export default class CanvasHost {
     }
 
     private createVisibilityObserver(node: HTMLElement) {
-        if (typeof IntersectionObserver === 'undefined')
+        if (typeof IntersectionObserver === 'undefined') {
             return null
+        }
 
         this.watchPrinting()
 

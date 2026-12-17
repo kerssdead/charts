@@ -1,11 +1,13 @@
-import { Page } from '@playwright/test'
-import { pathToFileURL } from 'url'
-import path from 'path'
-import { Metrics } from './Metrics'
+import path from 'node:path'
+import { pathToFileURL } from 'node:url'
 
-type FrameSummary = { avg: number, p95: number }
+import type { Page } from '@playwright/test'
 
-type BenchmarkResult = {
+import type { Metrics } from './Metrics'
+
+interface FrameSummary { avg: number, p95: number }
+
+interface BenchmarkResult {
     create: number
     init: FrameSummary
     hover: FrameSummary
@@ -29,7 +31,7 @@ export const SCENARIOS = [
     'Heat map · bins',
     'Heat map · smooth',
     'Heat map · alive',
-    'Grid · 9 charts'
+    'Grid · 9 charts',
 ]
 
 export const CPU_SLOWDOWN = 20
@@ -49,7 +51,7 @@ function toMetrics(result: BenchmarkResult): Metrics {
         hoverExtra: result.hoverExtra,
         idleFrames: result.idle,
         update: result.update,
-        updateFrameAvg: result.updated.avg
+        updateFrameAvg: result.updated.avg,
     }
 }
 
@@ -63,7 +65,7 @@ async function runOnce(page: Page, scenario: string): Promise<Metrics> {
 
     const result = await page.evaluate(
         ([name, scale]) => (window as any).benchmark.measure(name, scale),
-        [scenario, SCALE]
+        [scenario, SCALE],
     ) as BenchmarkResult
 
     return toMetrics(result)
@@ -72,12 +74,13 @@ async function runOnce(page: Page, scenario: string): Promise<Metrics> {
 export async function measureScenario(page: Page, scenario: string): Promise<Metrics> {
     const runs: Metrics[] = []
 
-    for (let i = 0; i < RUNS; i++)
+    for (let i = 0; i < RUNS; i++) {
         runs.push(await runOnce(page, scenario))
+    }
 
-    const keys = Object.keys(runs[0]) as Array<keyof Metrics>
+    const keys = Object.keys(runs[0]) as (keyof Metrics)[]
 
     return Object.fromEntries(
-        keys.map(key => [key, median(runs.map(run => run[key]))])
+        keys.map(key => [key, median(runs.map(run => run[key]))]),
     ) as Metrics
 }

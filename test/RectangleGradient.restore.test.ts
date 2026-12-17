@@ -1,4 +1,5 @@
 import RectangleGradient from '@/helpers/RectangleGradient'
+
 import { gradientContext } from './RectangleGradientTestData'
 
 const COLOR = '#336699'

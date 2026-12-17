@@ -1,21 +1,23 @@
-import { buildItems, createPlot, createSeries } from './PlotTestData'
-import PlotSeries from '@/types/PlotSeries'
-import PlotData from '@/types/data/PlotData'
-import RenderItemLine from '@/types/RenderItemLine'
+import { getRenderItemLine } from '@/helpers/RenderItemShapes'
 import PlotLineItems from '@/render/plot/PlotLineItems'
-import { resolveTooltip } from '@/types/Tooltip'
 import { LineDrawMode, PlotAxisType, PlotScaleType, PlotType } from '@/static/Enums'
+import type PlotData from '@/types/data/PlotData'
+import type PlotSeries from '@/types/PlotSeries'
+import type RenderItemLine from '@/types/RenderItemLine'
+import { resolveTooltip } from '@/types/Tooltip'
+
+import { buildItems, createPlot, createSeries } from './PlotTestData'
 
 jest.mock('@/helpers/Text', () => ({
     ...jest.requireActual('@/helpers/Text'),
-    stringWidth: (text: string | undefined, font: number = 14) => (text?.length ?? 0) * font / 2
+    stringWidth: (text: string | undefined, font = 14) => (text?.length ?? 0) * font / 2,
 }))
 
 const getLine = (all: PlotSeries[], series: PlotSeries, data: Partial<PlotData> = {}) => {
     const plot = createPlot(all, data)
     const lines = new PlotLineItems(plot.layout, plot.style)
 
-    return { ...plot, line: buildItems(lines.getItems(series))[0].shape as RenderItemLine }
+    return { ...plot, line: getRenderItemLine(buildItems(lines.getItems(series))[0].shape) }
 }
 
 const getLines = (all: PlotSeries[], series: PlotSeries, data: Partial<PlotData> = {}) => {
@@ -38,12 +40,12 @@ describe('Getting plot line items', () => {
     it('Should put line stops at slot centers and values', () => {
         const series = createSeries(PlotType.Line, [10, 40])
         const { layout, line } = getLine([series], series)
-        const { baseline, categoryScale, valueScale } = layout.vertical
+        const { categoryScale, valueScale } = layout.vertical
 
         expect(line.absolute)
             .toEqual([
                 { x: categoryScale.getSlotCenter(0), y: valueScale.getCoordinate(10) },
-                { x: categoryScale.getSlotCenter(1), y: valueScale.getCoordinate(40) }
+                { x: categoryScale.getSlotCenter(1), y: valueScale.getCoordinate(40) },
             ])
     })
 
@@ -124,7 +126,7 @@ describe('Getting plot line items', () => {
                 x: layout.margin.left,
                 y: top,
                 width: 5000 - layout.margin.left - layout.margin.right,
-                height: bottom - top
+                height: bottom - top,
             })
     })
 
@@ -142,10 +144,10 @@ describe('Getting plot line items', () => {
         const { layout, items } = getLines([series], series, { yScale: PlotScaleType.Log })
         const { categoryScale, valueScale } = layout.vertical
 
-        expect(items.map(item => (item.shape as RenderItemLine).absolute))
+        expect(items.map(item => (getRenderItemLine(item.shape)).absolute))
             .toEqual([
                 [{ x: categoryScale.getSlotCenter(0), y: valueScale.getCoordinate(10) }],
-                [{ x: categoryScale.getSlotCenter(2), y: valueScale.getCoordinate(100) }]
+                [{ x: categoryScale.getSlotCenter(2), y: valueScale.getCoordinate(100) }],
             ])
     })
 
@@ -154,20 +156,20 @@ describe('Getting plot line items', () => {
         const { layout, items } = getLines([series], series)
         const { categoryScale } = layout.vertical
 
-        expect(items.map(item => (item.shape as RenderItemLine).absolute.map(stop => stop.x)))
+        expect(items.map(item => (getRenderItemLine(item.shape)).absolute.map(stop => stop.x)))
             .toEqual([
                 [categoryScale.getSlotCenter(0), categoryScale.getSlotCenter(1)],
-                [categoryScale.getSlotCenter(3), categoryScale.getSlotCenter(4)]
+                [categoryScale.getSlotCenter(3), categoryScale.getSlotCenter(4)],
             ])
     })
 
     it('Should break line at missing values after ordering by slot', () => {
         const series = createSeries(PlotType.Line, [], {
-            values: [{ x: 3, y: 30 }, { x: 2, y: null }, { x: 1, y: 10 }]
+            values: [{ x: 3, y: 30 }, { x: 2, y: null }, { x: 1, y: 10 }],
         })
         const { items } = getLines([series], series, { xType: PlotAxisType.Number })
 
-        expect(items.map(item => (item.shape as RenderItemLine).tooltips.map(resolveTooltip)))
+        expect(items.map(item => (getRenderItemLine(item.shape)).tooltips.map(resolveTooltip)))
             .toEqual([[`${ series.label }: 10`], [`${ series.label }: 30`]])
     })
 
@@ -182,14 +184,14 @@ describe('Getting plot line items', () => {
         const series = createSeries(PlotType.Line, [null, 20, 30, null])
         const { items } = getLines([series], series)
 
-        expect(items.map(item => (item.shape as RenderItemLine).absolute.length))
+        expect(items.map(item => (getRenderItemLine(item.shape)).absolute.length))
             .toEqual([2])
     })
 
     it('Should keep a single stop between missing values', () => {
         const series = createSeries(PlotType.Line, [10, null, 20, null, 30])
 
-        expect(getLines([series], series).items.map(item => (item.shape as RenderItemLine).absolute.length))
+        expect(getLines([series], series).items.map(item => (getRenderItemLine(item.shape)).absolute.length))
             .toEqual([1, 1, 1])
     })
 
@@ -211,7 +213,7 @@ describe('Getting plot line items', () => {
         const series = createSeries(PlotType.Area, [10, null, 20])
         const { layout, items } = getLines([series], series)
 
-        expect(items.map(item => (item.shape as RenderItemLine).area.baseline))
+        expect(items.map(item => (getRenderItemLine(item.shape)).area.baseline))
             .toEqual([layout.vertical.baseline, layout.vertical.baseline])
     })
 })

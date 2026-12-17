@@ -7,7 +7,7 @@ describe('Mapping line stops to the canvas', () => {
     it('Should map stops into canvas coordinates', () => {
         const { canvas, isSortedX } = mapLineStops(WINDOW, [
             { x: 0, y: 0 },
-            { x: 1000, y: 2500 }
+            { x: 1000, y: 2500 },
         ], [])
 
         expect(canvas)
@@ -27,7 +27,7 @@ describe('Mapping line stops to the canvas', () => {
     it('Should detect stops that are not sorted by x', () => {
         const { isSortedX } = mapLineStops(WINDOW, [
             { x: 2000, y: 0 },
-            { x: 1000, y: 0 }
+            { x: 1000, y: 0 },
         ], [])
 
         expect(isSortedX)

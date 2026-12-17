@@ -1,7 +1,9 @@
-import { installChartEnvironment, removeChartEnvironment } from './ChartTestData'
-import { rendererCalls, rendererErrorHandlers } from './ChartRendererMock'
+import noop from '@/helpers/Noop'
 
-type HostEvents = {
+import { rendererCalls, rendererErrorHandlers } from './ChartRendererMock'
+import { installChartEnvironment, removeChartEnvironment } from './ChartTestData'
+
+interface HostEvents {
     onResize: (width: number, height: number, ratio: number) => void
 }
 
@@ -12,7 +14,11 @@ jest.mock('@/renderer/Renderer', () => jest.requireActual('./ChartRendererMock')
 jest.mock('@/renderer/CanvasHost', () => ({
     __esModule: true,
     default: class {
-        canvas = { isConnected: true, setAttribute() {}, removeAttribute() {} }
+        canvas = { isConnected: true, setAttribute() {
+            noop()
+        }, removeAttribute() {
+            noop()
+        } }
 
         isAttached = true
 
@@ -22,13 +28,17 @@ jest.mock('@/renderer/CanvasHost', () => ({
             hostEvents.push(events)
         }
 
-        destroy() {}
-    }
+        destroy() {
+            noop()
+        }
+    },
 }))
 
 beforeEach(() => {
     hostEvents.length = 0
-    jest.spyOn(console, 'error').mockImplementation(() => {})
+    jest.spyOn(console, 'error').mockImplementation(() => {
+        noop()
+    })
 })
 
 afterEach(() => {

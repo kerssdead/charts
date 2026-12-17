@@ -1,15 +1,18 @@
-import CanvasWindow from '@/types/CanvasWindow'
-import RenderItemBase, { Bounds } from '@/types/interfaces/RenderItemBase'
-import { AnimationTiming } from '@/static/constants/Index'
-import RenderItem from '@/types/RenderItem'
-import Point from '@/types/Point'
-import Alignment, { DEFAULT_ALIGNMENT } from '@/types/Alignment'
-import { HorizontalAlignment, VerticalAlignment, Axis, FadeEdge } from '@/static/Enums'
-import RectangleDimensions from '@/types/RectangleDimensions'
-import RectangleGradient from '@/helpers/RectangleGradient'
+import { capFadeGradient, clipRoundedRectUnlessBoxInside } from '@/helpers/Canvas'
 import { lerp } from '@/helpers/Geometry'
 import Rectangle from '@/helpers/Rectangle'
-import { capFadeGradient, clipRoundedRectUnlessBoxInside } from '@/helpers/Canvas'
+import RectangleGradient from '@/helpers/RectangleGradient'
+import { AnimationTiming } from '@/static/constants/Index'
+import type { FadeEdge } from '@/static/Enums'
+import { Axis,HorizontalAlignment, VerticalAlignment } from '@/static/Enums'
+import type Alignment from '@/types/Alignment'
+import { DEFAULT_ALIGNMENT } from '@/types/Alignment'
+import type CanvasWindow from '@/types/CanvasWindow'
+import type { Bounds } from '@/types/interfaces/RenderItemBase'
+import RenderItemBase from '@/types/interfaces/RenderItemBase'
+import type Point from '@/types/Point'
+import type RectangleDimensions from '@/types/RectangleDimensions'
+import type RenderItem from '@/types/RenderItem'
 
 const ALPHA_DELTA = 0.5
 
@@ -22,7 +25,7 @@ const HORIZONTAL_FACTOR = {
 const VERTICAL_FACTOR = {
     [VerticalAlignment.Top]: 0,
     [VerticalAlignment.Center]: .5,
-    [VerticalAlignment.Bottom]: 1
+    [VerticalAlignment.Bottom]: 1,
 }
 
 type RectangleCanvas = RectangleDimensions & {
@@ -78,7 +81,7 @@ export default class RenderItemRectangle extends RenderItemBase {
 
     current(
         morph = 1,
-        result: RectangleDimensions = Rectangle.empty()
+        result: RectangleDimensions = Rectangle.empty(),
     ): RectangleDimensions {
         const { absolute } = this
         const from = this.from && morph < 1 ? this.from : null
@@ -92,7 +95,7 @@ export default class RenderItemRectangle extends RenderItemBase {
     }
 
     currentRadii(morph = 1, result: number[] = []): number[] {
-        const isMorphing = this.fromRadii != null && morph < 1
+        const isMorphing = (this.fromRadii !== null) && morph < 1
         const flatten = 1 - Math.pow(1 - morph, 4)
         const round = Math.pow(morph, 4)
 
@@ -109,18 +112,20 @@ export default class RenderItemRectangle extends RenderItemBase {
     }
 
     currentClip(morph = 1): ClipBox | null {
-        if (!this.clip || !this.fromClip || morph >= 1)
+        if (!this.clip || !this.fromClip || morph >= 1) {
             return this.clip
+        }
 
         return {
             ...Rectangle.lerp(this.fromClip, this.clip, morph),
-            radius: lerp(this.fromClip.radius, this.clip.radius, morph)
+            radius: lerp(this.fromClip.radius, this.clip.radius, morph),
         }
     }
 
-    morphFrom(previous: RenderItemBase, morph: number) {
-        if (!(previous instanceof RenderItemRectangle))
+    morphFrom(previous: RenderItemBase, morph: number): boolean {
+        if (!(previous instanceof RenderItemRectangle)) {
             return false
+        }
 
         this.from = previous.current(morph)
         this.fromRadii = previous.currentRadii(morph)
@@ -132,14 +137,17 @@ export default class RenderItemRectangle extends RenderItemBase {
     appear(mapY?: (y: number) => number): boolean {
         const from = this.current()
 
-        if (mapY)
+        if (mapY) {
             from.y = mapY(from.y)
+        }
 
-        if (this.collapse.width)
+        if (this.collapse.width) {
             from.width = 0
+        }
 
-        if (this.collapse.height)
+        if (this.collapse.height) {
             from.height = 0
+        }
 
         this.from = from
 
@@ -149,24 +157,28 @@ export default class RenderItemRectangle extends RenderItemBase {
     disappear(morph: number, mapY?: (y: number) => number): boolean {
         this.from = this.current(morph)
 
-        if (mapY)
+        if (mapY) {
             this.absolute.y = mapY(this.from.y)
+        }
 
-        if (this.collapse.width)
+        if (this.collapse.width) {
             this.absolute.width = 0
+        }
 
-        if (this.collapse.height)
+        if (this.collapse.height) {
             this.absolute.height = 0
+        }
 
         return true
     }
 
-    adjust(window: CanvasWindow, morph = 1) {
+    adjust(window: CanvasWindow, morph = 1): void {
         const absolute = this.current(morph, this.position)
         const radii = this.currentRadii(morph, this.canvas.radii)
 
-        for (let i = 0; i < radii.length; i++)
+        for (let i = 0; i < radii.length; i++) {
             radii[i] = window.scaleX(radii[i])
+        }
 
         window.mapBox(absolute, this.canvas)
 
@@ -178,22 +190,23 @@ export default class RenderItemRectangle extends RenderItemBase {
         }
 
         this.canvasGrowOrigin = this.growAxis === Axis.X
-                                ? window.mapX(this.growOrigin)
-                                : window.mapY(this.growOrigin)
+            ? window.mapX(this.growOrigin)
+            : window.mapY(this.growOrigin)
     }
 
-    render(ctx: CanvasRenderingContext2D, item: RenderItem) {
+    render(ctx: CanvasRenderingContext2D, item: RenderItem): void {
         const box = this.grow(item.animation.init)
         const { x, y, width, height } = box
 
-        if (width === 0 || height === 0)
+        if (width === 0 || height === 0) {
             return
+        }
 
-        const isClipped = this.clip != null && clipRoundedRectUnlessBoxInside(
+        const isClipped = (this.clip !== null) && clipRoundedRectUnlessBoxInside(
             ctx,
             this.canvasClip,
             this.canvasClip.radius,
-            box
+            box,
         )
 
         ctx.roundRect(x, y, width, height, this.canvas.radii)
@@ -208,25 +221,28 @@ export default class RenderItemRectangle extends RenderItemBase {
             this.paint(ctx, item, top, height)
         }
 
-        if (isClipped)
+        if (isClipped) {
             ctx.restore()
+        }
     }
 
     private paint(ctx: CanvasRenderingContext2D, item: RenderItem, top: number, height: number) {
         const gradientFill = this.isGradient ? item.fill : undefined
 
-        if (gradientFill)
+        if (gradientFill) {
             this.gradient.apply(ctx, gradientFill, top, height)
+        }
 
-        if (this.isFill)
+        if (this.isFill) {
             ctx.fill()
+        }
 
         ctx.stroke()
 
         this.gradient.restore(ctx)
     }
 
-    getBounds() {
+    getBounds(): Bounds {
         const { x, y, width, height } = this.bounds(1, this.area)
 
         this.edges.left = Math.min(x, x + width)
@@ -237,7 +253,7 @@ export default class RenderItemRectangle extends RenderItemBase {
         return this.edges
     }
 
-    isMouseOver(point: Point) {
+    isMouseOver(point: Point): boolean {
         const { left, top, right, bottom } = this.getBounds()
 
         return left <= point.x && point.x <= right
@@ -245,7 +261,7 @@ export default class RenderItemRectangle extends RenderItemBase {
                && (!this.clip || Rectangle.containsRounded(this.canvasClip, this.canvasClip.radius, point))
     }
 
-    animate(item: RenderItem, isBackward: boolean, now: DOMHighResTimeStamp) {
+    animate(item: RenderItem, isBackward: boolean, now: DOMHighResTimeStamp): void {
         const k = item.hoverFactor(isBackward, now, AnimationTiming.hover)
 
         item.animation.alpha = 1 - ALPHA_DELTA * k
@@ -256,7 +272,7 @@ export default class RenderItemRectangle extends RenderItemBase {
             return this.bounds(1, this.area)
         }
 
-        if (this.growAxis == null) {
+        if ((this.growAxis === null)) {
             return this.bounds(progress, this.grownArea)
         }
 

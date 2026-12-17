@@ -1,5 +1,5 @@
-import RenderItemRectangle from '@/types/RenderItemRectangle'
 import CanvasWindow from '@/types/CanvasWindow'
+import RenderItemRectangle from '@/types/RenderItemRectangle'
 
 const WINDOW = new CanvasWindow(500, 500)
 
@@ -8,8 +8,9 @@ const rect = (radius?: number) => {
 
     shape.absolute = { x: 1000, y: 1000, width: 2000, height: 2000 }
 
-    if (radius !== undefined)
+    if (radius !== undefined) {
         shape.clip = { x: 1000, y: 1000, width: 2000, height: 2000, radius }
+    }
 
     shape.adjust(WINDOW)
 

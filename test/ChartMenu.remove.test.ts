@@ -1,12 +1,13 @@
-import ChartMenu from '@/renderer/ChartMenu'
 import Queue from '@/render/Queue'
-import ChartSettings from '@/types/ChartSettings'
+import ChartMenu from '@/renderer/ChartMenu'
 import { ChartType } from '@/static/Enums'
+import type ChartSettings from '@/types/ChartSettings'
+
 import { DARK_THEME } from './TestTheme'
 
 const settings = {
     title: 'Chart',
-    charts: [{ type: ChartType.Plot, data: { values: [] } }]
+    charts: [{ type: ChartType.Plot, data: { values: [] } }],
 } as unknown as ChartSettings
 
 describe('Removing chart menu', () => {

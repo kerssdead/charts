@@ -1,15 +1,15 @@
 import CachedLayer from '@/render/CachedLayer'
-import RenderItem from '@/types/RenderItem'
-import Span from '@/types/Span'
 import { ItemFlag as f } from '@/static/ItemFlag'
+import type RenderItem from '@/types/RenderItem'
+import type Span from '@/types/Span'
 
-export type LayerPainter = {
+export interface LayerPainter {
     background: (ctx: CanvasRenderingContext2D) => void
     items: (ctx: CanvasRenderingContext2D, start: number, end: number) => void
     band: (ctx: CanvasRenderingContext2D, start: number, end: number) => void
 }
 
-export type DimBand = {
+export interface DimBand {
     start: number
     end: number
     alpha: number
@@ -17,7 +17,7 @@ export type DimBand = {
     isLive: (index: number) => boolean
 }
 
-export type LayerFrame = {
+export interface LayerFrame {
     version: number
     ratio: number
     itemCount: number
@@ -25,26 +25,43 @@ export type LayerFrame = {
     band: DimBand | null
 }
 
-export function findDimBand(items: readonly RenderItem[], hoveredGroups: ReadonlySet<string>) {
+function getBandRange(items: readonly RenderItem[]): Span | null {
     let start = -1
     let end = -1
 
-    for (let i = 0; i < items.length; i++) {
-        if (!isBandItem(items[i]))
+    for (let index = 0; index < items.length; index++) {
+        if (!isBandItem(items[index])) {
             continue
+        }
 
-        if (start < 0)
-            start = i
+        if (start < 0) {
+            start = index
+        }
 
-        end = i
+        end = index
     }
 
-    if (end <= start)
-        return null
+    return end > start ? { start, end } : null
+}
 
-    for (let i = start; i <= end; i++)
-        if (!isBandItem(items[i]))
-            return null
+function isContinuousBand(items: readonly RenderItem[], { start, end }: Span): boolean {
+    for (let index = start; index <= end; index++) {
+        if (!isBandItem(items[index])) {
+            return false
+        }
+    }
+
+    return true
+}
+
+export function findDimBand(items: readonly RenderItem[], hoveredGroups: ReadonlySet<string>): DimBand | null {
+    const range = getBandRange(items)
+
+    if (!range || !isContinuousBand(items, range)) {
+        return null
+    }
+
+    const { start, end } = range
 
     let alpha = 1
     let canCache = true
@@ -61,7 +78,7 @@ export function findDimBand(items: readonly RenderItem[], hoveredGroups: Readonl
 
         return item.animation.alpha !== alpha
                || item.shape.isHoverVisible()
-               || (item.hoverGroup != null && hoveredGroups.has(item.hoverGroup))
+               || ((item.hoverGroup !== null) && hoveredGroups.has(item.hoverGroup))
     }
 
     return {
@@ -69,12 +86,12 @@ export function findDimBand(items: readonly RenderItem[], hoveredGroups: Readonl
         end: end + 1,
         alpha,
         canCache,
-        isLive
+        isLive,
     }
 }
 
 function isBandItem(item: RenderItem) {
-    return item.hoverGroup != null
+    return (item.hoverGroup !== null)
            && !item.is(f.Monochrome)
            && !item.isInitializing
            && !item.is(f.Removable)
@@ -90,7 +107,7 @@ export default class QueueLayers {
 
     private readonly above = new CachedLayer()
 
-    draw(ctx: CanvasRenderingContext2D, frame: LayerFrame, painter: LayerPainter) {
+    draw(ctx: CanvasRenderingContext2D, frame: LayerFrame, painter: LayerPainter): void {
         if (!frame.band) {
             this.drawChanged(ctx, frame, painter)
 
@@ -100,13 +117,13 @@ export default class QueueLayers {
         this.drawBanded(ctx, frame, frame.band, painter)
     }
 
-    invalidate() {
+    invalidate(): void {
         this.below.invalidate()
         this.group.invalidate()
         this.above.invalidate()
     }
 
-    release() {
+    release(): void {
         this.below.release()
         this.group.release()
         this.above.release()
@@ -127,16 +144,21 @@ export default class QueueLayers {
 
         this.drawBelow(ctx, belowEnd, frame, painter)
 
-        if (belowEnd < band.start)
+        if (belowEnd < band.start) {
             painter.items(ctx, belowEnd, band.start)
+        }
 
-        if (this.drawGroup(ctx, band, frame, painter))
-            for (let i = band.start; i < band.end; i++)
-                if (band.isLive(i))
+        if (this.drawGroup(ctx, band, frame, painter)) {
+            for (let i = band.start; i < band.end; i++) {
+                if (band.isLive(i)) {
                     painter.items(ctx, i, i + 1)
+                }
+            }
+        }
 
-        if (band.end < aboveStart)
+        if (band.end < aboveStart) {
             painter.items(ctx, band.end, aboveStart)
+        }
 
         this.drawAbove(ctx, aboveStart, frame, painter)
     }
@@ -145,12 +167,13 @@ export default class QueueLayers {
         ctx: CanvasRenderingContext2D,
         band: DimBand,
         frame: LayerFrame,
-        painter: LayerPainter
+        painter: LayerPainter,
     ): boolean {
         const layer = this.group
 
-        if (layer.start !== band.start || layer.end !== band.end)
+        if (layer.start !== band.start || layer.end !== band.end) {
             layer.invalidate()
+        }
 
         if (!layer.isReady(frame.version, ctx.canvas) && !band.canCache) {
             painter.items(ctx, band.start, band.end)
@@ -180,8 +203,9 @@ export default class QueueLayers {
 
         const layer = this.below
 
-        if (layer.end > end)
+        if (layer.end > end) {
             layer.invalidate()
+        }
 
         const { ctx: layerCtx, isReset } = layer.open(frame.version, ctx.canvas, frame.ratio)
 
@@ -199,13 +223,15 @@ export default class QueueLayers {
     }
 
     private drawAbove(ctx: CanvasRenderingContext2D, start: number, frame: LayerFrame, painter: LayerPainter) {
-        if (start >= frame.itemCount)
+        if (start >= frame.itemCount) {
             return
+        }
 
         const layer = this.above
 
-        if (layer.start !== start)
+        if (layer.start !== start) {
             layer.invalidate()
+        }
 
         const { ctx: layerCtx, isReset } = layer.open(frame.version, ctx.canvas, frame.ratio)
 

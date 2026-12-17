@@ -1,16 +1,18 @@
-import PlotSeries from '@/types/PlotSeries'
-import QueueItemsBuilder, { QueueAction } from '@/builders/QueueItemsBuilder'
-import { PlotType } from '@/static/Enums'
-import PlotLayout from '@/render/plot/PlotLayout'
-import PlotSeriesGroups from '@/render/plot/PlotSeriesGroups'
-import PlotItemStyle, { ValueTooltip } from '@/render/plot/PlotItemStyle'
-import PlotColumnItems from '@/render/plot/PlotColumnItems'
-import PlotStackedColumnItems from '@/render/plot/PlotStackedColumnItems'
+import type { QueueAction } from '@/builders/QueueItemsBuilder'
+import QueueItemsBuilder from '@/builders/QueueItemsBuilder'
 import PlotBarItems from '@/render/plot/PlotBarItems'
-import PlotLineItems from '@/render/plot/PlotLineItems'
 import { getColumnGroups } from '@/render/plot/PlotColumnGroups'
+import PlotColumnItems from '@/render/plot/PlotColumnItems'
 import { GHOST_TYPES } from '@/render/plot/PlotConstants'
-import { ThemePalette } from '@/Theme'
+import type { ValueTooltip } from '@/render/plot/PlotItemStyle'
+import PlotItemStyle from '@/render/plot/PlotItemStyle'
+import type PlotLayout from '@/render/plot/PlotLayout'
+import PlotLineItems from '@/render/plot/PlotLineItems'
+import type PlotSeriesGroups from '@/render/plot/PlotSeriesGroups'
+import PlotStackedColumnItems from '@/render/plot/PlotStackedColumnItems'
+import { PlotType } from '@/static/Enums'
+import type { ThemePalette } from '@/Theme'
+import type PlotSeries from '@/types/PlotSeries'
 
 export default class PlotSeriesItems {
     private readonly seriesGroups: PlotSeriesGroups
@@ -27,7 +29,7 @@ export default class PlotSeriesItems {
         private readonly allSeries: PlotSeries[],
         layout: PlotLayout,
         getValueTooltip: ValueTooltip,
-        theme: ThemePalette
+        theme: ThemePalette,
     ) {
         const seriesGroups = layout.seriesGroups
         const style = new PlotItemStyle(layout, seriesGroups, getValueTooltip, theme)
@@ -40,12 +42,13 @@ export default class PlotSeriesItems {
         this.lines = new PlotLineItems(layout, style)
     }
 
-    getItems() {
+    getItems(): QueueAction[] {
         const stacks = new Map<string, number>()
 
         return this.allSeries.flatMap(series => {
-            if (this.seriesGroups.isDisabled(series) && !GHOST_TYPES.includes(series.type))
+            if (this.seriesGroups.isDisabled(series) && !GHOST_TYPES.includes(series.type)) {
                 return []
+            }
 
             return [this.getSeriesItems(series, stacks)]
         })

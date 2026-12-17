@@ -1,6 +1,6 @@
-import ItemData from '@/types/ItemData'
+import type ItemData from '@/types/ItemData'
 
-type DropdownItem = {
+interface DropdownItem {
     isDivider?: boolean | undefined
     condition?: (arg?: ItemData) => boolean
     id?: string | undefined

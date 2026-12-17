@@ -1,13 +1,14 @@
-import { buildItems, createPlot, createSeries } from './PlotTestData'
-import QueueItemsBuilder from '@/builders/QueueItemsBuilder'
-import PlotSeries from '@/types/PlotSeries'
+import type QueueItemsBuilder from '@/builders/QueueItemsBuilder'
 import { AnimationTiming, Layer } from '@/static/constants/Index'
 import { PlotType } from '@/static/Enums'
 import { ItemFlag as f } from '@/static/ItemFlag'
+import PlotSeries from '@/types/PlotSeries'
+
+import { buildItems, createPlot, createSeries } from './PlotTestData'
 
 jest.mock('@/helpers/Text', () => ({
     ...jest.requireActual('@/helpers/Text'),
-    stringWidth: (text: string | undefined, font: number = 14) => (text?.length ?? 0) * font / 2
+    stringWidth: (text: string | undefined, font = 14) => (text?.length ?? 0) * font / 2,
 }))
 
 const styleRect = (all: PlotSeries[], series: PlotSeries, slot: number, valueIndex: number = slot) => {
@@ -35,7 +36,12 @@ describe('Styling plot rectangle', () => {
 
     it('Should keep key when point is inserted before', () => {
         const series = createSeries(PlotType.Column, [], { id: 'sales', values: [{ x: 'B', y: 2 }] })
-        const inserted = { ...series, values: [{ x: 'A', y: 1 }, ...series.values] } as PlotSeries
+        const inserted = new PlotSeries({
+            id: series.id,
+            label: series.label,
+            type: series.type,
+            values: [{ x: 'A', y: 1 }, ...series.values],
+        })
 
         expect(styleRect([inserted], inserted, 1).key)
             .toBe(styleRect([series], series, 0).key)
@@ -75,7 +81,7 @@ describe('Styling plot rectangle', () => {
     })
 
     it('Should spread stagger over many slots', () => {
-        const series = createSeries(PlotType.Column, Array(100).fill(1))
+        const series = createSeries(PlotType.Column, Array<number>(100).fill(1))
 
         expect(styleRect([series], series, 10).animation.initDelay)
             .toBe(10 * AnimationTiming.plotInitStaggerTotal / 100)
@@ -87,7 +93,15 @@ describe('Styling plot rectangle', () => {
 
         expect(styleRect([series, other], series, 0).hoverGroup)
             .toBe('sales')
-        expect(styleRect([series, { ...other, disabled: true } as PlotSeries], series, 0).hoverGroup)
+        const disabledOther = new PlotSeries({
+            id: other.id,
+            label: other.label,
+            type: other.type,
+            values: other.values,
+            disabled: true,
+        })
+
+        expect(styleRect([series, disabledOther], series, 0).hoverGroup)
             .toBeNull()
     })
 

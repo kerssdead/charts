@@ -31,7 +31,9 @@ describe('Listening to reduced motion changes', () => {
     })
 
     it('Should do nothing without media query support', () => {
-        expect(() => onReducedMotionChange(jest.fn())())
+        expect(() => {
+            onReducedMotionChange(jest.fn())()
+        })
             .not.toThrow()
     })
 })

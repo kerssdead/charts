@@ -1,20 +1,22 @@
+import ViewState from '@/charts/ViewState'
+import noop from '@/helpers/Noop'
+import Queue from '@/render/Queue'
 import ChartPanels from '@/renderer/ChartPanels'
 import Layout from '@/renderer/Layout'
-import Queue from '@/render/Queue'
-import ChartSettings from '@/types/ChartSettings'
-import Sector from '@/types/Sector'
-import TreeBarRow from '@/types/TreeBarRow'
+import { Layer } from '@/static/constants/Index'
 import { ChartType, PlotType } from '@/static/Enums'
 import { ItemFlag as f } from '@/static/ItemFlag'
-import { createSeries } from './PlotTestData'
-import ViewState from '@/charts/ViewState'
-import { Layer } from '@/static/constants/Index'
 import { LIGHT_THEME } from '@/Theme'
-import RenderItemText from '@/types/RenderItemText'
+import type ChartSettings from '@/types/ChartSettings'
+import type RenderItemText from '@/types/RenderItemText'
+import Sector from '@/types/Sector'
+import TreeBarRow from '@/types/TreeBarRow'
+
+import { createSeries } from './PlotTestData'
 
 jest.mock('@/helpers/Text', () => ({
     ...jest.requireActual('@/helpers/Text'),
-    stringWidth: (text: string | undefined, font: number = 14) => (text?.length ?? 0) * font / 2
+    stringWidth: (text: string | undefined, font = 14) => (text?.length ?? 0) * font / 2,
 }))
 
 function buildPanels(settings: Partial<ChartSettings>) {
@@ -34,14 +36,18 @@ function buildPanels(settings: Partial<ChartSettings>) {
         settings: chartSettings,
         viewState,
         isInitialized: true,
-        onChange: () => {},
-        theme: LIGHT_THEME
+        onChange: () => {
+            noop()
+        },
+        theme: LIGHT_THEME,
     })
 
     return panels.list
 }
 
-function buildQueue(settings: Partial<ChartSettings>, isInitialized: boolean, onChange: () => void = () => {}) {
+function buildQueue(settings: Partial<ChartSettings>, isInitialized: boolean, onChange: () => void = () => {
+    noop()
+}) {
     const layout = new Layout()
 
     layout.width = 600
@@ -52,7 +58,7 @@ function buildQueue(settings: Partial<ChartSettings>, isInitialized: boolean, on
     const chartSettings = {
         valuePostfix: undefined,
         charts: [{ type: ChartType.Pie, data: { values: [new Sector({ id: 'a', value: 1, color: '#ff0000' })] } }],
-        ...settings
+        ...settings,
     } as ChartSettings
     const viewState = new ViewState()
 
@@ -62,7 +68,7 @@ function buildQueue(settings: Partial<ChartSettings>, isInitialized: boolean, on
         viewState,
         isInitialized,
         onChange,
-        theme: LIGHT_THEME
+        theme: LIGHT_THEME,
     })
 
     return queue
@@ -74,8 +80,8 @@ describe('Building chart panels', () => {
             columns: 2,
             charts: [
                 { type: ChartType.Plot, data: { values: [createSeries(PlotType.Line, [0, 100])] } },
-                { type: ChartType.Pie, data: { values: [new Sector({ id: 'a', value: 1, color: '#ff0000' })] } }
-            ]
+                { type: ChartType.Pie, data: { values: [new Sector({ id: 'a', value: 1, color: '#ff0000' })] } },
+            ],
         })
 
         expect([plot.valueAxis?.getAxisValue(plot.valueAxis.getAxisY(37)), pie.valueAxis])
@@ -100,24 +106,26 @@ describe('Building chart panels', () => {
                         id: 'a',
                         label: 'A',
                         value: 1,
-                        parts: [new Sector({ id: 'p', value: 1, color: '#ff0000' })]
-                    })]
-                }
-            }]
+                        parts: [new Sector({ id: 'p', value: 1, color: '#ff0000' })],
+                    })],
+                },
+            }],
         } as unknown as ChartSettings
 
         const viewState = new ViewState()
 
         viewState.apply(chartSettings)
         panels.build({
-        settings: chartSettings,
-        viewState,
-        isInitialized: true,
-        onChange: () => {},
-        theme: LIGHT_THEME
-    })
+            settings: chartSettings,
+            viewState,
+            isInitialized: true,
+            onChange: () => {
+                noop()
+            },
+            theme: LIGHT_THEME,
+        })
 
-        const scrollbar = queue.items.find(item => item.layer === Layer.Scrollbar)
+        const scrollbar = queue.items.find(item => item.layer === (Layer.Scrollbar as number))
 
         expect(scrollbar)
             .toBeDefined()
@@ -127,7 +135,7 @@ describe('Building chart panels', () => {
 
     it('Should build an empty panel for an unknown chart', () => {
         const panels = buildPanels({
-            charts: [{ type: 'Unknown' as unknown as ChartType, data: { values: [] } }]
+            charts: [{ type: 'Unknown' as unknown as ChartType, data: { values: [] } }],
         })
 
         expect(panels)
@@ -145,19 +153,21 @@ describe('Building chart panels', () => {
         const panels = new ChartPanels(queue, layout)
 
         const chartSettings = {
-            charts: [{ type: ChartType.Plot, data: { values: [createSeries(PlotType.Line, [])] } }]
+            charts: [{ type: ChartType.Plot, data: { values: [createSeries(PlotType.Line, [])] } }],
         } as unknown as ChartSettings
 
         const viewState = new ViewState()
 
         viewState.apply(chartSettings)
         panels.build({
-        settings: chartSettings,
-        viewState,
-        isInitialized: true,
-        onChange: () => {},
-        theme: LIGHT_THEME
-    })
+            settings: chartSettings,
+            viewState,
+            isInitialized: true,
+            onChange: () => {
+                noop()
+            },
+            theme: LIGHT_THEME,
+        })
 
         const empty = queue.items.find(item => item.key === 'empty')
 
@@ -175,12 +185,20 @@ describe('Building chart panels', () => {
         const queue = new Queue({} as CanvasRenderingContext2D)
         const panels = new ChartPanels(queue, layout)
         const chartSettings = {
-            charts: [{ type: ChartType.TreeBar, data: { values: [] } }]
+            charts: [{ type: ChartType.TreeBar, data: { values: [] } }],
         } as unknown as ChartSettings
         const viewState = new ViewState()
 
         viewState.apply(chartSettings)
-        panels.build({ settings: chartSettings, viewState, isInitialized: true, onChange: () => {}, theme: LIGHT_THEME })
+        panels.build({
+            settings: chartSettings,
+            viewState,
+            isInitialized: true,
+            onChange: () => {
+                noop()
+            },
+            theme: LIGHT_THEME,
+        })
 
         const empty = queue.items.find(item => item.key === 'empty')?.shape as RenderItemText
 
@@ -204,13 +222,21 @@ describe('Building chart panels', () => {
                 { type: ChartType.Gauge, title: 'Chart 1', data: { values: [new Sector({ id: 'g', value: 1, color: '#ff0000' })] } },
                 { type: ChartType.TreeMap, title: 'Chart 2', data: { values: [{ label: 'Item 0', value: 0 }] } },
                 { type: ChartType.SegmentedBar, title: 'Chart 3', data: { values: [], stops: [] } },
-                { type: ChartType.TreeBar, title: 'Chart 4', data: { values: [] } }
-            ]
+                { type: ChartType.TreeBar, title: 'Chart 4', data: { values: [] } },
+            ],
         } as unknown as ChartSettings
         const viewState = new ViewState()
 
         viewState.apply(chartSettings)
-        panels.build({ settings: chartSettings, viewState, isInitialized: true, onChange: () => {}, theme: LIGHT_THEME })
+        panels.build({
+            settings: chartSettings,
+            viewState,
+            isInitialized: true,
+            onChange: () => {
+                noop()
+            },
+            theme: LIGHT_THEME,
+        })
 
         const title = queue.items.find(item => item.key === '2-panel-title')
         const panel = panels.list[2]

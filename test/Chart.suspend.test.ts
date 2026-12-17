@@ -1,5 +1,5 @@
-import { installChartEnvironment, installEnvironmentListeners, removeChartEnvironment } from './ChartTestData'
 import { rendererCalls } from './ChartRendererMock'
+import { installChartEnvironment, installEnvironmentListeners, removeChartEnvironment } from './ChartTestData'
 
 jest.mock('@/renderer/Renderer', () => jest.requireActual('./ChartRendererMock').mockRendererModule)
 

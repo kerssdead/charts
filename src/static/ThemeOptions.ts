@@ -1,4 +1,4 @@
-type Palette = {
+interface Palette {
     text: string
     background: string
     line: string
@@ -9,8 +9,8 @@ type Palette = {
     floatingOpacity: number
 }
 
-class ThemeOptions {
-    static readonly palettes: Palette[] = [
+const ThemeOptions = {
+    palettes: [
         {
             text: '#000000',
             background: '#f7f7f7',
@@ -19,7 +19,7 @@ class ThemeOptions {
             dropdownBorder: '#bcbcbc',
             canvasBackground: '#ffffff',
             other: '#9e9e9e',
-            floatingOpacity: .5
+            floatingOpacity: .5,
         },
         {
             text: '#ffffff',
@@ -29,9 +29,9 @@ class ThemeOptions {
             dropdownBorder: '#7e7e7e',
             canvasBackground: '#222222',
             other: '#757575',
-            floatingOpacity: .45
-        }
-    ]
+            floatingOpacity: .45,
+        },
+    ] as Palette[],
 }
 
 export default ThemeOptions

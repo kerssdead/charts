@@ -1,4 +1,5 @@
-import HeatMapData, { isPointData } from '@/types/data/HeatMapData'
+import type HeatMapData from '@/types/data/HeatMapData'
+import { isPointData } from '@/types/data/HeatMapData'
 
 describe('Checking data is made of points', () => {
     it('Should treat data without a resolution as labeled cells', () => {

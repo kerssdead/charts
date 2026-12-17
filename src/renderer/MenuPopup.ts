@@ -1,14 +1,14 @@
-import FloatingElement from '@/renderer/FloatingElement'
-import ButtonOptions from '@/types/ButtonOptions'
-import Point from '@/types/Point'
-import { ThemePalette } from '@/Theme'
-import { ContextMenu } from '@/static/constants/Index'
-import { getFontFamily } from '@/static/Typography'
-import { Events, Keys } from '@/static/Enums'
 import { appearScale } from '@/animation/Animations'
 import { FLOATING_PANEL_BLUR, floatingPanelShadow } from '@/helpers/FloatingStyle'
+import FloatingElement from '@/renderer/FloatingElement'
+import { ContextMenu } from '@/static/constants/Index'
+import { Events, Keys } from '@/static/Enums'
+import { getFontFamily } from '@/static/Typography'
+import type { ThemePalette } from '@/Theme'
+import type ButtonOptions from '@/types/ButtonOptions'
+import type Point from '@/types/Point'
 
-export type MenuPopupOptions = {
+export interface MenuPopupOptions {
     options: ButtonOptions[]
     theme: ThemePalette
     select: (action: () => void) => void
@@ -42,28 +42,33 @@ export default class MenuPopup {
 
         element.setAttribute('role', 'menu')
         Object.assign(element.style, {
-            padding: `${ ContextMenu.padding }px`,
+            padding: `${ String(ContextMenu.padding) }px`,
             border: `1px solid ${ theme.dropdownBorder }`,
-            borderRadius: `${ ContextMenu.menuRadius }px`,
+            borderRadius: `${ String(ContextMenu.menuRadius) }px`,
             background: theme.floatingBackground,
             color: theme.text,
-            font: `${ ContextMenu.fontSize }px ${ getFontFamily() }`,
+            font: `${ String(ContextMenu.fontSize) }px ${ getFontFamily() }`,
             overscrollBehavior: 'contain',
             userSelect: 'none',
             transformOrigin: 'center',
-            boxShadow: floatingPanelShadow(theme.isDark)
+            boxShadow: floatingPanelShadow(theme.isDark),
         })
         element.style.backdropFilter = FLOATING_PANEL_BLUR
         element.style.setProperty('-webkit-backdrop-filter', FLOATING_PANEL_BLUR)
 
-        for (const option of options)
+        for (const option of options) {
             element.appendChild(option.isDivider ? this.divider() : this.button(option, select))
+        }
 
-        element.addEventListener(Events.KeyDown, event => this.onKey(event, dismiss))
-        element.addEventListener(Events.ContextMenu, event => event.preventDefault())
+        element.addEventListener(Events.KeyDown, event => {
+            this.onKey(event, dismiss)
+        })
+        element.addEventListener(Events.ContextMenu, event => {
+            event.preventDefault()
+        })
     }
 
-    show(point: Point) {
+    show(point: Point): void {
         const isNew = !this.floating.element.isConnected
 
         if (isNew) {
@@ -74,38 +79,43 @@ export default class MenuPopup {
 
         this.floating.show(point)
 
-        if (isNew)
+        if (isNew) {
             this.buttons[0]?.focus({ preventScroll: true })
+        }
     }
 
-    update(alpha: number, isInteractive: boolean) {
+    update(alpha: number, isInteractive: boolean): void {
         const element = this.floating.element
 
         element.style.opacity = String(alpha)
-        element.style.transform = `scale(${ appearScale(alpha) })`
+        element.style.transform = `scale(${ String(appearScale(alpha)) })`
         element.style.pointerEvents = isInteractive ? 'auto' : 'none'
 
-        if (this.isInteractive === isInteractive)
+        if (this.isInteractive === isInteractive) {
             return
+        }
 
         this.isInteractive = isInteractive
 
-        if (!isInteractive)
+        if (!isInteractive) {
             this.restoreFocus()
+        }
 
-        for (const button of this.buttons)
+        for (const button of this.buttons) {
             button.disabled = !isInteractive
+        }
     }
 
-    remove() {
+    remove(): void {
         this.restoreFocus()
         this.floating.remove()
     }
 
     private restoreFocus() {
         if (this.floating.element.contains(document.activeElement)
-            && this.previousFocus instanceof HTMLElement && this.previousFocus.isConnected)
+            && this.previousFocus instanceof HTMLElement && this.previousFocus.isConnected) {
             this.previousFocus.focus({ preventScroll: true })
+        }
     }
 
     private divider() {
@@ -114,8 +124,8 @@ export default class MenuPopup {
         divider.setAttribute('role', 'separator')
         Object.assign(divider.style, {
             height: '1px',
-            margin: `${ (ContextMenu.dividerHeight - 1) / 2 }px 0`,
-            background: this.theme.dropdownBorder
+            margin: `${ String((ContextMenu.dividerHeight - 1) / 2) }px 0`,
+            background: this.theme.dropdownBorder,
         })
 
         return divider
@@ -131,8 +141,9 @@ export default class MenuPopup {
         this.styleButton(button)
         this.trackHighlight(button)
         button.addEventListener(Events.Click, () => {
-            if (this.isInteractive)
+            if (this.isInteractive) {
                 select(option.action)
+            }
         })
         this.buttons.push(button)
 
@@ -145,10 +156,10 @@ export default class MenuPopup {
             width: '100%',
             boxSizing: 'border-box',
             height: 'auto',
-            minHeight: `${ ContextMenu.buttonHeight }px`,
-            padding: `4px ${ ContextMenu.textPadding }px`,
+            minHeight: `${ String(ContextMenu.buttonHeight) }px`,
+            padding: `4px ${ String(ContextMenu.textPadding) }px`,
             border: '0',
-            borderRadius: `${ ContextMenu.buttonRadius }px`,
+            borderRadius: `${ String(ContextMenu.buttonRadius) }px`,
             background: this.theme.contextMenuButton,
             boxShadow: 'none',
             backdropFilter: 'none',
@@ -158,7 +169,7 @@ export default class MenuPopup {
             overflowWrap: 'anywhere',
             cursor: 'pointer',
             outline: 'none',
-            transition: HIGHLIGHT_TRANSITION
+            transition: HIGHLIGHT_TRANSITION,
         })
         button.style.setProperty('-webkit-backdrop-filter', 'none')
     }
@@ -172,8 +183,12 @@ export default class MenuPopup {
             this.hovered.delete(button)
             this.refreshHighlights(document.activeElement)
         })
-        button.addEventListener(Events.Focus, () => this.refreshHighlights(document.activeElement))
-        button.addEventListener(Events.Blur, () => this.refreshHighlights(document.activeElement))
+        button.addEventListener(Events.Focus, () => {
+            this.refreshHighlights(document.activeElement)
+        })
+        button.addEventListener(Events.Blur, () => {
+            this.refreshHighlights(document.activeElement)
+        })
     }
 
     private refreshHighlights(selected: Element | null) {
@@ -197,13 +212,14 @@ export default class MenuPopup {
     }
 
     private isActivationKey(event: KeyboardEvent) {
-        return event.key === Keys.Enter || event.key === Keys.Space
+        return event.key === (Keys.Enter as string) || event.key === (Keys.Space as string)
     }
 
     private onKey(event: KeyboardEvent, dismiss: () => void) {
-        if (event.key === Keys.Escape || event.key === Keys.Tab) {
-            if (event.key === Keys.Escape)
+        if (event.key === (Keys.Escape as string) || event.key === (Keys.Tab as string)) {
+            if (event.key === (Keys.Escape as string)) {
                 event.preventDefault()
+            }
 
             event.stopPropagation()
             dismiss()
@@ -224,7 +240,7 @@ export default class MenuPopup {
             ArrowDown: index === last ? 0 : index + 1,
             ArrowUp: index <= 0 ? last : index - 1,
             Home: 0,
-            End: last
+            End: last,
         }[event.key]
 
         if (next !== undefined) {

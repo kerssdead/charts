@@ -1,4 +1,5 @@
 import PointerWheel from '@/renderer/PointerWheel'
+
 import { event, installPointerEnvironment } from './PointerTestData'
 
 installPointerEnvironment()
@@ -17,8 +18,13 @@ beforeEach(() => {
 const flushAnimationFrames = () => {
     let time = 0
 
-    while (animationFrames.length > 0)
-        animationFrames.shift()!(time += 16.7)
+    while (animationFrames.length > 0) {
+        const frame = animationFrames.shift()
+
+        if (frame) {
+            frame(time += 16.7)
+        }
+    }
 }
 
 const POINT = { x: 10, y: 20 }
@@ -36,7 +42,7 @@ const createWheel = (isZoomEnabled = true) => {
         isZoomEnabled: jest.fn(() => isZoomEnabled),
         zoom: jest.fn((_step: number, _point: { x: number, y: number }) => true),
         scrollBy: jest.fn((): boolean | null => true),
-        onChange: jest.fn()
+        onChange: jest.fn(),
     }
 
     return { handlers, target: new PointerWheel(handlers) }

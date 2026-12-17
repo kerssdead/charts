@@ -11,9 +11,14 @@ export default class CachedLayer {
 
     private version: number | null = null
 
-    open(version: number, target: HTMLCanvasElement, ratio: number) {
-        if (this.context && this.matches(version, target))
+    open(
+        version: number,
+        target: HTMLCanvasElement,
+        ratio: number,
+    ): { ctx: CanvasRenderingContext2D; isReset: boolean } {
+        if (this.context && this.matches(version, target)) {
             return { ctx: this.context, isReset: false }
+        }
 
         return { ctx: this.reset(version, target, ratio), isReset: true }
     }
@@ -21,7 +26,7 @@ export default class CachedLayer {
     private matches(version: number, target: HTMLCanvasElement) {
         return this.version === version
                && this.canvas?.width === target.width
-               && this.canvas?.height === target.height
+               && this.canvas.height === target.height
     }
 
     private reset(version: number, target: HTMLCanvasElement, ratio: number) {
@@ -44,13 +49,14 @@ export default class CachedLayer {
         return ctx
     }
 
-    isReady(version: number, target: HTMLCanvasElement) {
+    isReady(version: number, target: HTMLCanvasElement): boolean {
         return this.context !== null && this.matches(version, target)
     }
 
-    drawTo(target: CanvasRenderingContext2D, ratio: number, alpha = 1) {
-        if (!this.canvas)
+    drawTo(target: CanvasRenderingContext2D, ratio: number, alpha = 1): void {
+        if (!this.canvas) {
             return
+        }
 
         target.setTransform(1, 0, 0, 1, 0, 0)
         target.globalAlpha = alpha
@@ -59,15 +65,16 @@ export default class CachedLayer {
         target.setTransform(ratio, 0, 0, ratio, 0, 0)
     }
 
-    invalidate() {
+    invalidate(): void {
         this.version = null
     }
 
-    release() {
+    release(): void {
         this.invalidate()
 
-        if (!this.canvas)
+        if (!this.canvas) {
             return
+        }
 
         this.canvas.width = 0
         this.canvas.height = 0

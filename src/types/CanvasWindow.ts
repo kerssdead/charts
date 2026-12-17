@@ -1,8 +1,8 @@
-import { COORDS_MAX_X, COORDS_MAX_Y, PAN_MIN_VISIBLE, ZOOM_MAX, ZOOM_MIN } from '@/static/constants/Index'
-import Point from '@/types/Point'
-import RectangleDimensions from '@/types/RectangleDimensions'
 import { clamp } from '@/helpers/Geometry'
 import Rectangle from '@/helpers/Rectangle'
+import { COORDS_MAX_X, COORDS_MAX_Y, PAN_MIN_VISIBLE, ZOOM_MAX, ZOOM_MIN } from '@/static/constants/Index'
+import type Point from '@/types/Point'
+import type RectangleDimensions from '@/types/RectangleDimensions'
 
 export default class CanvasWindow {
     x = 0
@@ -13,26 +13,26 @@ export default class CanvasWindow {
 
     private base: RectangleDimensions
 
-    get baseX() {
+    get baseX(): number {
         return this.base.x
     }
 
-    get baseY() {
+    get baseY(): number {
         return this.base.y
     }
 
-    get baseWidth() {
+    get baseWidth(): number {
         return this.base.width
     }
 
-    get baseHeight() {
+    get baseHeight(): number {
         return this.base.height
     }
 
     get pixel(): Point {
         return {
             x: COORDS_MAX_X / this.base.width,
-            y: COORDS_MAX_Y / this.base.height
+            y: COORDS_MAX_Y / this.base.height,
         }
     }
 
@@ -40,23 +40,23 @@ export default class CanvasWindow {
         this.base = { x: 0, y: 0, width, height }
     }
 
-    mapX(x: number) {
+    mapX(x: number): number {
         return Math.round(x / COORDS_MAX_X * this.width + this.x)
     }
 
-    mapY(y: number) {
+    mapY(y: number): number {
         return Math.round(y / COORDS_MAX_Y * this.height + this.y)
     }
 
-    scaleX(length: number) {
+    scaleX(length: number): number {
         return length / COORDS_MAX_X * this.width
     }
 
-    scaleY(length: number) {
+    scaleY(length: number): number {
         return length / COORDS_MAX_Y * this.height
     }
 
-    mapBox(box: RectangleDimensions, result: RectangleDimensions = Rectangle.empty()) {
+    mapBox(box: RectangleDimensions, result: RectangleDimensions = Rectangle.empty()): RectangleDimensions {
         result.x = this.mapX(box.x)
         result.y = this.mapY(box.y)
         result.width = this.scaleX(box.width)
@@ -65,7 +65,7 @@ export default class CanvasWindow {
         return result
     }
 
-    fit(x: number, y: number, width: number, height: number) {
+    fit(x: number, y: number, width: number, height: number): boolean {
         const isResized = width !== this.base.width || height !== this.base.height
         const offsetX = this.x - this.base.x
         const offsetY = this.y - this.base.y
@@ -79,11 +79,12 @@ export default class CanvasWindow {
         return isResized
     }
 
-    zoom(step: number, anchor: Point) {
+    zoom(step: number, anchor: Point): void {
         const scale = clamp(this.scale * (1 + step), ZOOM_MIN, ZOOM_MAX)
 
-        if (scale === this.scale)
+        if (scale === this.scale) {
             return
+        }
 
         const ratio = scale / this.scale
 
@@ -93,11 +94,11 @@ export default class CanvasWindow {
 
         this.moveTo(
             anchor.x - (anchor.x - this.x) * ratio,
-            anchor.y - (anchor.y - this.y) * ratio
+            anchor.y - (anchor.y - this.y) * ratio,
         )
     }
 
-    moveTo(x: number, y: number) {
+    moveTo(x: number, y: number): void {
         const keepX = Math.min(this.width, this.base.width) * PAN_MIN_VISIBLE
         const keepY = Math.min(this.height, this.base.height) * PAN_MIN_VISIBLE
 

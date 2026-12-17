@@ -12,7 +12,7 @@ describe('Formatting tree bar cell', () => {
     })
 
     it('Should show missing value as empty', () => {
-        expect(formatCell(undefined))
+        expect(formatCell())
             .toBe('')
     })
 })

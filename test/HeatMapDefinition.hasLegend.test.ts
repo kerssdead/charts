@@ -1,5 +1,6 @@
 import HeatMapDefinition from '@/charts/HeatMapDefinition'
-import HeatMapData from '@/types/data/HeatMapData'
+import type HeatMapData from '@/types/data/HeatMapData'
+
 import { labeled } from './HeatMapTestData'
 
 describe('Heat map chart definition', () => {

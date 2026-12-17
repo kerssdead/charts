@@ -4,7 +4,7 @@ describe('Applying sort', () => {
     it('Should take explicit column and direction', () => {
         const sort = new SortState()
 
-        sort.apply('amount', true)
+        sort.update('amount', true)
 
         expect([sort.column, sort.isDescending])
             .toEqual(['amount', true])
@@ -15,7 +15,7 @@ describe('Applying sort', () => {
 
         sort.sortBy('code')
         sort.sortBy('code')
-        sort.apply('amount', undefined)
+        sort.update('amount')
 
         expect([sort.column, sort.isDescending])
             .toEqual(['amount', false])
@@ -26,7 +26,7 @@ describe('Applying sort', () => {
 
         sort.sortBy('amount')
         sort.sortBy('amount')
-        sort.apply(undefined, false)
+        sort.update(undefined, false)
 
         expect([sort.column, sort.isDescending])
             .toEqual(['amount', true])

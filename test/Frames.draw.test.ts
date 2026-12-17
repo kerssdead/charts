@@ -1,13 +1,14 @@
 import { LIGHT_THEME } from '@/Theme'
-import { DARK_THEME } from './TestTheme'
+
 import {
     createFrames,
     installAnimationFrames,
     runFrame,
     SCREEN,
     theme,
-    WINDOW
+    WINDOW,
 } from './FramesTestScene'
+import { DARK_THEME } from './TestTheme'
 
 beforeEach(installAnimationFrames)
 

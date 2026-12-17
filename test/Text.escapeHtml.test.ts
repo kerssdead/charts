@@ -7,7 +7,7 @@ describe('Escaping html', () => {
     })
 
     it('Should return empty text for missing values', () => {
-        expect([escapeHtml(null), escapeHtml(undefined)])
+        expect([escapeHtml(null), escapeHtml()])
             .toEqual(['', ''])
     })
 

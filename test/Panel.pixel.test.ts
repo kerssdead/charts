@@ -1,5 +1,5 @@
-import Panel from '@/types/Panel'
 import CanvasWindow from '@/types/CanvasWindow'
+import Panel from '@/types/Panel'
 
 describe('Getting panel pixel', () => {
     it('Should divide the window pixel by the panel share', () => {

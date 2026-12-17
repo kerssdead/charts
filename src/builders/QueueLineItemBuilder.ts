@@ -1,45 +1,46 @@
 import QueueItemBaseBuilder from '@/builders/QueueItemBaseBuilder'
-import RenderItemLine from '@/types/RenderItemLine'
-import RectangleDimensions from '@/types/RectangleDimensions'
-import { LineDrawMode } from '@/static/Enums'
-import { Tooltip } from '@/types/Tooltip'
 import LinePathTracer from '@/helpers/LinePathTracer'
+import type { LineDrawMode } from '@/static/Enums'
+import type RectangleDimensions from '@/types/RectangleDimensions'
+import RenderItemLine from '@/types/RenderItemLine'
+import type { Tooltip } from '@/types/Tooltip'
 
 export default class QueueLineItemBuilder extends QueueItemBaseBuilder<RenderItemLine> {
     constructor() {
         super(new RenderItemLine())
     }
 
-    stop(x: number, y: number, tooltip?: Tooltip) {
+    stop(x: number, y: number, tooltip?: Tooltip): this {
         return this.chain(() => {
             this.shape.absolute.push({ x, y })
 
-            if (tooltip !== undefined)
+            if (tooltip !== undefined) {
                 this.shape.tooltips.push(tooltip)
+            }
         })
     }
 
-    width(width: number) {
+    width(width: number): this {
         return this.chain(() => this.shape.width = width)
     }
 
-    dash(segments: number[]) {
+    dash(segments: number[]): this {
         return this.chain(() => this.shape.dash = segments)
     }
 
-    drawMode(mode?: LineDrawMode) {
+    drawMode(mode?: LineDrawMode): this {
         return this.chain(() => this.shape.pathTracer = new LinePathTracer(mode))
     }
 
-    area(baseline: number) {
+    area(baseline: number): this {
         return this.chain(() => this.shape.area.baseline = baseline)
     }
 
-    clip(box: RectangleDimensions) {
+    clip(box: RectangleDimensions): this {
         return this.chain(() => this.shape.clip = box)
     }
 
-    gradient() {
+    gradient(): this {
         return this.chain(() => this.shape.isGradient = true)
     }
 }

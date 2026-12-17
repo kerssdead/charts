@@ -1,7 +1,7 @@
-import RenderItemLine from '@/types/RenderItemLine'
-import CanvasWindow from '@/types/CanvasWindow'
 import LinePathTracer from '@/helpers/LinePathTracer'
 import { LineDrawMode } from '@/static/Enums'
+import CanvasWindow from '@/types/CanvasWindow'
+import RenderItemLine from '@/types/RenderItemLine'
 
 const WINDOW = new CanvasWindow(500, 500)
 
@@ -26,7 +26,7 @@ const denseLine = (count: number) => {
     const shape = new RenderItemLine()
     const source = Array.from({ length: count }, (_, index) => ({
         x: index * 5000 / (count - 1),
-        y: index % 2 ? 1000 : 4000
+        y: index % 2 ? 1000 : 4000,
     }))
 
     shape.absolute = source
@@ -115,11 +115,11 @@ describe('Adjusting line to window', () => {
             { x: 2, y: 3500 },
             { x: 3, y: 4000 },
             { x: 4, y: 0 },
-            { x: 5, y: 3000 }
+            { x: 5, y: 3000 },
         ]
         const rest = Array.from({ length: 494 }, (_, index) => ({
             x: 25 + index * 4975 / 493,
-            y: 2000
+            y: 2000,
         }))
 
         shape.absolute = [...firstBucket, ...rest]

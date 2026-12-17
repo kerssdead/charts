@@ -1,6 +1,6 @@
-import Point from '@/types/Point'
+import type Point from '@/types/Point'
 
-type PointerContext = {
+interface PointerContext {
     point: Point
     isOpenedFromButton: boolean
 }

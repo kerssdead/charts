@@ -1,4 +1,5 @@
-import { getLegendLines, LegendItem } from '@/render/gauge/GaugeLegend'
+import type { LegendItem } from '@/render/gauge/GaugeLegend'
+import { getLegendLines } from '@/render/gauge/GaugeLegend'
 
 const item = (key: string, width: number): LegendItem => ({ key, text: key, color: '#ff0000', width })
 

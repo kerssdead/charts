@@ -1,9 +1,9 @@
-import RenderItemBase from '@/types/interfaces/RenderItemBase'
-import Panel from '@/types/Panel'
-import RenderItem from '@/types/RenderItem'
-import RectangleDimensions from '@/types/RectangleDimensions'
-import { ThemePalette } from '@/Theme'
 import { withAlpha } from '@/helpers/Color'
+import type { ThemePalette } from '@/Theme'
+import RenderItemBase from '@/types/interfaces/RenderItemBase'
+import type Panel from '@/types/Panel'
+import type RectangleDimensions from '@/types/RectangleDimensions'
+import type RenderItem from '@/types/RenderItem'
 
 const ALPHA = .3
 
@@ -14,21 +14,22 @@ export default class RenderItemScrollbar extends RenderItemBase {
         super()
     }
 
-    defaultColor(theme: ThemePalette) {
+    defaultColor(theme: ThemePalette): string {
         return withAlpha(theme.text, ALPHA)
     }
 
-    adjust() {
+    adjust(): void {
         this.thumb = this.panel.thumb
     }
 
-    canBeCached() {
+    canBeCached(): boolean {
         return false
     }
 
-    render(ctx: CanvasRenderingContext2D, _item: RenderItem) {
-        if (!this.thumb)
+    render(ctx: CanvasRenderingContext2D, _item: RenderItem): void {
+        if (!this.thumb) {
             return
+        }
 
         const { x, y, width, height } = this.thumb
 
@@ -36,9 +37,10 @@ export default class RenderItemScrollbar extends RenderItemBase {
         ctx.fill()
     }
 
-    getBounds() {
-        if (!this.thumb)
+    getBounds(): { left: number; top: number; right: number; bottom: number; } | null {
+        if (!this.thumb) {
             return null
+        }
 
         const { x, y, width, height } = this.thumb
 

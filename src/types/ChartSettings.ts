@@ -1,7 +1,7 @@
-import DropdownItem from '@/types/DropdownItem'
-import { ImageCrossOrigin, LegendPlace } from '@/static/Enums'
-import { TextOverrides } from '@/static/TextResources'
-import ChartItem from '@/types/ChartItem'
+import type { ImageCrossOrigin, LegendPlace } from '@/static/Enums'
+import type { TextOverrides } from '@/static/TextResources'
+import type ChartItem from '@/types/ChartItem'
+import type DropdownItem from '@/types/DropdownItem'
 
 export default interface ChartSettings {
     enableLegend: boolean
@@ -31,5 +31,5 @@ export default interface ChartSettings {
     contextMenu?: DropdownItem[]
     imageCrossOrigin?: ImageCrossOrigin
     isDarkThemeFunction: (() => boolean) | undefined
-    onError?: (error: unknown) => boolean | void
+    onError?: (error: unknown) => unknown
 }

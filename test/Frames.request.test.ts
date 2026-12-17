@@ -1,4 +1,5 @@
 import { LIGHT_THEME } from '@/Theme'
+
 import { createFrames, installAnimationFrames, pendingFrameCount, POSITION, RESERVED, runFrame, SCREEN, WINDOW } from './FramesTestScene'
 
 beforeEach(installAnimationFrames)
@@ -70,7 +71,7 @@ describe('Requesting a frame', () => {
                 context: null,
                 now: 100,
                 theme: LIGHT_THEME,
-                isInstant: false
+                isInstant: false,
             })
     })
 
@@ -116,7 +117,9 @@ describe('Requesting a frame', () => {
         const error = new Error('Broken')
         const { frames, queue, onError } = createFrames()
 
-        queue.render.mockImplementation(() => { throw error })
+        queue.render.mockImplementation(() => {
+            throw error
+        })
 
         frames.request()
         runFrame(100)

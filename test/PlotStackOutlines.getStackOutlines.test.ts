@@ -1,19 +1,20 @@
-import { createPlot, createSeries } from './PlotTestData'
-import PlotSeries from '@/types/PlotSeries'
-import PlotData from '@/types/data/PlotData'
 import { getStackOutlines } from '@/render/plot/PlotStackOutlines'
 import { PlotType } from '@/static/Enums'
+import type PlotData from '@/types/data/PlotData'
+import type PlotSeries from '@/types/PlotSeries'
+
+import { createPlot, createSeries } from './PlotTestData'
 
 jest.mock('@/helpers/Text', () => ({
     ...jest.requireActual('@/helpers/Text'),
-    stringWidth: (text: string | undefined, font: number = 14) => (text?.length ?? 0) * font / 2
+    stringWidth: (text: string | undefined, font = 14) => (text?.length ?? 0) * font / 2,
 }))
 
 const stack = (...ys: number[]) => {
-    return ys.map((y, i) => createSeries(PlotType.StackingColumn, [y], { id: `s${ i }` }))
+    return ys.map((y, i) => createSeries(PlotType.StackingColumn, [y], { id: `s${ String(i) }` }))
 }
 
-const getOutline = (all: PlotSeries[], data: Partial<PlotData> = {}, key: string = 'C0+') => {
+const getOutline = (all: PlotSeries[], data: Partial<PlotData> = {}, key = 'C0+') => {
     const { layout, seriesGroups } = createPlot(all, data)
 
     return { layout, outline: getStackOutlines(layout, seriesGroups.enabledSeries).get(key) }
@@ -62,7 +63,7 @@ describe('Getting stack outlines', () => {
     it('Should keep positive and negative stacks of one category apart', () => {
         const all = [
             createSeries(PlotType.StackingColumn, [100], { id: 'a' }),
-            createSeries(PlotType.StackingColumn, [-100], { id: 'b' })
+            createSeries(PlotType.StackingColumn, [-100], { id: 'b' }),
         ]
         const { layout, seriesGroups } = createPlot(all)
 

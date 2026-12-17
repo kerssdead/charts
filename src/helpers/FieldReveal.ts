@@ -11,11 +11,12 @@ export default class FieldReveal {
 
     private revealed: Uint32Array | null = null
 
-    measure(levels: Uint8Array, levelCount: number) {
+    measure(levels: Uint8Array, levelCount: number): void {
         const counts = new Float32Array(levelCount)
 
-        for (const level of levels)
+        for (const level of levels) {
             counts[level]++
+        }
 
         this.arrivals = new Float32Array(levelCount)
 
@@ -27,9 +28,10 @@ export default class FieldReveal {
         }
     }
 
-    getLut(lut: Uint32Array, progress: number) {
-        if (progress >= 1)
+    getLut(lut: Uint32Array, progress: number): Uint32Array {
+        if (progress >= 1) {
             return lut
+        }
 
         const result = this.revealed ??= new Uint32Array(lut.length)
         const bytes = new Uint8ClampedArray(result.buffer)

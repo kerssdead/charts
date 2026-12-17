@@ -1,13 +1,15 @@
-import { buildItems, createPlot, createSeries } from './PlotTestData'
-import PlotSeries from '@/types/PlotSeries'
-import PlotData from '@/types/data/PlotData'
-import RenderItemRectangle from '@/types/RenderItemRectangle'
+import { getRenderItemRectangle } from '@/helpers/RenderItemShapes'
 import PlotBarItems from '@/render/plot/PlotBarItems'
 import { PlotScaleType, PlotType } from '@/static/Enums'
+import type PlotData from '@/types/data/PlotData'
+import type PlotSeries from '@/types/PlotSeries'
+import RenderItemRectangle from '@/types/RenderItemRectangle'
+
+import { buildItems, createPlot, createSeries } from './PlotTestData'
 
 jest.mock('@/helpers/Text', () => ({
     ...jest.requireActual('@/helpers/Text'),
-    stringWidth: (text: string | undefined, font: number = 14) => (text?.length ?? 0) * font / 2
+    stringWidth: (text: string | undefined, font = 14) => (text?.length ?? 0) * font / 2,
 }))
 
 const getBars = (all: PlotSeries[], series: PlotSeries, data: Partial<PlotData> = {}) => {
@@ -20,8 +22,8 @@ const getBars = (all: PlotSeries[], series: PlotSeries, data: Partial<PlotData> 
         ...plot,
         rects: items
             .filter(item => item.shape instanceof RenderItemRectangle && !(item.key ?? '').includes('-cap-'))
-            .map(item => item.shape as RenderItemRectangle),
-        marks: items.filter(item => (item.key ?? '').includes('-cap-'))
+            .map(item => getRenderItemRectangle(item.shape)),
+        marks: items.filter(item => (item.key ?? '').includes('-cap-')),
     }
 }
 
@@ -77,7 +79,7 @@ describe('Getting plot bar items', () => {
         const { layout, rects } = getBars(
             [bar, createSeries(PlotType.Line, [1], { disabled: true })],
             bar,
-            { yMax: 100 }
+            { yMax: 100 },
         )
 
         expect(rects[1].absolute.width)
@@ -91,7 +93,7 @@ describe('Getting plot bar items', () => {
 
         expect(horizontal.rects[1].absolute.width)
             .toBe(
-                horizontal.layout.horizontal.valueScale.getCoordinate(100) - horizontal.layout.horizontal.baseline
+                horizontal.layout.horizontal.valueScale.getCoordinate(100) - horizontal.layout.horizontal.baseline,
             )
         expect(mixed.rects[1].absolute.width)
             .toBe(mixed.layout.horizontal.valueScale.getCoordinate(400) - mixed.layout.horizontal.baseline)
@@ -111,7 +113,7 @@ describe('Getting plot bar items', () => {
         const { layout, rects, marks } = getBars([bar], bar, { yMax: 100 })
         const end = layout.horizontal.valueScale.getCoordinate(100)
         const { y, height } = rects[1].absolute
-        const fade = marks[0].shape as RenderItemRectangle
+        const fade = getRenderItemRectangle(marks[0].shape)
 
         expect(marks.map(mark => mark.key).slice(0, 2))
             .toEqual([`series-${ PlotType.Bar }-cap-fade-C1-0`, `series-${ PlotType.Bar }-cap-caret-C1-0`])

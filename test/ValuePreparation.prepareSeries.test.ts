@@ -1,7 +1,8 @@
+import noop from '@/helpers/Noop'
 import { prepareSeries } from '@/helpers/ValuePreparation'
-import PlotData from '@/types/data/PlotData'
-import PlotSeries from '@/types/PlotSeries'
 import { LineDrawMode, PlotType } from '@/static/Enums'
+import type PlotData from '@/types/data/PlotData'
+import PlotSeries from '@/types/PlotSeries'
 
 const prepare = (values: object[]) => {
     const data = { values } as PlotData
@@ -13,7 +14,9 @@ const prepare = (values: object[]) => {
 
 describe('Preparing plot series', () => {
     beforeEach(() => {
-        jest.spyOn(console, 'warn').mockImplementation(() => {})
+        jest.spyOn(console, 'warn').mockImplementation(() => {
+            noop()
+        })
     })
 
     afterEach(() => {

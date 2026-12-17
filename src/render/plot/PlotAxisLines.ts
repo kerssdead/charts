@@ -1,21 +1,21 @@
-import Point from '@/types/Point'
-import { ThemePalette } from '@/Theme'
-import QueueItemsBuilder from '@/builders/QueueItemsBuilder'
-import { COORDS_MAX_X, Layer } from '@/static/constants/Index'
-import PlotLayout from '@/render/plot/PlotLayout'
-import PlotSeriesGroups from '@/render/plot/PlotSeriesGroups'
+import type QueueItemsBuilder from '@/builders/QueueItemsBuilder'
 import { AXIS_LAYER, GRID_DASH, MAX_LINE_DASH } from '@/render/plot/PlotConstants'
+import type PlotLayout from '@/render/plot/PlotLayout'
+import type PlotSeriesGroups from '@/render/plot/PlotSeriesGroups'
+import { COORDS_MAX_X, Layer } from '@/static/constants/Index'
 import { Axis } from '@/static/Enums'
+import type { ThemePalette } from '@/Theme'
+import type Point from '@/types/Point'
 
 export default class PlotAxisLines {
     constructor(
         private readonly layout: PlotLayout,
         private readonly seriesGroups: PlotSeriesGroups,
-        private readonly theme: ThemePalette
+        private readonly theme: ThemePalette,
     ) {
     }
 
-    addItems(items: QueueItemsBuilder) {
+    addItems(items: QueueItemsBuilder): void {
         const { layout } = this
 
         if (this.seriesGroups.rendersBars) {
@@ -29,8 +29,9 @@ export default class PlotAxisLines {
             })
         }
 
-        if (this.seriesGroups.isHorizontal)
+        if (this.seriesGroups.isHorizontal) {
             return
+        }
 
         const x1 = layout.margin.left
         const x2 = COORDS_MAX_X - layout.margin.right
@@ -48,31 +49,32 @@ export default class PlotAxisLines {
         items: QueueItemsBuilder,
         values: number[],
         axis: Axis,
-        getLine: (value: number) => [Point, Point]
+        getLine: (value: number) => [Point, Point],
     ) {
         const [from, to] = getLine(values[0] ?? 0)
 
         items.line()
-             .stop(from.x, from.y)
-             .stop(to.x, to.y)
-             .stroke(this.theme.line)
-             .layer(AXIS_LAYER)
-             .key(`axis-${ axis }`)
+            .stop(from.x, from.y)
+            .stop(to.x, to.y)
+            .stroke(this.theme.line)
+            .layer(AXIS_LAYER)
+            .key(`axis-${ axis }`)
 
         for (const value of values.slice(1)) {
             const [from, to] = getLine(value)
             const isMax = this.isMaxLine(value, axis)
 
             const grid = items.line()
-                              .stop(from.x, from.y)
-                              .stop(to.x, to.y)
-                              .dash(isMax ? MAX_LINE_DASH : GRID_DASH)
-                              .stroke(isMax ? this.theme.line : this.theme.lineAxis)
-                              .layer(isMax ? AXIS_LAYER : Layer.Base)
-                              .key(`grid-${ axis }-${ value }`)
+                .stop(from.x, from.y)
+                .stop(to.x, to.y)
+                .dash(isMax ? MAX_LINE_DASH : GRID_DASH)
+                .stroke(isMax ? this.theme.line : this.theme.lineAxis)
+                .layer(isMax ? AXIS_LAYER : Layer.Base)
+                .key(`grid-${ axis }-${ String(value) }`)
 
-            if (axis === Axis.Y)
+            if (axis === Axis.Y) {
                 grid.axisValue(value)
+            }
         }
     }
 

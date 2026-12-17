@@ -1,7 +1,7 @@
 import { prepareSegmentedBar } from '@/helpers/ValuePreparation'
-import SegmentedBarData from '@/types/data/SegmentedBarData'
-import SegmentedBarStop from '@/types/SegmentedBarStop'
+import type SegmentedBarData from '@/types/data/SegmentedBarData'
 import Sector from '@/types/Sector'
+import SegmentedBarStop from '@/types/SegmentedBarStop'
 
 const prepare = (data: object, numberLocale?: string) => {
     const result = data as SegmentedBarData

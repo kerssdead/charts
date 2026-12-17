@@ -1,5 +1,6 @@
 import { getVisibleEntries } from '@/render/treeBar/TreeBarSorting'
 import TreeBarRow from '@/types/TreeBarRow'
+
 import { createState } from './ViewStateTestData'
 
 const row = (id: string, amount: number, extra: Partial<TreeBarRow> = {}) => {
@@ -28,7 +29,7 @@ describe('Getting visible tree bar entries', () => {
     it('Should sort siblings on every level', () => {
         const rows = [
             row('a', 2, { expanded: true, children: [row('a1', 2), row('a2', 1)] }),
-            row('b', 1)
+            row('b', 1),
         ]
 
         expect(entries(rows, 'amount'))

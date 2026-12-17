@@ -1,12 +1,16 @@
 import QueueItemsBuilder from '@/builders/QueueItemsBuilder'
-import QueueLineItemBuilder from '@/builders/QueueLineItemBuilder'
-import RenderItemLine from '@/types/RenderItemLine'
+import type QueueLineItemBuilder from '@/builders/QueueLineItemBuilder'
+import noop from '@/helpers/Noop'
+import { getRenderItemLine } from '@/helpers/RenderItemShapes'
 import { LineDrawMode } from '@/static/Enums'
+import type RenderItemLine from '@/types/RenderItemLine'
 
 const STOPS = [{ x: 0, y: 0 }, { x: 10, y: 10 }]
 
 const buildLine = (configure: (line: QueueLineItemBuilder) => void) => {
-    return QueueItemsBuilder.build(items => configure(items.line()))[0].shape as RenderItemLine
+    return getRenderItemLine(QueueItemsBuilder.build(items => {
+        configure(items.line())
+    })[0].shape)
 }
 
 const curveCount = (line: RenderItemLine) => {
@@ -30,12 +34,14 @@ describe('Building line draw mode', () => {
     })
 
     it('Should draw straight without a mode', () => {
-        expect(curveCount(buildLine(line => line.drawMode(undefined))))
+        expect(curveCount(buildLine(line => line.drawMode())))
             .toBe(0)
     })
 
     it('Should draw straight by default', () => {
-        expect(curveCount(buildLine(() => {})))
+        expect(curveCount(buildLine(() => {
+            noop()
+        })))
             .toBe(0)
     })
 })

@@ -1,6 +1,7 @@
 import Pointer from '@/renderer/Pointer'
-import CanvasWindow from '@/types/CanvasWindow'
 import { Events } from '@/static/Enums'
+import CanvasWindow from '@/types/CanvasWindow'
+
 import { canvas, event, handlers, installPointerEnvironment, pointer } from './PointerTestData'
 
 installPointerEnvironment()
@@ -60,7 +61,6 @@ describe('Pointer edge cases', () => {
 
     it('Should not report the same position twice', () => {
         const result = handlers()
-        const target = pointer(result, true)
 
         canvas.dispatchEvent(event(Events.PointerMove, {
             isPrimary: true,

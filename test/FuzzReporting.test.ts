@@ -1,11 +1,12 @@
-import { createIssueArgs, ReportActions, ReportBug, ReportIssue, reportBugs } from '../fuzz/reporting'
+import type { ReportActions, ReportBug, ReportIssue } from '../fuzz/reporting'
+import { createIssueArgs, reportBugs } from '../fuzz/reporting'
 
 const makeActions = (overrides: Partial<ReportActions> = {}): ReportActions => ({
     reopen: jest.fn(),
     create: jest.fn(() => 'https://github.com/kerssdead/charts/issues/1'),
     log: jest.fn(),
     logError: jest.fn(),
-    ...overrides
+    ...overrides,
 })
 
 const bug = (signature: string): ReportBug => ({ signature, title: `Bug ${ signature }` })
@@ -16,7 +17,7 @@ describe('Reporting fuzz findings', () => {
             'issue', 'create',
             '--title', 'Chart error',
             '--body-file', 'report.md',
-            '--label', 'fuzzer'
+            '--label', 'fuzzer',
         ])
     })
 
@@ -24,7 +25,7 @@ describe('Reporting fuzz findings', () => {
         const existing: ReportIssue[] = [{
             number: 42,
             state: 'CLOSED',
-            body: '<!-- fuzz-signature: a1b2c3 -->'
+            body: '<!-- fuzz-signature: a1b2c3 -->',
         }]
         const actions = makeActions()
 
@@ -35,7 +36,9 @@ describe('Reporting fuzz findings', () => {
 
     test('continues creating reports after one create request fails', () => {
         const create = jest.fn()
-            .mockImplementationOnce(() => { throw new Error('request rejected') })
+            .mockImplementationOnce(() => {
+                throw new Error('request rejected')
+            })
             .mockReturnValueOnce('https://github.com/kerssdead/charts/issues/2')
         const actions = makeActions({ create })
 

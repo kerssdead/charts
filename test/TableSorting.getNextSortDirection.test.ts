@@ -6,7 +6,7 @@ describe('Getting next table sort direction', () => {
         expect([
             getNextSortDirection(SortDirection.None),
             getNextSortDirection(SortDirection.Ascending),
-            getNextSortDirection(SortDirection.Descending)
+            getNextSortDirection(SortDirection.Descending),
         ])
             .toEqual([SortDirection.Ascending, SortDirection.Descending, SortDirection.None])
     })

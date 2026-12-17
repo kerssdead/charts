@@ -1,19 +1,19 @@
-import Units from '@/helpers/Units'
+import { clamp } from '@/helpers/Geometry'
 import { scientific, short, stringWidth } from '@/helpers/Text'
 import { truncate } from '@/helpers/TextFit'
-import { clamp } from '@/helpers/Geometry'
-import { COORDS_MAX_X } from '@/static/constants/Index'
+import type Units from '@/helpers/Units'
 import { AXIS_LABEL_FONT, X_LABEL_FONT, X_LABEL_SPACING } from '@/render/plot/PlotConstants'
+import { COORDS_MAX_X } from '@/static/constants/Index'
 
 export default class PlotLabelSpacing {
     constructor(
         private readonly units: Units,
         private readonly leftBoundary: number,
-        private readonly plotRight: number
+        private readonly plotRight: number,
     ) {
     }
 
-    getValueLabels(values: number[], positions: number[], shortLabels: boolean) {
+    getValueLabels(values: number[], positions: number[], shortLabels: boolean): string[] {
         const variants = [shortLabels, true]
             .map(isShort => values.map(value => short(value, isShort)))
             .concat([values.map(scientific)])
@@ -25,34 +25,35 @@ export default class PlotLabelSpacing {
         return labels.map((label, i) => i % every === 0 ? label : '')
     }
 
-    getLabelStep(labels: string[], positions: number[], from: number) {
+    getLabelStep(labels: string[], positions: number[], from: number): number {
         let every = Math.max(1, from)
 
-        while (every < labels.length && this.isOverlapping(labels, positions, every))
+        while (every < labels.length && this.isOverlapping(labels, positions, every)) {
             every++
+        }
 
         return every
     }
 
-    fitsInPlot(text: string, x: number) {
+    fitsInPlot(text: string, x: number): boolean {
         const half = this.units.x(stringWidth(text, X_LABEL_FONT) / 2)
 
         return x - half >= this.leftBoundary && x + half <= this.plotRight
     }
 
-    fitInPlot(text: string) {
+    fitInPlot(text: string): string {
         const width = this.units.toPxX(this.plotRight - this.leftBoundary)
 
         return width >= stringWidth('…', X_LABEL_FONT) ? truncate(text, width, X_LABEL_FONT) : ''
     }
 
-    clampLabel(text: string, x: number) {
+    clampLabel(text: string, x: number): number {
         const half = this.units.x(stringWidth(text, X_LABEL_FONT) / 2)
 
         return clamp(x, this.leftBoundary + half, COORDS_MAX_X - half)
     }
 
-    clampLeftLabel(text: string, x: number) {
+    clampLeftLabel(text: string, x: number): { text: string; x: number; } {
         const right = clamp(x, 0, COORDS_MAX_X)
         const width = this.units.toPxX(right)
 
@@ -63,8 +64,9 @@ export default class PlotLabelSpacing {
         let right = -Infinity
 
         return labels.some((label, i) => {
-            if (i % every !== 0)
+            if (i % every !== 0) {
                 return false
+            }
 
             const half = this.units.x(stringWidth(label, X_LABEL_FONT) / 2)
             const x = this.clampLabel(label, positions[i])

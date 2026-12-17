@@ -1,22 +1,23 @@
-import OCharts from '@/OCharts'
 import { normalize } from '@/charts/Settings'
 import { setCanvasFactory } from '@/helpers/Canvas'
 import { setImageLoader } from '@/helpers/Images'
+import noop from '@/helpers/Noop'
+import OCharts from '@/OCharts'
 import { ChartType } from '@/static/Enums'
-import ChartOptions from '@/types/ChartOptions'
+import type ChartOptions from '@/types/ChartOptions'
 
 const DRAW_CALLS = ['fill', 'stroke', 'fillRect', 'fillText', 'drawImage'] as const
 
 type DrawCall = typeof DRAW_CALLS[number]
 
-type MockCanvas = {
+interface MockCanvas {
     width: number
     height: number
     calls: Record<DrawCall, number>
     getContext: () => CanvasRenderingContext2D
 }
 
-type ChartCase = {
+interface ChartCase {
     type: ChartType
     data: object
 }
@@ -26,11 +27,11 @@ const BASE = {
     enableLegend: true,
     pixelRatio: 2,
     width: 800,
-    height: 400
+    height: 400,
 }
 
 const PIE = {
-    values: [{ label: 'A', value: 40 }, { label: 'B', value: 60 }]
+    values: [{ label: 'A', value: 40 }, { label: 'B', value: 60 }],
 }
 
 function createImage() {
@@ -49,17 +50,17 @@ function heatMapData(image: string) {
         values: [
             { x: 100, y: 100, value: 1 },
             { x: 200, y: 80, value: 2 },
-            { x: 300, y: 120, value: 3 }
-        ]
+            { x: 300, y: 120, value: 3 },
+        ],
     }
 }
 
 function createMockContext(canvas: MockCanvas): CanvasRenderingContext2D {
-    const noop = () => {}
+    const noop = () => noop()
     const createImageData = (width: number, height: number) => ({
         width,
         height,
-        data: new Uint8ClampedArray(width * height * 4)
+        data: new Uint8ClampedArray(width * height * 4),
     })
 
     return {
@@ -79,7 +80,7 @@ function createMockContext(canvas: MockCanvas): CanvasRenderingContext2D {
         getTransform: () => ({ a: 1, b: 0, c: 0, d: 1, e: 0, f: 0 }),
         getImageData: (_x: number, _y: number, width: number, height: number) => createImageData(width, height),
         createImageData,
-        measureText: (text: string) => ({ width: text.length * 7 })
+        measureText: (text: string) => ({ width: text.length * 7 }),
     } as unknown as CanvasRenderingContext2D
 }
 
@@ -88,7 +89,7 @@ function createMockCanvas(width = 0, height = 0): MockCanvas {
         width,
         height,
         calls: { fill: 0, stroke: 0, fillRect: 0, fillText: 0, drawImage: 0 },
-        getContext: () => createMockContext(canvas)
+        getContext: () => createMockContext(canvas),
     }
 
     return canvas
@@ -105,7 +106,7 @@ function createOptions(type: ChartType, data: object, extra: Partial<ChartOption
         data,
         createCanvas: createMockCanvas,
         loadImage: () => Promise.resolve(createImage() as unknown as CanvasImageSource),
-        ...extra
+        ...extra,
     } as unknown as ChartOptions
 }
 
@@ -118,21 +119,21 @@ const CASES: ChartCase[] = [
         type: ChartType.Plot,
         data: {
             xType: 'number',
-            values: [{ type: 'line', label: 'Line', values: [{ x: 1, y: 10 }, { x: 2, y: 20 }] }]
-        }
+            values: [{ type: 'line', label: 'Line', values: [{ x: 1, y: 10 }, { x: 2, y: 20 }] }],
+        },
     },
     { type: ChartType.Pie, data: PIE },
     { type: ChartType.Gauge, data: { min: 0, max: 100, values: [{ label: 'Done', value: 72 }] } },
     {
         type: ChartType.TreeMap,
-        data: { values: [{ label: 'Group', sectors: [{ label: 'Item', value: 10 }] }] }
+        data: { values: [{ label: 'Group', sectors: [{ label: 'Item', value: 10 }] }] },
     },
     {
         type: ChartType.SegmentedBar,
         data: {
             values: [{ id: 'a', label: 'Part A', value: 20 }],
-            stops: [{ id: 's', label: 'Stop', value: 10 }]
-        }
+            stops: [{ id: 's', label: 'Stop', value: 10 }],
+        },
     },
     {
         type: ChartType.TreeBar,
@@ -141,11 +142,11 @@ const CASES: ChartCase[] = [
                 id: 'row',
                 label: 'Row',
                 parts: [{ id: 'p', value: 10 }],
-                children: [{ id: 'child', label: 'Child', parts: [{ id: 'cp', value: 5 }] }]
-            }]
-        }
+                children: [{ id: 'child', label: 'Child', parts: [{ id: 'cp', value: 5 }] }],
+            }],
+        },
     },
-    { type: ChartType.HeatMap, data: heatMapData('https://example.com/alive.png') }
+    { type: ChartType.HeatMap, data: heatMapData('https://example.com/alive.png') },
 ]
 
 const BROWSER_GLOBALS = [
@@ -155,7 +156,7 @@ const BROWSER_GLOBALS = [
     'ResizeObserver',
     'DOMRect',
     'Image',
-    'getComputedStyle'
+    'getComputedStyle',
 ]
 
 afterEach(() => {
@@ -168,9 +169,10 @@ afterEach(() => {
 
 describe('Rendering charts headlessly', () => {
     it('Should run without browser globals', () => {
-        for (const name of BROWSER_GLOBALS)
+        for (const name of BROWSER_GLOBALS) {
             expect((globalThis as Record<string, unknown>)[name])
                 .toBeUndefined()
+        }
     })
 
     it.each(CASES)('Should render $type on an external canvas', async ({ type, data }) => {
@@ -187,7 +189,9 @@ describe('Rendering charts headlessly', () => {
 
         expect(drawCalls(canvas))
             .toBeGreaterThan(0)
-        expect(() => chart.destroy())
+        expect(() => {
+            chart.destroy()
+        })
             .not.toThrow()
     })
 
@@ -202,12 +206,16 @@ describe('Rendering charts headlessly', () => {
             .toBe(800)
         expect(drawCalls(canvas))
             .toBeGreaterThan(0)
-        expect(() => chart.destroy())
+        expect(() => {
+            chart.destroy()
+        })
             .not.toThrow()
     })
 
     it('Should await a deferred image and render again', async () => {
-        let resolve: (image: CanvasImageSource) => void = () => {}
+        let resolve: (image: CanvasImageSource) => void = () => {
+            noop()
+        }
 
         const image = createImage()
         const loadImage = () => new Promise<CanvasImageSource>(done => resolve = done)
@@ -215,7 +223,7 @@ describe('Rendering charts headlessly', () => {
         const options = createOptions(
             ChartType.HeatMap,
             heatMapData('https://example.com/deferred.png'),
-            { loadImage }
+            { loadImage },
         )
         const chart = createChart(canvas, options)
         const before = drawCalls(canvas)
@@ -230,7 +238,9 @@ describe('Rendering charts headlessly', () => {
 
         expect(drawCalls(canvas))
             .toBeGreaterThan(before)
-        expect(() => chart.destroy())
+        expect(() => {
+            chart.destroy()
+        })
             .not.toThrow()
     })
 
@@ -246,7 +256,9 @@ describe('Rendering charts headlessly', () => {
             .toBe(200)
         expect(drawCalls(canvas))
             .toBeGreaterThan(0)
-        expect(() => chart.destroy())
+        expect(() => {
+            chart.destroy()
+        })
             .not.toThrow()
     })
 })
@@ -257,7 +269,7 @@ describe('Normalizing static mode', () => {
             type: ChartType.Pie,
             data: PIE,
             staticMode: true,
-            enableTooltip: true
+            enableTooltip: true,
         } as unknown as ChartOptions)
 
         expect(settings.staticMode)
@@ -276,7 +288,7 @@ describe('Normalizing static mode', () => {
         const settings = normalize({
             type: ChartType.Pie,
             data: PIE,
-            enableTooltip: true
+            enableTooltip: true,
         } as unknown as ChartOptions)
 
         expect(settings.staticMode)

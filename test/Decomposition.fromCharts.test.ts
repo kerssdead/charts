@@ -1,14 +1,19 @@
 import Decomposition from '@/export/Decomposition'
-import ChartItem from '@/types/ChartItem'
-import TextResources from '@/static/TextResources'
 import { ChartType, Events, TableClasses } from '@/static/Enums'
-import { FakeElement, installFakeDocument } from './FakeDocument'
+import TextResources from '@/static/TextResources'
+import type Value from '@/types/base/Value'
+import type ChartItem from '@/types/ChartItem'
+import type { IsDisabled } from '@/types/ChartViewState'
+
+import type { FakeElement } from './FakeDocument'
+import { installFakeDocument } from './FakeDocument'
 import { isDisabledByFlag } from './ViewStateTestData'
-import { IsDisabled } from '@/types/ChartViewState'
-import Value from '@/types/base/Value'
 
 const pie = (count: number, title?: string) => {
-    const values = Array.from({ length: count }, (_, index) => ({ label: `Item ${ index }`, value: index + 1 }))
+    const values = Array.from({ length: count }, (_, index) => ({
+        label: `Item ${ String(index) }`,
+        value: index + 1,
+    }))
 
     return { type: ChartType.Pie, title, data: { values } } as unknown as ChartItem
 }
@@ -73,7 +78,7 @@ describe('Building decomposition from charts', () => {
             .toBe(2)
     })
 
-    it('Should copy every table as text', async () => {
+    it('Should copy every table as text', () => {
         const writeText = jest.fn(() => Promise.resolve())
 
         Object.defineProperty(globalThis, 'navigator', { value: { clipboard: { writeText } }, configurable: true })

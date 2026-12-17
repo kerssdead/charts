@@ -1,5 +1,5 @@
 import { prepareHeatMapCells } from '@/helpers/ValuePreparation'
-import HeatMapData from '@/types/data/HeatMapData'
+import type HeatMapData from '@/types/data/HeatMapData'
 import HeatMapCell from '@/types/HeatMapCell'
 
 const prepare = (values: object[], extra: Partial<HeatMapData> = {}) => {

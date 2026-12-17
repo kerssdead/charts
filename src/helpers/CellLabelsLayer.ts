@@ -1,12 +1,12 @@
-import CellsRenderData from '@/types/CellsRenderData'
-import RectangleDimensions from '@/types/RectangleDimensions'
 import { createCanvas, getContext } from '@/helpers/Canvas'
-import { getFontFamily } from '@/static/Typography'
 import { TextAlignment, TextBaseline, TextDirection } from '@/static/Enums'
+import { getFontFamily } from '@/static/Typography'
+import type CellsRenderData from '@/types/CellsRenderData'
+import type RectangleDimensions from '@/types/RectangleDimensions'
 
 export type LabelAlpha = (index: number) => number
 
-export type LabelsFrame = {
+export interface LabelsFrame {
     box: RectangleDimensions
     getAlpha: LabelAlpha
     isChanging: boolean
@@ -21,19 +21,29 @@ export default class CellLabelsLayer {
 
     private paintedKey: string | null = null
 
-    render(ctx: CanvasRenderingContext2D, cells: CellsRenderData, { box, getAlpha, isChanging }: LabelsFrame) {
-        if (cells.labels.length === 0)
+    render(
+        ctx: CanvasRenderingContext2D,
+        cells: CellsRenderData,
+        { box, getAlpha, isChanging }: LabelsFrame,
+    ): void {
+        if (cells.labels.length === 0) {
             return
+        }
 
         const ratio = ctx.getTransform().a
-        const key = `${ box.x }|${ box.y }|${ box.width }|${ box.height }|${ ratio }`
+        const key = [box.x, box.y, box.width, box.height, ratio].map(String).join('|')
 
-        if (isChanging || key !== this.paintedKey)
+        if (isChanging || key !== this.paintedKey) {
             this.paint(cells, box, ratio, getAlpha)
+        }
 
         this.paintedKey = isChanging ? null : key
 
-        const layer = this.layer as HTMLCanvasElement
+        const layer = this.layer
+
+        if (!layer) {
+            return
+        }
 
         ctx.drawImage(layer, this.origin.x, this.origin.y, layer.width / ratio, layer.height / ratio)
     }
@@ -52,7 +62,7 @@ export default class CellLabelsLayer {
         const ctx = getContext(layer)
 
         ctx.setTransform(ratio, 0, 0, ratio, -left, -top)
-        ctx.font = `${ cells.labelSize }px ${ getFontFamily() }`
+        ctx.font = `${ String(cells.labelSize) }px ${ getFontFamily() }`
         ctx.direction = TextDirection.LeftToRight
         ctx.textAlign = TextAlignment.Center
         ctx.textBaseline = TextBaseline.Alphabetic
@@ -64,15 +74,16 @@ export default class CellLabelsLayer {
         cells.labels.forEach((label, index) => {
             const alpha = label ? getAlpha(index) : 0
 
-            if (!label || alpha <= 0)
+            if (!label || alpha <= 0) {
                 return
+            }
 
             ctx.globalAlpha = alpha
             ctx.fillStyle = label.color
             ctx.fillText(
                 label.text,
                 box.x + (index % cells.columns + .5) * cellWidth,
-                box.y + (Math.floor(index / cells.columns) + .5) * cellHeight + shift
+                box.y + (Math.floor(index / cells.columns) + .5) * cellHeight + shift,
             )
         })
     }

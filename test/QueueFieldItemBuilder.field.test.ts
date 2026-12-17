@@ -1,4 +1,5 @@
 import QueueFieldItemBuilder from '@/builders/QueueFieldItemBuilder'
+
 import { fieldData } from './RenderItemFieldTestData'
 
 describe('Giving field item its field', () => {

@@ -1,5 +1,6 @@
-import { installMenuPopup } from './MenuPopupTestData'
 import { Events } from '@/static/Enums'
+
+import { installMenuPopup } from './MenuPopupTestData'
 import { DARK_THEME } from './TestTheme'
 
 describe('Showing menu popup', () => {

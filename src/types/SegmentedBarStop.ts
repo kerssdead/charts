@@ -1,5 +1,5 @@
-import Sector from '@/types/Sector'
 import { parseNumber } from '@/helpers/Numbers'
+import Sector from '@/types/Sector'
 
 class SegmentedBarStop extends Sector {
     isPercent: boolean
@@ -11,8 +11,9 @@ class SegmentedBarStop extends Sector {
 
         this.isPercent = text.endsWith('%')
 
-        if (this.isPercent)
+        if (this.isPercent) {
             this.value = parseNumber(text.slice(0, -1), numberLocale)
+        }
     }
 }
 

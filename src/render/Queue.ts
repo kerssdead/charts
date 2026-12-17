@@ -1,15 +1,15 @@
-import RenderItem from '@/types/RenderItem'
-import CanvasWindow from '@/types/CanvasWindow'
-import Point from '@/types/Point'
-import { ThemePalette } from '@/Theme'
-import { ItemFlag as f } from '@/static/ItemFlag'
-import RenderFrame from '@/types/RenderFrame'
 import ItemChanges from '@/render/ItemChanges'
-import QueueLayers, { findDimBand, LayerPainter } from '@/render/QueueLayers'
+import type { LayerPainter } from '@/render/QueueLayers'
+import QueueLayers, { findDimBand } from '@/render/QueueLayers'
+import { ItemFlag as f } from '@/static/ItemFlag'
+import type CanvasWindow from '@/types/CanvasWindow'
+import type Point from '@/types/Point'
+import type RenderFrame from '@/types/RenderFrame'
+import type RenderItem from '@/types/RenderItem'
 
 const OUTSIDE: Point = { x: -Infinity, y: -Infinity }
 
-type ItemsPass = {
+interface ItemsPass {
     window: CanvasWindow
     frame: RenderFrame
     isAnimating: boolean
@@ -40,13 +40,7 @@ export default class Queue {
         return this.queue
     }
 
-    render(
-        now: DOMHighResTimeStamp,
-        window: CanvasWindow,
-        screen: CanvasWindow,
-        theme: ThemePalette,
-        canReuseLayers = false
-    ): boolean {
+    render({ now, window, screen, theme }: RenderFrame, canReuseLayers = false): boolean {
         this.ctx.setTransform(this.ratio, 0, 0, this.ratio, 0, 0)
 
         const steps = this.getSorted()
@@ -54,12 +48,18 @@ export default class Queue {
             window,
             frame: { window, screen, now, theme },
             isAnimating: false,
-            hasRemovable: false
+            hasRemovable: false,
         }
         const painter: LayerPainter = {
-            background: ctx => Queue.paintBackground(ctx, screen),
-            items: (ctx, start, end) => Queue.paintItems(ctx, steps.slice(start, end), pass),
-            band: (ctx, start, end) => Queue.paintItems(ctx, steps.slice(start, end), pass, 1)
+            background: ctx => {
+                Queue.paintBackground(ctx, screen)
+            },
+            items: (ctx, start, end) => {
+                Queue.paintItems(ctx, steps.slice(start, end), pass)
+            },
+            band: (ctx, start, end) => {
+                Queue.paintItems(ctx, steps.slice(start, end), pass, 1)
+            },
         }
 
         if (canReuseLayers && !this.isAnimating) {
@@ -68,7 +68,7 @@ export default class Queue {
                 ratio: this.ratio,
                 itemCount: steps.length,
                 changed: this.changes.findChangedSpan(steps),
-                band: findDimBand(steps, this.hoveredGroups)
+                band: findDimBand(steps, this.hoveredGroups),
             }, painter)
         } else {
             this.layers.invalidate()
@@ -76,19 +76,20 @@ export default class Queue {
             painter.items(this.ctx, 0, steps.length)
         }
 
-        if (pass.hasRemovable)
+        if (pass.hasRemovable) {
             this.removeWhere(item => item.is(f.Removable))
+        }
 
         this.isAnimating = pass.isAnimating
 
         return pass.isAnimating
     }
 
-    releaseLayers() {
+    releaseLayers(): void {
         this.layers.release()
     }
 
-    markChanged() {
+    markChanged(): void {
         this.version++
     }
 
@@ -101,7 +102,7 @@ export default class Queue {
         ctx: CanvasRenderingContext2D,
         items: RenderItem[],
         pass: ItemsPass,
-        alpha: number | null = null
+        alpha: number | null = null,
     ) {
         const { frame } = pass
 
@@ -111,14 +112,15 @@ export default class Queue {
 
             item.render(ctx, frame)
 
-            if (item.is(f.Removable))
+            if (item.is(f.Removable)) {
                 pass.hasRemovable = true
-            else if (item.animation.isInitializing || item.animation.isMorphing)
+            } else if (item.animation.isInitializing || item.animation.isMorphing) {
                 pass.isAnimating = true
+            }
         }
     }
 
-    animate(pointer: Point | null, now: DOMHighResTimeStamp, isInstant = false) {
+    animate(pointer: Point | null, now: DOMHighResTimeStamp, isInstant = false): boolean {
         const point = pointer ?? OUTSIDE
 
         const hoveredGroups = this.hoveredGroups
@@ -127,16 +129,15 @@ export default class Queue {
 
         const top = this.findTop(item => item.canHoverGroupAt(point))
 
-        if (top?.hoverGroup)
+        if (top?.hoverGroup) {
             hoveredGroups.add(top.hoverGroup)
+        }
 
         let isAnimating = false
 
         this.changes.beginStep()
 
-        for (let i = 0; i < this.queue.length; i++) {
-            const item = this.queue[i]
-
+        for (const item of this.queue) {
             if (item.animate(point, now, hoveredGroups, isInstant)) {
                 isAnimating = true
                 this.changes.add(item)
@@ -146,17 +147,19 @@ export default class Queue {
         return isAnimating
     }
 
-    findTop(predicate: (item: RenderItem) => boolean) {
+    findTop(predicate: (item: RenderItem) => boolean): RenderItem | undefined {
         const items = this.getSorted()
 
-        for (let i = items.length - 1; i >= 0; i--)
-            if (predicate(items[i]))
+        for (let i = items.length - 1; i >= 0; i--) {
+            if (predicate(items[i])) {
                 return items[i]
+            }
+        }
 
         return undefined
     }
 
-    findTooltip(point: Point) {
+    findTooltip(point: Point): RenderItem | undefined {
         const items = this.getSorted()
 
         let best: RenderItem | undefined
@@ -165,13 +168,15 @@ export default class Queue {
         for (let i = items.length - 1; i >= 0; i--) {
             const item = items[i]
 
-            if (!item.hasTooltipAt(point))
+            if (!item.hasTooltipAt(point)) {
                 continue
+            }
 
             const distance = item.tooltipDistanceAt(point)
 
-            if (distance == null)
+            if ((distance === null)) {
                 return best ?? item
+            }
 
             if (distance < bestDistance) {
                 best = item
@@ -182,25 +187,28 @@ export default class Queue {
         return best
     }
 
-    add(items: RenderItem[]) {
-        if (items.length === 0)
+    add(items: RenderItem[]): void {
+        if (items.length === 0) {
             return
+        }
 
-        for (const item of items)
+        for (const item of items) {
             this.queue.push(item)
+        }
 
         this.isSorted = false
         this.version++
     }
 
-    remove(items: ReadonlySet<RenderItem>) {
-        if (items.size === 0)
+    remove(items: ReadonlySet<RenderItem>): void {
+        if (items.size === 0) {
             return
+        }
 
         this.removeWhere(item => items.has(item))
     }
 
-    clear() {
+    clear(): void {
         this.changes.clear()
         this.queue = []
         this.isSorted = true
@@ -210,12 +218,15 @@ export default class Queue {
     private removeWhere(predicate: (item: RenderItem) => boolean) {
         let count = 0
 
-        for (const item of this.queue)
-            if (!predicate(item))
+        for (const item of this.queue) {
+            if (!predicate(item)) {
                 this.queue[count++] = item
+            }
+        }
 
-        if (count !== this.queue.length)
+        if (count !== this.queue.length) {
             this.version++
+        }
 
         this.queue.length = count
     }

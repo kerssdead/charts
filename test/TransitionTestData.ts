@@ -1,9 +1,10 @@
+import noop from '@/helpers/Noop'
+import Rectangle from '@/helpers/Rectangle'
 import Queue from '@/render/Queue'
-import RenderItem from '@/types/RenderItem'
 import RenderItemBase from '@/types/interfaces/RenderItemBase'
 import Panel from '@/types/Panel'
-import ValueAxis from '@/types/ValueAxis'
-import Rectangle from '@/helpers/Rectangle'
+import RenderItem from '@/types/RenderItem'
+import type ValueAxis from '@/types/ValueAxis'
 
 export const DURATION = 300
 
@@ -16,15 +17,19 @@ export class FakeShape extends RenderItemBase {
 
     isAnimated: boolean
 
-    constructor(isAnimated: boolean = true) {
+    constructor(isAnimated = true) {
         super()
 
         this.isAnimated = isAnimated
     }
 
-    adjust() {}
+    adjust() {
+        noop()
+    }
 
-    render() {}
+    render() {
+        noop()
+    }
 
     morphFrom(previous: RenderItemBase) {
         this.calls.push(previous instanceof FakeShape ? 'morphFrom' : 'morphFromOther')
@@ -47,13 +52,13 @@ export class FakeShape extends RenderItemBase {
     }
 
     enterFromAxis(y: number) {
-        this.calls.push(`enterFromAxis:${y}`)
+        this.calls.push(`enterFromAxis:${String(y)}`)
 
         return this.isAnimated
     }
 
     leaveToAxis(y: number) {
-        this.calls.push(`leaveToAxis:${y}`)
+        this.calls.push(`leaveToAxis:${String(y)}`)
 
         return this.isAnimated
     }
@@ -75,10 +80,10 @@ export const createQueue = (items: RenderItem[] = []) => {
     return queue
 }
 
-export const createAxis = (scale: number, isHorizontal: boolean = false): ValueAxis => ({
+export const createAxis = (scale: number, isHorizontal = false): ValueAxis => ({
     isHorizontal,
     getAxisY: value => value * scale,
-    getAxisValue: y => y / scale
+    getAxisValue: y => y / scale,
 })
 
 export const createPanel = (index: number, valueAxis: ValueAxis | null = null) => {

@@ -1,7 +1,8 @@
+import { getRenderItemArc } from '@/helpers/RenderItemShapes'
 import ArcNeighbours from '@/renderer/ArcNeighbours'
+import Panel from '@/types/Panel'
 import RenderItem from '@/types/RenderItem'
 import RenderItemArc from '@/types/RenderItemArc'
-import Panel from '@/types/Panel'
 
 const arc = (startAngle: number, endAngle: number) => {
     const shape = new RenderItemArc()
@@ -49,7 +50,7 @@ describe('Getting the angle a removed arc disappears to', () => {
         const newA = arc(0, .9)
 
         oldB.animation.morph = .5;
-        (oldB.shape as RenderItemArc).appearFromAngle(.3)
+        (getRenderItemArc(oldB.shape)).appearFromAngle(.3)
 
         expect(neighbours([newA], [[newA, oldA]], [oldB]).disappearAngle(oldB))
             .toBeCloseTo(.4)
@@ -60,7 +61,7 @@ describe('Getting the angle a removed arc disappears to', () => {
         const oldB = arc(.5, 1)
         const newA = arc(0, 1)
 
-        oldB.panel = { index: 1 } as Panel
+        oldB.panel = new Panel(1, { x: 0, y: 0, width: 0, height: 0 })
 
         expect(neighbours([newA], [[newA, oldA]], [oldB]).disappearAngle(oldB))
             .toBe(.5)

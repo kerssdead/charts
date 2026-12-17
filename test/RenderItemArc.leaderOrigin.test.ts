@@ -1,7 +1,7 @@
+import { FULL_ANGLE } from '@/static/constants/Index'
 import CanvasWindow from '@/types/CanvasWindow'
 import RenderItem from '@/types/RenderItem'
 import RenderItemArc, { HOVER_OFFSET } from '@/types/RenderItemArc'
-import { FULL_ANGLE } from '@/static/constants/Index'
 
 const CENTER = 2500
 
@@ -21,7 +21,7 @@ const context = () => ({
     closePath: jest.fn(),
     beginPath: jest.fn(),
     fill: jest.fn(),
-    stroke: jest.fn()
+    stroke: jest.fn(),
 })
 
 const drawnArc = (extra: Partial<RenderItemArc> = {}, window: CanvasWindow = WINDOW) => {
@@ -30,7 +30,7 @@ const drawnArc = (extra: Partial<RenderItemArc> = {}, window: CanvasWindow = WIN
         radius: 500,
         startAngle: 0,
         endAngle: 2 * MIDDLE,
-        ...extra
+        ...extra,
     })
 
     arc.adjust(window)
@@ -63,7 +63,7 @@ describe('Getting arc leader origin', () => {
                 y: CENTER + 100 * Math.sin(MIDDLE),
                 angle: MIDDLE,
                 distance: 500,
-                lift: HOVER_OFFSET
+                lift: HOVER_OFFSET,
             }))
     })
 

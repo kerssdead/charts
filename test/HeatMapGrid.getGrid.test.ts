@@ -1,4 +1,5 @@
 import { getGrid } from '@/render/heatMap/HeatMapGrid'
+
 import { labeled, points } from './HeatMapTestData'
 
 const EXTENT = { width: 100, height: 100 }

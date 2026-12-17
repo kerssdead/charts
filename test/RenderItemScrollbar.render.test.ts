@@ -1,7 +1,7 @@
-import RenderItemScrollbar from '@/types/RenderItemScrollbar'
-import RenderItem from '@/types/RenderItem'
-import Panel from '@/types/Panel'
 import { LIGHT_THEME } from '@/Theme'
+import Panel from '@/types/Panel'
+import RenderItem from '@/types/RenderItem'
+import RenderItemScrollbar from '@/types/RenderItemScrollbar'
 
 const THEME = { ...LIGHT_THEME, text: '#123456' }
 
@@ -18,7 +18,7 @@ const panel = () => {
 
 const context = () => ({
     roundRect: jest.fn(),
-    fill: jest.fn()
+    fill: jest.fn(),
 })
 
 describe('Scrollbar default color', () => {

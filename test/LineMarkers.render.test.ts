@@ -3,7 +3,7 @@ import LineMarkers from '@/helpers/LineMarkers'
 const context = () => ({
     beginPath: jest.fn(),
     arc: jest.fn(),
-    fill: jest.fn()
+    fill: jest.fn(),
 })
 
 const markersWithHover = (index: number) => {

@@ -1,12 +1,14 @@
+import { LIGHT_THEME } from '@/Theme'
 import RenderItemBase from '@/types/interfaces/RenderItemBase'
 import RenderItem from '@/types/RenderItem'
-import { LIGHT_THEME } from '@/Theme'
 
 class DummyShape extends RenderItemBase {
     adjust(): void {
+        return undefined
     }
 
     render(): void {
+        return undefined
     }
 }
 

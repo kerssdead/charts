@@ -1,5 +1,5 @@
-import { chartSettings, installChartEnvironment, removeChartEnvironment } from './ChartTestData'
 import { rendererSettings } from './ChartRendererMock'
+import { chartSettings, installChartEnvironment, removeChartEnvironment } from './ChartTestData'
 
 jest.mock('@/renderer/Renderer', () => jest.requireActual('./ChartRendererMock').mockRendererModule)
 
@@ -15,7 +15,7 @@ describe('Binding menu actions', () => {
         const dispatchEvent = jest.fn()
 
         Object.assign(host, { dispatchEvent })
-        create(chartSettings({ contextMenu: [{ id: 'custom', text: 'Custom' }] } as never))
+        create(chartSettings({ contextMenu: [{ id: 'custom', text: 'Custom' }] }))
         appliedMenu()[0].action?.({ value: 1 })
 
         expect(dispatchEvent.mock.calls[0][0].type)
@@ -28,7 +28,7 @@ describe('Binding menu actions', () => {
         const { create } = installChartEnvironment()
         const action = jest.fn()
 
-        create(chartSettings({ contextMenu: [{ id: 'custom', text: 'Custom', action }] } as never))
+        create(chartSettings({ contextMenu: [{ id: 'custom', text: 'Custom', action }] }))
 
         expect(appliedMenu()[0].action)
             .toBe(action)
@@ -37,7 +37,7 @@ describe('Binding menu actions', () => {
     it('Should skip items without id', () => {
         const { create } = installChartEnvironment()
 
-        create(chartSettings({ contextMenu: [{ text: 'None' }] } as never))
+        create(chartSettings({ contextMenu: [{ text: 'None' }] }))
 
         expect(appliedMenu()[0].action)
             .toBeUndefined()

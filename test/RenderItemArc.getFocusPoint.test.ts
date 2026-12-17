@@ -10,7 +10,7 @@ describe('Getting arc focus point', () => {
 
         const point = target.getFocusPoint()
 
-        expect([point?.x, point?.y].map(value => Math.round(value ?? 0)))
+        expect([point.x, point.y].map(value => Math.round(value)))
             .toEqual([2677, 2677])
     })
 

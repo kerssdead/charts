@@ -1,6 +1,6 @@
 import { getAccessibleName } from '@/charts/AccessibleName'
 import TextResources from '@/static/TextResources'
-import ChartSettings from '@/types/ChartSettings'
+import type ChartSettings from '@/types/ChartSettings'
 
 const name = (settings: object) => getAccessibleName({ charts: [], ...settings } as unknown as ChartSettings)
 
@@ -35,7 +35,7 @@ describe('Getting accessible name', () => {
     })
 
     it('Should shorten long lists', () => {
-        const values = Array.from({ length: 10 }, (_, index) => ({ label: `L${ index }` }))
+        const values = Array.from({ length: 10 }, (_, index) => ({ label: `L${ String(index) }` }))
 
         expect(name({ charts: [pie(values)] }))
             .toBe('L0, L1, L2, L3, L4, L5, L6, L7, …')

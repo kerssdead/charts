@@ -2,27 +2,30 @@ const NEGLIGIBLE = 0.01
 
 const NICE_STEPS = [1, 1.25, 1.5, 2, 2.5, 3, 4, 5, 6, 8, 10]
 
-type ValueRange = {
+interface ValueRange {
     min: number
     max: number
 }
 
-type IntervalCounts = {
+interface IntervalCounts {
     neg: number
     pos: number
 }
 
-export function getRoundedValues(all: number[], targetTicks = 5, max?: number) {
-    if (!Array.isArray(all) || all.length === 0 || targetTicks < 2)
+export function getRoundedValues(all: number[], targetTicks = 5, max?: number): number[] {
+    if (!Array.isArray(all) || all.length === 0 || targetTicks < 2) {
         return []
+    }
 
     const range = getValueRange(all)
 
-    if (!range)
+    if (!range) {
         return []
+    }
 
-    if (max !== undefined && max > 0)
+    if (max !== undefined && max > 0) {
         return getFixedMaxTicks(range.min, max, targetTicks)
+    }
 
     const intervals = targetTicks - 1
 
@@ -47,12 +50,13 @@ function getValueRange(all: number[]): ValueRange | null {
     const lowest = all.reduce((acc, value) => Math.min(acc, value), 0)
     const highest = all.reduce((acc, value) => Math.max(acc, value), 0)
 
-    if (!Number.isFinite(lowest) || !Number.isFinite(highest) || lowest === 0 && highest === 0)
+    if (!Number.isFinite(lowest) || !Number.isFinite(highest) || lowest === 0 && highest === 0) {
         return null
+    }
 
     return {
         min: -lowest < highest * NEGLIGIBLE ? 0 : lowest,
-        max: highest < -lowest * NEGLIGIBLE ? 0 : highest
+        max: highest < -lowest * NEGLIGIBLE ? 0 : highest,
     }
 }
 
@@ -62,8 +66,9 @@ function getFixedMaxTicks(min: number, max: number, targetTicks: number) {
 
     let neg = 0
 
-    while (neg < intervals - 1 && neg * max / (intervals - neg) < lower)
+    while (neg < intervals - 1 && neg * max / (intervals - neg) < lower) {
         neg++
+    }
 
     const step = Math.max(max / (intervals - neg), neg === 0 ? 0 : lower / neg)
 
@@ -73,7 +78,7 @@ function getFixedMaxTicks(min: number, max: number, targetTicks: number) {
 function getIntervalCounts({ min, max }: ValueRange, step: number): IntervalCounts {
     return {
         neg: min < 0 ? Math.ceil(Math.abs(min) / step) : 0,
-        pos: max > 0 ? Math.ceil(max / step) : 0
+        pos: max > 0 ? Math.ceil(max / step) : 0,
     }
 }
 
@@ -100,11 +105,13 @@ function getStepCounts(range: ValueRange, step: number): IntervalCounts {
 }
 
 function distributeRemaining(range: ValueRange, step: number, counts: IntervalCounts, remaining: number) {
-    if (range.min === 0)
+    if (range.min === 0) {
         return { ...counts, pos: counts.pos + remaining }
+    }
 
-    if (range.max === 0)
+    if (range.max === 0) {
         return { ...counts, neg: counts.neg + remaining }
+    }
 
     let { neg, pos } = counts
 
@@ -112,10 +119,11 @@ function distributeRemaining(range: ValueRange, step: number, counts: IntervalCo
         const negDeficit = neg * step - Math.abs(range.min)
         const posDeficit = pos * step - range.max
 
-        if (negDeficit < posDeficit)
+        if (negDeficit < posDeficit) {
             neg++
-        else
+        } else {
             pos++
+        }
     }
 
     return { neg, pos }
@@ -127,7 +135,7 @@ const GROUP_SPACES = /[\s\u00a0\u202f'\u2019_]/g
 
 const MINUS = /^[-\u2212]/
 
-type NumberSeparators = {
+interface NumberSeparators {
     group: string
     decimal: string
 }
@@ -142,7 +150,7 @@ function getSeparators(locale: string) {
 
         separators = {
             group: parts.find(part => part.type === 'group')?.value ?? '',
-            decimal: parts.find(part => part.type === 'decimal')?.value ?? '.'
+            decimal: parts.find(part => part.type === 'decimal')?.value ?? '.',
         }
 
         separatorsByLocale.set(locale, separators)
@@ -163,9 +171,9 @@ function normalizeByLocale(text: string, locale: string) {
     return text.split(group).join('').replace(decimal, '.')
 }
 
-const REPLACE_PATTERNS: Record<string, RegExp> = {
+const REPLACE_PATTERNS: Partial<Record<'.' | ',', RegExp>> = {
     '.': /,/g,
-    ',': /\./g
+    ',': /\./g,
 }
 
 const DEFAULT_PATTERN = /[.,]/g
@@ -174,11 +182,13 @@ function detectDecimal(text: string) {
     const lastDot = text.lastIndexOf('.')
     const lastComma = text.lastIndexOf(',')
 
-    if (lastDot >= 0 && lastComma >= 0)
+    if (lastDot >= 0 && lastComma >= 0) {
         return lastDot > lastComma ? '.' : ','
+    }
 
-    if (lastDot < 0 && lastComma < 0)
+    if (lastDot < 0 && lastComma < 0) {
         return null
+    }
 
     const separator = lastDot >= 0 ? '.' : ','
     const isSingle = text.indexOf(separator) === text.lastIndexOf(separator)
@@ -189,20 +199,22 @@ function detectDecimal(text: string) {
 
 function normalizeByDetection(text: string) {
     const decimal = detectDecimal(text)
-    const pattern = REPLACE_PATTERNS[decimal ?? ''] || DEFAULT_PATTERN
+    const pattern = decimal === null ? DEFAULT_PATTERN : REPLACE_PATTERNS[decimal] ?? DEFAULT_PATTERN
     const normalized = text.replace(pattern, '')
 
     return decimal === ',' ? normalized.replace(',', '.') : normalized
 }
 
-export function parseNumber(value: string | number | null | undefined, locale?: string) {
-    if (typeof value == 'number')
+export function parseNumber(value: string | number | null | undefined, locale?: string): number {
+    if (typeof value === 'number') {
         return value
+    }
 
-    if (value == null || value === '')
+    if ((value === null || value === undefined) || value === '') {
         return 0
+    }
 
-    let text = String(value).replace(GROUP_SPACES, '')
+    let text = value.replace(GROUP_SPACES, '')
     let sign = 1
 
     if (MINUS.test(text)) {
@@ -214,5 +226,5 @@ export function parseNumber(value: string | number | null | undefined, locale?: 
 
     const normalized = locale ? normalizeByLocale(text, locale) : normalizeByDetection(text)
 
-    return NUMBER_PATTERN.test(normalized) ? sign * Number(normalized) : NaN
+    return NUMBER_PATTERN.test(normalized) ? sign * Number(normalized) : Number.NaN
 }

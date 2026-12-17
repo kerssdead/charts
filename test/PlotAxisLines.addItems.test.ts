@@ -1,23 +1,27 @@
-import { buildItems, createPlot, createSeries } from './PlotTestData'
-import PlotSeries from '@/types/PlotSeries'
-import PlotData from '@/types/data/PlotData'
-import RenderItemLine from '@/types/RenderItemLine'
-import QueueItemsBuilder from '@/builders/QueueItemsBuilder'
+import type QueueItemsBuilder from '@/builders/QueueItemsBuilder'
 import PlotAxisLines from '@/render/plot/PlotAxisLines'
 import { Layer } from '@/static/constants/Index'
 import { PlotType } from '@/static/Enums'
-import { LIGHT_THEME, ThemePalette } from '@/Theme'
+import type { ThemePalette } from '@/Theme'
+import { LIGHT_THEME } from '@/Theme'
+import type PlotData from '@/types/data/PlotData'
+import type PlotSeries from '@/types/PlotSeries'
+import type RenderItemLine from '@/types/RenderItemLine'
+
+import { buildItems, createPlot, createSeries } from './PlotTestData'
 import { DARK_THEME } from './TestTheme'
 
 jest.mock('@/helpers/Text', () => ({
     ...jest.requireActual('@/helpers/Text'),
-    stringWidth: (text: string | undefined, font: number = 14) => (text?.length ?? 0) * font / 2
+    stringWidth: (text: string | undefined, font = 14) => (text?.length ?? 0) * font / 2,
 }))
 
 const getLines = (all: PlotSeries[], theme: ThemePalette = LIGHT_THEME, data: Partial<PlotData> = {}) => {
     const plot = createPlot(all, data)
     const lines = new PlotAxisLines(plot.layout, plot.seriesGroups, theme)
-    const items = buildItems((builder: QueueItemsBuilder) => lines.addItems(builder))
+    const items = buildItems((builder: QueueItemsBuilder) => {
+        lines.addItems(builder)
+    })
 
     return { ...plot, items, lines: new Map(items.map(item => [item.key ?? '', item])) }
 }
@@ -35,7 +39,7 @@ describe('Adding plot axis lines', () => {
             .toBe(Layer.Data + 50)
 
         for (const value of rest) {
-            const grid = lines.get(`grid-y-${ value }`)
+            const grid = lines.get(`grid-y-${ String(value) }`)
 
             expect((grid?.shape as RenderItemLine).absolute[0].y)
                 .toBe(valueScale.getCoordinate(value))
@@ -63,9 +67,9 @@ describe('Adding plot axis lines', () => {
         const { band, valueScale } = layout.horizontal
         const x = valueScale.getCoordinate(valueScale.values[1])
 
-        expect((lines.get(`grid-x-${ valueScale.values[1] }`)?.shape as RenderItemLine).absolute)
+        expect((lines.get(`grid-x-${ String(valueScale.values[1]) }`)?.shape as RenderItemLine).absolute)
             .toEqual([{ x, y: band.top }, { x, y: band.bottom }])
-        expect(lines.get(`grid-x-${ valueScale.values[1] }`)?.axisValue)
+        expect(lines.get(`grid-x-${ String(valueScale.values[1]) }`)?.axisValue)
             .toBeNull()
         expect(lines.has('axis-x'))
             .toBe(true)
@@ -74,27 +78,39 @@ describe('Adding plot axis lines', () => {
     it('Should not draw y lines for horizontal chart', () => {
         const { items } = getLines([createSeries(PlotType.Bar, [10, 40])])
 
-        expect(items.some(item => item.key?.startsWith('axis-y') || item.key?.startsWith('grid-y')))
+        expect(items.some(item => {
+            const { key } = item
+
+            return key.startsWith('axis-y') || key.startsWith('grid-y')
+        }))
             .toBe(false)
     })
 
     it('Should not draw y lines when vertical series are disabled', () => {
         const { items } = getLines([
             createSeries(PlotType.Bar, [10, 40]),
-            createSeries(PlotType.Line, [5, 15], { disabled: true })
+            createSeries(PlotType.Line, [5, 15], { disabled: true }),
         ])
 
-        expect(items.some(item => item.key?.startsWith('axis-y') || item.key?.startsWith('grid-y')))
+        expect(items.some(item => {
+            const { key } = item
+
+            return key.startsWith('axis-y') || key.startsWith('grid-y')
+        }))
             .toBe(false)
     })
 
     it('Should not draw x lines when bars are disabled', () => {
         const { items } = getLines([
             createSeries(PlotType.Bar, [10, 40], { disabled: true }),
-            createSeries(PlotType.Line, [5, 15])
+            createSeries(PlotType.Line, [5, 15]),
         ])
 
-        expect(items.some(item => item.key?.startsWith('axis-x') || item.key?.startsWith('grid-x')))
+        expect(items.some(item => {
+            const { key } = item
+
+            return key.startsWith('axis-x') || key.startsWith('grid-x')
+        }))
             .toBe(false)
     })
 

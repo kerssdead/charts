@@ -1,5 +1,5 @@
-import ChartSettings from '@/types/ChartSettings'
-import Size from '@/types/Size'
+import type ChartSettings from '@/types/ChartSettings'
+import type Size from '@/types/Size'
 
 export interface ChartHost {
     readonly canvas: HTMLCanvasElement
@@ -19,8 +19,8 @@ export default class HeadlessHost implements ChartHost {
         this.update(settings)
     }
 
-    update(settings: ChartSettings) {
-        this.ratio = settings.pixelRatio ?? (typeof window !== 'undefined' ? window.devicePixelRatio || 1 : 1)
+    update(settings: ChartSettings): void {
+        this.ratio = settings.pixelRatio ?? (typeof window === 'undefined' ? 1 : window.devicePixelRatio || 1)
 
         const width = parseDimension(settings.width) ?? this.canvas.width / this.ratio
         const height = parseDimension(settings.height) ?? this.canvas.height / this.ratio
@@ -33,13 +33,15 @@ export default class HeadlessHost implements ChartHost {
         }
     }
 
-    destroy() {
+    destroy(): void {
+        return undefined
     }
 }
 
 function parseDimension(value: string | number | undefined) {
-    if (value === undefined)
-        return undefined
+    if (value === undefined) {
+        return
+    }
 
     const parsed = typeof value === 'number' ? value : Number.parseFloat(value)
 

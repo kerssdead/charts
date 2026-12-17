@@ -1,6 +1,6 @@
 export { default as AnimationTiming } from '@/static/constants/AnimationTiming'
-export { default as Layer } from '@/static/constants/Layer'
 export { default as ContextMenu } from '@/static/constants/ContextMenu'
+export { default as Layer } from '@/static/constants/Layer'
 export { default as Tooltip } from '@/static/constants/Tooltip'
 
 export const COORDS_MAX_X = 5000

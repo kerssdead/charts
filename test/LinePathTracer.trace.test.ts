@@ -1,20 +1,20 @@
 import LinePathTracer from '@/helpers/LinePathTracer'
 import { LineDrawMode } from '@/static/Enums'
-import Point from '@/types/Point'
+import type Point from '@/types/Point'
 
 const STOPS = [{ x: 0, y: 0 }, { x: 10, y: 30 }, { x: 20, y: 10 }, { x: 30, y: 40 }]
 
 const context = () => ({
     moveTo: jest.fn(),
     lineTo: jest.fn(),
-    bezierCurveTo: jest.fn()
+    bezierCurveTo: jest.fn(),
 })
 
 const trace = (
     tracer: LinePathTracer,
     stops: Point[],
     drawnStopCount: number,
-    hasPartialStop: boolean = false
+    hasPartialStop = false,
 ) => {
     const ctx = context()
 

@@ -1,13 +1,14 @@
-import { buildItems, createPlot, createSeries } from './PlotTestData'
-import PlotSeries from '@/types/PlotSeries'
-import PlotData from '@/types/data/PlotData'
-import RenderItemLine from '@/types/RenderItemLine'
+import { getRenderItemLine } from '@/helpers/RenderItemShapes'
 import PlotLineItems from '@/render/plot/PlotLineItems'
 import { PlotScaleType, PlotType } from '@/static/Enums'
+import type PlotData from '@/types/data/PlotData'
+import type PlotSeries from '@/types/PlotSeries'
+
+import { buildItems, createPlot, createSeries } from './PlotTestData'
 
 jest.mock('@/helpers/Text', () => ({
     ...jest.requireActual('@/helpers/Text'),
-    stringWidth: (text: string | undefined, font: number = 14) => (text?.length ?? 0) * font / 2
+    stringWidth: (text: string | undefined, font = 14) => (text?.length ?? 0) * font / 2,
 }))
 
 const getAttention = (all: PlotSeries[], series: PlotSeries, data: Partial<PlotData> = {}) => {
@@ -24,7 +25,7 @@ describe('Getting plot attention line items', () => {
         const { valueScale } = layout.vertical
         const y = valueScale.getCoordinate(30)
 
-        expect((items[0].shape as RenderItemLine).absolute)
+        expect((getRenderItemLine(items[0].shape)).absolute)
             .toEqual([{ x: layout.margin.left, y }, { x: 5000 - layout.margin.right, y }])
         expect(items[0].key)
             .toBe(`series-${ PlotType.AttentionLine }-attention`)
@@ -35,11 +36,11 @@ describe('Getting plot attention line items', () => {
         const { layout, items } = getAttention(
             [createSeries(PlotType.Line, [10, 50]), attention],
             attention,
-            { yMax: 100 }
+            { yMax: 100 },
         )
         const { valueScale } = layout.vertical
 
-        expect((items[0].shape as RenderItemLine).absolute[0].y)
+        expect((getRenderItemLine(items[0].shape)).absolute[0].y)
             .toBe(valueScale.getCoordinate(300))
     })
 
@@ -62,12 +63,12 @@ describe('Getting plot attention line items', () => {
         const { layout, items } = getAttention([createSeries(PlotType.Line, [10, 50]), attention], attention)
         const { top, bottom } = layout.vertical.band
 
-        expect((items[0].shape as RenderItemLine).clip)
+        expect((getRenderItemLine(items[0].shape)).clip)
             .toEqual({
                 x: layout.margin.left,
                 y: top,
                 width: 5000 - layout.margin.left - layout.margin.right,
-                height: bottom - top
+                height: bottom - top,
             })
     })
 

@@ -1,9 +1,9 @@
-import ChartDefinition from '@/charts/ChartDefinition'
-import HeatMapProcess from '@/render/heatMap/HeatMapProcess'
-import HeatMapData from '@/types/data/HeatMapData'
-import { prepareHeatMapCells } from '@/helpers/ValuePreparation'
-import { normalizeHeatMap } from '@/helpers/ValueNormalization'
+import type ChartDefinition from '@/charts/ChartDefinition'
 import { getHeatMapRows } from '@/export/TableRows'
+import { normalizeHeatMap } from '@/helpers/ValueNormalization'
+import { prepareHeatMapCells } from '@/helpers/ValuePreparation'
+import HeatMapProcess from '@/render/heatMap/HeatMapProcess'
+import type HeatMapData from '@/types/data/HeatMapData'
 
 const HeatMapDefinition: ChartDefinition<HeatMapData> = {
     createProcess: (data, pixel, settings, context) => new HeatMapProcess(data, pixel, settings, context),
@@ -17,7 +17,7 @@ const HeatMapDefinition: ChartDefinition<HeatMapData> = {
     getTableRows: getHeatMapRows,
     hasLegend: () => false,
     hasMenu: true,
-    hasFixedHeader: false
+    hasFixedHeader: false,
 }
 
 export default HeatMapDefinition

@@ -6,8 +6,8 @@ describe('Getting table totals', () => {
             headers: [{ value: 'a', display: 'A' }, { value: 'b', display: 'B' }],
             values: [
                 { name: 'One', values: new Map([['a', 1], ['b', 10]]) },
-                { name: 'Two', values: new Map([['a', 2], ['b', 20]]) }
-            ]
+                { name: 'Two', values: new Map([['a', 2], ['b', 20]]) },
+            ],
         }
 
         expect(getTotals(table))
@@ -17,7 +17,7 @@ describe('Getting table totals', () => {
     it('Should treat missing values as zero', () => {
         const table = {
             headers: [{ value: 'a', display: 'A' }],
-            values: [{ name: 'One', values: new Map([['a', 5]]) }, { name: 'Two', values: new Map() }]
+            values: [{ name: 'One', values: new Map([['a', 5]]) }, { name: 'Two', values: new Map() }],
         }
 
         expect(getTotals(table))
@@ -30,8 +30,8 @@ describe('Getting table totals', () => {
             values: [
                 { name: 'Parent', values: new Map([['a', 10]]) },
                 { name: 'Child', level: 1, values: new Map([['a', 4]]) },
-                { name: 'Other', values: new Map([['a', 5]]) }
-            ]
+                { name: 'Other', values: new Map([['a', 5]]) },
+            ],
         }
 
         expect(getTotals(table))

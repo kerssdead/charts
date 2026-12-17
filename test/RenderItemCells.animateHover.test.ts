@@ -1,6 +1,7 @@
-import { bitmaps, pixels } from './RenderItemFieldCanvasMock'
-import { cellsData, cellsItem, RED, render, WINDOW } from './RenderItemCellsTestData'
 import { getPackedAlpha } from '@/helpers/PackedColor'
+
+import { cellsData, cellsItem, RED, render, WINDOW } from './RenderItemCellsTestData'
+import { bitmaps, pixels } from './RenderItemFieldCanvasMock'
 
 jest.mock('@/helpers/Canvas', () => jest.requireActual('./RenderItemFieldCanvasMock').canvasModule())
 

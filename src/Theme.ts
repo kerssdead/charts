@@ -1,11 +1,11 @@
 import { adjustColor, hexToRgb, withAlpha } from '@/helpers/Color'
-import ThemeOptions from '@/static/ThemeOptions'
-import { ErrorType, Events } from '@/static/Enums'
 import fail from '@/helpers/Errors'
+import { ErrorType, Events } from '@/static/Enums'
+import ThemeOptions from '@/static/ThemeOptions'
 
 export enum ColorTheme {
     light = 0,
-    dark = 1
+    dark = 1,
 }
 
 export type ThemePalette = Readonly<{
@@ -51,13 +51,13 @@ export function createTheme(index: ColorTheme): ThemePalette {
         canvasBackgroundInt: new Uint32Array(new Uint8ClampedArray([r, g, b, 255]).buffer)[0],
         floatingBackground: withAlpha(palette.background, floatingOpacity),
         contextMenuButton: withAlpha(dropdownItemHoverColor, 0),
-        contextMenuButtonHover: withAlpha(dropdownItemHoverColor, 1)
+        contextMenuButtonHover: withAlpha(dropdownItemHoverColor, 1),
     })
 }
 
 export const LIGHT_THEME = createTheme(ColorTheme.light)
 
-export function hoverBackground(theme: ThemePalette, hover: number) {
+export function hoverBackground(theme: ThemePalette, hover: number): string {
     const fullAdjustment = theme.isDark ? HOVER_ADJUSTMENT : -HOVER_ADJUSTMENT
 
     return adjustColor(theme.canvasBackground, Math.round(fullAdjustment * hover))
@@ -84,14 +84,14 @@ export default class Theme {
         return this.currentColorTheme
     }
 
-    initialize(onChange: () => void, isDarkThemeFunction?: () => boolean) {
+    initialize(onChange: () => void, isDarkThemeFunction?: () => boolean): void {
         this.onChange = onChange
         this.isDarkThemeFunction = isDarkThemeFunction
 
         if (typeof window !== 'undefined' && typeof window.matchMedia === 'function') {
             this.media ??= window.matchMedia('(prefers-color-scheme: dark)')
 
-            if (!this.isAttached && this.media) {
+            if (!this.isAttached) {
                 this.media.addEventListener(Events.Change, this.handleChange)
                 this.isAttached = true
             }
@@ -100,22 +100,24 @@ export default class Theme {
         this.updatePalette(isDarkThemeFunction)
     }
 
-    detach() {
-        if (!this.isAttached)
+    detach(): void {
+        if (!this.isAttached) {
             return
+        }
 
         this.media?.removeEventListener(Events.Change, this.handleChange)
         this.isAttached = false
     }
 
-    updatePalette(isDarkThemeFunction: (() => boolean) | undefined) {
+    updatePalette(isDarkThemeFunction: (() => boolean) | undefined): boolean {
         this.isDarkThemeFunction = isDarkThemeFunction
 
         const isDarkTheme = isDarkThemeFunction ? isDarkThemeFunction() : this.media?.matches
         const colorTheme = isDarkTheme ? ColorTheme.dark : ColorTheme.light
 
-        if (colorTheme === this.currentColorTheme)
+        if (colorTheme === this.currentColorTheme) {
             return false
+        }
 
         this.currentColorTheme = colorTheme
         this.currentPalette = createTheme(colorTheme)

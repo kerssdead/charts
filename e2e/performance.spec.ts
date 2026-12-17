@@ -1,6 +1,7 @@
 import { expect, test } from '@playwright/test'
-import { measureScenario, SCENARIOS } from './utils/Benchmark'
+
 import { findRegressions, isUpdating, readScenario, writeScenario } from './utils/Baseline'
+import { measureScenario, SCENARIOS } from './utils/Benchmark'
 
 test.describe('Performance', () => {
     for (const scenario of SCENARIOS) {
@@ -15,8 +16,9 @@ test.describe('Performance', () => {
 
             const baseline = readScenario(scenario)
 
-            if (!baseline)
+            if (!baseline) {
                 throw new Error(`No baseline for "${ scenario }". Run npm run e2e-baseline`)
+            }
 
             expect(findRegressions(baseline, metrics))
                 .toEqual([])

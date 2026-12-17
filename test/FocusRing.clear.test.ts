@@ -1,6 +1,6 @@
-import FocusRing from '@/renderer/FocusRing'
 import Queue from '@/render/Queue'
-import Frame from '@/renderer/Frame'
+import FocusRing from '@/renderer/FocusRing'
+import type Frame from '@/renderer/Frame'
 import { LIGHT_THEME } from '@/Theme'
 
 describe('Clearing focus ring', () => {

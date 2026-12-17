@@ -1,14 +1,16 @@
 import TableView from '@/export/TableView'
-import TableData from '@/types/TableData'
-import { FakeElement, installFakeDocument } from './FakeDocument'
+import type TableData from '@/types/TableData'
+
+import type { FakeElement } from './FakeDocument'
+import { installFakeDocument } from './FakeDocument'
 
 const data: TableData = {
     headers: [{ value: 'amount', display: 'Amount' }],
     values: [
         { name: 'Fruits', values: new Map([['amount', 3]]) },
         { name: 'Lemon', level: 1, values: new Map([['amount', 1]]) },
-        { name: 'Vegetables', values: new Map([['amount', 4]]) }
-    ]
+        { name: 'Vegetables', values: new Map([['amount', 4]]) },
+    ],
 }
 
 function create() {

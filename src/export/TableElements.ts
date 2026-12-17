@@ -1,21 +1,24 @@
 import { AriaRole, Attribute, TableClasses, Tag } from '@/static/Enums'
 
-export function div(className?: string, children: HTMLElement[] = [], role?: AriaRole) {
+export function div(className?: string, children: HTMLElement[] = [], role?: AriaRole): HTMLDivElement {
     const element = document.createElement(Tag.Div)
 
-    if (className)
+    if (className) {
         element.classList.add(className)
+    }
 
-    if (role)
+    if (role) {
         element.setAttribute(Attribute.Role, role)
+    }
 
-    for (const child of children)
+    for (const child of children) {
         element.append(child)
+    }
 
     return element
 }
 
-export function cell(value: string, role: AriaRole = AriaRole.Cell, title: string = value) {
+export function cell(value: string, role: AriaRole = AriaRole.Cell, title: string = value): HTMLDivElement {
     const element = div(undefined, [], role)
 
     element.textContent = value
@@ -24,13 +27,13 @@ export function cell(value: string, role: AriaRole = AriaRole.Cell, title: strin
     return element
 }
 
-export function asNumberCell(element: HTMLElement) {
+export function asNumberCell(element: HTMLElement): HTMLElement {
     element.classList.add(TableClasses.Number)
 
     return element
 }
 
-export function caption(title: string) {
+export function caption(title: string): HTMLDivElement {
     const element = div(TableClasses.Caption)
 
     element.textContent = title
@@ -38,13 +41,15 @@ export function caption(title: string) {
     return element
 }
 
-export function button(text: string, onClick: (button: HTMLButtonElement) => void) {
+export function button(text: string, onClick: (button: HTMLButtonElement) => void): HTMLButtonElement {
     const element = document.createElement(Tag.Button)
 
     element.classList.add(TableClasses.Action)
     element.type = 'button'
     element.textContent = text
-    element.onclick = () => onClick(element)
+    element.onclick = () => {
+        onClick(element)
+    }
 
     return element
 }

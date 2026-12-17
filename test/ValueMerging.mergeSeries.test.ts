@@ -1,5 +1,5 @@
 import { mergeSeries } from '@/helpers/ValueMerging'
-import PlotData from '@/types/data/PlotData'
+import type PlotData from '@/types/data/PlotData'
 import PlotSeries from '@/types/PlotSeries'
 
 const series = (label: string, values: PlotSeries['values'], extra: Partial<PlotSeries> = {}) => {
@@ -29,7 +29,7 @@ describe('Merging same label plot series', () => {
             series('A', [{ x: 'a', y: 1 }, { x: 'b', y: 2 }]),
             series('B', [{ x: 'a', y: 9 }]),
             series('A', [{ x: 'b', y: 3 }, { x: 'c', y: 4 }]),
-            series('A', [{ x: 'c', y: 5 }])
+            series('A', [{ x: 'c', y: 5 }]),
         ])
 
         expect(merged.map(value => value.label))
@@ -41,7 +41,7 @@ describe('Merging same label plot series', () => {
     it('Should match plot points by date', () => {
         const merged = merge([
             series('A', [{ x: new Date(2026, 0, 1), y: 1 }]),
-            series('A', [{ x: new Date(2026, 0, 1), y: 3 }])
+            series('A', [{ x: new Date(2026, 0, 1), y: 3 }]),
         ])
 
         expect(merged[0].values.map(point => point.y))
@@ -59,7 +59,7 @@ describe('Merging same label plot series', () => {
         const merged = merge([
             new PlotSeries({ label: 'A' }),
             series('A', [{ x: 1, y: 3 }]),
-            new PlotSeries({ label: 'A' })
+            new PlotSeries({ label: 'A' }),
         ])
 
         expect(merged[0].values)
@@ -69,7 +69,7 @@ describe('Merging same label plot series', () => {
     it('Should keep defined y when merging with missing y', () => {
         const merged = merge([
             series('A', [{ x: 'a', y: null }, { x: 'b', y: 2 }]),
-            series('A', [{ x: 'a', y: 3 }, { x: 'b', y: null }])
+            series('A', [{ x: 'a', y: 3 }, { x: 'b', y: null }]),
         ])
 
         expect(merged[0].values.map(point => point.y))

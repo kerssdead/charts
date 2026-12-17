@@ -1,27 +1,21 @@
-namespace Styles {
-    export const enum TouchAction {
-        None = 'none'
-    }
-
-    export const enum Display {
-        Block = 'block',
-
-        Flex = 'flex'
-    }
-
-    export const enum AlignItems {
-        Center = 'center'
-    }
-
-    export const enum JustifyContent {
-        Center = 'center'
-    }
-
-    export const enum Size {
-        Full = '100%',
-
-        FallbackHeight = '400px'
-    }
-}
+const Styles = {
+    TouchAction: {
+        None: 'none',
+    },
+    Display: {
+        Block: 'block',
+        Flex: 'flex',
+    },
+    AlignItems: {
+        Center: 'center',
+    },
+    JustifyContent: {
+        Center: 'center',
+    },
+    Size: {
+        Full: '100%',
+        FallbackHeight: '400px',
+    },
+} as const
 
 export default Styles

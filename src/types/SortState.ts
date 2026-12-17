@@ -3,22 +3,23 @@ export default class SortState {
 
     private isCurrentDescending = false
 
-    get column() {
+    get column(): string | undefined {
         return this.currentColumn
     }
 
-    get isDescending() {
+    get isDescending(): boolean {
         return this.isCurrentDescending
     }
 
-    sortBy(column: string) {
+    sortBy(column: string): void {
         this.isCurrentDescending = this.currentColumn === column && !this.isCurrentDescending
         this.currentColumn = column
     }
 
-    apply(column: string | undefined, isDescending: boolean | undefined) {
-        if (column === undefined)
+    update(column: string | undefined, isDescending: boolean | undefined): void {
+        if (column === undefined) {
             return
+        }
 
         this.currentColumn = column
         this.isCurrentDescending = !!isDescending

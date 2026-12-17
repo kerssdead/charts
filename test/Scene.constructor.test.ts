@@ -1,6 +1,6 @@
-import Scene from '@/renderer/Scene'
-import ChartPanels from '@/renderer/ChartPanels'
 import Queue from '@/render/Queue'
+import ChartPanels from '@/renderer/ChartPanels'
+import Scene from '@/renderer/Scene'
 import { LIGHT_THEME } from '@/Theme'
 
 jest.mock('@/renderer/ChartPanels')
@@ -26,7 +26,7 @@ describe('Creating scene', () => {
     it('Should start without legend', () => {
         const scene = new Scene(new Queue({} as CanvasRenderingContext2D), {
             getPalette: () => LIGHT_THEME,
-            sync: () => false
+            sync: () => false,
         })
 
         expect(scene.legend)

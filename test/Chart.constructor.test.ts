@@ -1,9 +1,11 @@
 import Chart from '@/Chart'
-import ChartOptions from '@/types/ChartOptions'
+import noop from '@/helpers/Noop'
 import { Tag } from '@/static/Enums'
+import type ChartOptions from '@/types/ChartOptions'
+
 import { FakeElement, installFakeDocument } from './FakeDocument'
 
-type MockRendererTheme = {
+interface MockRendererTheme {
     getPalette: () => { isDark: boolean }
     sync: () => boolean
 }
@@ -17,25 +19,37 @@ jest.mock('@/renderer/Renderer', () => ({
             mockRendererThemes.push(theme)
         }
 
-        apply() {}
+        apply() {
+            noop()
+        }
 
-        destroy() {}
+        destroy() {
+            noop()
+        }
 
-        suspend() {}
+        suspend() {
+            noop()
+        }
 
-        resume() {}
+        resume() {
+            noop()
+        }
 
-        render() {}
+        render() {
+            noop()
+        }
 
-        resize() {}
-    }
+        resize() {
+            noop()
+        }
+    },
 }))
 
 const settings = (isDarkThemeFunction: () => boolean = () => false) => {
     return {
         title: 'Chart',
         data: { values: [] },
-        isDarkThemeFunction
+        isDarkThemeFunction,
     } as unknown as ChartOptions
 }
 
@@ -43,7 +57,11 @@ let host: FakeElement
 
 beforeEach(() => {
     const body = installFakeDocument()
-    const media = { matches: false, addEventListener() {}, removeEventListener() {} }
+    const media = { matches: false, addEventListener() {
+        noop()
+    }, removeEventListener() {
+        noop()
+    } }
 
     host = new FakeElement(Tag.Div)
     body.appendChild(host)
@@ -53,16 +71,21 @@ beforeEach(() => {
         window: { devicePixelRatio: 1, matchMedia: () => media },
         matchMedia: () => media,
         ResizeObserver: class {
-            observe() {}
+            observe() {
+                noop()
+            }
 
-            disconnect() {}
-        }
+            disconnect() {
+                noop()
+            }
+        },
     })
 })
 
 afterEach(() => {
-    for (const name of ['document', 'window', 'matchMedia', 'ResizeObserver'])
-        delete (globalThis as Record<string, unknown>)[name]
+    for (const name of ['document', 'window', 'matchMedia', 'ResizeObserver']) {
+        Reflect.deleteProperty((globalThis), name)
+    }
 })
 
 describe('Keeping chart themes independent', () => {

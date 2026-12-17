@@ -1,7 +1,10 @@
+import noop from '@/helpers/Noop'
 import Layout from '@/renderer/Layout'
 import MenuButton from '@/renderer/MenuButton'
 
-const menu = { resize: () => {}, bounds: { left: 760 } } as unknown as MenuButton
+const menu = { resize: () => {
+    noop()
+}, bounds: { left: 760 } } as unknown as MenuButton
 
 function getTop(title: string | undefined, hasMenu: boolean, reserveMenuRow: boolean) {
     const layout = new Layout()

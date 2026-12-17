@@ -14,7 +14,7 @@ describe('Adding button rectangle', () => {
             radius: 2,
             hover: 0,
             focusOrder: FocusOrder.Legend,
-            onClick
+            onClick,
         }, LIGHT_THEME).build()
 
         expect([background.focusOrder, background.onClick])

@@ -1,8 +1,9 @@
 import HeatMapProcess from '@/render/heatMap/HeatMapProcess'
-import HeatMapData from '@/types/data/HeatMapData'
 import { LIGHT_THEME } from '@/Theme'
-import { createState } from './ViewStateTestData'
+import type HeatMapData from '@/types/data/HeatMapData'
+
 import { labeled } from './HeatMapTestData'
+import { createState } from './ViewStateTestData'
 
 const isEmpty = (data: HeatMapData) => {
     const settings = { valuePostfix: undefined, theme: LIGHT_THEME }

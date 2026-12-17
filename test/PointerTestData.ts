@@ -1,6 +1,5 @@
 import Pointer from '@/renderer/Pointer'
 import CanvasWindow from '@/types/CanvasWindow'
-import { Events } from '@/static/Enums'
 
 export class Canvas extends EventTarget {
     style = { touchAction: '' }
@@ -30,7 +29,7 @@ export const handlers = () => {
         canDrag,
         hasContextMenuAt,
         scrollBy,
-        getScrollDrag
+        getScrollDrag,
     }
 }
 
@@ -55,7 +54,7 @@ export function installPointerEnvironment() {
             window: new EventTarget(),
             requestAnimationFrame: jest.fn(() => 1),
             cancelAnimationFrame: jest.fn(),
-            WheelEvent: { DOM_DELTA_LINE: 1 }
+            WheelEvent: { DOM_DELTA_LINE: 1 },
         })
     })
 
