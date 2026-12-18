@@ -73,7 +73,7 @@ export const createItem = (key: string | null, shape: RenderItemBase = new FakeS
 }
 
 export const createQueue = (items: RenderItem[] = []) => {
-    const queue = new Queue({} as CanvasRenderingContext2D)
+    const queue = new Queue()
 
     queue.add(items)
 

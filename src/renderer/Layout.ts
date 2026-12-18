@@ -2,6 +2,7 @@ import type { QueueAction } from '@/builders/QueueItemsBuilder'
 import QueueItemsBuilder from '@/builders/QueueItemsBuilder'
 import { clamp } from '@/helpers/Geometry'
 import { stringWidth } from '@/helpers/Text'
+import type TextContext from '@/helpers/TextContext'
 import { truncate } from '@/helpers/TextFit'
 import type Legend from '@/legend/Legend'
 import MenuButton from '@/renderer/MenuButton'
@@ -34,6 +35,7 @@ interface LayoutContent {
     legend?: Legend
     menu?: MenuButton
     reserveMenuRow?: boolean
+    textContext?: TextContext
 }
 
 export default class Layout {
@@ -53,6 +55,8 @@ export default class Layout {
 
     private hasMenuRow = false
 
+    private textContext?: TextContext
+
     get hasArea(): boolean {
         return this.window.width > 0 && this.window.height > 0
     }
@@ -69,9 +73,10 @@ export default class Layout {
         this.window = new CanvasWindow(this.width, this.height)
     }
 
-    update({ title, legend, menu, reserveMenuRow = false }: LayoutContent): boolean {
+    update({ title, legend, menu, reserveMenuRow = false, textContext }: LayoutContent): boolean {
         this.title = title
         this.menu = menu
+        this.textContext = textContext
         this.hasMenuRow = reserveMenuRow && !!menu
 
         legend?.resize(this.width, this.height, this.titleHeight)
@@ -117,10 +122,10 @@ export default class Layout {
         }
 
         const width = this.width - this.titleInset * 2
-        const font = clamp(width / stringWidth(title, 1), TITLE_MIN_FONT, TITLE_FONT)
+        const font = clamp(width / stringWidth(title, 1, this.textContext), TITLE_MIN_FONT, TITLE_FONT)
 
         return (items: QueueItemsBuilder) => {
-            items.text(truncate(title, width, font))
+            items.text(truncate(title, width, font, this.textContext))
                 .position(CANVAS_CENTER.x, this.titleHeight / 2 * COORDS_MAX_Y / height)
                 .size(font)
                 .align(TextAlignment.Center)
@@ -149,10 +154,10 @@ export default class Layout {
             }
         }
 
-        const font = clamp(width / stringWidth(title, 1), PANEL_TITLE_MIN_FONT, PANEL_TITLE_FONT)
+        const font = clamp(width / stringWidth(title, 1, this.textContext), PANEL_TITLE_MIN_FONT, PANEL_TITLE_FONT)
 
         return (items: QueueItemsBuilder) => {
-            items.text(truncate(title, width, font))
+            items.text(truncate(title, width, font, this.textContext))
                 .position(CANVAS_CENTER.x, -PANEL_TITLE_HEIGHT / 2 * pixel.y)
                 .size(font)
                 .align(TextAlignment.Center)
@@ -165,8 +170,9 @@ export default class Layout {
         const width = pixel ? COORDS_MAX_X / pixel.x - PANEL_TITLE_PADDING * 2 : undefined
         const font = (width === undefined)
             ? PANEL_TITLE_FONT
-            : clamp(width / stringWidth(TextResources.noData, 1), PANEL_TITLE_MIN_FONT, PANEL_TITLE_FONT)
-        const text = (width === undefined) ? TextResources.noData : truncate(TextResources.noData, width, font)
+            : clamp(width / stringWidth(this.textContext?.resources.noData ?? TextResources.noData, 1, this.textContext), PANEL_TITLE_MIN_FONT, PANEL_TITLE_FONT)
+        const emptyText = this.textContext?.resources.noData ?? TextResources.noData
+        const text = (width === undefined) ? emptyText : truncate(emptyText, width, font, this.textContext)
 
         return (items: QueueItemsBuilder): void => {
             items.text(text)

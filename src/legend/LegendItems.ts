@@ -1,6 +1,7 @@
 import type QueueItemsBuilder from '@/builders/QueueItemsBuilder'
 import { grayScale, withAlpha } from '@/helpers/Color'
 import { stringWidth } from '@/helpers/Text'
+import type TextContext from '@/helpers/TextContext'
 import type Units from '@/helpers/Units'
 import {
     BUTTON_CORNER_RADIUS,
@@ -17,6 +18,7 @@ import type { LegendEntry } from '@/legend/LegendLayout'
 import { addButtonRect, addButtonText } from '@/renderer/OverlayButtons'
 import { DEFAULT_FONT_SIZE } from '@/static/constants/Index'
 import { FocusOrder, TextAlignment } from '@/static/Enums'
+import type { TextResources as Texts } from '@/static/TextResources'
 import TextResources from '@/static/TextResources'
 import type { ThemePalette } from '@/Theme'
 import type RenderItem from '@/types/RenderItem'
@@ -25,6 +27,8 @@ export interface LegendButtonState {
     hover: number
     onClick: () => void
     theme: ThemePalette
+    textContext?: TextContext
+    texts?: Texts
 }
 
 export type LegendEntryState = LegendButtonState & {
@@ -35,7 +39,7 @@ export function addLegendEntry(
     items: QueueItemsBuilder,
     units: Units,
     entry: LegendEntry,
-    { hover, isDisabled, onClick, theme }: LegendEntryState,
+    { hover, isDisabled, onClick, theme, textContext }: LegendEntryState,
 ): RenderItem {
     const { value, label, x, y, width } = entry
     const centerY = y + ITEM_HEIGHT / 2
@@ -70,7 +74,7 @@ export function addLegendEntry(
     if (isMuted) {
         items.line()
             .stop(units.x(textX), units.y(centerY + STRIKE_OFFSET_Y))
-            .stop(units.x(textX + stringWidth(label)), units.y(centerY + STRIKE_OFFSET_Y))
+            .stop(units.x(textX + stringWidth(label, undefined, textContext)), units.y(centerY + STRIKE_OFFSET_Y))
             .color(textColor)
             .layer(CONTENT_LAYER)
             .fixed()
@@ -96,7 +100,7 @@ export function addResetButton(
     addButtonText(
         items,
         units,
-        { rect: button, text: TextResources.reset, size: DEFAULT_FONT_SIZE },
+        { rect: button, text: state.texts?.reset ?? TextResources.reset, size: DEFAULT_FONT_SIZE },
         state.theme,
     )
 

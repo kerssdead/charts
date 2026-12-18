@@ -14,7 +14,7 @@ const item = (key: string) => {
 
 describe('Removing queue items', () => {
     it('Should remove the items of the set', () => {
-        const queue = new Queue(context())
+        const queue = new Queue()
         const removed = item('removed')
         const kept = item('kept')
 
@@ -26,7 +26,7 @@ describe('Removing queue items', () => {
     })
 
     it('Should do nothing for an empty set', () => {
-        const queue = new Queue(context())
+        const queue = new Queue()
         const kept = item('kept')
 
         queue.add([kept])

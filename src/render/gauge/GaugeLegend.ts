@@ -1,5 +1,6 @@
 import { sum } from '@/helpers/Collections'
 import { stringWidth } from '@/helpers/Text'
+import type TextContext from '@/helpers/TextContext'
 import {
     LABEL_FONT_SIZE,
     LEGEND_ITEM_SPACING,
@@ -15,7 +16,11 @@ export interface LegendItem {
     width: number
 }
 
-export function getLegendItems(sectors: Sector[], formatValue: (value: number) => string): LegendItem[] {
+export function getLegendItems(
+    sectors: Sector[],
+    formatValue: (value: number) => string,
+    textContext?: TextContext,
+): LegendItem[] {
     return sectors.map((sector, index) => {
         const text = `${ String(sector.label) }: ${ formatValue(sector.value ?? 0) }`
 
@@ -23,7 +28,7 @@ export function getLegendItems(sectors: Sector[], formatValue: (value: number) =
             key: `gauge-label-${ String(index) }`,
             text,
             color: sector.color,
-            width: MARKER_RADIUS + MARKER_TEXT_GAP + stringWidth(text, LABEL_FONT_SIZE),
+            width: MARKER_RADIUS + MARKER_TEXT_GAP + stringWidth(text, LABEL_FONT_SIZE, textContext),
         }
     })
 }

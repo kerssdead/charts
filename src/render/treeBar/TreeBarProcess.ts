@@ -30,11 +30,11 @@ import type { PanelScroll } from '@/types/Panel'
 import type Point from '@/types/Point'
 import type ProcessSettings from '@/types/ProcessSettings'
 
-const layoutRows = (data: TreeBarData, state: ChartViewState) => {
+const layoutRows = (data: TreeBarData, state: ChartViewState, locale?: string) => {
     const rows: TreeBarRowEntry[] = []
     let y = HEADER_HEIGHT
 
-    for (const entry of TreeBarSorting.getVisibleEntries(data.values, state, data.numberLocale)) {
+    for (const entry of TreeBarSorting.getVisibleEntries(data.values, state, data.numberLocale, 0, locale)) {
         const height = TreeBarRowText.getRowHeight(entry.node)
 
         rows.push({ ...entry, y, height })
@@ -66,6 +66,7 @@ export default class TreeBarProcess extends ChartProcess<TreeBarData> {
         this.rowItems = new TreeBarRowItems(this.units, this.geometry, {
             imageCrossOrigin: settings.imageCrossOrigin,
             theme: this.theme,
+            textContext: settings.textContext,
         }, {
             getPartTooltip: (part, label) => this.valueTooltip(part, label, this.formatValue(part.value ?? 0)),
             getPartData: part => TreeBarProcess.getItemData(part),
@@ -76,7 +77,7 @@ export default class TreeBarProcess extends ChartProcess<TreeBarData> {
             },
         })
 
-        const { rows, height } = layoutRows(data, this.state)
+        const { rows, height } = layoutRows(data, this.state, settings.textContext?.locale)
 
         this.rows = rows
         this.height = height
@@ -109,10 +110,10 @@ export default class TreeBarProcess extends ChartProcess<TreeBarData> {
         const width = this.units.toPxX(COORDS_MAX_X)
         const contentRight = width - PADDING - SCROLLBAR_SPACE
 
-        const nameWidth = TreeBarLayout.getNameWidth(entries, width)
-        const columns = TreeBarLayout.getColumns(this.data.columns ?? [], entries, contentRight, width)
+        const nameWidth = TreeBarLayout.getNameWidth(entries, width, this.settings.textContext)
+        const columns = TreeBarLayout.getColumns(this.data.columns ?? [], entries, contentRight, width, this.settings.textContext)
         const barLabelWidth = Math.max(maxOf(entries, ({ node }) => {
-            return node.barLabel ? stringWidth(node.barLabel, BAR_LABEL_FONT_SIZE) + BAR_LABEL_GAP : 0
+            return node.barLabel ? stringWidth(node.barLabel, BAR_LABEL_FONT_SIZE, this.settings.textContext) + BAR_LABEL_GAP : 0
         }), 0)
 
         return {
@@ -193,7 +194,7 @@ export default class TreeBarProcess extends ChartProcess<TreeBarData> {
         for (const tick of this.ticks) {
             const x = this.x(barArea.x + tick / maxTickValue * barArea.width)
 
-            items.text(short(tick, false))
+            items.text(short(tick, false, this.settings.textContext?.locale))
                 .position(x, this.y(HEADER_HEIGHT / 2))
                 .size(HEADER_FONT_SIZE)
                 .color(getMutedTextColor(this.theme))
@@ -214,6 +215,7 @@ export default class TreeBarProcess extends ChartProcess<TreeBarData> {
                 column.key,
                 this.state.sort.column,
                 this.state.sort.isDescending,
+                this.settings.textContext?.resources,
             )
 
             items.text(column.title + sortIndicator)

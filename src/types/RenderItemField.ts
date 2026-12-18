@@ -1,4 +1,3 @@
-import { createCanvas, getContext } from '@/helpers/Canvas'
 import { diffuse } from '@/helpers/FieldBlur'
 import FieldLife from '@/helpers/FieldLife'
 import FieldMorph from '@/helpers/FieldMorph'
@@ -13,7 +12,6 @@ import type { Bounds } from '@/types/interfaces/RenderItemBase'
 import RenderItemBase from '@/types/interfaces/RenderItemBase'
 import type Point from '@/types/Point'
 import type RectangleDimensions from '@/types/RectangleDimensions'
-import type RenderItem from '@/types/RenderItem'
 
 export type FieldLookup = (u: number, v: number) => string | null
 
@@ -64,25 +62,33 @@ export default class RenderItemField extends RenderItemBase {
 
     private readonly reveal = new FieldReveal()
 
-    private layer: HTMLCanvasElement | null = null
-
-    private image: ImageData | null = null
-
     private levels: Uint8Array = new Uint8Array(0)
 
     private morph = 1
 
-    private paintedReveal = Number.NaN
-
-    private paintedMorph = Number.NaN
-
-    private paintedFrame = -1
-
-    private paintedSource: FieldRenderData | null = null
-
     private visibleField: FieldRenderData | null = null
 
     private activeViewport: ViewportField | undefined
+
+    constructor() {
+        super()
+    }
+
+    get renderBox(): RectangleDimensions {
+        return this.canvasBox
+    }
+
+    get renderField(): FieldRenderData | null {
+        return this.visibleField ?? this.field
+    }
+
+    get morphProgress(): number {
+        return this.morph
+    }
+
+    get lifeFrame(): number {
+        return this.life.frame
+    }
 
     adjust(window: CanvasWindow, morph = 1, viewport?: RectangleDimensions): void {
         this.morph = morph
@@ -159,25 +165,6 @@ export default class RenderItemField extends RenderItemBase {
         this.copyBox(box)
     }
 
-    render(ctx: CanvasRenderingContext2D, item: RenderItem): void {
-        const { x, y, width, height } = this.canvasBox
-        const field = this.visibleField ?? this.field
-
-        if (!field || width < 1 || height < 1) {
-            return
-        }
-
-        const layer = this.paint(
-            clamp(Math.ceil(width / BITMAP_DOWNSCALE), 1, BITMAP_MAX_SIZE),
-            clamp(Math.ceil(height / BITMAP_DOWNSCALE), 1, BITMAP_MAX_SIZE),
-            field,
-            item.animation.init,
-        )
-
-        ctx.imageSmoothingEnabled = true
-        ctx.drawImage(layer, x, y, width, height)
-    }
-
     animateHover(point: Point | null, now: DOMHighResTimeStamp, isInstant = false): boolean {
         if (!this.field?.alive || !this.field.diffusion || isInstant) {
             this.life.stop()
@@ -216,49 +203,12 @@ export default class RenderItemField extends RenderItemBase {
         return this.lookup((point.x - x) / width, (point.y - y) / height)
     }
 
-    private paint(width: number, height: number, source: FieldRenderData, reveal: number) {
-        const canvas = this.layer ??= createCanvas()
-
-        if (canvas.width !== width || canvas.height !== height || source !== this.paintedSource) {
-            this.resetLayer(canvas, width, height, source)
-        }
-
-        const isPainted = reveal === this.paintedReveal
-                          && this.morph === this.paintedMorph
-                          && this.life.frame === this.paintedFrame
-
-        if (isPainted || !this.image) {
-            return canvas
-        }
-
-        this.paintedReveal = reveal
-        this.paintedMorph = this.morph
-        this.paintedFrame = this.life.frame
-
-        const { levels, lut } = this.getLevels(width, height, source, reveal)
-        const pixels = new Uint32Array(this.image.data.buffer)
-
-        for (let index = 0; index < pixels.length; index++) {
-            pixels[index] = lut[levels[index]]
-        }
-
-        getContext(canvas).putImageData(this.image, 0, 0)
-
-        return canvas
-    }
-
-    private resetLayer(canvas: HTMLCanvasElement, width: number, height: number, source: FieldRenderData): void {
-        canvas.width = width
-        canvas.height = height
-
+    prepareRaster(width: number, height: number, source: FieldRenderData): void {
         this.levels = sampleLevels(source, width, height, source.lut.length)
         this.reveal.measure(this.levels, source.lut.length)
-        this.image = getContext(canvas).createImageData(width, height)
-        this.paintedReveal = Number.NaN
-        this.paintedSource = source
     }
 
-    private getLevels(width: number, height: number, source: FieldRenderData, reveal: number) {
+    getLevels(width: number, height: number, source: FieldRenderData, reveal: number) {
         const { diffusion, lut } = source
         const levelsOf = (field: FieldRenderData) => sampleLevels(field, width, height, lut.length)
 

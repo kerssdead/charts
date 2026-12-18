@@ -67,6 +67,18 @@ describe('Reporting canvas host attach', () => {
             .toEqual([200, 100])
     })
 
+    it('Should ignore repeated visibility notifications', () => {
+        const { environment, events } = create()
+
+        environment.resizeElement(100, 50)
+        environment.setInViewport(false)
+        events.onDetach.mockClear()
+        environment.setInViewport(false)
+
+        expect(events.onDetach)
+            .not.toHaveBeenCalled()
+    })
+
     it('Should not report attach or allocate pixels when resized out of the viewport', () => {
         const { environment, events, host } = create()
 

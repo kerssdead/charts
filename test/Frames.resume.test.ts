@@ -24,13 +24,13 @@ describe('Resuming frames', () => {
     })
 
     it('Should allow drawing now again', () => {
-        const { frames, queue } = createFrames()
+        const { frames, backend } = createFrames()
 
         frames.suspend()
         frames.resume()
         frames.drawNow()
 
-        expect(queue.render)
+        expect(backend.render)
             .toHaveBeenCalledTimes(1)
     })
 })

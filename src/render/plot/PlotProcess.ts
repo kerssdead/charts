@@ -28,7 +28,7 @@ export default class PlotProcess extends ChartProcess<PlotData> {
         super(data, pixel, settings, context)
 
         this.seriesGroups = new PlotSeriesGroups(data.values, this.state.isDisabled)
-        this.layout = new PlotLayout(data, this.units, this.seriesGroups)
+        this.layout = new PlotLayout(data, this.units, this.seriesGroups, settings.textContext)
         this.titles = new PlotTitles(data, this.units, this.layout)
         this.axes = new PlotAxes(data, this.units, this.layout, this.theme)
         this.seriesItems = new PlotSeriesItems(

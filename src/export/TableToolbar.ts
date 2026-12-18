@@ -1,5 +1,6 @@
 import { button, div } from '@/export/TableElements'
 import { Attribute, Events, TableClasses, Tag } from '@/static/Enums'
+import type { TextResources as Texts } from '@/static/TextResources'
 import TextResources from '@/static/TextResources'
 
 const COPY_FEEDBACK_DURATION = 1500
@@ -11,10 +12,12 @@ export interface TableToolbarOptions {
     onFilter: (query: string) => void
     getText: () => string
     onSave: () => void
+    texts?: Texts
 }
 
 const TableToolbar = {
     create(options: TableToolbarOptions): HTMLDivElement {
+        const texts = options.texts ?? TextResources
         const toolbar = div(TableClasses.Toolbar)
 
         if (options.canFilter) {
@@ -22,8 +25,8 @@ const TableToolbar = {
 
             filter.classList.add(TableClasses.Filter)
             filter.type = 'search'
-            filter.placeholder = TextResources.filter
-            filter.setAttribute(Attribute.AriaLabel, TextResources.filter)
+            filter.placeholder = texts.filter
+            filter.setAttribute(Attribute.AriaLabel, texts.filter)
             filter.addEventListener(Events.Input, () => {
                 options.onFilter(filter.value)
             })
@@ -32,32 +35,32 @@ const TableToolbar = {
         }
 
         toolbar.append(
-            button(TextResources.copy, copyButton => {
-                void TableToolbar.copyText(copyButton, options.getText())
+            button(texts.copy, copyButton => {
+                void TableToolbar.copyText(copyButton, options.getText(), texts)
             }),
-            button(TextResources.saveCsv, options.onSave),
+            button(texts.saveCsv, options.onSave),
         )
 
         return toolbar
     },
 
-    async copyText(copyButton: HTMLElement, text: string): Promise<void> {
+    async copyText(copyButton: HTMLElement, text: string, texts: Texts = TextResources): Promise<void> {
         try {
             await navigator.clipboard.writeText(text)
 
-            TableToolbar.showCopyResult(copyButton, TextResources.copied)
+            TableToolbar.showCopyResult(copyButton, texts.copied, texts)
         } catch {
-            TableToolbar.showCopyResult(copyButton, TextResources.copyFailed)
+            TableToolbar.showCopyResult(copyButton, texts.copyFailed, texts)
         }
     },
 
-    showCopyResult(copyButton: HTMLElement, result: string): void {
+    showCopyResult(copyButton: HTMLElement, result: string, texts: Texts = TextResources): void {
         copyButton.textContent = result
 
         clearTimeout(copyResultTimers.get(copyButton))
         copyResultTimers.set(
             copyButton,
-            setTimeout(() => copyButton.textContent = TextResources.copy, COPY_FEEDBACK_DURATION),
+            setTimeout(() => copyButton.textContent = texts.copy, COPY_FEEDBACK_DURATION),
         )
     },
 }

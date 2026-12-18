@@ -4,7 +4,7 @@ import RenderItemRectangle from '@/types/RenderItemRectangle'
 
 describe('Clearing queue', () => {
     it('Should drop all items and bump the version', () => {
-        const queue = new Queue({} as CanvasRenderingContext2D)
+        const queue = new Queue()
         const item = new RenderItem(new RenderItemRectangle())
 
         item.key = 'item'

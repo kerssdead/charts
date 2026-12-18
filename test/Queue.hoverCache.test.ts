@@ -1,4 +1,4 @@
-import { setCanvasFactory } from '@/helpers/Canvas'
+import CanvasRenderingBackend from '@/render/canvas/CanvasRenderingBackend'
 import Queue from '@/render/Queue'
 import { ItemFlag as f } from '@/static/ItemFlag'
 import { LIGHT_THEME } from '@/Theme'
@@ -17,6 +17,9 @@ interface Line { item: RenderItem; alphas: number[] }
 interface TargetContext {
     canvas: { width: number; height: number }
     setTransform: jest.Mock
+    beginPath: jest.Mock
+    setLineDash: jest.Mock
+    stroke: jest.Mock
     fillRect: jest.Mock
     drawImage: jest.Mock
     globalAlpha: number
@@ -28,6 +31,9 @@ const target = () => {
     const ctx: TargetContext = {
         canvas: { width: 200, height: 200 },
         setTransform: jest.fn(),
+        beginPath: jest.fn(),
+        setLineDash: jest.fn(),
+        stroke: jest.fn(),
         fillRect: jest.fn(),
         globalAlpha: 1,
         fillStyle: '',
@@ -43,6 +49,8 @@ const layerCanvas = () => {
     const ctx = {
         setTransform: jest.fn(),
         clearRect: jest.fn(),
+        beginPath: jest.fn(),
+        setLineDash: jest.fn(),
         fillRect: jest.fn(),
         globalAlpha: 1,
         fillStyle: '',
@@ -53,19 +61,18 @@ const layerCanvas = () => {
 
 const line = (key: string, y: number): Line => {
     const shape = new RenderItemLine()
+    const item = new RenderItem(shape)
     const alphas: number[] = []
 
     shape.absolute = X_STOPS.map(x => ({ x, y }))
     shape.width = 2
     shape.adjust(WINDOW)
 
-    const item = new RenderItem(shape)
-
     item.key = key
     item.layer = 502
     item.hoverGroup = key
     item.set(f.Interactive, true)
-    item.render = jest.fn((ctx: CanvasRenderingContext2D) => {
+    shape.render = jest.fn((ctx: CanvasRenderingContext2D) => {
         alphas.push(ctx.globalAlpha)
     })
 
@@ -73,17 +80,20 @@ const line = (key: string, y: number): Line => {
 }
 
 const other = (key: string, layer: number) => {
-    const item = new RenderItem(new RenderItemRectangle())
+    const shape = new RenderItemRectangle()
+    const item = new RenderItem(shape)
 
     item.key = key
     item.layer = layer
-    item.render = jest.fn()
+    shape.render = jest.fn()
 
     return item
 }
 
 const setup = () => {
     const { ctx, alphas: drawnAlphas } = target()
+    const canvas = { width: 200, height: 200, getContext: () => ctx } as unknown as HTMLCanvasElement
+    const backend = new CanvasRenderingBackend(canvas, layerCanvas)
     const lines = [
         line('g0', 20),
         line('g1', 40),
@@ -91,7 +101,7 @@ const setup = () => {
         line('g3', 80),
         line('g4', 100),
     ]
-    const queue = new Queue(ctx)
+    const queue = new Queue()
 
     queue.add([other('axis', 200), ...lines.map(({ item }) => item), other('legend', 700)])
 
@@ -99,28 +109,21 @@ const setup = () => {
         drawnAlphas.length = 0
 
         for (const { item, alphas } of lines) {
-            (item.render as jest.Mock).mockClear()
+            (item.shape.render as jest.Mock).mockClear()
             alphas.length = 0
         }
     }
 
     const render = (now: number, pointer: Point | null = null) => {
         queue.animate(pointer, now)
-        queue.render({ now, window: WINDOW, screen: WINDOW, theme: LIGHT_THEME }, true)
+        backend.render(queue.prepare({ now, window: WINDOW, screen: WINDOW, theme: LIGHT_THEME }), true)
+        queue.completeFrame()
     }
 
-    const counts = () => lines.map(({ item }) => (item.render as jest.Mock).mock.calls.length)
+    const counts = () => lines.map(({ item }) => (item.shape.render as jest.Mock).mock.calls.length)
 
     return { queue, lines, drawnAlphas, reset, render, counts }
 }
-
-beforeEach(() => {
-    setCanvasFactory(layerCanvas)
-})
-
-afterEach(() => {
-    setCanvasFactory(null)
-})
 
 describe('Caching hovered group layers', () => {
     it('Should reuse cached group layer instead of redrawing every dimmed item on hover', () => {

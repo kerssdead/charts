@@ -1,5 +1,6 @@
 import type QueueItemsBuilder from '@/builders/QueueItemsBuilder'
 import { withAlpha } from '@/helpers/Color'
+import type TextContext from '@/helpers/TextContext'
 import { truncate } from '@/helpers/TextFit'
 import type Units from '@/helpers/Units'
 import {
@@ -59,6 +60,7 @@ export interface TreeBarRowActions {
 export interface TreeBarRowStyle {
     imageCrossOrigin: ImageCrossOrigin | undefined
     theme: ThemePalette
+    textContext?: TextContext
 }
 
 interface RowContext {
@@ -72,6 +74,8 @@ export default class TreeBarRowItems {
 
     private readonly theme: ThemePalette
 
+    private readonly textContext?: TextContext
+
     constructor(
         private readonly units: Units,
         private readonly geometry: TreeBarGeometry,
@@ -80,6 +84,7 @@ export default class TreeBarRowItems {
     ) {
         this.imageCrossOrigin = style.imageCrossOrigin
         this.theme = style.theme
+        this.textContext = style.textContext
     }
 
     add(items: QueueItemsBuilder, { node, level, y, height }: TreeBarRowEntry): void {
@@ -111,7 +116,7 @@ export default class TreeBarRowItems {
         this.addBarParts(items, row)
 
         for (const column of this.geometry.columns) {
-            items.text(TreeBarRowText.formatCell(node.cells?.[column.key]))
+            items.text(TreeBarRowText.formatCell(node.cells?.[column.key], this.textContext?.locale))
                 .position(this.x(column.right), this.y(row.center))
                 .size(CELL_FONT_SIZE)
                 .align(TextAlignment.Right)
@@ -179,7 +184,7 @@ export default class TreeBarRowItems {
 
         lines.forEach((line, index) => {
             const fontSize = TreeBarRowText.getLineFontSize(line)
-            const text = items.text(truncate(line.text, width, fontSize))
+            const text = items.text(truncate(line.text, width, fontSize, this.textContext))
                 .position(this.x(x), this.y(center + (index - (lines.length - 1) / 2) * LINE_HEIGHT))
                 .size(fontSize)
                 .align(TextAlignment.Left)

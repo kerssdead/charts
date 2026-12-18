@@ -1,8 +1,11 @@
 import { packColor } from '@/helpers/PackedColor'
+import CanvasCellsPainter from '@/render/canvas/CanvasCellsPainter'
 import CanvasWindow from '@/types/CanvasWindow'
 import type CellsRenderData from '@/types/CellsRenderData'
 import RenderItem from '@/types/RenderItem'
 import RenderItemCells from '@/types/RenderItemCells'
+
+import { createCanvas } from './RenderItemFieldCanvasMock'
 
 export const WINDOW = new CanvasWindow(1000, 1000)
 
@@ -50,7 +53,16 @@ const context = () => {
 }
 
 export const render = (shape: RenderItemCells, init = 1, ctx = context()) => {
-    shape.render(ctx as unknown as CanvasRenderingContext2D, renderItem(shape, init))
+    let painter = painters.get(shape)
+
+    if (!painter) {
+        painter = new CanvasCellsPainter(createCanvas)
+        painters.set(shape, painter)
+    }
+
+    painter.render(ctx as unknown as CanvasRenderingContext2D, shape, renderItem(shape, init))
 
     return ctx
 }
+
+const painters = new WeakMap<RenderItemCells, CanvasCellsPainter>()

@@ -84,7 +84,7 @@ describe('Updating tooltip overlay', () => {
 
         target.isEnabled = true
 
-        expect(target.update(frame(new Queue({} as CanvasRenderingContext2D), null, {})))
+        expect(target.update(frame(new Queue(), null, {})))
             .toBe(false)
         expect(target.custom.hide)
             .toHaveBeenCalled()
@@ -93,7 +93,7 @@ describe('Updating tooltip overlay', () => {
     it('Should clear the tooltip when disabled', () => {
         const target = overlay()
 
-        expect(target.update(frame(new Queue({} as CanvasRenderingContext2D), null)))
+        expect(target.update(frame(new Queue(), null)))
             .toBe(false)
         expect(target.custom.hide)
             .toHaveBeenCalled()
@@ -104,14 +104,14 @@ describe('Updating tooltip overlay', () => {
 
         target.isEnabled = true
 
-        expect(target.update(frame(new Queue({} as CanvasRenderingContext2D), null)))
+        expect(target.update(frame(new Queue(), null)))
             .toBe(false)
         expect(target.custom.hide)
             .toHaveBeenCalled()
     })
 
     it('Should show a built-in tooltip over the hovered item', () => {
-        const queue = new Queue({} as CanvasRenderingContext2D)
+        const queue = new Queue()
 
         queue.add([item('<b>Tip</b>')])
 
@@ -128,7 +128,7 @@ describe('Updating tooltip overlay', () => {
     })
 
     it('Should fade out at the pointer when it leaves the item', () => {
-        const queue = new Queue({} as CanvasRenderingContext2D)
+        const queue = new Queue()
 
         queue.add([item('<b>Tip</b>')])
 
@@ -155,7 +155,7 @@ describe('Updating tooltip overlay', () => {
     })
 
     it('Should use the theme colours for the tooltip', () => {
-        const queue = new Queue({} as CanvasRenderingContext2D)
+        const queue = new Queue()
 
         queue.add([item('<b>Tip</b>')])
 
@@ -173,7 +173,7 @@ describe('Updating tooltip overlay', () => {
     })
 
     it('Should reuse the scan for the same point and queue', () => {
-        const queue = new Queue({} as CanvasRenderingContext2D)
+        const queue = new Queue()
 
         queue.add([item('<b>Tip</b>')])
 
@@ -193,7 +193,7 @@ describe('Updating tooltip overlay', () => {
 
 describe('Resetting tooltip overlay', () => {
     it('Should clear the tooltip and drop the template', () => {
-        const queue = new Queue({} as CanvasRenderingContext2D)
+        const queue = new Queue()
         const target = overlay()
 
         target.template = () => '<b>x</b>'
@@ -219,7 +219,7 @@ class Template {
 let template: Template
 
 const getShownHtml = (data: ItemData | null, tooltipText: string, templateId?: string, shapeData?: ItemData) => {
-    const queue = new Queue({} as CanvasRenderingContext2D)
+    const queue = new Queue()
     const shape = new RenderItemRectangle()
 
     if (shapeData) {

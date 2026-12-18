@@ -6,7 +6,7 @@ beforeEach(installAnimationFrames)
 
 describe('Requesting a frame', () => {
     it('Should draw the scene on the next animation frame', () => {
-        const { frames, queue, panels } = createFrames()
+        const { frames, queue, backend, panels } = createFrames()
 
         frames.request()
         runFrame(100)
@@ -15,13 +15,15 @@ describe('Requesting a frame', () => {
             .toHaveBeenCalledWith(POSITION, 100, false)
         expect(panels.animate)
             .toHaveBeenCalledWith(100, WINDOW)
-        expect(queue.render)
+        expect(queue.prepare)
             .toHaveBeenCalledWith(expect.objectContaining({
                 now: 100,
                 window: WINDOW,
                 screen: SCREEN,
                 theme: LIGHT_THEME,
-            }), false)
+            }))
+        expect(backend.render)
+            .toHaveBeenCalledTimes(1)
     })
 
     it('Should request only one frame at a time', () => {
@@ -47,7 +49,7 @@ describe('Requesting a frame', () => {
     it('Should keep requesting frames while the scene is animating', () => {
         const { frames, queue } = createFrames()
 
-        queue.render.mockReturnValueOnce(true)
+        queue.prepare.mockReturnValueOnce({ isAnimating: true, items: [], version: 0 })
 
         frames.request()
         runFrame(100)
@@ -120,9 +122,9 @@ describe('Requesting a frame', () => {
 
     it('Should report a failed draw', () => {
         const error = new Error('Broken')
-        const { frames, queue, onError } = createFrames()
+        const { frames, backend, onError } = createFrames()
 
-        queue.render.mockImplementation(() => {
+        backend.render.mockImplementation(() => {
             throw error
         })
 

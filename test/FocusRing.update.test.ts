@@ -7,7 +7,7 @@ import { LIGHT_THEME } from '@/Theme'
 import type { Bounds } from '@/types/interfaces/RenderItemBase'
 
 const create = (bounds: Bounds | null) => {
-    const queue = new Queue({} as CanvasRenderingContext2D)
+    const queue = new Queue()
     const state = { bounds }
     const ring = new FocusRing(() => state.bounds)
     const update = (screen = { width: 100, height: 100 }) => {

@@ -2,16 +2,13 @@ import {
     createCanvas,
     getContext,
     isCanvasLike,
-    onCanvasFactoryChange,
-    setCanvasFactory,
 } from '@/helpers/Canvas'
+import { createDefaultCanvas } from '@/helpers/CanvasFactory'
 import { AriaRole, Attribute } from '@/static/Enums'
 
 import { installFakeDocument } from './FakeDocument'
 
 afterEach(() => {
-    setCanvasFactory(null)
-
     for (const name of ['document', 'getComputedStyle']) {
         Reflect.deleteProperty((globalThis), name)
     }
@@ -23,6 +20,15 @@ describe('Creating canvas', () => {
 
         expect(createCanvas().getAttribute(Attribute.Role))
             .toBe(AriaRole.Img)
+    })
+
+    it('Should default canvas dimensions to zero', () => {
+        installFakeDocument()
+
+        const canvas = createDefaultCanvas()
+
+        expect([canvas.width, canvas.height])
+            .toEqual([0, 0])
     })
 })
 
@@ -37,36 +43,6 @@ describe('Checking a canvas-like value', () => {
             expect(isCanvasLike(value))
                 .toBe(false)
         }
-    })
-})
-
-describe('Creating canvas with a factory', () => {
-    it('Should call the factory with the size and no document', () => {
-        const canvas = { width: 0, height: 0 } as HTMLCanvasElement
-        const factory = jest.fn(() => canvas)
-
-        setCanvasFactory(factory)
-
-        expect(createCanvas(120, 80))
-            .toBe(canvas)
-        expect(factory)
-            .toHaveBeenCalledWith(120, 80)
-    })
-
-    it('Should notify listeners only when the factory changes', () => {
-        const listener = jest.fn()
-        const factory = jest.fn(() => ({}) as HTMLCanvasElement)
-
-        onCanvasFactoryChange(listener)
-        setCanvasFactory(factory)
-
-        expect(listener)
-            .toHaveBeenCalledTimes(1)
-
-        setCanvasFactory(factory)
-
-        expect(listener)
-            .toHaveBeenCalledTimes(1)
     })
 })
 

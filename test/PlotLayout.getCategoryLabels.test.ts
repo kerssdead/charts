@@ -22,7 +22,7 @@ describe('Getting plot category labels', () => {
         const { layout } = createPlot([createSeries(PlotType.Line, [], { values })], { xType: PlotAxisType.Date })
 
         expect(layout.getCategoryLabels(layout.vertical))
-            .toEqual([new Date(2025, 0, 2).toLocaleDateString()])
+            .toEqual([new Date(2025, 0, 2).toLocaleDateString('en-US')])
     })
 
     it('Should format intraday date ticks of continuous scale with time', () => {

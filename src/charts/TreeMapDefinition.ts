@@ -6,7 +6,6 @@ import { mergeTreeValues } from '@/helpers/ValueMerging'
 import { normalizeTreeValues } from '@/helpers/ValueNormalization'
 import { prepareSectors } from '@/helpers/ValuePreparation'
 import TreeMapProcess from '@/render/tree/TreeMapProcess'
-import TextResources from '@/static/TextResources'
 import type TreeData from '@/types/data/TreeData'
 import { getTreeSum } from '@/types/data/TreeData'
 
@@ -16,8 +15,8 @@ const TreeMapDefinition: ChartDefinition<TreeData> = {
     normalizeData: normalizeTreeValues,
     mergeSameLabelValues: mergeTreeValues,
     getPaletteValues: data => getArrayOrEmpty(data.values),
-    getTableRows: (data, isDisabled) => getValueRows(data.values, isDisabled, getTreeSum),
-    summarizeTable: table => withShares(table, TextResources.value),
+    getTableRows: (data, isDisabled, texts) => getValueRows(data.values, isDisabled, getTreeSum, texts),
+    summarizeTable: (table, texts) => withShares(table, texts.value, texts),
     hasLegend: data => getArrayOrEmpty(data.values).length > 1,
     hasMenu: true,
     hasFixedHeader: false,

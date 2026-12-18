@@ -1,9 +1,12 @@
+import type { CanvasFactory } from '@/helpers/CanvasFactory'
+import { getCanvasFactory, getContext } from '@/helpers/CanvasFactory'
 import { adjustColor, withAlpha } from '@/helpers/Color'
-import fail from '@/helpers/Errors'
 import Rectangle from '@/helpers/Rectangle'
-import Styles from '@/static/constants/Styles'
-import { AriaRole, Attribute, ErrorType, FadeEdge, Tag } from '@/static/Enums'
+import { FadeEdge } from '@/static/Enums'
 import type RectangleDimensions from '@/types/RectangleDimensions'
+
+export type { CanvasFactory } from '@/helpers/CanvasFactory'
+export { createCanvas, getCanvasFactory, getContext } from '@/helpers/CanvasFactory'
 
 const GRADIENT_DELTA = 20
 
@@ -138,37 +141,19 @@ function clipToBoxArea(ctx: CanvasRenderingContext2D, box: RectangleDimensions) 
     ctx.beginPath()
 }
 
-export type CanvasFactory = (width: number, height: number) => HTMLCanvasElement
-
-type CanvasFactoryListener = () => void
-
-const factoryListeners = new Set<CanvasFactoryListener>()
-
-let canvasFactory: CanvasFactory | null = null
-
-let sharedLayer: CanvasRenderingContext2D | null = null
-
-export function onCanvasFactoryChange(listener: CanvasFactoryListener): void {
-    factoryListeners.add(listener)
-}
-
-export function setCanvasFactory(factory: CanvasFactory | null): void {
-    if (factory !== canvasFactory) {
-        canvasFactory = factory
-        sharedLayer = null
-
-        for (const listener of factoryListeners) {
-            listener()
-        }
-    }
-}
+const sharedLayers = new WeakMap<CanvasFactory, CanvasRenderingContext2D>()
 
 export function isCanvasLike(value: unknown): value is HTMLCanvasElement {
     return (value !== null && value !== undefined) && typeof value === 'object' && typeof (value as HTMLCanvasElement).getContext === 'function'
 }
 
-export function offscreenLayer(width: number, height: number): CanvasRenderingContext2D {
-    sharedLayer ??= getContext(createCanvas(width, height))
+export function offscreenLayer(width: number, height: number, factory = getCanvasFactory()): CanvasRenderingContext2D {
+    let sharedLayer = sharedLayers.get(factory)
+
+    if (!sharedLayer) {
+        sharedLayer = getContext(factory(width, height))
+        sharedLayers.set(factory, sharedLayer)
+    }
 
     const { canvas } = sharedLayer
 
@@ -183,13 +168,16 @@ export function offscreenLayer(width: number, height: number): CanvasRenderingCo
     return sharedLayer
 }
 
-export function releaseOffscreenLayer(): void {
+export function releaseOffscreenLayer(factory = getCanvasFactory()): void {
+    const sharedLayer = sharedLayers.get(factory)
+
     if (!sharedLayer) {
         return
     }
 
     sharedLayer.canvas.width = 0
     sharedLayer.canvas.height = 0
+    sharedLayers.delete(factory)
 }
 
 const UNIT_GRADIENT_LIMIT = 256
@@ -218,15 +206,6 @@ export function unitVerticalGradient(ctx: CanvasRenderingContext2D, color: strin
     return gradient
 }
 
-export function getContext(
-    canvas: HTMLCanvasElement,
-    willReadFrequently = false,
-): CanvasRenderingContext2D {
-    return canvas.getContext('2d', { willReadFrequently })
-           ?? canvas.getContext('2d')
-           ?? fail(ErrorType.NullContext)
-}
-
 export function isPixelBusy(pixel: number, canvasBackgroundInt: number): boolean {
     return pixel !== canvasBackgroundInt
 }
@@ -240,21 +219,4 @@ export function renewBuffers(canvas: HTMLCanvasElement): void {
 
     canvas.width = 0
     canvas.width = width
-}
-
-export function createCanvas(width = 0, height = 0): HTMLCanvasElement {
-    if (canvasFactory) {
-        return canvasFactory(width, height)
-    }
-
-    const canvas = document.createElement(Tag.Canvas)
-
-    canvas.width = width
-    canvas.height = height
-
-    canvas.style.display = Styles.Display.Block
-
-    canvas.setAttribute(Attribute.Role, AriaRole.Img)
-
-    return canvas
 }

@@ -1,13 +1,8 @@
 import Formatter from '@/helpers/Formatter'
-import { setLocalization } from '@/static/Localization'
 
 describe('Getting formatted number', () => {
-    afterEach(() => {
-        setLocalization(undefined, undefined)
-    })
-
     it('Number', () => {
-        expect(Formatter.number(1000000))
+        expect(Formatter.number(1000000, undefined, 'en-US'))
             .toBe('1,000,000.00')
     })
 
@@ -17,7 +12,7 @@ describe('Getting formatted number', () => {
     })
 
     it('NaN number', () => {
-        expect(Formatter.number(Number.NaN))
+        expect(Formatter.number(Number.NaN, undefined, 'en-US'))
             .toBe('NaN')
     })
 
@@ -27,9 +22,7 @@ describe('Getting formatted number', () => {
     })
 
     it('Should follow the chart locale', () => {
-        setLocalization('de', undefined)
-
-        expect(Formatter.number(1234.5))
+        expect(Formatter.number(1234.5, undefined, 'de'))
             .toBe('1.234,50')
     })
 })

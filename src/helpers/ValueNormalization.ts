@@ -1,9 +1,12 @@
+import type { CanvasFactory } from '@/helpers/CanvasFactory'
+import { getCanvasFactory } from '@/helpers/CanvasFactory'
 import { getArrayOrEmpty } from '@/helpers/Collections'
 import { normalizeColor } from '@/helpers/Color'
 import { parseEnumInput } from '@/helpers/EnumInput'
 import Formatter from '@/helpers/Formatter'
 import { parseNumber } from '@/helpers/Numbers'
 import { PlotAxisType, PlotScaleType } from '@/static/Enums'
+import type { TextResources as Texts } from '@/static/TextResources'
 import TextResources from '@/static/TextResources'
 import type Value from '@/types/base/Value'
 import type HeatMapData from '@/types/data/HeatMapData'
@@ -34,22 +37,29 @@ export function normalizeValues(
     values?: Value[],
     numberLocale?: string,
     scope?: Element,
+    canvasFactory: CanvasFactory = getCanvasFactory(),
 ): void {
     for (const value of values ?? []) {
         value.value = toNumber(value.value, numberLocale)
 
         if (value.color) {
-            value.color = normalizeColor(value.color, scope)
+            value.color = normalizeColor(value.color, scope, canvasFactory)
         }
     }
 }
 
-export function normalizeSeries(data: PlotData, numberLocale?: string, scope?: Element): void {
+export function normalizeSeries(
+    data: PlotData,
+    numberLocale?: string,
+    scope?: Element,
+    texts: Texts = TextResources,
+    canvasFactory: CanvasFactory = getCanvasFactory(),
+): void {
     data.xType = parseEnumInput(PlotAxisType, data.xType) ?? PlotAxisType.Number
     data.xScale = parseEnumInput(PlotScaleType, data.xScale)
     data.yScale = parseEnumInput(PlotScaleType, data.yScale)
 
-    normalizeValues(data.values, numberLocale, scope)
+    normalizeValues(data.values, numberLocale, scope, canvasFactory)
 
     for (const series of getArrayOrEmpty<PlotSeries>(data.values)) {
         const sourcePoints: unknown = Reflect.get(series, 'values')
@@ -68,7 +78,7 @@ export function normalizeSeries(data: PlotData, numberLocale?: string, scope?: E
             point.y = toNumber(point.y, numberLocale) ?? null
 
             if (String(point.x) === '') {
-                point.x = TextResources.noLabel
+                point.x = texts.noLabel
             }
         }
     }
@@ -92,11 +102,17 @@ function normalizeDates(data: PlotData) {
     }
 }
 
-export function normalizeTreeValues(data: TreeData, numberLocale?: string, scope?: Element): void {
-    normalizeValues(data.values, numberLocale, scope)
+export function normalizeTreeValues(
+    data: TreeData,
+    numberLocale?: string,
+    scope?: Element,
+    _texts: Texts = TextResources,
+    canvasFactory: CanvasFactory = getCanvasFactory(),
+): void {
+    normalizeValues(data.values, numberLocale, scope, canvasFactory)
 
     for (const value of getArrayOrEmpty<TreeValue>(data.values)) {
-        normalizeValues(value.sectors, numberLocale, scope)
+        normalizeValues(value.sectors, numberLocale, scope, canvasFactory)
     }
 }
 
@@ -104,33 +120,43 @@ export function normalizeSegmentedBar(
     data: SegmentedBarData,
     numberLocale?: string,
     scope?: Element,
+    _texts: Texts = TextResources,
+    canvasFactory: CanvasFactory = getCanvasFactory(),
 ): void {
-    normalizeValues(data.values, numberLocale, scope)
-    normalizeValues(data.stops, numberLocale, scope)
+    normalizeValues(data.values, numberLocale, scope, canvasFactory)
+    normalizeValues(data.stops, numberLocale, scope, canvasFactory)
 }
 
 export function normalizeTreeBarRows(
     rows?: TreeBarRow[],
     numberLocale?: string,
     scope?: Element,
+    _texts: Texts = TextResources,
+    canvasFactory: CanvasFactory = getCanvasFactory(),
 ): void {
-    normalizeValues(rows, numberLocale, scope)
+    normalizeValues(rows, numberLocale, scope, canvasFactory)
 
     for (const row of rows ?? []) {
-        normalizeValues(row.parts, numberLocale, scope)
-        normalizeTreeBarRows(row.children, numberLocale, scope)
+        normalizeValues(row.parts, numberLocale, scope, canvasFactory)
+        normalizeTreeBarRows(row.children, numberLocale, scope, _texts, canvasFactory)
     }
 }
 
-export function normalizeHeatMap(data: HeatMapData, numberLocale?: string, scope?: Element): void {
-    normalizeValues(data.values, numberLocale, scope)
+export function normalizeHeatMap(
+    data: HeatMapData,
+    numberLocale?: string,
+    scope?: Element,
+    _texts: Texts = TextResources,
+    canvasFactory: CanvasFactory = getCanvasFactory(),
+): void {
+    normalizeValues(data.values, numberLocale, scope, canvasFactory)
 
     if (data.color) {
-        data.color = normalizeColor(data.color, scope)
+        data.color = normalizeColor(data.color, scope, canvasFactory)
     }
 
     if (data.colors) {
-        data.colors = data.colors.map(color => normalizeColor(color, scope))
+        data.colors = data.colors.map(color => normalizeColor(color, scope, canvasFactory))
     }
 
     data.radius = toNumber(data.radius, numberLocale) ?? undefined

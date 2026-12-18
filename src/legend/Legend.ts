@@ -92,7 +92,7 @@ export default class Legend extends Overlay {
     private get buttonWidth() {
         return this.settings.disableInteractions
             ? 0
-            : stringWidth(TextResources.reset) + BUTTON_TEXT_PADDING
+            : stringWidth(this.settings.textContext?.resources.reset ?? TextResources.reset, undefined, this.settings.textContext) + BUTTON_TEXT_PADDING
     }
 
     private get hasSize() {
@@ -130,6 +130,8 @@ export default class Legend extends Overlay {
             place: this.settings.legendPlace,
             top,
             buttonWidth: this.buttonWidth,
+            textContext: this.settings.textContext,
+            texts: this.settings.textContext?.resources,
         }
         const { area, entries } = this.isVertical
             ? getVerticalPlacement(this.size, options)
@@ -195,7 +197,7 @@ export default class Legend extends Overlay {
     private build(queue: Queue, area: DOMRect, progress: number, theme: ThemePalette) {
         this.clear(queue)
 
-        const builder = new QueueItemsBuilder()
+        const builder = new QueueItemsBuilder(false, this.settings.textContext, this.settings.canvasFactory)
 
         builder.rect()
             .box(this.units, this.motion.getArea(area, progress))
@@ -213,6 +215,8 @@ export default class Legend extends Overlay {
                 this.reset()
             },
             theme,
+            textContext: this.settings.textContext,
+            texts: this.settings.textContext?.resources,
         })
         const added = builder.build()
 
@@ -244,7 +248,7 @@ export default class Legend extends Overlay {
     }
 
     private createEntry(entry: LegendEntry, hover: number, alpha: number, theme: ThemePalette) {
-        const builder = new QueueItemsBuilder()
+        const builder = new QueueItemsBuilder(false, this.settings.textContext, this.settings.canvasFactory)
         const background = addLegendEntry(builder, this.units, entry, {
             hover,
             isDisabled: this.values.isDisabled(entry.value),
@@ -252,6 +256,8 @@ export default class Legend extends Overlay {
                 this.toggle(entry.value)
             },
             theme,
+            textContext: this.settings.textContext,
+            texts: this.settings.textContext?.resources,
         })
         const items = builder.build()
 

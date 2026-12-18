@@ -59,7 +59,7 @@ export default class PlotColumnItems {
                         span: { start: left, end: left + width },
                         edge: top,
                         value: y,
-                    })
+                    }, layout.textContext)
 
                     this.style.styleCapMarks(marks, series, slot, valueIndex)
                 }

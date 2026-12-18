@@ -1,4 +1,6 @@
-import { createCanvas, getContext } from '@/helpers/Canvas'
+import type { CanvasFactory } from '@/helpers/CanvasFactory'
+import { getContext } from '@/helpers/CanvasFactory'
+import { getCanvasFactory } from '@/helpers/CanvasFactory'
 
 export default class CachedLayer {
     start = 0
@@ -10,6 +12,9 @@ export default class CachedLayer {
     private context: CanvasRenderingContext2D | null = null
 
     private version: number | null = null
+
+    constructor(private createCanvas: CanvasFactory = getCanvasFactory()) {
+    }
 
     open(
         version: number,
@@ -30,7 +35,7 @@ export default class CachedLayer {
     }
 
     private reset(version: number, target: HTMLCanvasElement, ratio: number) {
-        const canvas = this.canvas ??= createCanvas()
+        const canvas = this.canvas ??= this.createCanvas(0, 0)
         const ctx = this.context ??= getContext(canvas)
 
         if (canvas.width !== target.width || canvas.height !== target.height) {
@@ -78,5 +83,16 @@ export default class CachedLayer {
 
         this.canvas.width = 0
         this.canvas.height = 0
+    }
+
+    setCanvasFactory(factory: CanvasFactory): void {
+        if (factory === this.createCanvas) {
+            return
+        }
+
+        this.release()
+        this.canvas = null
+        this.context = null
+        this.createCanvas = factory
     }
 }

@@ -10,7 +10,7 @@ export function applyAccessibility(
     tableHint: TableHint,
 ): void {
     canvas.setAttribute(Attribute.AriaLabel, getAccessibleName(settings))
-    tableHint.apply(isMenuEnabled(settings))
+    tableHint.apply(isMenuEnabled(settings), settings.textContext?.resources)
 
     if (settings.disableInteractions) {
         canvas.removeAttribute(Attribute.TabIndex)

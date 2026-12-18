@@ -16,7 +16,7 @@ const panel = () => {
 }
 
 const panels = () => {
-    return new ChartPanels(new Queue({} as CanvasRenderingContext2D), new Layout())
+    return new ChartPanels(new Queue(), new Layout())
 }
 
 describe('Checking chart panels scroll', () => {

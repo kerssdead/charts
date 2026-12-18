@@ -43,6 +43,7 @@ export default class HeatMapProcess extends ChartProcess<HeatMapData> {
         units: this.units,
         colors: this.colors,
         textColor: this.theme.text,
+        textContext: this.settings.textContext,
         hasImage: !!this.data.image,
         formatValue: value => this.formatValue(value),
         tooltip: (...rows) => this.tooltip(...rows),
@@ -77,7 +78,7 @@ export default class HeatMapProcess extends ChartProcess<HeatMapData> {
         }
 
         if (this.hasAxes) {
-            actions.push(getAxisAction(this.data, { units: this.units, ...layout }))
+            actions.push(getAxisAction(this.data, { units: this.units, textContext: this.settings.textContext, ...layout }))
         }
 
         actions.push(getScaleAction({
@@ -113,7 +114,10 @@ export default class HeatMapProcess extends ChartProcess<HeatMapData> {
     }
 
     private getLayout({ columns, rows, extent }: Content, height: number): Layout {
-        const margins = HeatMapLayout.getMargins(this.hasAxes ? { ...this.data, font: AXIS_FONT } : null)
+        const margins = HeatMapLayout.getMargins(
+            this.hasAxes ? { ...this.data, font: AXIS_FONT } : null,
+            this.settings.textContext,
+        )
         const bounds = HeatMapLayout.getBounds(this.units.toPxX(COORDS_MAX_X), height, margins)
         const area = HeatMapLayout.getArea(bounds, extent)
 
@@ -127,7 +131,7 @@ export default class HeatMapProcess extends ChartProcess<HeatMapData> {
     private getImageExtent() {
         const { image } = this.data
 
-        if (!image) {
+        if (!image || !this.settings.imageResources) {
             return null
         }
 
@@ -136,6 +140,7 @@ export default class HeatMapProcess extends ChartProcess<HeatMapData> {
             crossOrigin: this.settings.imageCrossOrigin,
             owner: this.state,
             onLoad: this.onChange,
+            resources: this.settings.imageResources,
         })
     }
 

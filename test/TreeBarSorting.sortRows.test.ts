@@ -26,7 +26,7 @@ describe('Sorting tree bar rows', () => {
     })
 
     it('Should sort text naturally', () => {
-        expect(ids(sortRows([row('a', 'Item 10'), row('b', 'Item 2')], 'amount', false)))
+        expect(ids(sortRows([row('a', 'Item 10'), row('b', 'Item 2')], 'amount', false, undefined, 'en-US')))
             .toEqual(['b', 'a'])
     })
 

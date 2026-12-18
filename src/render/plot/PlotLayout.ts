@@ -1,5 +1,6 @@
 import Formatter from '@/helpers/Formatter'
 import { short } from '@/helpers/Text'
+import type TextContext from '@/helpers/TextContext'
 import type Units from '@/helpers/Units'
 import { getAxisValues } from '@/render/plot/PlotAxisValues'
 import { getCapRoom } from '@/render/plot/PlotCapMarks'
@@ -26,7 +27,12 @@ export default class PlotLayout {
 
     readonly horizontal: PlotSection
 
-    constructor(private readonly data: PlotData, readonly units: Units, readonly seriesGroups: PlotSeriesGroups) {
+    constructor(
+        private readonly data: PlotData,
+        readonly units: Units,
+        readonly seriesGroups: PlotSeriesGroups,
+        readonly textContext?: TextContext,
+    ) {
         const yMax = Number(data.yMax)
 
         this.yMax = yMax > 0 && Number.isFinite(yMax) ? yMax : undefined
@@ -51,8 +57,9 @@ export default class PlotLayout {
             data.simple,
             { left: this.leftTitle, bottom: this.bottomTitle },
             this.getLeftLabels(horizontalAxis, horizontalSlots, yAxisValues),
+            textContext,
         )
-        const capRoom = getCapRoom(units, seriesGroups.enabledSeries, this.yMax, seriesGroups.hasOnlyBarSeries)
+        const capRoom = getCapRoom(units, seriesGroups.enabledSeries, this.yMax, seriesGroups.hasOnlyBarSeries, textContext)
 
         this.margin = { ...margin, top: margin.top + capRoom.top, right: margin.right + capRoom.right }
 
@@ -111,13 +118,13 @@ export default class PlotLayout {
     }
 
     formatX(x: PlotPoint['x']): string {
-        return Formatter.axis(x, this.data.xType)
+        return Formatter.axis(x, this.data.xType, this.textContext?.locale)
     }
 
     formatValueLabel(value: number): string {
-        const label = short(value, this.data.shortLabels)
+        const label = short(value, this.data.shortLabels, this.textContext?.locale)
 
-        return value === this.yMax ? `${ TextResources.max } ${ label }` : label
+        return value === this.yMax ? `${ this.textContext?.resources.max ?? TextResources.max } ${ label }` : label
     }
 
     capToYMax(y: number): number {
@@ -141,7 +148,7 @@ export default class PlotLayout {
     }
 
     private formatTicks(ticks: PlotPoint['x'][]) {
-        return Formatter.axisTicks(ticks, this.data.xType)
+        return Formatter.axisTicks(ticks, this.data.xType, this.textContext?.locale)
     }
 
     private getHorizontalCategoryLabels(horizontalAxis: PlotContinuousAxis | null, horizontalSlots: Slots) {

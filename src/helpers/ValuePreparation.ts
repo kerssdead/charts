@@ -1,5 +1,6 @@
 import { parseEnumInput } from '@/helpers/EnumInput'
 import { LineDrawMode, PlotType } from '@/static/Enums'
+import type { TextResources as Texts } from '@/static/TextResources'
 import TextResources from '@/static/TextResources'
 import Value from '@/types/base/Value'
 import type HeatMapData from '@/types/data/HeatMapData'
@@ -14,12 +15,12 @@ import Sector from '@/types/Sector'
 import SegmentedBarStop from '@/types/SegmentedBarStop'
 import TreeBarRow from '@/types/TreeBarRow'
 
-function createValuePreparer() {
+function createValuePreparer(texts: Texts) {
     const counts = new Map<string, number>()
 
     return <T extends Value>(value: T, hasDefaultLabel = true) => {
         if (hasDefaultLabel && (value.label === undefined || value.label === '')) {
-            value.label = TextResources.noLabel
+            value.label = texts.noLabel
         }
 
         const label = value.label ?? ''
@@ -38,15 +39,15 @@ function createValuePreparer() {
     }
 }
 
-export function prepareSectors(data: Data): void {
-    const prepare = createValuePreparer()
+export function prepareSectors(data: Data, _numberLocale?: string, texts: Texts = TextResources): void {
+    const prepare = createValuePreparer(texts)
 
     data.values = ((data as Partial<Data>).values ?? [])
         .map(value => prepare(value instanceof Value ? value : new Sector(value)))
 }
 
-export function prepareSeries(data: PlotData): void {
-    const prepare = createValuePreparer()
+export function prepareSeries(data: PlotData, _numberLocale?: string, texts: Texts = TextResources): void {
+    const prepare = createValuePreparer(texts)
 
     data.values = ((data as Partial<PlotData>).values ?? []).map(value => {
         const series = value instanceof Value ? value : new PlotSeries(value)
@@ -58,8 +59,12 @@ export function prepareSeries(data: PlotData): void {
     })
 }
 
-export function prepareSegmentedBar(data: SegmentedBarData, numberLocale: string | undefined): void {
-    const prepare = createValuePreparer()
+export function prepareSegmentedBar(
+    data: SegmentedBarData,
+    numberLocale: string | undefined,
+    texts: Texts = TextResources,
+): void {
+    const prepare = createValuePreparer(texts)
 
     const toStop = (stop: SegmentedBarStop) => {
         return stop instanceof Value ? stop : new SegmentedBarStop(stop, numberLocale)
@@ -70,8 +75,12 @@ export function prepareSegmentedBar(data: SegmentedBarData, numberLocale: string
     data.stops = ((data as Partial<SegmentedBarData>).stops ?? []).map(stop => prepare(toStop(stop), false))
 }
 
-export function prepareTreeBarRows(data: TreeBarData, numberLocale: string | undefined): void {
-    const prepare = createValuePreparer()
+export function prepareTreeBarRows(
+    data: TreeBarData,
+    numberLocale: string | undefined,
+    texts: Texts = TextResources,
+): void {
+    const prepare = createValuePreparer(texts)
 
     const prepareRow = (value: TreeBarRow): TreeBarRow => {
         const row = prepare(value instanceof TreeBarRow ? value : new TreeBarRow(value))
@@ -88,7 +97,7 @@ export function prepareTreeBarRows(data: TreeBarData, numberLocale: string | und
     data.numberLocale = numberLocale
 }
 
-export function prepareHeatMapCells(data: HeatMapData): void {
+export function prepareHeatMapCells(data: HeatMapData, _numberLocale?: string, texts: Texts = TextResources): void {
     data.values = ((data as Partial<HeatMapData>).values ?? []).map(value => {
         const cell = value instanceof Value ? value : new HeatMapCell(value)
 

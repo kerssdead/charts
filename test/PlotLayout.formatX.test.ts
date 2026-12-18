@@ -10,7 +10,7 @@ jest.mock('@/helpers/Text', () => ({
 describe('Formatting plot x value', () => {
     it('Should format dates for date axis', () => {
         expect(createPlot([], { xType: PlotAxisType.Date }).layout.formatX('2025-01-02'))
-            .toBe(new Date(2025, 0, 2).toLocaleDateString())
+            .toBe(new Date(2025, 0, 2).toLocaleDateString('en-US'))
     })
 
     it('Should keep text for other axes', () => {

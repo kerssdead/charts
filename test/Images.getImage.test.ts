@@ -28,6 +28,8 @@ class FakeImage {
 
 let Images: typeof ImagesModule
 
+let resources: InstanceType<typeof ImagesModule.ImageResources>
+
 let warn: jest.SpyInstance
 
 beforeEach(() => {
@@ -42,10 +44,12 @@ beforeEach(() => {
     })
 
     Images = jest.requireActual<typeof ImagesModule>('@/helpers/Images')
+    resources = new Images.ImageResources()
 })
 
 afterEach(() => {
     delete (globalThis as any).Image
+    resources.dispose()
 
     warn.mockRestore()
     jest.useRealTimers()
@@ -55,18 +59,18 @@ const fail = () => FakeImage.last().onerror?.()
 
 describe('Getting an image', () => {
     it('Should return null while loading and the image once loaded', () => {
-        expect(Images.getImage(IMAGE_URL))
+        expect(resources.getImage(IMAGE_URL))
             .toBeNull()
 
         FakeImage.last().onload?.()
 
-        expect(Images.getImage(IMAGE_URL))
+        expect(resources.getImage(IMAGE_URL))
             .toBe(FakeImage.last())
     })
 
     it('Should request each url once while it is loading', () => {
-        Images.getImage(IMAGE_URL)
-        Images.getImage(IMAGE_URL)
+        resources.getImage(IMAGE_URL)
+        resources.getImage(IMAGE_URL)
 
         expect(FakeImage.created.map(image => image.src))
             .toEqual([IMAGE_URL])
@@ -75,8 +79,8 @@ describe('Getting an image', () => {
     it('Should notify load listeners', () => {
         const listener = jest.fn()
 
-        Images.onImageLoad(listener)
-        Images.getImage(IMAGE_URL)
+        resources.onImageLoad(listener)
+        resources.getImage(IMAGE_URL)
         FakeImage.last().onload?.()
 
         expect(listener)
@@ -84,20 +88,20 @@ describe('Getting an image', () => {
     })
 
     it('Should load without CORS by default when the CORS request fails', () => {
-        Images.getImage(IMAGE_URL)
+        resources.getImage(IMAGE_URL)
         fail()
         FakeImage.last().onload?.()
 
         expect(FakeImage.created.map(image => image.crossOrigin))
             .toEqual([ImageCrossOrigin.Anonymous, null])
-        expect(Images.getImage(IMAGE_URL))
+        expect(resources.getImage(IMAGE_URL))
             .toBe(FakeImage.last())
         expect(warn)
             .not.toHaveBeenCalled()
     })
 
     it('Should not fall back when the mode is set explicitly', () => {
-        Images.getImage(IMAGE_URL, ImageCrossOrigin.Anonymous)
+        resources.getImage(IMAGE_URL, ImageCrossOrigin.Anonymous)
         fail()
 
         expect(FakeImage.created.length)
@@ -107,14 +111,14 @@ describe('Getting an image', () => {
     })
 
     it('Should load without the crossOrigin attribute in None mode', () => {
-        Images.getImage(IMAGE_URL, ImageCrossOrigin.None)
+        resources.getImage(IMAGE_URL, ImageCrossOrigin.None)
 
         expect(FakeImage.last().crossOrigin)
             .toBeNull()
     })
 
     it('Should warn without a CORS hint when the fallback also fails', () => {
-        Images.getImage(IMAGE_URL)
+        resources.getImage(IMAGE_URL)
         fail()
         fail()
 
@@ -123,36 +127,36 @@ describe('Getting an image', () => {
     })
 
     it('Should not retry a failed image before the delay', () => {
-        Images.getImage(IMAGE_URL, ImageCrossOrigin.None)
+        resources.getImage(IMAGE_URL, ImageCrossOrigin.None)
         fail()
         jest.setSystemTime(RETRY_DELAY - 1)
 
-        expect(Images.getImage(IMAGE_URL, ImageCrossOrigin.None))
+        expect(resources.getImage(IMAGE_URL, ImageCrossOrigin.None))
             .toBeNull()
         expect(FakeImage.created.length)
             .toBe(1)
     })
 
     it('Should retry a failed image after the delay', () => {
-        Images.getImage(IMAGE_URL, ImageCrossOrigin.None)
+        resources.getImage(IMAGE_URL, ImageCrossOrigin.None)
         fail()
         jest.setSystemTime(RETRY_DELAY)
-        Images.getImage(IMAGE_URL, ImageCrossOrigin.None)
+        resources.getImage(IMAGE_URL, ImageCrossOrigin.None)
         FakeImage.last().onload?.()
 
-        expect(Images.getImage(IMAGE_URL, ImageCrossOrigin.None))
+        expect(resources.getImage(IMAGE_URL, ImageCrossOrigin.None))
             .toBe(FakeImage.last())
         expect(FakeImage.created.length)
             .toBe(2)
     })
 
     it('Should warn once per url and mode', () => {
-        Images.getImage(IMAGE_URL, ImageCrossOrigin.None)
+        resources.getImage(IMAGE_URL, ImageCrossOrigin.None)
         fail()
         jest.setSystemTime(RETRY_DELAY)
-        Images.getImage(IMAGE_URL, ImageCrossOrigin.None)
+        resources.getImage(IMAGE_URL, ImageCrossOrigin.None)
         fail()
-        Images.getImage(IMAGE_URL, ImageCrossOrigin.Anonymous)
+        resources.getImage(IMAGE_URL, ImageCrossOrigin.Anonymous)
         fail()
 
         expect(warn)
@@ -160,20 +164,20 @@ describe('Getting an image', () => {
     })
 
     it('Should cache each mode separately', () => {
-        Images.getImage(IMAGE_URL, ImageCrossOrigin.None)
+        resources.getImage(IMAGE_URL, ImageCrossOrigin.None)
         FakeImage.last().onload?.()
-        Images.getImage(IMAGE_URL, ImageCrossOrigin.Anonymous)
+        resources.getImage(IMAGE_URL, ImageCrossOrigin.Anonymous)
 
         expect(FakeImage.created.map(image => image.crossOrigin))
             .toEqual([null, ImageCrossOrigin.Anonymous])
-        expect(Images.getImage(IMAGE_URL, ImageCrossOrigin.Anonymous))
+        expect(resources.getImage(IMAGE_URL, ImageCrossOrigin.Anonymous))
             .toBeNull()
     })
 
     it('Should return null without an Image implementation', () => {
         delete (globalThis as any).Image
 
-        expect(Images.getImage(IMAGE_URL))
+        expect(resources.getImage(IMAGE_URL))
             .toBeNull()
     })
 })

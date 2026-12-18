@@ -15,8 +15,6 @@ export interface Bounds {
 export default abstract class RenderItemBase {
     abstract adjust(window: CanvasWindow, morph?: number, viewport?: RectangleDimensions): void
 
-    abstract render(ctx: CanvasRenderingContext2D, item: RenderItem): void
-
     // todo: add animation builder
     animate(_item: RenderItem, _isBackward: boolean, _now: DOMHighResTimeStamp): void {
         return undefined

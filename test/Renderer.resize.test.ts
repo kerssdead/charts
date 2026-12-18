@@ -119,6 +119,25 @@ describe('Resizing renderer', () => {
             .not.toHaveBeenCalled()
     })
 
+    it('Should cancel the delayed rebuild when destroyed', () => {
+        jest.useFakeTimers()
+
+        const { renderer } = createRenderer()
+
+        renderer.apply(createSettings())
+        renderer.resize(600, 300, 1)
+        renderer.resize(500, 300, 1)
+
+        const build = mockPanels().build
+        const calls = build.mock.calls.length
+
+        renderer.destroy()
+        jest.advanceTimersByTime(300)
+
+        expect(build)
+            .toHaveBeenCalledTimes(calls)
+    })
+
     it('Should build animated panels after resize when items are still initializing', () => {
         jest.useFakeTimers()
 

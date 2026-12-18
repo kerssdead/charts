@@ -49,7 +49,7 @@ export default class SegmentedBarProcess extends ChartProcess<SegmentedBarData> 
 
         this.total = sum(positiveValues, value => value.value ?? 0)
         this.isPercentageMode = !!data.percentageMode
-        this.bar = SegmentedBarLayout.getBarBox(this.units, data.leftLabel, data.rightLabel)
+        this.bar = SegmentedBarLayout.getBarBox(this.units, data.leftLabel, data.rightLabel, settings.textContext)
         this.partsLayout = SegmentedBarParts.getParts(
             positiveValues,
             this.bar,
@@ -134,7 +134,12 @@ export default class SegmentedBarProcess extends ChartProcess<SegmentedBarData> 
             .data(SegmentedBarProcess.getItemData(sector))
 
         if (sector.label && visibleWidth > padding) {
-            const label = truncate(sector.label, this.units.toPxX(visibleWidth - padding), PART_FONT_SIZE)
+            const label = truncate(
+                sector.label,
+                this.units.toPxX(visibleWidth - padding),
+                PART_FONT_SIZE,
+                this.settings.textContext,
+            )
 
             if (label) {
                 items.text(label)
@@ -200,6 +205,7 @@ export default class SegmentedBarProcess extends ChartProcess<SegmentedBarData> 
             text,
             this.units.toPxX(Math.min(COORDS_MAX_X * LABEL_MAX_SHARE, available)),
             LABEL_FONT_SIZE,
+            this.settings.textContext,
         )
 
         items.text(label)
@@ -212,17 +218,17 @@ export default class SegmentedBarProcess extends ChartProcess<SegmentedBarData> 
 
     private getPartValueText(sector: Sector) {
         return this.isPercentageMode
-            ? SegmentedBarProcess.formatPercent(sector.value ?? 0)
+            ? this.formatPercent(sector.value ?? 0)
             : this.share(sector.value ?? 0, (sector.value ?? 0) / this.total)
     }
 
     private getStopValueText(stop: SegmentedBarStop) {
         return stop.isPercent || this.isPercentageMode
-            ? SegmentedBarProcess.formatPercent(stop.value ?? 0)
+            ? this.formatPercent(stop.value ?? 0)
             : this.formatValue(stop.value ?? 0)
     }
 
-    private static formatPercent(value: number) {
-        return formatPercent(value / 100)
+    private formatPercent(value: number) {
+        return formatPercent(value / 100, 0, 1, this.settings.textContext?.locale)
     }
 }

@@ -158,7 +158,11 @@ export default class Frames {
         }
 
         const canReuseLayers = !isInstant && !this.isSceneChanged(frame.theme)
-        isAnimating = this.scene.queue.render(frame, canReuseLayers) || isAnimating
+        const renderFrame = this.scene.queue.prepare(frame)
+
+        this.scene.backend.render(renderFrame, canReuseLayers)
+        this.scene.queue.completeFrame()
+        isAnimating = renderFrame.isAnimating || isAnimating
 
         this.lastRender = {
             version: this.scene.queue.version,

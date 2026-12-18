@@ -45,6 +45,28 @@ describe('Normalizing settings', () => {
             .toBe('5')
     })
 
+    it('Should normalize named colors through the settings canvas factory without replacing the shared factory', () => {
+        const context = {
+            fillStyle: '',
+            clearRect: jest.fn(),
+            fillRect: jest.fn(),
+            getImageData: () => ({ data: [12, 34, 56, 255] }),
+        }
+        const chartFactory = jest.fn(() => ({ getContext: () => context } as unknown as HTMLCanvasElement))
+        const settings = normalize({
+            type: ChartType.Pie,
+            data: { values: [{ value: 1, color: 'custom-color' }] },
+            createCanvas: chartFactory,
+        } as unknown as ChartOptions)
+
+        expect(settings.charts[0].data.values[0].color)
+            .toBe('#0c2238')
+        expect(chartFactory)
+            .toHaveBeenCalled()
+        expect(settings.canvasFactory)
+            .toBe(chartFactory)
+    })
+
     it('Should wrap values and assign labels and ids', () => {
         const settings = normalize({
             charts: [

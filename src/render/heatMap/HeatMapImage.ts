@@ -1,10 +1,20 @@
-import { getImage, onImageLoad } from '@/helpers/Images'
 import type { Extent } from '@/render/heatMap/HeatMapLayout'
 import type { ImageCrossOrigin } from '@/static/Enums'
+import type ImageDimensionsProvider from '@/types/ImageDimensionsProvider'
+
+const FLUSH_DELAY = 1500
 
 interface Waiting {
     crossOrigin: ImageCrossOrigin | undefined
     owners: Map<object, () => void>
+}
+
+interface WaitingState {
+    waiting: Map<string, Waiting>
+    resources: ImageDimensionsProvider
+    removeListener: (() => void) | null
+    removeDisposeListener: (() => void) | null
+    flushTimer: ReturnType<typeof setTimeout> | null
 }
 
 export interface ImageRequest {
@@ -12,73 +22,118 @@ export interface ImageRequest {
     crossOrigin: ImageCrossOrigin | undefined
     owner: object
     onLoad: (() => void) | undefined
+    resources: ImageDimensionsProvider
 }
 
-const FLUSH_DELAY = 1500
+const states = new WeakMap<ImageDimensionsProvider, WaitingState>()
 
-const waiting = new Map<string, Waiting>()
+export function getImageExtent({ url, crossOrigin, owner, onLoad, resources }: ImageRequest): Extent | null {
+    const extent = resources.getImageDimensions(url, crossOrigin)
 
-let stopListening: (() => void) | null = null
-
-let flushTimer: ReturnType<typeof setTimeout> | null = null
-
-export function getImageExtent({ url, crossOrigin, owner, onLoad }: ImageRequest): Extent | null {
-    const image = getImage(url, crossOrigin)
-
-    if (image) {
-        const img = image as { naturalWidth?: number; naturalHeight?: number; width?: number; height?: number }
-        const width = img.naturalWidth ?? img.width ?? 0
-        const height = img.naturalHeight ?? img.height ?? 0
-
-        return { width, height }
+    if (extent) {
+        return extent
     }
 
     if (onLoad) {
-        wait(url, crossOrigin, owner, onLoad)
+        wait(url, crossOrigin, owner, onLoad, resources)
     }
 
     return null
 }
 
-function wait(url: string, crossOrigin: ImageCrossOrigin | undefined, owner: object, onLoad: () => void) {
-    const entry = waiting.get(url) ?? { crossOrigin, owners: new Map() }
+function wait(
+    url: string,
+    crossOrigin: ImageCrossOrigin | undefined,
+    owner: object,
+    onLoad: () => void,
+    resources: ImageDimensionsProvider,
+): void {
+    const state = getState(resources)
+    const key = `${ crossOrigin } ${ url }`
+    const entry = state.waiting.get(key) ?? { crossOrigin, owners: new Map() }
 
     entry.owners.set(owner, onLoad)
-
-    waiting.set(url, entry)
-
-    stopListening ??= onImageLoad(check)
+    state.waiting.set(key, entry)
 }
 
-function check() {
-    for (const [url, { crossOrigin }] of waiting) {
-        if (!getImage(url, crossOrigin)) {
-            flushTimer ??= setTimeout(flush, FLUSH_DELAY)
+function getState(resources: ImageDimensionsProvider): WaitingState {
+    let state = states.get(resources)
+
+    if (state) {
+        return state
+    }
+
+    state = {
+        waiting: new Map(),
+        resources,
+        removeListener: null,
+        removeDisposeListener: null,
+        flushTimer: null,
+    }
+    state.removeListener = resources.onImageSettled(() => {
+        check(state)
+    })
+    state.removeDisposeListener = resources.onDispose(() => {
+        dispose(state)
+    })
+    states.set(resources, state)
+
+    return state
+}
+
+function check(state: WaitingState): void {
+    for (const [key, { crossOrigin }] of state.waiting) {
+        const url = key.slice(key.indexOf(' ') + 1)
+
+        if (!state.resources.getImageDimensions(url, crossOrigin)) {
+            state.flushTimer ??= setTimeout(() => {
+                flush(state)
+            }, FLUSH_DELAY)
 
             return
         }
     }
 
-    flush()
+    flush(state)
 }
 
-function flush() {
-    stopListening?.()
-    stopListening = null
+function flush(state: WaitingState): void {
+    state.removeListener?.()
+    state.removeListener = null
 
-    if (flushTimer) {
-        clearTimeout(flushTimer)
+    if (state.flushTimer) {
+        clearTimeout(state.flushTimer)
     }
 
-    flushTimer = null
+    state.flushTimer = null
 
-    const callbacks = new Set([...waiting.values()].flatMap(entry => [...entry.owners.values()]))
+    const callbacks = new Set([...state.waiting.values()].flatMap(entry => [...entry.owners.values()]))
 
-    waiting.clear()
+    state.waiting.clear()
+    state.removeDisposeListener?.()
+    state.removeDisposeListener = null
+    states.delete(state.resources)
 
     queueMicrotask(() => {
-        callbacks.forEach(callback => {
-            callback()
-        })
+        if (state.resources.isActive) {
+            callbacks.forEach(callback => {
+                callback()
+            })
+        }
     })
+}
+
+function dispose(state: WaitingState): void {
+    state.removeListener?.()
+    state.removeListener = null
+    state.removeDisposeListener?.()
+    state.removeDisposeListener = null
+
+    if (state.flushTimer) {
+        clearTimeout(state.flushTimer)
+    }
+
+    state.flushTimer = null
+    state.waiting.clear()
+    states.delete(state.resources)
 }

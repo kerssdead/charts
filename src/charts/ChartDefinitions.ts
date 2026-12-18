@@ -10,6 +10,8 @@ import UnknownDefinition from '@/charts/UnknownDefinition'
 import type ChartProcess from '@/render/ChartProcess'
 import type { ProcessContext } from '@/render/ChartProcess'
 import { ChartType } from '@/static/Enums'
+import type { TextResources as Texts } from '@/static/TextResources'
+import TextResources from '@/static/TextResources'
 import type { ThemePalette } from '@/Theme'
 import type Value from '@/types/base/Value'
 import type ChartItem from '@/types/ChartItem'
@@ -87,10 +89,15 @@ export function createProcess(
     return getChartDefinition(chart.type).createProcess(chart.data, pixel, settings, context)
 }
 
-export function getTableRows(chart: ChartItem, isDisabled: IsDisabled): TableData {
-    return getChartDefinition(chart.type).getTableRows(chart.data, isDisabled)
+export function getTableRows(
+    chart: ChartItem,
+    isDisabled: IsDisabled,
+    texts: Texts = TextResources,
+    locale?: string,
+): TableData {
+    return getChartDefinition(chart.type).getTableRows(chart.data, isDisabled, texts, locale)
 }
 
-export function summarizeTable(chart: ChartItem, table: TableData): TableData {
-    return getChartDefinition(chart.type).summarizeTable?.(table) ?? table
+export function summarizeTable(chart: ChartItem, table: TableData, texts: Texts = TextResources): TableData {
+    return getChartDefinition(chart.type).summarizeTable?.(table, texts) ?? table
 }

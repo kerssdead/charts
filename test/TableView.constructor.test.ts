@@ -1,13 +1,14 @@
 import TableView from '@/export/TableView'
 import { AriaRole, Attribute, TableClasses } from '@/static/Enums'
-import { setLocalization } from '@/static/Localization'
-import TextResources from '@/static/TextResources'
+import TextResources, { createTextResources } from '@/static/TextResources'
 import type TableData from '@/types/TableData'
 
 import type { FakeElement } from './FakeDocument'
 import { installFakeDocument } from './FakeDocument'
 
-const build = (data: TableData) => new TableView(data).element as unknown as FakeElement
+const build = (data: TableData, decimals?: number, texts = TextResources, locale?: string) => {
+    return new TableView(data, decimals, texts, locale).element as unknown as FakeElement
+}
 
 const sections = (table: FakeElement) => table.elements.map(child => [...child.classes][0])
 
@@ -134,13 +135,18 @@ describe('Building table view', () => {
     })
 
     it('Should format percent columns with the chart locale', () => {
-        setLocalization('de', undefined)
-
-        const [, body] = build(data).elements
+        const [, body] = build(data, undefined, TextResources, 'de').elements
 
         expect(texts(body.elements[0])[2])
             .toBe('25,00\u00a0%')
 
-        setLocalization(undefined, undefined)
+    })
+
+    it('Should use localized labels from the view instance', () => {
+        const localized = createTextResources('fr', { name: 'Nom', total: 'Somme' })
+        const [header, , footer] = build(data, undefined, localized).elements
+
+        expect([texts(header)[0], texts(footer)[0]])
+            .toEqual(['Nom', 'Somme'])
     })
 })

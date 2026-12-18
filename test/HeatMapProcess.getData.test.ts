@@ -1,10 +1,10 @@
 import QueueItemsBuilder from '@/builders/QueueItemsBuilder'
 import Formatter from '@/helpers/Formatter'
-import { getImage } from '@/helpers/Images'
 import { getPackedAlpha } from '@/helpers/PackedColor'
 import HeatMapProcess from '@/render/heatMap/HeatMapProcess'
 import { LIGHT_THEME } from '@/Theme'
 import type HeatMapData from '@/types/data/HeatMapData'
+import type ImageDimensionsProvider from '@/types/ImageDimensionsProvider'
 import type RenderItemCells from '@/types/RenderItemCells'
 import type RenderItemImage from '@/types/RenderItemImage'
 import type RenderItemText from '@/types/RenderItemText'
@@ -17,18 +17,17 @@ jest.mock('@/helpers/Text', () => ({
     stringWidth: (text: string | undefined, font = 14) => (text?.length ?? 0) * font / 2,
 }))
 
-jest.mock('@/helpers/Images', () => ({
-    getImage: jest.fn(),
-    onImageLoad: jest.fn(() => jest.fn()),
-}))
-
 const PIXEL = { x: 5, y: 5 }
+
+const getImageDimensions = jest.fn()
+
+const imageResources = { getImageDimensions } as unknown as ImageDimensionsProvider
 
 const create = (data: HeatMapData) => {
     return new HeatMapProcess(
         data,
         PIXEL,
-        { valuePostfix: undefined, theme: LIGHT_THEME },
+        { valuePostfix: undefined, theme: LIGHT_THEME, imageResources },
         { state: createState(data) },
     )
 }
@@ -39,7 +38,7 @@ const getItems = (data: HeatMapData) => {
 
 const CELLS = (): [string, string, number][] => [['a', 'p', 1], ['b', 'p', 5], ['a', 'q', 3]]
 
-beforeEach(() => (getImage as jest.Mock).mockReturnValue(null))
+beforeEach(() => (getImageDimensions).mockReturnValue(null))
 
 describe('Getting heat map data', () => {
     it('Should draw cells, axes and the scale', () => {
@@ -125,7 +124,7 @@ describe('Getting heat map data', () => {
     })
 
     it('Should draw the image under everything once it has loaded', () => {
-        (getImage as jest.Mock).mockReturnValue({ naturalWidth: 800, naturalHeight: 400 })
+        getImageDimensions.mockReturnValue({ width: 800, height: 400 })
 
         const keys = [...getItems(labeled(CELLS(), { image: 'plan.png' })).keys()]
 
@@ -136,7 +135,7 @@ describe('Getting heat map data', () => {
     })
 
     it('Should fit the map to the proportions of the loaded image', () => {
-        (getImage as jest.Mock).mockReturnValue({ naturalWidth: 800, naturalHeight: 400 })
+        getImageDimensions.mockReturnValue({ width: 800, height: 400 })
 
         const { box } = getItems(labeled(CELLS(), { image: 'plan.png' })).get('heat-image')?.shape as RenderItemImage
 
@@ -145,7 +144,7 @@ describe('Getting heat map data', () => {
     })
 
     it('Should prefer the extent of the data to the image size', () => {
-        (getImage as jest.Mock).mockReturnValue({ naturalWidth: 800, naturalHeight: 400 })
+        getImageDimensions.mockReturnValue({ width: 800, height: 400 })
 
         const data = labeled(CELLS(), { image: 'plan.png', width: 100, height: 100 })
         const { box } = getItems(data).get('heat-image')?.shape as RenderItemImage

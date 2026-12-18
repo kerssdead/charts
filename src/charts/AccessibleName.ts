@@ -8,7 +8,10 @@ const MAX_ENTRIES = 8
 function describeValue(value: { label?: string; value?: number | null }, settings: ChartSettings) {
     const hasValue = typeof value.value === 'number' && Number.isFinite(value.value)
 
-    return [value.label, hasValue ? Formatter.value(value.value ?? 0, settings.valuePostfix, settings.decimals) : '']
+    return [
+        value.label,
+        hasValue ? Formatter.value(value.value ?? 0, settings.valuePostfix, settings.decimals, settings.textContext?.locale) : '',
+    ]
         .filter(Boolean)
         .join(' ')
 }
@@ -33,5 +36,5 @@ export function getAccessibleName(settings: ChartSettings): string {
 
     return [settings.title, ...settings.charts.map(chart => describeChart(chart, settings))]
         .filter(Boolean)
-        .join('. ') || TextResources.defaultImageName
+        .join('. ') || settings.textContext?.resources.defaultImageName || TextResources.defaultImageName
 }

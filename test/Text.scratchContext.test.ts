@@ -15,8 +15,8 @@ afterEach(() => {
 })
 
 describe('Getting scratch context', () => {
-    it('Should create the context once and set the measuring font', () => {
-        const ctx = { font: '' }
+    it('Should create the context once without changing its drawing state', () => {
+        const ctx = { font: '16px test-font' }
         const getContext = jest.fn(() => ctx)
 
         Object.assign(globalThis, {
@@ -30,7 +30,7 @@ describe('Getting scratch context', () => {
         expect(getContext)
             .toHaveBeenCalledTimes(1)
         expect(ctx.font)
-            .toContain('100px')
+            .toBe('16px test-font')
     })
 
     it('Should create a one pixel canvas', () => {
@@ -57,5 +57,43 @@ describe('Getting scratch context', () => {
 
         expect(() => load().scratchContext())
             .toThrow()
+    })
+
+    it('Should cache scratch contexts independently by canvas factory', () => {
+        const firstContext = { font: 'first' }
+        const secondContext = { font: 'second' }
+        const firstFactory = jest.fn(() => ({ getContext: () => firstContext }) as unknown as HTMLCanvasElement)
+        const secondFactory = jest.fn(() => ({ getContext: () => secondContext }) as unknown as HTMLCanvasElement)
+        const { resetScratchContext, scratchContext } = load()
+
+        expect([scratchContext(firstFactory), scratchContext(firstFactory), scratchContext(secondFactory)])
+            .toEqual([firstContext, firstContext, secondContext])
+        expect([firstFactory, secondFactory].map(factory => factory.mock.calls.length))
+            .toEqual([1, 1])
+
+        resetScratchContext(firstFactory)
+
+        expect(scratchContext(firstFactory))
+            .toBe(firstContext)
+        expect(firstFactory)
+            .toHaveBeenCalledTimes(2)
+    })
+
+    it('Should reset the default scratch context', () => {
+        const ctx = { font: '16px test-font' }
+        const getContext = jest.fn(() => ctx)
+
+        Object.assign(globalThis, {
+            document: { createElement: () => ({ style: {}, setAttribute: jest.fn(), getContext }) },
+        })
+
+        const { resetScratchContext, scratchContext } = load()
+
+        scratchContext()
+        resetScratchContext()
+        scratchContext()
+
+        expect(getContext)
+            .toHaveBeenCalledTimes(2)
     })
 })

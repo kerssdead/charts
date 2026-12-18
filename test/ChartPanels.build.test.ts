@@ -26,7 +26,7 @@ function buildPanels(settings: Partial<ChartSettings>) {
     layout.height = 300
     layout.update({ title: undefined })
 
-    const panels = new ChartPanels(new Queue({} as CanvasRenderingContext2D), layout)
+    const panels = new ChartPanels(new Queue(), layout)
 
     const chartSettings = { valuePostfix: undefined, ...settings } as ChartSettings
     const viewState = new ViewState()
@@ -54,7 +54,7 @@ function buildQueue(settings: Partial<ChartSettings>, isInitialized: boolean, on
     layout.height = 300
     layout.update({ title: undefined })
 
-    const queue = new Queue({} as CanvasRenderingContext2D)
+    const queue = new Queue()
     const chartSettings = {
         valuePostfix: undefined,
         charts: [{ type: ChartType.Pie, data: { values: [new Sector({ id: 'a', value: 1, color: '#ff0000' })] } }],
@@ -95,7 +95,7 @@ describe('Building chart panels', () => {
         layout.height = 300
         layout.update({ title: undefined })
 
-        const queue = new Queue({} as CanvasRenderingContext2D)
+        const queue = new Queue()
         const panels = new ChartPanels(queue, layout)
 
         const chartSettings = {
@@ -149,7 +149,7 @@ describe('Building chart panels', () => {
         layout.height = 300
         layout.update({ title: undefined })
 
-        const queue = new Queue({} as CanvasRenderingContext2D)
+        const queue = new Queue()
         const panels = new ChartPanels(queue, layout)
 
         const chartSettings = {
@@ -182,7 +182,7 @@ describe('Building chart panels', () => {
         layout.height = 1
         layout.update({ title: undefined })
 
-        const queue = new Queue({} as CanvasRenderingContext2D)
+        const queue = new Queue()
         const panels = new ChartPanels(queue, layout)
         const chartSettings = {
             charts: [{ type: ChartType.TreeBar, data: { values: [] } }],
@@ -213,7 +213,7 @@ describe('Building chart panels', () => {
         layout.height = 80
         layout.update({ title: undefined })
 
-        const queue = new Queue({} as CanvasRenderingContext2D)
+        const queue = new Queue()
         const panels = new ChartPanels(queue, layout)
         const chartSettings = {
             columns: 4,

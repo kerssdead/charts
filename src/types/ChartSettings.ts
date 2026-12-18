@@ -1,3 +1,6 @@
+import type { CanvasFactory } from '@/helpers/CanvasFactory'
+import type { ImageResources } from '@/helpers/Images'
+import type TextContext from '@/helpers/TextContext'
 import type { ImageCrossOrigin, LegendPlace } from '@/static/Enums'
 import type { TextOverrides } from '@/static/TextResources'
 import type ChartItem from '@/types/ChartItem'
@@ -22,6 +25,9 @@ export default interface ChartSettings {
     charts: ChartItem[]
     columns?: number
     fontFamily?: string
+    textContext?: TextContext
+    imageResources?: ImageResources
+    canvasFactory?: CanvasFactory
     locale?: string
     strings?: TextOverrides
     numberLocale?: string

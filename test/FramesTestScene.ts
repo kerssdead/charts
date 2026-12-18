@@ -47,7 +47,27 @@ export function runFrame(timestamp: DOMHighResTimeStamp) {
 export function createFrames(settings: Partial<ChartSettings> = {}) {
     theme.current = LIGHT_THEME
 
-    const queue = { animate: jest.fn(() => false), render: jest.fn(() => false), version: 0 }
+    const renderFrame = {
+        isAnimating: false,
+        items: [],
+        version: 0,
+        ratio: 1,
+        screenWidth: 0,
+        screenHeight: 0,
+        changed: null,
+        hoveredGroups: new Set<string>(),
+    }
+    const queue = {
+        animate: jest.fn(() => false),
+        prepare: jest.fn(input => Object.assign(renderFrame, {
+            screenWidth: input.screen.width,
+            screenHeight: input.screen.height,
+            version: queue.version,
+        })),
+        completeFrame: jest.fn(),
+        version: 0,
+    }
+    const backend = { render: jest.fn(), invalidate: jest.fn(), release: jest.fn(), destroy: jest.fn() }
     const layout = { window: WINDOW, screen: SCREEN, fit: jest.fn() }
     const panels = { animate: jest.fn(() => false), list: [] }
     const input = { position: POSITION as Point | null, pointer: { context: null } }
@@ -61,6 +81,7 @@ export function createFrames(settings: Partial<ChartSettings> = {}) {
 
     const scene = {
         queue,
+        backend,
         layout,
         panels,
         legend,
@@ -83,6 +104,7 @@ export function createFrames(settings: Partial<ChartSettings> = {}) {
     return {
         frames,
         queue,
+        backend,
         layout,
         panels,
         input,

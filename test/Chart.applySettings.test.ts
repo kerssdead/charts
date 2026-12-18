@@ -1,9 +1,8 @@
 import Chart from '@/Chart'
 import noop from '@/helpers/Noop'
 import { Tag } from '@/static/Enums'
-import { getLocale, setLocalization } from '@/static/Localization'
 import TextResources from '@/static/TextResources'
-import { getFontFamily, setFontFamily, SYSTEM_FONT_FAMILY } from '@/static/Typography'
+import { SYSTEM_FONT_FAMILY } from '@/static/Typography'
 import type ChartOptions from '@/types/ChartOptions'
 
 import { FakeElement, installFakeDocument } from './FakeDocument'
@@ -11,6 +10,8 @@ import { FakeElement, installFakeDocument } from './FakeDocument'
 const BROKEN_TITLE = 'Broken'
 
 const mockThemeGetters: (() => { isDark: boolean })[] = []
+
+const mockAppliedSettings: { textContext?: { locale?: string; fontFamily: string; resources: typeof TextResources } }[] = []
 
 jest.mock('@/renderer/Renderer', () => ({
     __esModule: true,
@@ -23,7 +24,9 @@ jest.mock('@/renderer/Renderer', () => ({
             mockThemeGetters.push(theme.getPalette)
         }
 
-        apply(settings: { title?: string }) {
+        apply(settings: { title?: string; textContext?: { locale?: string; fontFamily: string; resources: typeof TextResources } }) {
+            mockAppliedSettings.push(settings)
+
             if (settings.title === 'Broken') {
                 throw new Error('Broken')
             }
@@ -68,6 +71,7 @@ beforeEach(() => {
     host = new FakeElement(Tag.Div)
     body.appendChild(host)
     mockThemeGetters.length = 0
+    mockAppliedSettings.length = 0
 
     Object.assign(globalThis, {
         window: { devicePixelRatio: 1, matchMedia: () => media },
@@ -89,8 +93,6 @@ beforeEach(() => {
 })
 
 afterEach(() => {
-    setLocalization(undefined, undefined)
-    setFontFamily(undefined)
     jest.restoreAllMocks()
 })
 
@@ -187,7 +189,9 @@ describe('Applying settings', () => {
 
         chart.applySettings({ ...settings('Working'), locale: 'fr', strings: { copy: 'Dupliquer' } })
 
-        expect([TextResources.reset, TextResources.copy, getLocale()])
+        const textContext = mockAppliedSettings.at(-1)?.textContext
+
+        expect([textContext?.resources.reset, textContext?.resources.copy, textContext?.locale])
             .toEqual(['Réinitialiser', 'Dupliquer', 'fr'])
     })
 
@@ -196,14 +200,16 @@ describe('Applying settings', () => {
 
         chart.applySettings(settings('Working'))
 
-        expect([TextResources.reset, getLocale()])
+        const textContext = mockAppliedSettings.at(-1)?.textContext
+
+        expect([textContext?.resources.reset, textContext?.locale])
             .toEqual(['Reset', undefined])
     })
 
     it('Should use the font family from settings', () => {
         create({ ...settings('Working'), fontFamily: 'Georgia' })
 
-        expect(getFontFamily())
+        expect(mockAppliedSettings.at(-1)?.textContext?.fontFamily)
             .toBe('Georgia')
     })
 
@@ -212,7 +218,7 @@ describe('Applying settings', () => {
 
         create(settings('Working'))
 
-        expect(getFontFamily())
+        expect(mockAppliedSettings.at(-1)?.textContext?.fontFamily)
             .toBe('"Inter", sans-serif')
     })
 
@@ -221,14 +227,43 @@ describe('Applying settings', () => {
 
         create({ ...settings('Working'), fontFamily: 'Georgia' })
 
-        expect(getFontFamily())
+        expect(mockAppliedSettings.at(-1)?.textContext?.fontFamily)
             .toBe('Georgia')
     })
 
     it('Should use the system font family when the host has none', () => {
         create(settings('Working'))
 
-        expect(getFontFamily())
+        expect(mockAppliedSettings.at(-1)?.textContext?.fontFamily)
             .toBe(SYSTEM_FONT_FAMILY)
+    })
+
+    it('Should isolate text settings between chart instances', () => {
+        const first = create({ ...settings('First'), locale: 'fr', strings: { reset: 'Effacer' }, fontFamily: 'Georgia' })
+        const firstContext = mockAppliedSettings.at(-1)?.textContext
+        const secondHost = new FakeElement(Tag.Div)
+
+        ;(document.body as unknown as FakeElement).appendChild(secondHost)
+
+        const second = new Chart(secondHost as unknown as HTMLElement, {
+            ...settings('Second'),
+            locale: 'de',
+            strings: { reset: 'Leeren' },
+            fontFamily: 'Inter',
+        })
+        const secondContext = mockAppliedSettings.at(-1)?.textContext
+
+        first.applySettings({ ...settings('First'), locale: 'fr', strings: { reset: 'Nettoyer' }, fontFamily: 'Georgia' })
+
+        expect([firstContext?.resources.reset, secondContext?.resources.reset, secondContext?.fontFamily])
+            .toEqual(['Effacer', 'Leeren', 'Inter'])
+        expect(mockAppliedSettings.at(-1)?.textContext?.resources.reset)
+            .toBe('Nettoyer')
+
+        first.destroy()
+        second.render()
+
+        expect(second.isInactive)
+            .toBe(false)
     })
 })

@@ -71,6 +71,36 @@ describe('Normalizing unset variable', () => {
     })
 })
 
+describe('Normalizing variables without a style environment', () => {
+    afterEach(() => {
+        delete (globalThis as any).document
+        delete (globalThis as any).getComputedStyle
+    })
+
+    it('Should use a fallback or preserve the variable when styles are unavailable', () => {
+        let fillStyle = ''
+        const ctx = {
+            get fillStyle() {
+                return fillStyle
+            },
+            set fillStyle(value: string) {
+                fillStyle = value
+            },
+            clearRect: jest.fn(),
+            fillRect: jest.fn(),
+            getImageData: jest.fn(() => ({ data: [0, 0, 0, 255] })),
+        }
+        const factory = () => ({ getContext: () => ctx }) as unknown as HTMLCanvasElement
+
+        expect(normalizeColor('var(--accent, #00ff00)'))
+            .toBe('#00ff00')
+        normalizeColor('var(--accent)', undefined, factory)
+
+        expect(fillStyle)
+            .toBe('var(--accent)')
+    })
+})
+
 describe('Normalizing named colors', () => {
     beforeEach(() => {
         (globalThis as any).document = {

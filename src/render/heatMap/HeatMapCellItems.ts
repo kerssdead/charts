@@ -3,11 +3,13 @@ import type QueueItemsBuilder from '@/builders/QueueItemsBuilder'
 import { contrastTextColor } from '@/helpers/Color'
 import { packColor } from '@/helpers/PackedColor'
 import { stringWidth } from '@/helpers/Text'
+import type TextContext from '@/helpers/TextContext'
 import type Units from '@/helpers/Units'
 import { CELL_FONT, CELL_PADDING, REVEAL_DURATION } from '@/render/heatMap/HeatMapConstants'
 import type { Grid, GridCell } from '@/render/heatMap/HeatMapGrid'
 import { getCellsByIndex } from '@/render/heatMap/HeatMapGrid'
 import { getColorRatio, toUnits } from '@/render/heatMap/HeatMapLayout'
+import { SYSTEM_FONT_FAMILY } from '@/static/Typography'
 import type { CellLabel } from '@/types/CellsRenderData'
 import type CellsRenderData from '@/types/CellsRenderData'
 import type RectangleDimensions from '@/types/RectangleDimensions'
@@ -19,6 +21,7 @@ export interface CellItemsContext {
     hasImage: boolean
     formatValue: (value: number) => string
     tooltip: (...rows: (string | undefined)[]) => string
+    textContext?: TextContext
 }
 
 interface CellLayout {
@@ -79,7 +82,15 @@ export default class HeatMapCellItems {
             hasLabels ||= label !== null
         }
 
-        return { columns, rows, colors, delays, labels: hasLabels ? labels : [], labelSize: CELL_FONT }
+        return {
+            columns,
+            rows,
+            colors,
+            delays,
+            labels: hasLabels ? labels : [],
+            labelSize: CELL_FONT,
+            fontFamily: this.context.textContext?.fontFamily ?? SYSTEM_FONT_FAMILY,
+        }
     }
 
     private getRampColor(ratio: number) {
@@ -91,7 +102,7 @@ export default class HeatMapCellItems {
     private getLabel(cell: GridCell, color: string, width: number): CellLabel | null {
         const text = this.context.formatValue(cell.value)
 
-        if (stringWidth(text, CELL_FONT) + CELL_PADDING * 2 > width) {
+        if (stringWidth(text, CELL_FONT, this.context.textContext) + CELL_PADDING * 2 > width) {
             return null
         }
 

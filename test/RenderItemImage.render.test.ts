@@ -1,21 +1,23 @@
-jest.mock('@/helpers/Images', () => ({
-    getImage: jest.fn(),
-}))
-
-import { getImage } from '@/helpers/Images'
+import type { ImageResources } from '@/helpers/Images'
 import { ImageCrossOrigin } from '@/static/Enums'
 
 import { context, image, WINDOW } from './RenderItemImageTestData'
 
+const getImage = jest.fn()
+
+const resources = { getImage } as unknown as ImageResources
+
+beforeEach(() => getImage.mockReset())
+
 describe('Rendering image', () => {
     it('Should fill the circle when the image is not loaded', () => {
-        (getImage as jest.Mock).mockReturnValue(null)
+        getImage.mockReturnValue(null)
 
         const item = image()
         const ctx = context()
 
         item.adjust(WINDOW)
-        item.render(ctx as unknown as CanvasRenderingContext2D)
+        item.render(ctx as unknown as CanvasRenderingContext2D, undefined, resources)
 
         expect(ctx.arc)
             .toHaveBeenCalledWith(200, 400, 50, 0, Math.PI * 2)
@@ -26,13 +28,13 @@ describe('Rendering image', () => {
     })
 
     it('Should clip and draw the loaded image', () => {
-        (getImage as jest.Mock).mockReturnValue({ naturalWidth: 10, naturalHeight: 20 })
+        getImage.mockReturnValue({ naturalWidth: 10, naturalHeight: 20 })
 
         const item = image()
         const ctx = context()
 
         item.adjust(WINDOW)
-        item.render(ctx as unknown as CanvasRenderingContext2D)
+        item.render(ctx as unknown as CanvasRenderingContext2D, undefined, resources)
 
         expect(ctx.save)
             .toHaveBeenCalled()
@@ -45,30 +47,31 @@ describe('Rendering image', () => {
     })
 
     it('Should draw a loaded image over the whole box', () => {
-        (getImage as jest.Mock).mockReturnValue({ naturalWidth: 10, naturalHeight: 20 })
+        const loadedImage = { naturalWidth: 10, naturalHeight: 20 }
+        getImage.mockReturnValue(loadedImage)
 
         const item = image()
         const ctx = context()
 
         item.box = { x: 1000, y: 2000, width: 500, height: 250 }
         item.adjust(WINDOW)
-        item.render(ctx as unknown as CanvasRenderingContext2D)
+        item.render(ctx as unknown as CanvasRenderingContext2D, undefined, resources)
 
         expect(ctx.drawImage)
-            .toHaveBeenCalledWith({ naturalWidth: 10, naturalHeight: 20 }, 200, 400, 100, 50)
+            .toHaveBeenCalledWith(loadedImage, 200, 400, 100, 50)
         expect(ctx.clip)
             .not.toHaveBeenCalled()
     })
 
     it('Should draw nothing for a box while the image is not loaded', () => {
-        (getImage as jest.Mock).mockReturnValue(null)
+        getImage.mockReturnValue(null)
 
         const item = image()
         const ctx = context()
 
         item.box = { x: 1000, y: 2000, width: 500, height: 250 }
         item.adjust(WINDOW)
-        item.render(ctx as unknown as CanvasRenderingContext2D)
+        item.render(ctx as unknown as CanvasRenderingContext2D, undefined, resources)
 
         expect(ctx.drawImage)
             .not.toHaveBeenCalled()
@@ -79,7 +82,7 @@ describe('Rendering image', () => {
     })
 
     it('Should load images with the configured cross origin', () => {
-        (getImage as jest.Mock).mockReturnValue(null)
+        getImage.mockReturnValue(null)
 
         const item = image()
 
@@ -88,7 +91,7 @@ describe('Rendering image', () => {
         const ctx = { arc: jest.fn(), fill: jest.fn() }
 
         item.adjust(WINDOW)
-        item.render(ctx as unknown as CanvasRenderingContext2D)
+        item.render(ctx as unknown as CanvasRenderingContext2D, undefined, resources)
 
         expect(getImage)
             .toHaveBeenCalledWith('chart.png', ImageCrossOrigin.Anonymous)

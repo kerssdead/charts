@@ -15,7 +15,7 @@ const context = () => ({}) as CanvasRenderingContext2D
 
 const create = (width: number, height: number, top: number) => {
     const button = new MenuButton()
-    const queue = new Queue(context())
+    const queue = new Queue()
 
     button.onClick = jest.fn()
     button.resize(width, height, top)
@@ -35,7 +35,7 @@ const update = (
 describe('Updating menu button', () => {
     it('Should not show anything before resizing', () => {
         const button = new MenuButton()
-        const queue = new Queue(context())
+        const queue = new Queue()
 
         expect(update(button, queue, null))
             .toBe(false)

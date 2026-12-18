@@ -1,4 +1,6 @@
 import { getChartDefinition } from '@/charts/ChartDefinitions'
+import type { CanvasFactory } from '@/helpers/CanvasFactory'
+import { getCanvasFactory } from '@/helpers/CanvasFactory'
 import { groupBy } from '@/helpers/Collections'
 import { normalizeColor, paletteColor, spreadColor } from '@/helpers/Color'
 import { getGroupKey } from '@/helpers/ValueKeys'
@@ -27,9 +29,13 @@ function getChartsWithDefinitions(settings: ChartSettings) {
     })
 }
 
-export function applyDefaultColors(settings: ChartSettings, scope?: Element): void {
+export function applyDefaultColors(
+    settings: ChartSettings,
+    scope?: Element,
+    canvasFactory: CanvasFactory = settings.canvasFactory ?? getCanvasFactory(),
+): void {
     const isShared = settings.charts.length > 1
-    const base = settings.baseColor ? normalizeColor(settings.baseColor, scope) : undefined
+    const base = settings.baseColor ? normalizeColor(settings.baseColor, scope, canvasFactory) : undefined
     const charts = getChartsWithDefinitions(settings)
 
     for (const { definition, data } of charts) {

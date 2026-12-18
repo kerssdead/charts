@@ -5,6 +5,7 @@ import CustomTooltip from '@/renderer/CustomTooltip'
 import type Frame from '@/renderer/Frame'
 import Overlay from '@/renderer/Overlay'
 import { Tooltip } from '@/static/constants/Index'
+import { SYSTEM_FONT_FAMILY } from '@/static/Typography'
 import type { ThemePalette } from '@/Theme'
 import type CanvasWindow from '@/types/CanvasWindow'
 import type ChartSettings from '@/types/ChartSettings'
@@ -42,6 +43,8 @@ export default class TooltipOverlay extends Overlay {
 
     private fade = new HoverProgress()
 
+    private fontFamily = SYSTEM_FONT_FAMILY
+
     constructor(canvas: HTMLCanvasElement) {
         super()
 
@@ -54,6 +57,7 @@ export default class TooltipOverlay extends Overlay {
         this.state = null
         this.fade = new HoverProgress()
         this.isEnabled = settings.enableTooltip
+        this.fontFamily = settings.textContext?.fontFamily ?? SYSTEM_FONT_FAMILY
         this.template = settings.enableTooltip && settings.templateId
             ? CustomTooltip.fromTemplate(settings.templateId)
             : null
@@ -88,7 +92,7 @@ export default class TooltipOverlay extends Overlay {
             return target.html
         }
 
-        return target.template ? CustomTooltip.fromText(target.template, theme) : null
+        return target.template ? CustomTooltip.fromText(target.template, theme, this.fontFamily) : null
     }
 
     private updateHtml(mouse: Point | null, html: string | null, { now, isInstant }: TextUpdate) {

@@ -4,7 +4,7 @@ import RenderItemRectangle from '@/types/RenderItemRectangle'
 
 describe('Adding items to queue', () => {
     it('Should add more items than the call stack argument limit', () => {
-        const queue = new Queue({} as CanvasRenderingContext2D)
+        const queue = new Queue()
         const items = Array.from({ length: 200000 }, () => new RenderItem(new RenderItemRectangle()))
 
         queue.add(items)

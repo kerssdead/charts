@@ -61,6 +61,21 @@ describe('Reporting canvas host detach', () => {
             .toEqual([0, 0, '100px'])
     })
 
+    it('Should not report visibility changes for a detached canvas', () => {
+        const { environment, events, host } = create()
+
+        environment.resizeElement(100, 50)
+        host.canvas.remove()
+        events.onDetach.mockClear()
+        events.onAttach.mockClear()
+        environment.setInViewport(false)
+
+        expect(events.onDetach)
+            .not.toHaveBeenCalled()
+        expect(events.onAttach)
+            .not.toHaveBeenCalled()
+    })
+
     it('Should release canvas pixels after printing an out-of-viewport chart', () => {
         const { environment, host } = create()
 

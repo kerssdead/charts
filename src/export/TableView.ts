@@ -6,19 +6,21 @@ import { getTotals } from '@/export/TableTotals'
 import Formatter, { DEFAULT_DECIMALS } from '@/helpers/Formatter'
 import { formatPercent } from '@/helpers/Percent'
 import { AriaRole, Attribute, TableClasses, Tag } from '@/static/Enums'
+import type { TextResources as Texts } from '@/static/TextResources'
 import TextResources from '@/static/TextResources'
 import type TableData from '@/types/TableData'
 import type TableHeaderValue from '@/types/TableHeaderValue'
 import type TableValue from '@/types/TableValue'
 
-function formatValue(value: number, header: TableHeaderValue, decimals: number | undefined) {
-    const text = Formatter.number(value, decimals)
+function formatValue(value: number, header: TableHeaderValue, decimals: number | undefined, locale?: string) {
+    const text = Formatter.number(value, decimals, locale)
 
     if (header.percent) {
         return formatPercent(
             value / 100,
             decimals ?? DEFAULT_DECIMALS,
             decimals ?? DEFAULT_DECIMALS,
+            locale,
         )
     }
 
@@ -56,7 +58,12 @@ export default class TableView {
 
     private totalElements: HTMLElement[] = []
 
-    constructor(private readonly data: TableData, private readonly decimals?: number) {
+    constructor(
+        private readonly data: TableData,
+        private readonly decimals?: number,
+        private readonly texts: Texts = TextResources,
+        private readonly locale?: string,
+    ) {
         this.element = this.build()
     }
 
@@ -98,13 +105,13 @@ export default class TableView {
 
     private buildHeaderRow() {
         return div(TableClasses.Header, [
-            cell(TextResources.name, AriaRole.ColumnHeader),
+            cell(this.texts.name, AriaRole.ColumnHeader),
             ...this.data.headers.map(header => asNumberCell(cell(header.display, AriaRole.ColumnHeader))),
         ], AriaRole.Row)
     }
 
     private buildEmptyBody() {
-        const empty = cell(TextResources.noData)
+        const empty = cell(this.texts.noData)
 
         empty.classList.add(TableClasses.Empty)
 
@@ -115,7 +122,7 @@ export default class TableView {
         const valueCell = (header: TableHeaderValue) => {
             const value = row.values.get(header.value)
 
-            return asNumberCell(cell(value === undefined ? '' : formatValue(value, header, this.decimals)))
+            return asNumberCell(cell(value === undefined ? '' : formatValue(value, header, this.decimals, this.locale)))
         }
 
         const element = div(TableClasses.Row, [nameCell(row), ...this.data.headers.map(valueCell)], AriaRole.Row)
@@ -134,7 +141,7 @@ export default class TableView {
 
         return div(
             TableClasses.Footer,
-            [cell(TextResources.total, AriaRole.RowHeader), ...this.totalElements],
+            [cell(this.texts.total, AriaRole.RowHeader), ...this.totalElements],
             AriaRole.Row,
         )
     }
@@ -143,10 +150,10 @@ export default class TableView {
         const totals = getTotals({ headers: this.data.headers, values })
 
         for (const [index, element] of this.totalElements.entries()) {
-            const total = formatValue(totals[index], this.data.headers[index], this.decimals)
+            const total = formatValue(totals[index], this.data.headers[index], this.decimals, this.locale)
 
             element.textContent = total
-            element.title = `${ TextResources.total }: ${ total }`
+            element.title = `${ this.texts.total }: ${ total }`
         }
     }
 }

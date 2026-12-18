@@ -1,3 +1,5 @@
+import type { TextResources as Texts } from '@/static/TextResources'
+import TextResources from '@/static/TextResources'
 import type ChartSettings from '@/types/ChartSettings'
 import { createErrorMessage } from '@/ui/ErrorMessage'
 
@@ -6,7 +8,13 @@ export default class ChartFailure {
 
     private message?: HTMLElement
 
+    private texts: Texts = TextResources
+
     constructor(private readonly element: HTMLElement | null) {
+    }
+
+    setTextResources(texts: Texts): void {
+        this.texts = texts
     }
 
     report(error: unknown, details: object, onError?: ChartSettings['onError']): void {
@@ -25,7 +33,7 @@ export default class ChartFailure {
         }
 
         if (!isHandled && this.element && typeof document !== 'undefined') {
-            this.message = createErrorMessage()
+            this.message = createErrorMessage(this.texts)
             this.element.appendChild(this.message)
         }
     }

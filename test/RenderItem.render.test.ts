@@ -1,3 +1,5 @@
+import CanvasRenderingBackend from '@/render/canvas/CanvasRenderingBackend'
+import Queue from '@/render/Queue'
 import { HorizontalAlignment, LineJoin, VerticalAlignment } from '@/static/Enums'
 import { ItemFlag as f } from '@/static/ItemFlag'
 import { LIGHT_THEME } from '@/Theme'
@@ -7,6 +9,8 @@ import RenderItem from '@/types/RenderItem'
 import RenderItemRectangle from '@/types/RenderItemRectangle'
 
 const context = () => ({
+    setTransform: jest.fn(),
+    clearRect: jest.fn(),
     globalAlpha: 1,
     lineWidth: 1,
     lineJoin: LineJoin.Miter as LineJoin,
@@ -39,10 +43,14 @@ const frame = (screen: CanvasWindow, now = 0) => {
     return { window: WINDOW, screen, now, theme: LIGHT_THEME }
 }
 
-const render = (target: RenderItem, screen: CanvasWindow) => {
-    const ctx = context()
+const render = (target: RenderItem, screen: CanvasWindow, ctx = context(), now = 0) => {
+    const canvas = { width: screen.width, height: screen.height, getContext: () => ctx } as unknown as HTMLCanvasElement
+    const backend = new CanvasRenderingBackend(canvas)
+    const queue = new Queue()
 
-    target.render(ctx as unknown as CanvasRenderingContext2D, frame(screen))
+    queue.add([target])
+    backend.render(queue.prepare(frame(screen, now)), false)
+    queue.completeFrame()
 
     return ctx
 }
@@ -78,7 +86,7 @@ describe('Rendering item', () => {
 
         ctx.lineJoin = LineJoin.Round
 
-        item(0).render(ctx as unknown as CanvasRenderingContext2D, frame(new CanvasWindow(100, 100)))
+        render(item(0), new CanvasWindow(100, 100), ctx)
 
         expect(ctx.lineJoin)
             .toBe(LineJoin.Miter)
@@ -100,8 +108,8 @@ describe('Rendering item', () => {
         const ctx = context()
 
         target.animation.startInit(100, true)
-        target.render(ctx as unknown as CanvasRenderingContext2D, frame(new CanvasWindow(100, 100)))
-        target.render(ctx as unknown as CanvasRenderingContext2D, frame(new CanvasWindow(100, 100), 1000))
+        render(target, new CanvasWindow(100, 100), ctx, 0)
+        render(target, new CanvasWindow(100, 100), ctx, 1000)
 
         expect(target.is(f.Removable))
             .toBe(true)
@@ -146,7 +154,7 @@ describe('Rendering item', () => {
 
         const ctx = context()
 
-        target.render(ctx as unknown as CanvasRenderingContext2D, frame(new CanvasWindow(100, 100)))
+        render(target, new CanvasWindow(100, 100), ctx)
 
         expect(ctx.save)
             .toHaveBeenCalled()

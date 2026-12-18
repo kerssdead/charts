@@ -1,4 +1,6 @@
 import { edgeFadeMask, fadingGradient, GradientCache, offscreenLayer } from '@/helpers/Canvas'
+import type { CanvasFactory } from '@/helpers/CanvasFactory'
+import { getCanvasFactory } from '@/helpers/CanvasFactory'
 import { withAlpha } from '@/helpers/Color'
 import { lerp } from '@/helpers/Geometry'
 import { CompositeOperation } from '@/static/Enums'
@@ -35,6 +37,9 @@ export default class LineArea {
     private fromBaseline: number | null = null
 
     private readonly gradient = new GradientCache(fadingGradient)
+
+    constructor(private readonly createCanvas: CanvasFactory = getCanvasFactory()) {
+    }
 
     current(morph = 1): number | null {
         if ((this.baseline === null) || (this.fromBaseline === null) || morph >= 1) {
@@ -94,7 +99,7 @@ export default class LineArea {
             trace: LinePath['trace']
         },
     ): CanvasRenderingContext2D {
-        const layer = offscreenLayer(pixelWidth, pixelHeight)
+        const layer = offscreenLayer(pixelWidth, pixelHeight, this.createCanvas)
 
         layer.setTransform(1, 0, 0, 1, 0, 0)
         layer.clearRect(0, 0, pixelWidth, pixelHeight)

@@ -2,7 +2,7 @@ import Formatter from '@/helpers/Formatter'
 import { PlotAxisType } from '@/static/Enums'
 
 const formatTicks = (values: (number | Date | string)[], type = PlotAxisType.Date) => {
-    return Formatter.axisTicks(values, type).map(label => label.replace(/\s/g, ' '))
+    return Formatter.axisTicks(values, type, 'en-US').map(label => label.replace(/\s/g, ' '))
 }
 
 describe('Getting formatted axis ticks', () => {

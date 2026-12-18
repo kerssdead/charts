@@ -2,6 +2,7 @@ import { maxOf, sum } from '@/helpers/Collections'
 import { clamp } from '@/helpers/Geometry'
 import Rectangle from '@/helpers/Rectangle'
 import { stringWidth } from '@/helpers/Text'
+import type TextContext from '@/helpers/TextContext'
 import { truncate } from '@/helpers/TextFit'
 import {
     ITEM_EXTRA_WIDTH,
@@ -13,6 +14,7 @@ import {
     ROW_GAP,
 } from '@/legend/LegendConstants'
 import { LegendPlace } from '@/static/Enums'
+import type { TextResources as Texts } from '@/static/TextResources'
 import TextResources from '@/static/TextResources'
 import type Value from '@/types/base/Value'
 import type Size from '@/types/Size'
@@ -30,6 +32,8 @@ export interface LegendLayoutOptions {
     place: LegendPlace
     top: number
     buttonWidth: number
+    textContext?: TextContext
+    texts?: Texts
 }
 
 export interface LegendPlacement {
@@ -37,15 +41,15 @@ export interface LegendPlacement {
     entries: LegendEntry[]
 }
 
-export function getLegendLabel(value: Value): string {
-    return value.isBlank ? `${ String(value.label) } ${ TextResources.noValue }` : value.label ?? ''
+export function getLegendLabel(value: Value, texts: Texts = TextResources): string {
+    return value.isBlank ? `${ String(value.label) } ${ texts.noValue }` : value.label ?? ''
 }
 
 export function getHorizontalPlacement({ width, height }: Size, options: LegendLayoutOptions): LegendPlacement {
-    const { buttonWidth, place, top } = options
+    const { buttonWidth, place, top, textContext } = options
     const buttonSpace = buttonWidth > 0 ? buttonWidth + ITEM_GAP : 0
     const available = Math.max(width - (PADDING_X + buttonSpace) * 2, 0)
-    const rows = getRows(options.values, available, getMaxRows(height))
+    const rows = getRows(options.values, available, getMaxRows(height), textContext, options.texts)
 
     const rowsCount = Math.max(rows.length, 1)
     const areaHeight = PADDING_Y * 2 + rowsCount * ITEM_HEIGHT + (rowsCount - 1) * ROW_GAP
@@ -72,8 +76,8 @@ export function getHorizontalPlacement({ width, height }: Size, options: LegendL
 }
 
 export function getVerticalPlacement({ width, height }: Size, options: LegendLayoutOptions): LegendPlacement {
-    const { values, buttonWidth, place, top } = options
-    const widest = maxOf(values, value => stringWidth(getLegendLabel(value))) + ITEM_EXTRA_WIDTH
+    const { values, buttonWidth, place, top, textContext, texts } = options
+    const widest = maxOf(values, value => stringWidth(getLegendLabel(value, texts), undefined, textContext)) + ITEM_EXTRA_WIDTH
     const minWidth = buttonWidth + PADDING_X * 2
     const preferredWidth = Math.max(widest, buttonWidth) + PADDING_X * 2
     const areaWidth = Math.max(Math.min(preferredWidth, width * MAX_AREA_SHARE), minWidth)
@@ -87,7 +91,7 @@ export function getVerticalPlacement({ width, height }: Size, options: LegendLay
     const startY = top + PADDING_Y + buttonSpace + Math.max((availableHeight - blockHeight) / 2, 0)
 
     const entries = values.slice(0, count).map((value, index) => {
-        return { ...getEntry(value, available), y: startY + index * (ITEM_HEIGHT + ROW_GAP) }
+        return { ...getEntry(value, available, textContext, texts), y: startY + index * (ITEM_HEIGHT + ROW_GAP) }
     })
 
     const blockWidth = maxOf(entries, entry => entry.width)
@@ -105,14 +109,14 @@ function getMaxRows(height: number) {
     return Math.max(Math.floor((rowsHeight + ROW_GAP) / (ITEM_HEIGHT + ROW_GAP)), 1)
 }
 
-function getRows(values: Value[], available: number, maxRows: number) {
+function getRows(values: Value[], available: number, maxRows: number, textContext?: TextContext, texts?: Texts) {
     const rows: LegendEntry[][] = []
 
     let row: LegendEntry[] = []
     let rowWidth = 0
 
     for (const value of values) {
-        const entry = getEntry(value, available)
+        const entry = getEntry(value, available, textContext, texts)
 
         if (row.length > 0 && rowWidth + ITEM_GAP + entry.width > available) {
             rows.push(row)
@@ -137,8 +141,8 @@ function getRows(values: Value[], available: number, maxRows: number) {
     return rows
 }
 
-function getEntry(value: Value, available: number): LegendEntry {
-    const label = truncate(getLegendLabel(value), available - ITEM_EXTRA_WIDTH)
+function getEntry(value: Value, available: number, textContext?: TextContext, texts?: Texts): LegendEntry {
+    const label = truncate(getLegendLabel(value, texts), available - ITEM_EXTRA_WIDTH, undefined, textContext)
 
-    return { value, label, x: 0, y: 0, width: Math.min(stringWidth(label) + ITEM_EXTRA_WIDTH, available) }
+    return { value, label, x: 0, y: 0, width: Math.min(stringWidth(label, undefined, textContext) + ITEM_EXTRA_WIDTH, available) }
 }

@@ -14,7 +14,7 @@ const HeatMapDefinition: ChartDefinition<HeatMapData> = {
     },
     getPaletteValues: () => [],
     getValuesWithChildren: () => [],
-    getTableRows: getHeatMapRows,
+    getTableRows: (data, isDisabled, texts) => getHeatMapRows(data, isDisabled, texts),
     hasLegend: () => false,
     hasMenu: true,
     hasFixedHeader: false,

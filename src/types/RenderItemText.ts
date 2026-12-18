@@ -1,7 +1,7 @@
 import { boxEdgeDistance, clamp, lerp } from '@/helpers/Geometry'
 import { stringWidth } from '@/helpers/Text'
 import { TextAlignment, TextBaseline, TextDirection } from '@/static/Enums'
-import { getFontFamily } from '@/static/Typography'
+import { SYSTEM_FONT_FAMILY } from '@/static/Typography'
 import type { ThemePalette } from '@/Theme'
 import type CanvasWindow from '@/types/CanvasWindow'
 import type { LeaderBox } from '@/types/interfaces/LeaderTarget'
@@ -43,9 +43,7 @@ export default class RenderItemText extends RenderItemBase implements LeaderTarg
 
     baseline: TextBaseline = TextBaseline.Alphabetic
 
-    private get font() {
-        return `${String(this.fontSize)}px ${getFontFamily()}`
-    }
+    fontFamily = SYSTEM_FONT_FAMILY
 
     from: Point | null = null
 
@@ -71,6 +69,15 @@ export default class RenderItemText extends RenderItemBase implements LeaderTarg
 
     constructor(public value: string) {
         super()
+    }
+
+    get requiresTextWidth(): boolean {
+        return !!this.orbit || this.rotate !== 0 || !!this.follow
+    }
+
+    setTextMetrics(fontFamily: string, halfWidth: number): void {
+        this.fontFamily = fontFamily
+        this.halfWidth = halfWidth
     }
 
     defaultColor(theme: ThemePalette): string {
@@ -226,7 +233,7 @@ export default class RenderItemText extends RenderItemBase implements LeaderTarg
     }
 
     private setTextStyle(ctx: CanvasRenderingContext2D): void {
-        ctx.font = this.font
+        ctx.font = `${ String(this.fontSize) }px ${ this.fontFamily }`
         ctx.direction = TextDirection.LeftToRight
         ctx.textAlign = this.alignment
         ctx.textBaseline = this.baseline

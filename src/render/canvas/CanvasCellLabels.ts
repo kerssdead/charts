@@ -1,6 +1,8 @@
-import { createCanvas, getContext } from '@/helpers/Canvas'
+import { getContext } from '@/helpers/Canvas'
+import type { CanvasFactory } from '@/helpers/CanvasFactory'
+import { getCanvasFactory } from '@/helpers/CanvasFactory'
 import { TextAlignment, TextBaseline, TextDirection } from '@/static/Enums'
-import { getFontFamily } from '@/static/Typography'
+import { SYSTEM_FONT_FAMILY } from '@/static/Typography'
 import type CellsRenderData from '@/types/CellsRenderData'
 import type RectangleDimensions from '@/types/RectangleDimensions'
 
@@ -21,6 +23,9 @@ export default class CellLabelsLayer {
 
     private paintedKey: string | null = null
 
+    constructor(private readonly createCanvas: CanvasFactory = getCanvasFactory()) {
+    }
+
     render(
         ctx: CanvasRenderingContext2D,
         cells: CellsRenderData,
@@ -31,10 +36,11 @@ export default class CellLabelsLayer {
         }
 
         const ratio = ctx.getTransform().a
-        const key = [box.x, box.y, box.width, box.height, ratio].map(String).join('|')
+        const fontFamily = cells.fontFamily ?? SYSTEM_FONT_FAMILY
+        const key = [box.x, box.y, box.width, box.height, ratio, fontFamily].map(String).join('|')
 
         if (isChanging || key !== this.paintedKey) {
-            this.paint(cells, box, ratio, getAlpha)
+            this.paint(cells, box, ratio, getAlpha, fontFamily)
         }
 
         this.paintedKey = isChanging ? null : key
@@ -48,8 +54,24 @@ export default class CellLabelsLayer {
         ctx.drawImage(layer, this.origin.x, this.origin.y, layer.width / ratio, layer.height / ratio)
     }
 
-    private paint(cells: CellsRenderData, box: RectangleDimensions, ratio: number, getAlpha: LabelAlpha) {
-        const layer = this.layer ??= createCanvas()
+    release(): void {
+        if (this.layer) {
+            this.layer.width = 0
+            this.layer.height = 0
+            this.layer = null
+        }
+
+        this.paintedKey = null
+    }
+
+    private paint(
+        cells: CellsRenderData,
+        box: RectangleDimensions,
+        ratio: number,
+        getAlpha: LabelAlpha,
+        fontFamily: string,
+    ) {
+        const layer = this.layer ??= this.createCanvas(0, 0)
         const left = Math.floor(box.x * ratio)
         const top = Math.floor(box.y * ratio)
 
@@ -62,7 +84,7 @@ export default class CellLabelsLayer {
         const ctx = getContext(layer)
 
         ctx.setTransform(ratio, 0, 0, ratio, -left, -top)
-        ctx.font = `${ String(cells.labelSize) }px ${ getFontFamily() }`
+        ctx.font = `${ String(cells.labelSize) }px ${ fontFamily }`
         ctx.direction = TextDirection.LeftToRight
         ctx.textAlign = TextAlignment.Center
         ctx.textBaseline = TextBaseline.Alphabetic

@@ -1,5 +1,7 @@
+import type { CanvasFactory } from '@/helpers/CanvasFactory'
+import { getCanvasFactory } from '@/helpers/CanvasFactory'
 import { clamp, lerp } from '@/helpers/Geometry'
-import { scratchContext } from '@/helpers/Text'
+import { scratchContext } from '@/helpers/ScratchCanvas'
 import Palette from '@/static/constants/Palette'
 import type Color from '@/types/Color'
 
@@ -70,7 +72,7 @@ function toHex(channel: number) {
     return Math.round(clamp(channel, 0, 255)).toString(16).padStart(2, '0')
 }
 
-export function normalizeColor(color: string, scope?: Element): string {
+export function normalizeColor(color: string, scope?: Element, factory: CanvasFactory = getCanvasFactory()): string {
     color = resolveVariable(color, scope)
 
     if (color.startsWith('#')) {
@@ -81,7 +83,7 @@ export function normalizeColor(color: string, scope?: Element): string {
         }
     }
 
-    const ctx = scratchContext()
+    const ctx = scratchContext(factory)
 
     ctx.fillStyle = RESET_COLOR
     ctx.fillStyle = color

@@ -1,9 +1,11 @@
 import { hasFixedHeader } from '@/charts/ChartDefinitions'
 import type ViewState from '@/charts/ViewState'
-import { getContext, releaseOffscreenLayer, renewBuffers } from '@/helpers/Canvas'
+import type { CanvasFactory } from '@/helpers/CanvasFactory'
+import { getCanvasFactory } from '@/helpers/CanvasFactory'
 import { guard } from '@/helpers/Errors'
-import { onImageLoad } from '@/helpers/Images'
+import { ImageResources } from '@/helpers/Images'
 import Legend from '@/legend/Legend'
+import CanvasRenderingBackend from '@/render/canvas/CanvasRenderingBackend'
 import Queue from '@/render/Queue'
 import ChartMenu from '@/renderer/ChartMenu'
 import ContextMenuOverlay from '@/renderer/ContextMenuOverlay'
@@ -16,6 +18,7 @@ import Scene from '@/renderer/Scene'
 import TooltipOverlay from '@/renderer/TooltipOverlay'
 import Transition from '@/renderer/Transition'
 import { AnimationTiming } from '@/static/constants/Index'
+import { SYSTEM_FONT_FAMILY } from '@/static/Typography'
 import type ChartSettings from '@/types/ChartSettings'
 
 export default class Renderer {
@@ -26,6 +29,8 @@ export default class Renderer {
     private readonly frames: Frames
 
     private readonly scene: Scene
+
+    private readonly backend: CanvasRenderingBackend
 
     private readonly tooltip: TooltipOverlay
 
@@ -39,17 +44,23 @@ export default class Renderer {
 
     private isLaidOut = false
 
+    private isDestroyed = false
+
     private rebuildTimer: ReturnType<typeof setTimeout> | null = null
 
     private removeImageListener: (() => void) | null = null
+
+    private imageResources = new ImageResources()
 
     constructor(
         canvas: HTMLCanvasElement,
         private readonly viewState: ViewState,
         theme: RendererTheme,
         onError: (error: unknown) => void,
+        createCanvas: CanvasFactory = getCanvasFactory(),
     ) {
-        this.scene = new Scene(new Queue(getContext(canvas)), theme)
+        this.backend = new CanvasRenderingBackend(canvas, createCanvas, this.imageResources)
+        this.scene = new Scene(new Queue(), this.backend, theme)
 
         const { queue } = this.scene
 
@@ -67,8 +78,6 @@ export default class Renderer {
             }, onError)
         })
         this.contextMenu.fixedButtons = () => this.menu.getButtons()
-        this.listenToImages()
-
         this.input = new InputRouter(canvas, this.scene, {
             openChartMenu: () => this.menu.open(),
             onChange: () => {
@@ -84,11 +93,10 @@ export default class Renderer {
                 this.rebuildAnimated()
             },
             renewCanvas: () => {
-                renewBuffers(canvas)
+                this.backend.renewBuffers()
             },
             releaseLayers: () => {
-                releaseOffscreenLayer()
-                queue.releaseLayers()
+                this.backend.release()
             },
             onError,
         })
@@ -99,7 +107,18 @@ export default class Renderer {
     }
 
     apply(settings: ChartSettings): void {
+        if (this.isDestroyed) {
+            return
+        }
+
+        this.stopListeningToImages()
         this.scene.settings = settings
+        this.backend.setCanvasFactory(settings.canvasFactory ?? getCanvasFactory())
+        this.imageResources = settings.imageResources ?? new ImageResources()
+        this.backend.setImageResources(this.imageResources)
+        this.backend.invalidate()
+        this.scene.queue.markChanged()
+        this.listenToImages()
 
         this.cancelPendingRebuild()
 
@@ -107,6 +126,7 @@ export default class Renderer {
         this.syncLegend()
 
         this.contextMenu.menu = settings.contextMenu
+        this.contextMenu.fontFamily = settings.textContext?.fontFamily ?? SYSTEM_FONT_FAMILY
 
         this.tooltip.apply(settings)
 
@@ -171,6 +191,10 @@ export default class Renderer {
     }
 
     resize(width: number, height: number, ratio: number): void {
+        if (this.isDestroyed) {
+            return
+        }
+
         const { layout } = this.scene
 
         layout.width = width
@@ -225,6 +249,12 @@ export default class Renderer {
     }
 
     destroy(): void {
+        if (this.isDestroyed) {
+            return
+        }
+
+        this.isDestroyed = true
+
         const { queue, panels, layout } = this.scene
 
         this.cancelPendingRebuild()
@@ -239,7 +269,7 @@ export default class Renderer {
         this.contextMenu.clear(queue)
         this.focusRing.clear(queue)
         queue.clear()
-        queue.releaseLayers()
+        this.backend.destroy()
 
         this.frames.cancel()
 
@@ -250,6 +280,10 @@ export default class Renderer {
     }
 
     suspend(): void {
+        if (this.isDestroyed) {
+            return
+        }
+
         const { queue } = this.scene
 
         this.frames.suspend()
@@ -262,6 +296,10 @@ export default class Renderer {
     }
 
     resume(): void {
+        if (this.isDestroyed) {
+            return
+        }
+
         if (!this.settings.disableInteractions) {
             this.input.pointer.attach(this.settings.enableMove)
         }
@@ -272,7 +310,9 @@ export default class Renderer {
     }
 
     private listenToImages() {
-        this.removeImageListener ??= onImageLoad(() => {
+        const resources = this.imageResources
+
+        this.removeImageListener = resources.onImageLoad(() => {
             this.render()
         })
     }
@@ -302,6 +342,10 @@ export default class Renderer {
     }
 
     render(): void {
+        if (this.isDestroyed) {
+            return
+        }
+
         if (this.settings.staticMode) {
             this.frames.drawNow()
         } else {
@@ -322,6 +366,7 @@ export default class Renderer {
             legend: this.scene.legend,
             menu: this.menu.button,
             reserveMenuRow: shouldReserveMenuRow,
+            textContext: this.settings.textContext,
         })
     }
 }

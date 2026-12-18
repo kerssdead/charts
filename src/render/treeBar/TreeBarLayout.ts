@@ -1,6 +1,7 @@
 import { maxOf } from '@/helpers/Collections'
 import { clamp } from '@/helpers/Geometry'
 import { stringWidth } from '@/helpers/Text'
+import type TextContext from '@/helpers/TextContext'
 import {
     CELL_FONT_SIZE,
     COLUMN_GAP,
@@ -27,11 +28,11 @@ export interface BarArea {
     width: number
 }
 
-export function getNameWidth(entries: TreeBarEntry[], chartWidth: number): number {
+export function getNameWidth(entries: TreeBarEntry[], chartWidth: number, textContext?: TextContext): number {
     const width = maxOf(entries, ({ node, level }) => {
         const textWidth = maxOf(
             TreeBarRowText.getLines(node),
-            line => stringWidth(line.text, TreeBarRowText.getLineFontSize(line)),
+            line => stringWidth(line.text, TreeBarRowText.getLineFontSize(line), textContext),
         )
 
         return level * INDENT + TreeBarRowText.getTextOffset(node) + textWidth
@@ -47,14 +48,15 @@ export function getColumns(
     entries: TreeBarEntry[],
     contentRight: number,
     chartWidth: number,
+    textContext?: TextContext,
 ): Column[] {
     const availableWidth = Math.max(contentRight - PADDING, 0)
     const gap = Math.min(COLUMN_GAP, availableWidth / Math.max(columns.length - 1, 1))
     const maxColumnWidth = Math.max(availableWidth - gap * (columns.length - 1), 0)
     const widths = columns.map(column => Math.min(Math.max(
-        stringWidth(column.title + TextResources.sortAscending, HEADER_FONT_SIZE),
+        stringWidth(column.title + (textContext?.resources.sortAscending ?? TextResources.sortAscending), HEADER_FONT_SIZE, textContext),
         maxOf(entries, ({ node }) => {
-            return stringWidth(TreeBarRowText.formatCell(node.cells?.[column.key]), CELL_FONT_SIZE)
+            return stringWidth(TreeBarRowText.formatCell(node.cells?.[column.key], textContext?.locale), CELL_FONT_SIZE, textContext)
         }),
     ), chartWidth * COLUMN_MAX_SHARE))
     const scale = Math.min(maxColumnWidth / (widths.reduce((sum, width) => sum + width, 0) || 1), 1)

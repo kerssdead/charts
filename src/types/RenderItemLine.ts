@@ -1,4 +1,6 @@
 import { GradientCache } from '@/helpers/Canvas'
+import type { CanvasFactory } from '@/helpers/CanvasFactory'
+import { getCanvasFactory } from '@/helpers/CanvasFactory'
 import { lerp } from '@/helpers/Geometry'
 import LineArea from '@/helpers/LineArea'
 import { getLineBounds, mapLineStops } from '@/helpers/LineGeometry'
@@ -40,7 +42,7 @@ export default class RenderItemLine extends RenderItemBase {
 
     from: Point[] | null = null
 
-    readonly area = new LineArea()
+    readonly area: LineArea
 
     clip: RectangleDimensions | null = null
 
@@ -59,6 +61,11 @@ export default class RenderItemLine extends RenderItemBase {
     private readonly gradient = new GradientCache()
 
     private readonly markers = new LineMarkers()
+
+    constructor(createCanvas: CanvasFactory = getCanvasFactory()) {
+        super()
+        this.area = new LineArea(createCanvas)
+    }
 
     current(morph = 1): Point[] {
         const from = this.from

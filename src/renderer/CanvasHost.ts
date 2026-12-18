@@ -1,4 +1,5 @@
-import { createCanvas } from '@/helpers/Canvas'
+import type { CanvasFactory } from '@/helpers/CanvasFactory'
+import { getCanvasFactory } from '@/helpers/CanvasFactory'
 import { getPixelSize } from '@/helpers/HostSize'
 import { ChartClasses, Events, PrintEvents } from '@/static/Enums'
 import type Size from '@/types/Size'
@@ -16,7 +17,7 @@ const MAX_PIXEL_RATIO = 2
 const RELEASED_SIZE: Size = { width: 0, height: 0 }
 
 export default class CanvasHost {
-    readonly canvas: HTMLCanvasElement = createCanvas()
+    readonly canvas: HTMLCanvasElement
 
     private readonly observer: ResizeObserver
 
@@ -36,6 +37,8 @@ export default class CanvasHost {
 
     private isPrinting = false
 
+    private isDestroyed = false
+
     get size(): Size {
         return { width: this.width, height: this.height }
     }
@@ -48,7 +51,12 @@ export default class CanvasHost {
         return this.isInViewport || this.isPrinting
     }
 
-    constructor(element: HTMLElement, private readonly events: CanvasHostEvents) {
+    constructor(
+        element: HTMLElement,
+        private readonly events: CanvasHostEvents,
+        createCanvas: CanvasFactory = getCanvasFactory(),
+    ) {
+        this.canvas = createCanvas(0, 0)
         this.canvas.classList.add(ChartClasses.Canvas)
         element.appendChild(this.canvas)
 
@@ -58,6 +66,12 @@ export default class CanvasHost {
     }
 
     destroy(): void {
+        if (this.isDestroyed) {
+            return
+        }
+
+        this.isDestroyed = true
+
         this.observer.disconnect()
         this.visibility?.disconnect()
         this.printWatcher.abort()
@@ -67,6 +81,10 @@ export default class CanvasHost {
     }
 
     private resize(width: number, height: number, device?: ResizeObserverSize) {
+        if (this.isDestroyed) {
+            return
+        }
+
         width = Math.floor(width)
         height = Math.floor(height)
 
@@ -156,6 +174,10 @@ export default class CanvasHost {
 
     private createObserver(node: HTMLElement) {
         const observer = new ResizeObserver(entries => {
+            if (this.isDestroyed) {
+                return
+            }
+
             if (!this.isAttached) {
                 this.stopWatchingRatio()
                 this.events.onDetach()
@@ -202,6 +224,10 @@ export default class CanvasHost {
         this.watchPrinting()
 
         const observer = new IntersectionObserver(entries => {
+            if (this.isDestroyed) {
+                return
+            }
+
             const entry = entries[entries.length - 1]
 
             this.updateVisibility(entry.isIntersecting, this.isPrinting)

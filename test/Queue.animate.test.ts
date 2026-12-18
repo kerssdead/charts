@@ -13,7 +13,7 @@ const item = (canHover: boolean, hoverGroup?: string, animates = false) => {
 describe('Animating queue items', () => {
     it('Should hover the topmost hoverable group', () => {
         const top = item(true, 'group')
-        const queue = new Queue({} as CanvasRenderingContext2D)
+        const queue = new Queue()
 
         queue.add([item(false, 'other'), top])
 
@@ -28,7 +28,7 @@ describe('Animating queue items', () => {
     })
 
     it('Should animate every item', () => {
-        const queue = new Queue({} as CanvasRenderingContext2D)
+        const queue = new Queue()
         const a = item(false)
         const b = item(false, undefined, true)
 
@@ -43,7 +43,7 @@ describe('Animating queue items', () => {
     })
 
     it('Should report no animation when nothing animates', () => {
-        const queue = new Queue({} as CanvasRenderingContext2D)
+        const queue = new Queue()
 
         queue.add([item(false)])
 
@@ -52,7 +52,7 @@ describe('Animating queue items', () => {
     })
 
     it('Should hover nothing when no pointer is given', () => {
-        const queue = new Queue({} as CanvasRenderingContext2D)
+        const queue = new Queue()
         const item = {
             layer: 0,
             canHoverGroupAt: jest.fn(() => true),

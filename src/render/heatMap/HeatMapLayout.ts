@@ -1,6 +1,7 @@
 import { maxOf } from '@/helpers/Collections'
 import { clamp } from '@/helpers/Geometry'
 import { stringWidth } from '@/helpers/Text'
+import type TextContext from '@/helpers/TextContext'
 import type Units from '@/helpers/Units'
 import {
     AXIS_LABEL_HEIGHT,
@@ -35,7 +36,7 @@ interface AxesSizing {
     font: number
 }
 
-export function getMargins(axes: AxesSizing | null): Paddings {
+export function getMargins(axes: AxesSizing | null, textContext?: TextContext): Paddings {
     const margins: Paddings = {
         left: PADDING,
         top: PADDING,
@@ -47,7 +48,7 @@ export function getMargins(axes: AxesSizing | null): Paddings {
         return margins
     }
 
-    margins.left += Math.ceil(maxOf(axes.yLabels, label => stringWidth(label, axes.font))) + LABEL_GAP
+    margins.left += Math.ceil(maxOf(axes.yLabels, label => stringWidth(label, axes.font, textContext))) + LABEL_GAP
 
     if (axes.yTitle) {
         margins.left += TITLE_FONT + LABEL_GAP

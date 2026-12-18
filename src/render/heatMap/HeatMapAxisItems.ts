@@ -1,6 +1,7 @@
 import type QueueItemsBuilder from '@/builders/QueueItemsBuilder'
 import { maxOf } from '@/helpers/Collections'
 import { stringWidth } from '@/helpers/Text'
+import type TextContext from '@/helpers/TextContext'
 import type Units from '@/helpers/Units'
 import {
     AXIS_FONT,
@@ -19,6 +20,7 @@ export interface AxisFrame {
     area: RectangleDimensions
     xEdges: number[]
     yEdges: number[]
+    textContext?: TextContext
 }
 
 export function getAxisAction(data: HeatMapData, frame: AxisFrame) {
@@ -36,8 +38,8 @@ export function getAxisAction(data: HeatMapData, frame: AxisFrame) {
     }
 }
 
-function addXLabels(items: QueueItemsBuilder, labels: string[], { units, area, xEdges }: AxisFrame) {
-    const widest = maxOf(labels, label => stringWidth(label, AXIS_FONT))
+function addXLabels(items: QueueItemsBuilder, labels: string[], { units, area, xEdges, textContext }: AxisFrame) {
+    const widest = maxOf(labels, label => stringWidth(label, AXIS_FONT, textContext))
     const every = Math.max(1, Math.ceil((widest + AXIS_LABEL_SPACING) / (area.width / labels.length)))
 
     labels.forEach((label, index) => {

@@ -1,15 +1,9 @@
 import Chart from '@/Chart'
 import noop from '@/helpers/Noop'
-import { clearTextWidths } from '@/helpers/Text'
 import { Tag } from '@/static/Enums'
 import type ChartOptions from '@/types/ChartOptions'
 
 import { FakeElement, installFakeDocument } from './FakeDocument'
-
-jest.mock('@/helpers/Text', () => ({
-    ...jest.requireActual('@/helpers/Text'),
-    clearTextWidths: jest.fn(),
-}))
 
 const mockApplies: unknown[] = []
 
@@ -102,13 +96,15 @@ describe('Reacting to loaded fonts', () => {
             .toHaveBeenCalledWith('loadingdone', expect.any(Function))
     })
 
-    it('Should clear text widths and apply settings again when fonts are loaded', () => {
+    it('Should rebuild text measurement context when fonts are loaded', () => {
         new Chart(host as unknown as HTMLElement, settings)
 
         finishLoading()
 
-        expect([(clearTextWidths as jest.Mock).mock.calls.length, mockApplies.length])
-            .toEqual([1, 2])
+        const [initial, updated] = mockApplies as { textContext: unknown }[]
+
+        expect([mockApplies.length, initial.textContext === updated.textContext])
+            .toEqual([2, false])
     })
 
     it('Should not retry a failed chart when fonts are loaded', () => {
@@ -120,8 +116,8 @@ describe('Reacting to loaded fonts', () => {
 
         finishLoading()
 
-        expect([(clearTextWidths as jest.Mock).mock.calls.length, mockApplies.length])
-            .toEqual([0, 1])
+        expect(mockApplies)
+            .toHaveLength(1)
     })
 
     it('Should stop listening when destroyed', () => {

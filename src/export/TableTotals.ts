@@ -1,5 +1,6 @@
 import { sum } from '@/helpers/Collections'
 import { TableColumnKey } from '@/static/Enums'
+import type { TextResources as Texts } from '@/static/TextResources'
 import TextResources from '@/static/TextResources'
 import type TableData from '@/types/TableData'
 import type TableHeaderValue from '@/types/TableHeaderValue'
@@ -27,25 +28,25 @@ function withColumn(table: TableData, header: TableHeaderValue, getValue: (row: 
     }
 }
 
-export function withRowTotals(table: TableData): TableData {
+export function withRowTotals(table: TableData, texts: Texts = TextResources): TableData {
     if (table.headers.length < 2) {
         return table
     }
 
     return withColumn(
         table,
-        { value: TableColumnKey.RowTotal, display: TextResources.total },
+        { value: TableColumnKey.RowTotal, display: texts.total },
         row => sum(table.headers, header => row.values.get(header.value) ?? 0),
     )
 }
 
-export function withShares(table: TableData, column: string): TableData {
+export function withShares(table: TableData, column: string, texts: Texts = TextResources): TableData {
     const visibleTopLevel = table.values.filter(row => isTopLevel(row) && !row.disabled)
     const total = sum(visibleTopLevel, row => row.values.get(column) ?? 0)
 
     return withColumn(
         table,
-        { value: TableColumnKey.Share, display: TextResources.share, percent: true },
+        { value: TableColumnKey.Share, display: texts.share, percent: true },
         row => total && !row.disabled ? (row.values.get(column) ?? 0) / total * 100 : 0,
     )
 }

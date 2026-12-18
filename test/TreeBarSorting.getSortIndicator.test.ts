@@ -1,5 +1,5 @@
 import { getSortIndicator } from '@/render/treeBar/TreeBarSorting'
-import { setTextOverrides } from '@/static/TextResources'
+import { createTextResources } from '@/static/TextResources'
 
 describe('Getting tree bar sort indicator', () => {
     it('Should be empty for not sorted column', () => {
@@ -15,11 +15,9 @@ describe('Getting tree bar sort indicator', () => {
     })
 
     it('Should use localized glyphs', () => {
-        setTextOverrides({ sortAscending: ' ^', sortDescending: ' v' })
+        const texts = createTextResources(undefined, { sortAscending: ' ^', sortDescending: ' v' })
 
-        expect([getSortIndicator('amount', 'amount', false), getSortIndicator('amount', 'amount', true)])
+        expect([getSortIndicator('amount', 'amount', false, texts), getSortIndicator('amount', 'amount', true, texts)])
             .toEqual([' ^', ' v'])
-
-        setTextOverrides(undefined)
     })
 })

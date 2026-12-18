@@ -6,17 +6,18 @@ import { createChartRendererTheme } from '@/ChartRendererTheme'
 import { normalize } from '@/charts/Settings'
 import ViewState from '@/charts/ViewState'
 import { isCanvasLike } from '@/helpers/Canvas'
+import type { CanvasFactory } from '@/helpers/CanvasFactory'
+import { createDefaultCanvas } from '@/helpers/CanvasFactory'
 import Debug from '@/helpers/Debug'
 import { applyFallbackHostSize, applyHostSize } from '@/helpers/HostSize'
-import { hasPendingImages, waitForPendingImages } from '@/helpers/Images'
-import { clearTextWidths } from '@/helpers/Text'
+import { ImageResources } from '@/helpers/Images'
+import { CanvasTextMeasurer } from '@/helpers/TextContext'
+import TextContext from '@/helpers/TextContext'
 import CanvasHost from '@/renderer/CanvasHost'
 import type { ChartHost } from '@/renderer/HeadlessHost'
 import HeadlessHost from '@/renderer/HeadlessHost'
 import Renderer from '@/renderer/Renderer'
 import type RendererTheme from '@/renderer/RendererTheme'
-import { setLocalization } from '@/static/Localization'
-import { setFontFamily } from '@/static/Typography'
 import Theme, { ColorTheme } from '@/Theme'
 import type ChartOptions from '@/types/ChartOptions'
 import type ChartSettings from '@/types/ChartSettings'
@@ -54,6 +55,12 @@ export default class Chart {
 
     private renderer: Renderer | null = null
 
+    private canvasFactorySource: ChartOptions['createCanvas'] | undefined
+
+    private canvasFactory: CanvasFactory | null = null
+
+    private hasCanvasFactorySource = false
+
     private viewState!: ViewState
 
     private readonly onThemeChange = () => {
@@ -89,7 +96,6 @@ export default class Chart {
                 return
             }
 
-            clearTextWidths()
             this.applySettings(this.source)
         }, () => {
             if (!this.isInactive) {
@@ -115,11 +121,13 @@ export default class Chart {
     }
 
     async whenReady(): Promise<void> {
-        if (this.isInactive || !hasPendingImages()) {
+        const imageResources = this.settings?.imageResources
+
+        if (this.isInactive || !imageResources?.hasPendingImages()) {
             return
         }
 
-        await waitForPendingImages()
+        await imageResources.waitForPendingImages()
         await Promise.resolve()
 
         this.renderWhenActive()
@@ -167,10 +175,10 @@ export default class Chart {
                 onAttach: () => {
                     this.resume()
                 },
-            })
+            }, this.settings.canvasFactory)
 
             this.host = host
-            this.tableHint = new TableHint(element, host.canvas)
+            this.tableHint = new TableHint(element, host.canvas, this.settings.textContext?.resources)
             this.applyAccessibility()
 
             this.createRenderer()
@@ -208,6 +216,7 @@ export default class Chart {
             error => {
                 this.errorHandler.handle(error)
             },
+            this.settings.canvasFactory,
         )
         this.renderer = renderer
         renderer.apply(this.settings)
@@ -225,6 +234,7 @@ export default class Chart {
         this.theme.detach()
 
         this.renderer?.destroy()
+        this.settings?.imageResources?.dispose()
     }
 
     private recover(settings: ChartOptions) {
@@ -276,22 +286,44 @@ export default class Chart {
     }
 
     private normalizeAndApply(settings: ChartOptions) {
-        setLocalization(settings.locale, settings.strings)
+        const previousImages = this.settings?.imageResources
+        const canvasFactory = this.getCanvasFactory(settings.createCanvas)
         let fontFamily = settings.fontFamily
 
         if (!fontFamily && this.element && typeof getComputedStyle === 'function') {
             fontFamily = getComputedStyle(this.element).fontFamily
         }
 
-        setFontFamily(fontFamily ?? '')
+        const textContext = new TextContext(
+            settings.locale,
+            settings.strings,
+            fontFamily,
+            new CanvasTextMeasurer(canvasFactory),
+        )
 
-        this.settings = normalize(settings, this.element ?? undefined)
+        this.failure.setTextResources(textContext.resources)
+        const imageResources = new ImageResources(settings.loadImage ?? null)
+
+        this.settings = normalize(settings, this.element ?? undefined, textContext, imageResources, canvasFactory)
         this.viewState.apply(this.settings)
+        previousImages?.dispose()
 
         if (this.element) {
             bindMenuActions(this.settings, this.element)
             applyHostSize(this.element, this.settings)
         }
+    }
+
+    private getCanvasFactory(source: ChartOptions['createCanvas']): CanvasFactory {
+        if (!this.hasCanvasFactorySource || this.canvasFactorySource !== source) {
+            this.canvasFactorySource = source
+            this.hasCanvasFactorySource = true
+            this.canvasFactory = source
+                ? (width, height) => source(width, height)
+                : (width, height) => createDefaultCanvas(width, height)
+        }
+
+        return this.canvasFactory!
     }
 
     private applyAccessibility() {

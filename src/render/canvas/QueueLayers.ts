@@ -1,4 +1,6 @@
-import CachedLayer from '@/render/CachedLayer'
+import type { CanvasFactory } from '@/helpers/CanvasFactory'
+import { getCanvasFactory } from '@/helpers/CanvasFactory'
+import CachedLayer from '@/render/canvas/CachedLayer'
 import { ItemFlag as f } from '@/static/ItemFlag'
 import type RenderItem from '@/types/RenderItem'
 import type Span from '@/types/Span'
@@ -25,12 +27,12 @@ export interface LayerFrame {
     band: DimBand | null
 }
 
-function getBandRange(items: readonly RenderItem[]): Span | null {
+function getBandRange(items: readonly RenderItem[], canCache: (item: RenderItem) => boolean): Span | null {
     let start = -1
     let end = -1
 
     for (let index = 0; index < items.length; index++) {
-        if (!isBandItem(items[index])) {
+        if (!isBandItem(items[index], canCache)) {
             continue
         }
 
@@ -44,9 +46,9 @@ function getBandRange(items: readonly RenderItem[]): Span | null {
     return end > start ? { start, end } : null
 }
 
-function isContinuousBand(items: readonly RenderItem[], { start, end }: Span): boolean {
+function isContinuousBand(items: readonly RenderItem[], { start, end }: Span, canCache: (item: RenderItem) => boolean): boolean {
     for (let index = start; index <= end; index++) {
-        if (!isBandItem(items[index])) {
+        if (!isBandItem(items[index], canCache)) {
             return false
         }
     }
@@ -54,10 +56,14 @@ function isContinuousBand(items: readonly RenderItem[], { start, end }: Span): b
     return true
 }
 
-export function findDimBand(items: readonly RenderItem[], hoveredGroups: ReadonlySet<string>): DimBand | null {
-    const range = getBandRange(items)
+export function findDimBand(
+    items: readonly RenderItem[],
+    hoveredGroups: ReadonlySet<string>,
+    isCacheable: (item: RenderItem) => boolean = item => item.shape.canBeCached(),
+): DimBand | null {
+    const range = getBandRange(items, isCacheable)
 
-    if (!range || !isContinuousBand(items, range)) {
+    if (!range || !isContinuousBand(items, range, isCacheable)) {
         return null
     }
 
@@ -90,22 +96,28 @@ export function findDimBand(items: readonly RenderItem[], hoveredGroups: Readonl
     }
 }
 
-function isBandItem(item: RenderItem) {
+function isBandItem(item: RenderItem, canCache: (item: RenderItem) => boolean) {
     return (item.hoverGroup !== null)
            && !item.is(f.Monochrome)
            && !item.isInitializing
            && !item.is(f.Removable)
            && !item.animation.isMorphing
-           && item.shape.canBeCached()
+           && canCache(item)
            && item.shape.getDependencies().length === 0
 }
 
 export default class QueueLayers {
-    private readonly below = new CachedLayer()
+    private readonly below: CachedLayer
 
-    private readonly group = new CachedLayer()
+    private readonly group: CachedLayer
 
-    private readonly above = new CachedLayer()
+    private readonly above: CachedLayer
+
+    constructor(factory: CanvasFactory = getCanvasFactory()) {
+        this.below = new CachedLayer(factory)
+        this.group = new CachedLayer(factory)
+        this.above = new CachedLayer(factory)
+    }
 
     draw(ctx: CanvasRenderingContext2D, frame: LayerFrame, painter: LayerPainter): void {
         if (!frame.band) {
@@ -127,6 +139,12 @@ export default class QueueLayers {
         this.below.release()
         this.group.release()
         this.above.release()
+    }
+
+    setCanvasFactory(factory: CanvasFactory): void {
+        this.below.setCanvasFactory(factory)
+        this.group.setCanvasFactory(factory)
+        this.above.setCanvasFactory(factory)
     }
 
     private drawChanged(ctx: CanvasRenderingContext2D, frame: LayerFrame, painter: LayerPainter) {

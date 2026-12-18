@@ -13,7 +13,7 @@ function item(key: string, layer: number) {
 
 describe('Finding topmost queue item', () => {
     it('Should return the item with the highest layer, the last added one among equal layers', () => {
-        const queue = new Queue({} as CanvasRenderingContext2D)
+        const queue = new Queue()
 
         queue.add([item('stop', 2), item('part-a', 1), item('part-b', 1), item('label', 0)])
 

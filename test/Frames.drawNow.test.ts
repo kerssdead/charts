@@ -6,17 +6,19 @@ beforeEach(installAnimationFrames)
 
 describe('Drawing a frame now', () => {
     it('Should draw immediately', () => {
-        const { frames, queue } = createFrames()
+        const { frames, queue, backend } = createFrames()
 
         frames.drawNow()
 
-        expect(queue.render)
+        expect(queue.prepare)
             .toHaveBeenCalledWith(expect.objectContaining({
                 now: expect.any(Number),
                 window: WINDOW,
                 screen: SCREEN,
                 theme: LIGHT_THEME,
-            }), false)
+            }))
+        expect(backend.render)
+            .toHaveBeenCalledTimes(1)
     })
 
     it('Should cancel the pending frame', () => {
@@ -30,12 +32,12 @@ describe('Drawing a frame now', () => {
     })
 
     it('Should not draw while suspended', () => {
-        const { frames, queue } = createFrames()
+        const { frames, backend } = createFrames()
 
         frames.suspend()
         frames.drawNow()
 
-        expect(queue.render)
+        expect(backend.render)
             .not.toHaveBeenCalled()
     })
 })

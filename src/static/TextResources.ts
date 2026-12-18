@@ -1,3 +1,5 @@
+import Translations from '@/static/Translations'
+
 const DEFAULT_TEXTS = {
     exportPNG: 'Save as image...',
 
@@ -50,23 +52,22 @@ const DEFAULT_TEXTS = {
     sortDescending: ' ▼',
 }
 
-type TextKey = keyof typeof DEFAULT_TEXTS
+export type TextKey = keyof typeof DEFAULT_TEXTS
 
 export type TextOverrides = Partial<Record<TextKey, string>>
 
-let overrides: TextOverrides = {}
+export type TextResources = Readonly<Record<TextKey, string>>
 
-export function setTextOverrides(value: TextOverrides | undefined): void {
-    overrides = value ?? {}
+function getTranslation(locale: string | undefined): TextOverrides | undefined {
+    const tag = locale?.toLowerCase().replace('_', '-')
+
+    return tag ? Translations[tag] ?? Translations[tag.split('-')[0]] : undefined
 }
 
-const TextResources = {} as Readonly<Record<TextKey, string>>
-
-for (const key of Object.keys(DEFAULT_TEXTS) as TextKey[]) {
-    Object.defineProperty(TextResources, key, {
-        get: () => overrides[key] ?? DEFAULT_TEXTS[key],
-        enumerable: true,
-    })
+export function createTextResources(locale: string | undefined, strings: TextOverrides | undefined): TextResources {
+    return { ...DEFAULT_TEXTS, ...getTranslation(locale), ...strings }
 }
+
+const TextResources = Object.freeze(createTextResources())
 
 export default TextResources

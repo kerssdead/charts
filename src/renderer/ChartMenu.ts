@@ -5,6 +5,7 @@ import type Queue from '@/render/Queue'
 import MenuButton from '@/renderer/MenuButton'
 import { ContextMenu } from '@/static/constants/Index'
 import TextResources from '@/static/TextResources'
+import { SYSTEM_FONT_FAMILY } from '@/static/Typography'
 import type { ThemePalette } from '@/Theme'
 import type ButtonOptions from '@/types/ButtonOptions'
 import { DIVIDER } from '@/types/ButtonOptions'
@@ -73,40 +74,48 @@ export default class ChartMenu {
 
     getButtons(): ButtonOptions[] {
         const { title, charts } = this.settings
+        const texts = this.settings.textContext?.resources ?? TextResources
+        const locale = this.settings.textContext?.locale
+        const fontFamily = this.settings.textContext?.fontFamily ?? SYSTEM_FONT_FAMILY
 
         return this.buttons ??= [
             {
-                text: TextResources.exportPNG,
+                text: texts.exportPNG,
                 action: () => setTimeout(() => {
                     Export.asPng(this.canvas, {
                         ratio: this.ratio,
                         title,
                         exclude: this.button?.bounds,
                         prepare: this.drawClean,
+                        defaultName: texts.defaultImageName,
                     })
                 }, ContextMenu.fadeDuration),
             },
             {
-                text: TextResources.exportCSV,
+                text: texts.exportCSV,
                 action: () => {
-                    Export.asCsv(charts, title)
+                    Export.asCsv(charts, title, texts, locale)
                 },
             },
             DIVIDER,
             {
-                text: TextResources.decomposeToTable,
+                text: texts.decomposeToTable,
                 action: () => {
                     new Modal(
                         Decomposition.fromCharts(
                             charts,
                             this.isDisabled,
                             () => {
-                                Export.asCsv(charts, title)
+                                Export.asCsv(charts, title, texts, locale)
                             },
                             this.settings.decimals,
+                            texts,
+                            locale,
                         ),
-                        title || TextResources.dataAsTable,
+                        title || texts.dataAsTable,
                         this.theme.isDark,
+                        fontFamily,
+                        texts,
                     ).open()
                 },
             },

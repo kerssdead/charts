@@ -37,15 +37,17 @@ class FakeCanvas {
 
 (globalThis as unknown as { document: unknown }).document = { createElement: () => new FakeCanvas() }
 
-const load = () => {
+const loadModule = () => {
     let canvas!: typeof CanvasModule
 
     jest.isolateModules(() => {
         canvas = jest.requireActual<typeof CanvasModule>('@/helpers/Canvas')
     })
 
-    return canvas.offscreenLayer
+    return canvas
 }
+
+const load = () => loadModule().offscreenLayer
 
 const layerCanvas = (layer: CanvasRenderingContext2D) => layer.canvas as unknown as FakeCanvas
 
@@ -62,6 +64,17 @@ describe('Getting offscreen layer', () => {
 
         expect(offscreenLayer(200, 100))
             .toBe(offscreenLayer(50, 300))
+    })
+
+    it('Should create a new layer when the canvas factory changes', () => {
+        const { offscreenLayer } = loadModule()
+        const firstFactory = () => new FakeCanvas() as unknown as HTMLCanvasElement
+        const secondFactory = () => new FakeCanvas() as unknown as HTMLCanvasElement
+
+        const first = offscreenLayer(200, 100, firstFactory)
+
+        expect(offscreenLayer(200, 100, secondFactory))
+            .not.toBe(first)
     })
 
     it('Should grow layer to fit a larger area', () => {

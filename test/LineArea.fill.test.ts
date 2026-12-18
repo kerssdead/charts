@@ -8,7 +8,7 @@ const mockLayer: { current: unknown; requests: number[][] } = { current: null, r
 jest.mock('@/helpers/Canvas', () => ({
     ...jest.requireActual('@/helpers/Canvas'),
     offscreenLayer: (...size: number[]) => {
-        mockLayer.requests.push(size)
+        mockLayer.requests.push(size.slice(0, 2))
 
         return mockLayer.current
     },

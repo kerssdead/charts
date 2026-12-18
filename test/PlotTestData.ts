@@ -13,6 +13,7 @@ const formatValue = (value: string | number | Date | null): string | number => {
 }
 import type { QueueAction } from '@/builders/QueueItemsBuilder'
 import QueueItemsBuilder from '@/builders/QueueItemsBuilder'
+import TextContext from '@/helpers/TextContext'
 import Units from '@/helpers/Units'
 import PlotItemStyle from '@/render/plot/PlotItemStyle'
 import PlotLayout from '@/render/plot/PlotLayout'
@@ -25,6 +26,10 @@ import PlotSeries from '@/types/PlotSeries'
 import { isDisabledByFlag } from './ViewStateTestData'
 
 export const UNITS = new Units({ x: 1, y: 1 })
+
+const TEXT_CONTEXT = new TextContext('en-US', undefined, undefined, {
+    measure: (text, fontSize) => text.length * fontSize / 2,
+})
 
 export function createSeries(type: PlotType, ys: (number | null)[], extra: Partial<PlotSeries> = {}) {
     return new PlotSeries({
@@ -46,7 +51,7 @@ export function createPlot(
 ) {
     const plotData = { values, ...data } as PlotData
     const seriesGroups = new PlotSeriesGroups(values, isDisabledByFlag)
-    const layout = new PlotLayout(plotData, UNITS, seriesGroups)
+    const layout = new PlotLayout(plotData, UNITS, seriesGroups, TEXT_CONTEXT)
     const style = new PlotItemStyle(
         layout,
         seriesGroups,

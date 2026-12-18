@@ -1,6 +1,7 @@
 import { sum } from '@/helpers/Collections'
 import { OTHER_KEY } from '@/render/pie/PieConstants'
 import { FULL_ANGLE } from '@/static/constants/Index'
+import type { TextResources as Texts } from '@/static/TextResources'
 import TextResources from '@/static/TextResources'
 import type { IsDisabled } from '@/types/ChartViewState'
 import Sector from '@/types/Sector'
@@ -41,6 +42,7 @@ export function getSectorsWithSmallGroupedIntoOther(
     isDisabled: IsDisabled,
     isSmall: (sector: Sector) => boolean,
     otherColor: string,
+    texts: Texts = TextResources,
 ): KeyedSector[] {
     const keyedSectors = toKeyedSectors(sectors)
     const smallSectors = sectors.filter(sector => hasVisibleValue(sector, isDisabled) && isSmall(sector))
@@ -52,7 +54,7 @@ export function getSectorsWithSmallGroupedIntoOther(
     const smallSectorSet = new Set(smallSectors)
 
     const otherSector = new Sector({
-        label: TextResources.other,
+        label: texts.other,
         value: sum(smallSectors, sector => sector.value ?? 0),
         color: otherColor,
     })

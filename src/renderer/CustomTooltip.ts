@@ -3,14 +3,14 @@ import { floatingPanelHighlight } from '@/helpers/FloatingStyle'
 import { escapeHtml } from '@/helpers/Text'
 import FloatingElement from '@/renderer/FloatingElement'
 import { DEFAULT_LINE_WIDTH, Tooltip } from '@/static/constants/Index'
-import { getFontFamily } from '@/static/Typography'
+import { SYSTEM_FONT_FAMILY } from '@/static/Typography'
 import type { ThemePalette } from '@/Theme'
 import type ItemData from '@/types/ItemData'
 import type Point from '@/types/Point'
 
 const PLACEHOLDER = /\$\{\s*([^}\s]+)\s*}/g
 
-const TEXT_STYLES = new WeakMap<ThemePalette, string>()
+const TEXT_STYLES = new WeakMap<ThemePalette, Map<string, string>>()
 
 export default class CustomTooltip {
     private floating: FloatingElement | null = null
@@ -41,8 +41,15 @@ export default class CustomTooltip {
         }
     }
 
-    static fromText(text: string, theme: ThemePalette): string {
-        let style = TEXT_STYLES.get(theme)
+    static fromText(text: string, theme: ThemePalette, fontFamily = SYSTEM_FONT_FAMILY): string {
+        let styles = TEXT_STYLES.get(theme)
+
+        if (!styles) {
+            styles = new Map()
+            TEXT_STYLES.set(theme, styles)
+        }
+
+        let style = styles.get(fontFamily)
 
         if (style === undefined) {
             style = `padding: ${ String(Tooltip.padding) }px;
@@ -51,13 +58,13 @@ export default class CustomTooltip {
                        background: ${ theme.background };
                        box-shadow: ${ floatingPanelHighlight(theme.isDark) };
                        color: ${ theme.text };
-                       font: ${ String(Tooltip.fontSize) }px/${ String(Tooltip.rowHeight) }px ${ getFontFamily() };
+                       font: ${ String(Tooltip.fontSize) }px/${ String(Tooltip.rowHeight) }px ${ fontFamily };
                        box-sizing: border-box;
                        user-select: none;
                        white-space: pre-wrap;
                        overflow-wrap: anywhere`
 
-            TEXT_STYLES.set(theme, style)
+            styles.set(fontFamily, style)
         }
 
         return `<div style="${ style }">${ escapeHtml(text) }</div>`

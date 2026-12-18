@@ -30,7 +30,7 @@ const settings = {
     charts: [{ type: ChartType.Plot, data: { values: [] } }],
 } as unknown as ChartSettings
 
-const createQueue = () => new Queue({} as CanvasRenderingContext2D)
+const createQueue = () => new Queue()
 
 describe('Getting chart menu buttons', () => {
     afterEach(() => {
@@ -58,6 +58,7 @@ describe('Getting chart menu buttons', () => {
                     title: 'Chart',
                     exclude: undefined,
                     prepare: expect.any(Function),
+                    defaultName: TextResources.defaultImageName,
                 }),
             )
     })
@@ -72,7 +73,7 @@ describe('Getting chart menu buttons', () => {
         button?.action()
 
         expect(Export.asCsv)
-            .toHaveBeenCalledWith(settings.charts, settings.title)
+            .toHaveBeenCalledWith(settings.charts, settings.title, TextResources, undefined)
     })
 
     it('Should pass the dark flag to the table dialog', () => {
@@ -87,7 +88,7 @@ describe('Getting chart menu buttons', () => {
         expect(Decomposition.fromCharts)
             .toHaveBeenCalled()
         expect(Modal)
-            .toHaveBeenCalledWith('table', 'Chart', true)
+            .toHaveBeenCalledWith('table', 'Chart', true, expect.any(String), TextResources)
     })
 
     it('Should export PNG with the ratio, title and clean frame preparation after the menu fades', () => {
@@ -111,6 +112,7 @@ describe('Getting chart menu buttons', () => {
                 title: 'Chart',
                 exclude: undefined,
                 prepare: drawClean,
+                defaultName: TextResources.defaultImageName,
             })
     })
 
@@ -150,7 +152,7 @@ describe('Getting chart menu buttons', () => {
         menu.getButtons().find(item => item.text === TextResources.decomposeToTable)?.action()
 
         expect(Modal)
-            .toHaveBeenCalledWith('table', TextResources.dataAsTable, true)
+            .toHaveBeenCalledWith('table', TextResources.dataAsTable, true, expect.any(String), TextResources)
         expect(open)
             .toHaveBeenCalled()
     })
@@ -166,6 +168,6 @@ describe('Getting chart menu buttons', () => {
         exportCsv()
 
         expect(Export.asCsv)
-            .toHaveBeenCalledWith(settings.charts, 'Chart')
+            .toHaveBeenCalledWith(settings.charts, 'Chart', TextResources, undefined)
     })
 })

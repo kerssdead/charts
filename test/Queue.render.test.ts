@@ -1,3 +1,4 @@
+import CanvasRenderingBackend from '@/render/canvas/CanvasRenderingBackend'
 import Queue from '@/render/Queue'
 import { ItemFlag as f } from '@/static/ItemFlag'
 import { LIGHT_THEME } from '@/Theme'
@@ -5,103 +6,103 @@ import CanvasWindow from '@/types/CanvasWindow'
 import RenderItem from '@/types/RenderItem'
 import RenderItemRectangle from '@/types/RenderItemRectangle'
 
-import { DARK_THEME } from './TestTheme'
+import RecordingBackend from './RecordingBackend'
 
 const WINDOW = new CanvasWindow(100, 100)
 
-const context = () => ({
-    setTransform: jest.fn(),
-    clearRect: jest.fn(),
-    fillRect: jest.fn(),
-}) as unknown as CanvasRenderingContext2D
+const frame = (screen = WINDOW, now = 0) => ({ now, window: WINDOW, screen, theme: LIGHT_THEME })
 
-function item(key: string, layer: number, rendered: string[]) {
+const item = (key: string, layer: number) => {
     const result = new RenderItem(new RenderItemRectangle())
 
     result.key = key
     result.layer = layer
-    result.render = () => {
-        rendered.push(key)
-    }
 
     return result
 }
 
 describe('Rendering queue', () => {
-    it('Should render items in layer order', () => {
-        const rendered: string[] = []
-        const queue = new Queue(context())
+    it('passes items to the backend in layer order', () => {
+        const queue = new Queue()
+        const backend = new RecordingBackend()
 
-        queue.add([item('top', 2, rendered), item('bottom', 0, rendered), item('middle', 1, rendered)])
+        queue.add([item('top', 2), item('bottom', 0), item('middle', 1)])
 
-        queue.render({ now: 0, window: WINDOW, screen: WINDOW, theme: LIGHT_THEME })
+        backend.render(queue.prepare(frame()), false)
+        queue.completeFrame()
 
-        expect(rendered)
+        expect(backend.frames[0].items.map(renderItem => renderItem.key))
             .toEqual(['bottom', 'middle', 'top'])
     })
 
-    it('Should remove temp items after render', () => {
-        const rendered: string[] = []
-        const queue = new Queue(context())
-        const temp = item('temp', 0, rendered)
+    it('removes temporary items after the backend consumes the frame', () => {
+        const queue = new Queue()
+        const temp = item('temp', 0)
+        const backend = new RecordingBackend()
 
         temp.set(f.Removable, true)
+        queue.add([temp, item('kept', 0)])
 
-        queue.add([temp, item('kept', 0, rendered)])
-        queue.render({ now: 0, window: WINDOW, screen: WINDOW, theme: LIGHT_THEME })
+        const prepared = queue.prepare(frame())
+        backend.render(prepared, false)
+        queue.completeFrame()
 
-        expect(queue.items.map(i => i.key))
+        expect(backend.frames[0].items.map(renderItem => renderItem.key))
+            .toEqual(['temp', 'kept'])
+        expect(queue.items.map(renderItem => renderItem.key))
             .toEqual(['kept'])
     })
 
-    it('Should clear the canvas to transparency', () => {
-        const ctx = {
-            setTransform: jest.fn(),
-            clearRect: jest.fn(),
-            fillRect: jest.fn(),
-            fillStyle: '',
-        } as unknown as CanvasRenderingContext2D
-        const queue = new Queue(ctx)
-
-        queue.render({ now: 0, window: WINDOW, screen: WINDOW, theme: DARK_THEME })
-
-        expect(ctx.clearRect)
-            .toHaveBeenCalledWith(0, 0, WINDOW.width, WINDOW.height)
-        expect(ctx.fillRect)
-            .not.toHaveBeenCalled()
-    })
-
-    it('Should report animation of initializing items', () => {
-        const queue = new Queue(context())
-        const animated = item('animated', 0, [])
+    it('reports animation while an item initializes', () => {
+        const queue = new Queue()
+        const animated = item('animated', 0)
 
         animated.animation.initDuration = 100
-
         queue.add([animated])
 
-        expect(queue.render({ now: 0, window: WINDOW, screen: WINDOW, theme: LIGHT_THEME }))
+        expect(queue.prepare(frame()).isAnimating)
             .toBe(true)
     })
 
-    it('Should render fixed items in the screen window', () => {
-        const queue = new Queue(context())
-        const fixed = new RenderItem(new RenderItemRectangle())
-        const scrolled = new RenderItem(new RenderItemRectangle())
+    it('prepares fixed items against the screen window', () => {
+        const queue = new Queue()
+        const fixed = item('fixed', 0)
+        const scrolled = item('scrolled', 1)
         const windows: CanvasWindow[] = []
         const screen = new CanvasWindow(200, 200)
 
         fixed.set(f.Fixed, true)
 
         for (const result of [fixed, scrolled]) {
-            result.render = (_ctx, frame) => {
-                windows.push(frame.window)
+            const prepare = result.prepare.bind(result)
+
+            result.prepare = (window, currentScreen, now, theme) => {
+                windows.push(window)
+
+                return prepare(window, currentScreen, now, theme)
             }
         }
 
         queue.add([fixed, scrolled])
-        queue.render({ now: 0, window: WINDOW, screen, theme: LIGHT_THEME })
+        queue.prepare(frame(screen))
 
         expect(windows)
             .toEqual([screen, WINDOW])
+    })
+
+    it('clears the target to transparency in the Canvas backend', () => {
+        const ctx = {
+            setTransform: jest.fn(),
+            clearRect: jest.fn(),
+            globalAlpha: 1,
+        } as unknown as CanvasRenderingContext2D
+        const canvas = { width: 100, height: 100, getContext: () => ctx } as unknown as HTMLCanvasElement
+        const backend = new CanvasRenderingBackend(canvas)
+        const queue = new Queue()
+
+        backend.render(queue.prepare(frame()), false)
+
+        expect(ctx.clearRect)
+            .toHaveBeenCalledWith(0, 0, WINDOW.width, WINDOW.height)
     })
 })

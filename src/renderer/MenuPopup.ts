@@ -3,7 +3,7 @@ import { FLOATING_PANEL_BLUR, floatingPanelShadow } from '@/helpers/FloatingStyl
 import FloatingElement from '@/renderer/FloatingElement'
 import { ContextMenu } from '@/static/constants/Index'
 import { Events, Keys } from '@/static/Enums'
-import { getFontFamily } from '@/static/Typography'
+import { SYSTEM_FONT_FAMILY } from '@/static/Typography'
 import type { ThemePalette } from '@/Theme'
 import type ButtonOptions from '@/types/ButtonOptions'
 import type Point from '@/types/Point'
@@ -11,6 +11,7 @@ import type Point from '@/types/Point'
 export interface MenuPopupOptions {
     options: ButtonOptions[]
     theme: ThemePalette
+    fontFamily?: string
     select: (action: () => void) => void
     dismiss: () => void
 }
@@ -32,7 +33,7 @@ export default class MenuPopup {
 
     private isHighlightVisible = false
 
-    constructor(canvas: HTMLCanvasElement, { options, theme, select, dismiss }: MenuPopupOptions) {
+    constructor(canvas: HTMLCanvasElement, { options, theme, fontFamily, select, dismiss }: MenuPopupOptions) {
         this.theme = theme
         this.floating = new FloatingElement(canvas, ContextMenu.offset)
 
@@ -47,7 +48,7 @@ export default class MenuPopup {
             borderRadius: `${ String(ContextMenu.menuRadius) }px`,
             background: theme.floatingBackground,
             color: theme.text,
-            font: `${ String(ContextMenu.fontSize) }px ${ getFontFamily() }`,
+            font: `${ String(ContextMenu.fontSize) }px ${ fontFamily ?? SYSTEM_FONT_FAMILY }`,
             overscrollBehavior: 'contain',
             userSelect: 'none',
             transformOrigin: 'center',

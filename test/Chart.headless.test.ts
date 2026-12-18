@@ -1,6 +1,4 @@
 import { normalize } from '@/charts/Settings'
-import { setCanvasFactory } from '@/helpers/Canvas'
-import { setImageLoader } from '@/helpers/Images'
 import noop from '@/helpers/Noop'
 import OCharts from '@/OCharts'
 import { ChartType } from '@/static/Enums'
@@ -161,8 +159,6 @@ const BROWSER_GLOBALS = [
 ]
 
 afterEach(() => {
-    setCanvasFactory(null)
-    setImageLoader(null)
     jest.restoreAllMocks()
 
     delete (globalThis as any).matchMedia
@@ -245,6 +241,50 @@ describe('Rendering charts headlessly', () => {
             .not.toThrow()
     })
 
+    it('Should keep canvas factories and image loaders independent between simultaneous charts', async () => {
+        const firstCanvas = createMockCanvas()
+        const secondCanvas = createMockCanvas()
+        const firstFactory = jest.fn(createMockCanvas)
+        const secondFactory = jest.fn(createMockCanvas)
+        const firstImage = createImage()
+        const secondImage = { ...createImage(), width: 128, height: 128, naturalWidth: 128, naturalHeight: 128 }
+        const firstLoader = jest.fn(() => Promise.resolve(firstImage as unknown as CanvasImageSource))
+        const secondLoader = jest.fn(() => Promise.resolve(secondImage as unknown as CanvasImageSource))
+        const url = 'https://example.com/shared.png'
+        const first = createChart(firstCanvas, createOptions(
+            ChartType.HeatMap,
+            heatMapData(url),
+            { createCanvas: firstFactory, loadImage: firstLoader },
+        ))
+        const second = createChart(secondCanvas, createOptions(
+            ChartType.HeatMap,
+            heatMapData(url),
+            { createCanvas: secondFactory, loadImage: secondLoader },
+        ))
+
+        await Promise.all([first.whenReady(), second.whenReady()])
+
+        expect(firstFactory)
+            .toHaveBeenCalled()
+        expect(secondFactory)
+            .toHaveBeenCalled()
+        expect([firstLoader.mock.calls, secondLoader.mock.calls])
+            .toEqual([[[url]], [[url]]])
+        expect(firstCanvas.calls.drawImage)
+            .toBeGreaterThan(0)
+        expect(secondCanvas.calls.drawImage)
+            .toBeGreaterThan(0)
+
+        const secondCalls = drawCalls(secondCanvas)
+
+        first.destroy()
+        second.render()
+
+        expect(drawCalls(secondCanvas))
+            .toBeGreaterThan(secondCalls)
+        second.destroy()
+    })
+
     it('Should resize headless dimensions when settings are applied', () => {
         const canvas = createMockCanvas()
         const chart = createChart(canvas, createOptions(ChartType.Pie, PIE))
@@ -262,6 +302,33 @@ describe('Rendering charts headlessly', () => {
         })
             .not.toThrow()
     })
+})
+
+it('Should stop an in-flight readiness wait when destroyed', async () => {
+    let resolve: (image: CanvasImageSource) => void = () => {
+        noop()
+    }
+
+    const loadImage = () => new Promise<CanvasImageSource>(done => resolve = done)
+    const canvas = createMockCanvas()
+    const chart = createChart(canvas, createOptions(
+        ChartType.HeatMap,
+        heatMapData('https://example.com/pending.png'),
+        { loadImage },
+    ))
+    const ready = chart.whenReady()
+    const callsBeforeDestroy = drawCalls(canvas)
+
+    chart.destroy()
+
+    await expect(ready)
+        .resolves.toBeUndefined()
+
+    resolve(createImage() as unknown as CanvasImageSource)
+    await Promise.resolve()
+
+    expect(drawCalls(canvas))
+        .toBe(callsBeforeDestroy)
 })
 
 describe('Normalizing static mode', () => {

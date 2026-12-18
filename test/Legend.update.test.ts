@@ -61,7 +61,7 @@ const update = (
 
 describe('Updating legend', () => {
     it('Should keep the reset label inside a tiny canvas for fuzzer case -1537046865', () => {
-        const queue = new Queue({} as CanvasRenderingContext2D)
+        const queue = new Queue()
         const target = create(LegendPlace.Right)
 
         target.resize(2, 375)
@@ -72,7 +72,7 @@ describe('Updating legend', () => {
     })
 
     it('Should keep the reset label inside the canvas for fuzzer case -1537046865', () => {
-        const queue = new Queue({} as CanvasRenderingContext2D)
+        const queue = new Queue()
         const target = create(LegendPlace.Right)
 
         target.resize(400, 375, 418)
@@ -96,7 +96,7 @@ describe('Updating legend', () => {
     })
 
     it('Should build legend items after resizing', () => {
-        const queue = new Queue({} as CanvasRenderingContext2D)
+        const queue = new Queue()
         const legend = create()
 
         update(legend, queue)
@@ -108,7 +108,7 @@ describe('Updating legend', () => {
     })
 
     it('Should use the theme canvas colour for the legend background', () => {
-        const queue = new Queue({} as CanvasRenderingContext2D)
+        const queue = new Queue()
         const legend = create()
 
         update(legend, queue, null, DARK_THEME)
@@ -131,7 +131,7 @@ describe('Updating legend', () => {
         viewState.apply(settings)
 
         const legend = new Legend(settings, viewState)
-        const queue = new Queue({} as CanvasRenderingContext2D)
+        const queue = new Queue()
 
         expect(update(legend, queue))
             .toBe(false)
@@ -141,7 +141,7 @@ describe('Updating legend', () => {
 
     it('Should reserve the legend size when it is moving', () => {
         const legend = create()
-        const queue = new Queue({} as CanvasRenderingContext2D)
+        const queue = new Queue()
 
         update(legend, queue)
         legend.applySettings(createSettings(LegendPlace.Bottom))
@@ -151,7 +151,7 @@ describe('Updating legend', () => {
     })
 
     it('Should update backgrounds without rebuilding when the hover changes', () => {
-        const queue = new Queue({} as CanvasRenderingContext2D)
+        const queue = new Queue()
         const legend = create()
         const frame = (mouse: { x: number; y: number } | null, now: number) => {
             return { queue, mouse, now, theme: LIGHT_THEME, isInstant: true } as unknown as Frame
@@ -173,7 +173,7 @@ describe('Updating legend', () => {
     })
 
     it('Should keep leaving entries while moving between settings', () => {
-        const queue = new Queue({} as CanvasRenderingContext2D)
+        const queue = new Queue()
         const legend = create()
 
         update(legend, queue)
@@ -206,7 +206,7 @@ describe('Interacting with legend', () => {
 
     it('Should report the change when an entry is toggled', () => {
         const onChange = jest.fn()
-        const queue = new Queue({} as CanvasRenderingContext2D)
+        const queue = new Queue()
         const legend = create(LegendPlace.Bottom, onChange)
 
         update(legend, queue)
@@ -219,7 +219,7 @@ describe('Interacting with legend', () => {
 
     it('Should report the change when the reset button is clicked', () => {
         const onChange = jest.fn()
-        const queue = new Queue({} as CanvasRenderingContext2D)
+        const queue = new Queue()
         const legend = create(LegendPlace.Bottom, onChange)
 
         update(legend, queue)
@@ -232,7 +232,7 @@ describe('Interacting with legend', () => {
 
 describe('Destroying legend', () => {
     it('Should drop all legend state', () => {
-        const queue = new Queue({} as CanvasRenderingContext2D)
+        const queue = new Queue()
         const legend = create()
 
         update(legend, queue)

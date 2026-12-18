@@ -4,13 +4,13 @@ beforeEach(installAnimationFrames)
 
 describe('Cancelling a frame', () => {
     it('Should cancel the pending frame', () => {
-        const { frames, queue } = createFrames()
+        const { frames, backend } = createFrames()
 
         frames.request()
         frames.cancel()
         runFrame(100)
 
-        expect(queue.render)
+        expect(backend.render)
             .not.toHaveBeenCalled()
     })
 

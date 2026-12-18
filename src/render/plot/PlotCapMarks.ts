@@ -4,6 +4,7 @@ import type QueueRectangleItemBuilder from '@/builders/QueueRectangleItemBuilder
 import type QueueTextItemBuilder from '@/builders/QueueTextItemBuilder'
 import { maxOf } from '@/helpers/Collections'
 import { short, stringWidth } from '@/helpers/Text'
+import type TextContext from '@/helpers/TextContext'
 import type Units from '@/helpers/Units'
 import { getStackKey } from '@/render/plot/PlotColumnGroups'
 import { COORDS_MAX_X } from '@/static/constants/Index'
@@ -42,6 +43,7 @@ export function addColumnCapMarks(
     items: QueueItemsBuilder,
     units: Units,
     { span: column, edge: top, value }: CapPosition,
+    textContext?: TextContext,
 ): CapMarks {
     const width = column.end - column.start
     const center = column.start + width / 2
@@ -61,9 +63,9 @@ export function addColumnCapMarks(
         .stop(center, caretTop)
         .stop(center + caretHalf, caretBottom)
 
-    const label = short(value, true)
+    const label = short(value, true, textContext?.locale)
     const labelBottom = caretTop - units.y(VALUE_GAP)
-    const isLabelFitting = stringWidth(label, CAP_VALUE_FONT) <= units.toPxX(width)
+    const isLabelFitting = stringWidth(label, CAP_VALUE_FONT, textContext) <= units.toPxX(width)
                  && labelBottom - units.y(CAP_VALUE_FONT) >= 0
 
     const valueLabel = isLabelFitting
@@ -80,6 +82,7 @@ export function addBarCapMarks(
     items: QueueItemsBuilder,
     units: Units,
     { span: bar, edge: end, value }: CapPosition,
+    textContext?: TextContext,
 ): CapMarks {
     const height = bar.end - bar.start
     const middle = bar.start + height / 2
@@ -100,10 +103,10 @@ export function addBarCapMarks(
         .stop(caretRight, middle)
         .stop(caretLeft, middle + caretHalf)
 
-    const label = short(value, true)
+    const label = short(value, true, textContext?.locale)
     const labelLeft = caretRight + units.x(VALUE_GAP)
     const isLabelFitting = CAP_VALUE_FONT <= units.toPxY(height)
-                 && labelLeft + units.x(stringWidth(label, CAP_VALUE_FONT)) <= COORDS_MAX_X
+                 && labelLeft + units.x(stringWidth(label, CAP_VALUE_FONT, textContext)) <= COORDS_MAX_X
 
     const valueLabel = isLabelFitting
         ? items.text(label)
@@ -121,6 +124,7 @@ export function getCapRoom(
     series: PlotSeries[],
     yMax: number | undefined,
     isBarOnly: boolean,
+    textContext?: TextContext,
 ): { top: number; right: number } {
     if (yMax === undefined) {
         return { top: 0, right: 0 }
@@ -128,7 +132,7 @@ export function getCapRoom(
 
     const columns = getColumnTotals(series).filter(total => total > yMax)
     const bars = isBarOnly ? getValues(series, PlotType.Bar).filter(value => value > yMax) : []
-    const widestBar = maxOf(bars, value => stringWidth(short(value, true), CAP_VALUE_FONT))
+    const widestBar = maxOf(bars, value => stringWidth(short(value, true, textContext?.locale), CAP_VALUE_FONT, textContext))
 
     return {
         top: columns.length > 0 ? units.y(COLUMN_CAP_HEIGHT) : 0,

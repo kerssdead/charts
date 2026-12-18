@@ -2,6 +2,7 @@ import QueueItemsBuilder from '@/builders/QueueItemsBuilder'
 import { withAlpha } from '@/helpers/Color'
 import { getRenderItemText } from '@/helpers/RenderItemShapes'
 import { stringWidth } from '@/helpers/Text'
+import TextContext from '@/helpers/TextContext'
 import type { ProcessContext } from '@/render/ChartProcess'
 import { MUTED_ALPHA } from '@/render/treeBar/TreeBarConstants'
 import TreeBarProcess from '@/render/treeBar/TreeBarProcess'
@@ -28,7 +29,11 @@ jest.mock('@/helpers/Text', () => ({
 
 const PIXEL = { x: 5000 / 1000, y: 5000 / 400 }
 
-const SETTINGS: ProcessSettings = { valuePostfix: undefined, theme: LIGHT_THEME }
+const SETTINGS: ProcessSettings = {
+    valuePostfix: undefined,
+    theme: LIGHT_THEME,
+    textContext: new TextContext('en-US', undefined, undefined, { measure: text => text.length }),
+}
 
 const BAR = { x: 104 * PIXEL.x, width: 880 * PIXEL.x }
 
@@ -47,8 +52,12 @@ function create(
     return new TreeBarProcess({ values: [], ...data }, PIXEL, settings, { state, ...context })
 }
 
-function getItems(process: TreeBarProcess) {
-    return new Map<string, RenderItem>(QueueItemsBuilder.build([...process.getFixedData(), ...process.getData()]).map(item => [item.key ?? '', item]))
+function getItems(process: TreeBarProcess, textContext = SETTINGS.textContext) {
+    return new Map<string, RenderItem>(QueueItemsBuilder.build(
+        [...process.getFixedData(), ...process.getData()],
+        false,
+        textContext,
+    ).map(item => [item.key ?? '', item]))
 }
 
 const rect = (items: Map<string, RenderItem>, key: string) => items.get(key)?.shape as RenderItemRectangle
@@ -208,7 +217,7 @@ describe('Getting tree bar data', () => {
             (items.get('tree-bar-row-a-cell-amount')?.shape as RenderItemText).value,
             (items.get('tree-bar-row-a-cell-code')?.shape as RenderItemText).value,
             (items.get('tree-bar-row-a-bar-label')?.shape as RenderItemText).value,
-        ]).toEqual([(1234.5).toLocaleString(undefined, { maximumFractionDigits: 2 }), 'XY', '1.2K'])
+        ]).toEqual([(1234.5).toLocaleString('en-US', { maximumFractionDigits: 2 }), 'XY', '1.2K'])
     })
 
     it('Should use the theme colours for header lines and muted text', () => {

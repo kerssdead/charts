@@ -12,7 +12,7 @@ const settings = {
 
 describe('Removing chart menu', () => {
     it('Should clear the menu button and its queue items', () => {
-        const queue = new Queue({} as CanvasRenderingContext2D)
+        const queue = new Queue()
         const remove = jest.spyOn(queue, 'remove')
         const menu = new ChartMenu({} as HTMLCanvasElement, queue, jest.fn(), jest.fn())
 

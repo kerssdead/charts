@@ -1,14 +1,14 @@
 import { Attribute, Tag } from '@/static/Enums'
 import TextResources from '@/static/TextResources'
-import { setFontFamily, SYSTEM_FONT_FAMILY } from '@/static/Typography'
+import { SYSTEM_FONT_FAMILY } from '@/static/Typography'
 import Modal from '@/ui/Modal'
 
 import { FakeElement, installFakeDocument } from './FakeDocument'
 
-const create = (isDark?: boolean) => {
+const create = (isDark?: boolean, fontFamily?: string, texts = TextResources) => {
     const body = installFakeDocument()
 
-    const modal = new Modal(undefined, 'Title', isDark)
+    const modal = new Modal(undefined, 'Title', isDark, fontFamily, texts)
 
     const element = body.elements[0]
 
@@ -31,10 +31,6 @@ const closeButton = (element: FakeElement) => {
 }
 
 describe('Creating modal', () => {
-    afterEach(() => {
-        setFontFamily(undefined)
-    })
-
     it('Should not use the dark theme by default', () => {
         expect([...create().element.classes])
             .toEqual(['o-modal'])
@@ -51,9 +47,7 @@ describe('Creating modal', () => {
     })
 
     it('Should use the chart font family', () => {
-        setFontFamily('Georgia')
-
-        expect(create().element.style.fontFamily)
+        expect(create(undefined, 'Georgia').element.style.fontFamily)
             .toBe('Georgia')
     })
 })
@@ -145,6 +139,13 @@ describe('Modal content', () => {
 
         expect(closeButton(element).getAttribute(Attribute.AriaLabel))
             .toBe(TextResources.close)
+    })
+
+    it('Should use instance-specific localized close text', () => {
+        const { element } = create(undefined, 'Georgia', { ...TextResources, close: 'Fermer' })
+
+        expect(closeButton(element).getAttribute(Attribute.AriaLabel))
+            .toBe('Fermer')
     })
 
     it('Should label the dialog with its title', () => {

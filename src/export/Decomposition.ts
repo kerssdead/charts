@@ -4,6 +4,8 @@ import { toTabSeparatedText } from '@/export/TableText'
 import TableToolbar from '@/export/TableToolbar'
 import TableView from '@/export/TableView'
 import { TableClasses } from '@/static/Enums'
+import type { TextResources as Texts } from '@/static/TextResources'
+import TextResources from '@/static/TextResources'
 import type ChartItem from '@/types/ChartItem'
 import type { IsDisabled } from '@/types/ChartViewState'
 
@@ -15,9 +17,11 @@ const Decomposition = {
         isDisabled: IsDisabled,
         onSave: () => void,
         decimals?: number,
+        texts: Texts = TextResources,
+        locale?: string,
     ): HTMLDivElement {
-        const tables = charts.map(chart => summarizeTable(chart, getTableRows(chart, isDisabled)))
-        const views = tables.map(table => new TableView(table, decimals))
+        const tables = charts.map(chart => summarizeTable(chart, getTableRows(chart, isDisabled, texts, locale), texts))
+        const views = tables.map(table => new TableView(table, decimals, texts, locale))
 
         const list = div(TableClasses.List, views.map((view, index) => {
             const chartTitle = charts[index].title
@@ -34,8 +38,9 @@ const Decomposition = {
                     view.filter(query)
                 }
             },
-            getText: () => tables.map(toTabSeparatedText).join('\n\n'),
+            getText: () => tables.map(table => toTabSeparatedText(table, texts)).join('\n\n'),
             onSave,
+            texts,
         })
 
         return div(TableClasses.Tables, [toolbar, list])

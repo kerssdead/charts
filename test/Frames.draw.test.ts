@@ -25,24 +25,26 @@ describe('Drawing frames', () => {
     })
 
     it('Should keep the scene when the palette is unchanged', () => {
-        const { frames, rebuildForTheme, queue } = createFrames()
+        const { frames, rebuildForTheme, queue, backend } = createFrames()
 
         frames.request()
         runFrame(100)
 
         expect(rebuildForTheme)
             .not.toHaveBeenCalled()
-        expect(queue.render)
+        expect(queue.prepare)
             .toHaveBeenCalledWith(expect.objectContaining({
                 now: 100,
                 window: WINDOW,
                 screen: SCREEN,
                 theme: LIGHT_THEME,
-            }), false)
+            }))
+        expect(backend.render)
+            .toHaveBeenCalledWith(expect.objectContaining({ items: [], isAnimating: false }), false)
     })
 
     it('Should skip rendering when nothing changed since the previous frame', () => {
-        const { frames, queue } = createFrames()
+        const { frames, queue, backend } = createFrames()
 
         frames.request()
         runFrame(100)
@@ -50,12 +52,12 @@ describe('Drawing frames', () => {
         frames.request()
         runFrame(116)
 
-        expect(queue.render)
+        expect(backend.render)
             .toHaveBeenCalledTimes(1)
     })
 
     it('Should render when the queue changes', () => {
-        const { frames, queue } = createFrames()
+        const { frames, queue, backend } = createFrames()
 
         frames.request()
         runFrame(100)
@@ -64,12 +66,12 @@ describe('Drawing frames', () => {
         frames.request()
         runFrame(116)
 
-        expect(queue.render)
+        expect(backend.render)
             .toHaveBeenCalledTimes(2)
     })
 
     it('Should render while an animation is in progress', () => {
-        const { frames, queue } = createFrames()
+        const { frames, queue, backend } = createFrames()
 
         queue.animate.mockReturnValue(true)
         frames.request()
@@ -79,30 +81,30 @@ describe('Drawing frames', () => {
         frames.request()
         runFrame(116)
 
-        expect(queue.render)
+        expect(backend.render)
             .toHaveBeenCalledTimes(2)
     })
 
     it('Should render one more frame after an animation ends', () => {
-        const { frames, queue } = createFrames()
+        const { frames, queue, backend } = createFrames()
 
         queue.animate.mockReturnValueOnce(true)
         frames.request()
         runFrame(100)
         runFrame(116)
 
-        expect(queue.render)
+        expect(backend.render)
             .toHaveBeenCalledTimes(2)
 
         frames.request()
         runFrame(132)
 
-        expect(queue.render)
+        expect(backend.render)
             .toHaveBeenCalledTimes(2)
     })
 
     it('Should render when the theme changes', () => {
-        const { frames, queue } = createFrames()
+        const { frames, queue, backend } = createFrames()
 
         frames.request()
         runFrame(100)
@@ -111,17 +113,17 @@ describe('Drawing frames', () => {
         frames.request()
         runFrame(116)
 
-        expect(queue.render)
+        expect(queue.prepare)
             .toHaveBeenLastCalledWith(expect.objectContaining({
                 now: 116,
                 window: WINDOW,
                 screen: SCREEN,
                 theme: DARK_THEME,
-            }), false)
+            }))
     })
 
     it('Should render when the window moves or resizes', () => {
-        const { frames, queue, layout } = createFrames()
+        const { frames, backend, layout } = createFrames()
 
         Object.assign(layout, { window: { x: 0, y: 0, width: 10, height: 10 } })
         frames.request()
@@ -131,12 +133,12 @@ describe('Drawing frames', () => {
         frames.request()
         runFrame(116)
 
-        expect(queue.render)
+        expect(backend.render)
             .toHaveBeenCalledTimes(2)
     })
 
     it('Should skip rendering when the window is replaced by an equal one', () => {
-        const { frames, queue, layout } = createFrames()
+        const { frames, backend, layout } = createFrames()
 
         Object.assign(layout, { window: { x: 0, y: 0, width: 10, height: 10 } })
         frames.request()
@@ -146,12 +148,12 @@ describe('Drawing frames', () => {
         frames.request()
         runFrame(116)
 
-        expect(queue.render)
+        expect(backend.render)
             .toHaveBeenCalledTimes(1)
     })
 
     it('Should render when a panel body changes', () => {
-        const { frames, queue, panels } = createFrames()
+        const { frames, backend, panels } = createFrames()
         const panel = { window: { x: 0, y: 0, width: 5, height: 5 }, body: { x: 0, y: 0, width: 5, height: 5 } }
 
         Object.assign(panels, { list: [panel] })
@@ -162,12 +164,12 @@ describe('Drawing frames', () => {
         frames.request()
         runFrame(116)
 
-        expect(queue.render)
+        expect(backend.render)
             .toHaveBeenCalledTimes(2)
     })
 
     it('Should render when a panel is added', () => {
-        const { frames, queue, panels } = createFrames()
+        const { frames, backend, panels } = createFrames()
         const rect = { x: 0, y: 0, width: 5, height: 5 }
 
         frames.request()
@@ -177,7 +179,7 @@ describe('Drawing frames', () => {
         frames.request()
         runFrame(116)
 
-        expect(queue.render)
+        expect(backend.render)
             .toHaveBeenCalledTimes(2)
     })
 
@@ -189,7 +191,7 @@ describe('Drawing frames', () => {
         const animateOnce = () => {
             const scene = createFrames()
 
-            scene.queue.render.mockReturnValueOnce(true)
+            scene.queue.prepare.mockReturnValueOnce({ isAnimating: true, items: [], version: 0 })
             scene.frames.request()
             runFrame(100)
             runFrame(116)
@@ -198,15 +200,13 @@ describe('Drawing frames', () => {
         }
 
         it('Should renew canvas buffers, redraw and release layers two seconds after animation ends', () => {
-            const { queue, renewCanvas, releaseLayers } = animateOnce()
+            const { backend, renewCanvas, releaseLayers } = animateOnce()
             const calls: string[] = []
 
             renewCanvas.mockImplementation(() => calls.push('renew'))
             releaseLayers.mockImplementation(() => calls.push('release'))
-            queue.render.mockImplementation(() => {
+            backend.render.mockImplementation(() => {
                 calls.push('render')
-
-                return false
             })
             jest.advanceTimersByTime(2000)
 
@@ -226,7 +226,7 @@ describe('Drawing frames', () => {
         it('Should not renew canvas buffers while animating', () => {
             const { frames, queue, renewCanvas } = createFrames()
 
-            queue.render.mockReturnValue(true)
+            queue.prepare.mockReturnValue({ isAnimating: true, items: [], version: 0 })
             frames.request()
             runFrame(100)
             runFrame(116)

@@ -1,48 +1,21 @@
-import { localeCached, setLocalization } from '@/static/Localization'
+import { localeCached } from '@/static/Localization'
 
 describe('Caching by locale', () => {
-    afterEach(() => {
-        setLocalization(undefined, undefined)
-    })
-
-    it('Should create the value once per locale', () => {
+    it('Should create the value once for each explicit locale', () => {
         const create = jest.fn((locale: string | undefined) => ({ locale }))
         const get = localeCached(create)
 
-        expect(get())
-            .toBe(get())
+        expect([get('fr'), get('fr'), get('de'), get()])
+            .toEqual([{ locale: 'fr' }, { locale: 'fr' }, { locale: 'de' }, { locale: undefined }])
         expect(create)
-            .toHaveBeenCalledTimes(1)
+            .toHaveBeenCalledTimes(3)
     })
 
-    it('Should create the value for the current locale', () => {
-        const get = localeCached(locale => locale)
+    it('Should keep separate caches for independent formatters', () => {
+        const first = localeCached(locale => ({ owner: 'first', locale }))
+        const second = localeCached(locale => ({ owner: 'second', locale }))
 
-        setLocalization('fr', undefined)
-
-        expect(get())
-            .toBe('fr')
-    })
-
-    it('Should recreate the value when the locale changes', () => {
-        const get = localeCached(locale => locale)
-
-        get()
-        setLocalization('de', undefined)
-
-        expect(get())
-            .toBe('de')
-    })
-
-    it('Should keep the value when only strings change', () => {
-        const create = jest.fn(() => ({}))
-        const get = localeCached(create)
-
-        get()
-        setLocalization(undefined, { reset: 'Clear' })
-        get()
-
-        expect(create)
-            .toHaveBeenCalledTimes(1)
+        expect([first('fr'), second('fr')])
+            .toEqual([{ owner: 'first', locale: 'fr' }, { owner: 'second', locale: 'fr' }])
     })
 })

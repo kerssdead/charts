@@ -58,4 +58,20 @@ describe('Destroying canvas host', () => {
         expect(events.onAttach)
             .not.toHaveBeenCalled()
     })
+
+    it('Should ignore queued observer callbacks after destruction', () => {
+        const { environment, events, host } = create()
+
+        host.destroy()
+        host.destroy()
+        environment.resizeElement(100, 50)
+        environment.setInViewport(false)
+
+        expect(events.onResize)
+            .not.toHaveBeenCalled()
+        expect(events.onDetach)
+            .not.toHaveBeenCalled()
+        expect(events.onAttach)
+            .not.toHaveBeenCalled()
+    })
 })

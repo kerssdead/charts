@@ -1,39 +1,10 @@
-import CellLabelsLayer from '@/helpers/CellLabelsLayer'
+import CellLabelsLayer from '@/render/canvas/CanvasCellLabels'
 import type CellsRenderData from '@/types/CellsRenderData'
 
-interface Layer { width: number; height: number }
+import { createCanvas, layers } from './CellLabelsLayerCanvasMock'
 
-interface LayerContext {
-    setTransform: jest.Mock
-    fillText: jest.Mock
-    font: string
-    globalAlpha: number
-    fillStyle: string
-    fills: { text: string; x: number; y: number; alpha: number; color: string }[]
-}
-
-const layers: { canvas: Layer; ctx: LayerContext }[] = []
-
-jest.mock('@/helpers/Canvas', () => ({
-    createCanvas: () => {
-        const canvas = { width: 0, height: 0 }
-        const ctx: LayerContext = {
-            setTransform: jest.fn(),
-            font: '',
-            globalAlpha: 1,
-            fillStyle: '',
-            fills: [],
-            fillText: jest.fn((text: string, x: number, y: number) => {
-                ctx.fills.push({ text, x, y, alpha: ctx.globalAlpha, color: ctx.fillStyle })
-            }),
-        }
-
-        layers.push({ canvas, ctx })
-
-        return canvas
-    },
-    getContext: (canvas: Layer) => layers.find(layer => layer.canvas === canvas)?.ctx,
-}))
+jest.mock('@/helpers/Canvas', () => jest.requireActual('./CellLabelsLayerCanvasMock').canvasModule())
+jest.mock('@/helpers/CanvasFactory', () => jest.requireActual('./CellLabelsLayerCanvasMock').canvasFactoryModule())
 
 const cells = (labels: CellsRenderData['labels']): CellsRenderData => ({
     columns: 2,
@@ -66,42 +37,49 @@ describe('Rendering cell labels', () => {
     })
 
     it('Should write every label in the middle of its cell', () => {
-        render(new CellLabelsLayer())
+        render(new CellLabelsLayer(createCanvas))
 
         expect(layers[0].ctx.fills.map(({ text, x, y }) => [text, x, y]))
             .toEqual([['a', 60, 73], ['b', 160, 73]])
     })
 
-    it('Should write every label in its own color', () => {
+    it('Should use the default canvas factory', () => {
         render(new CellLabelsLayer())
+
+        expect(layers[0].ctx.fills.map(fill => fill.text))
+            .toEqual(['a', 'b'])
+    })
+
+    it('Should write every label in its own color', () => {
+        render(new CellLabelsLayer(createCanvas))
 
         expect(layers[0].ctx.fills.map(fill => fill.color))
             .toEqual(['#000000', '#ffffff'])
     })
 
     it('Should write labels in the label size', () => {
-        render(new CellLabelsLayer())
+        render(new CellLabelsLayer(createCanvas))
 
         expect(layers[0].ctx.font)
             .toMatch(/^10px /)
     })
 
     it('Should skip cells without a label', () => {
-        render(new CellLabelsLayer(), cells([null, { text: 'b', color: '#ffffff' }]))
+        render(new CellLabelsLayer(createCanvas), cells([null, { text: 'b', color: '#ffffff' }]))
 
         expect(layers[0].ctx.fills.map(fill => fill.text))
             .toEqual(['b'])
     })
 
     it('Should fade every label by its own alpha', () => {
-        render(new CellLabelsLayer(), TWO, { getAlpha: index => index === 0 ? .25 : 0 })
+        render(new CellLabelsLayer(createCanvas), TWO, { getAlpha: index => index === 0 ? .25 : 0 })
 
         expect(layers[0].ctx.fills.map(fill => [fill.text, fill.alpha]))
             .toEqual([['a', .25]])
     })
 
     it('Should draw nothing without labels', () => {
-        const ctx = render(new CellLabelsLayer(), cells([]))
+        const ctx = render(new CellLabelsLayer(createCanvas), cells([]))
 
         expect(ctx.drawImage)
             .not.toHaveBeenCalled()
@@ -110,14 +88,14 @@ describe('Rendering cell labels', () => {
     })
 
     it('Should draw the layer over the box', () => {
-        const ctx = render(new CellLabelsLayer())
+        const ctx = render(new CellLabelsLayer(createCanvas))
 
         expect(ctx.drawImage)
             .toHaveBeenCalledWith(layers[0].canvas, 10, 20, 200, 100)
     })
 
     it('Should write labels at the pixel ratio of the canvas', () => {
-        const ctx = render(new CellLabelsLayer(), TWO, { ctx: target(2) })
+        const ctx = render(new CellLabelsLayer(createCanvas), TWO, { ctx: target(2) })
 
         expect([layers[0].canvas.width, layers[0].canvas.height])
             .toEqual([400, 200])
@@ -128,14 +106,14 @@ describe('Rendering cell labels', () => {
     })
 
     it('Should align the layer to whole pixels', () => {
-        const ctx = render(new CellLabelsLayer(), TWO, { box: { x: 10.5, y: 20.25, width: 200, height: 100 } })
+        const ctx = render(new CellLabelsLayer(createCanvas), TWO, { box: { x: 10.5, y: 20.25, width: 200, height: 100 } })
 
         expect(ctx.drawImage)
             .toHaveBeenCalledWith(layers[0].canvas, 10, 20, 201, 101)
     })
 
     it('Should reuse the written labels while nothing changes', () => {
-        const layer = new CellLabelsLayer()
+        const layer = new CellLabelsLayer(createCanvas)
 
         render(layer)
         render(layer)
@@ -145,7 +123,7 @@ describe('Rendering cell labels', () => {
     })
 
     it('Should write the labels again while they change', () => {
-        const layer = new CellLabelsLayer()
+        const layer = new CellLabelsLayer(createCanvas)
 
         render(layer, TWO, { isChanging: true })
         render(layer)
@@ -155,7 +133,7 @@ describe('Rendering cell labels', () => {
     })
 
     it('Should write the labels again when the box moves', () => {
-        const layer = new CellLabelsLayer()
+        const layer = new CellLabelsLayer(createCanvas)
 
         render(layer)
         render(layer, TWO, { box: { ...BOX, x: 30 } })

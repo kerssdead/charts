@@ -1,5 +1,6 @@
 import { maxOf } from '@/helpers/Collections'
 import { stringWidth } from '@/helpers/Text'
+import type TextContext from '@/helpers/TextContext'
 import type Units from '@/helpers/Units'
 import {
     AXIS_LABEL_FONT,
@@ -20,20 +21,26 @@ export interface AxisTitles {
     bottom: string
 }
 
-export function getMargin(units: Units, isSimple: boolean, titles: AxisTitles, leftLabels: string[]): Paddings {
+export function getMargin(
+    units: Units,
+    isSimple: boolean,
+    titles: AxisTitles,
+    leftLabels: string[],
+    textContext?: TextContext,
+): Paddings {
     return isSimple
         ? { top: SIMPLE_MARGIN, right: SIMPLE_MARGIN, bottom: SIMPLE_MARGIN, left: SIMPLE_MARGIN }
         : {
             top: TOP_MARGIN,
             right: RIGHT_MARGIN,
             bottom: getBottomMargin(units, titles.bottom),
-            left: getLeftMargin(units, titles.left, leftLabels),
+            left: getLeftMargin(units, titles.left, leftLabels, textContext),
         }
 }
 
-function getLeftMargin(units: Units, leftTitle: string, leftLabels: string[]) {
+function getLeftMargin(units: Units, leftTitle: string, leftLabels: string[], textContext?: TextContext) {
     const titleWidth = leftTitle ? AXIS_TITLE_FONT + LEFT_GAP : 0
-    const labelsWidth = Math.max(maxOf(leftLabels, label => stringWidth(label, AXIS_LABEL_FONT)), 0)
+    const labelsWidth = Math.max(maxOf(leftLabels, label => stringWidth(label, AXIS_LABEL_FONT, textContext)), 0)
 
     return units.x(LEFT_PADDING + titleWidth + labelsWidth + LEFT_GAP)
 }

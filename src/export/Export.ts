@@ -2,6 +2,7 @@ import { getTableRows } from '@/charts/ChartDefinitions'
 import { getTotals } from '@/export/TableTotals'
 import { getContext, isPixelBusy } from '@/helpers/Canvas'
 import { Tag } from '@/static/Enums'
+import type { TextResources as Texts } from '@/static/TextResources'
 import TextResources from '@/static/TextResources'
 import type ChartItem from '@/types/ChartItem'
 import type Size from '@/types/Size'
@@ -44,6 +45,7 @@ interface PngOptions {
     title: string
     exclude?: DOMRect
     prepare?: () => void
+    defaultName?: string
 }
 
 const copyCanvas = (canvas: HTMLCanvasElement, { ratio, exclude }: PngOptions) => {
@@ -124,7 +126,7 @@ const Export = {
             cropHorizontally(source, trim).toBlob(blob => {
                 if (blob) {
                     void Export.saveAs(
-                        (title || TextResources.defaultImageName) + '.png',
+                        (title || options.defaultName || TextResources.defaultImageName) + '.png',
                         blob,
                         { accept: { 'image/png': '.png' } },
                     )
@@ -133,9 +135,9 @@ const Export = {
         })
     },
 
-    asCsv(charts: ChartItem[], title: string): void {
+    asCsv(charts: ChartItem[], title: string, texts: Texts = TextResources, locale?: string): void {
         const blocks = charts.map(chart => {
-            const table = getTableRows(chart, () => false)
+            const table = getTableRows(chart, () => false, texts, locale)
             const { headers, values } = table
 
             const headerRow = ['', ...headers.map(header => header.display)]
@@ -150,7 +152,7 @@ const Export = {
         const csv = blocks.join('\n\n')
 
         void Export.saveAs(
-            (title || TextResources.defaultTableName) + '.csv',
+            (title || texts.defaultTableName) + '.csv',
             new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8' }),
             { accept: { 'text/csv': '.csv' } },
         )

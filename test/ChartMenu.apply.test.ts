@@ -11,7 +11,7 @@ const settings = {
 } as unknown as ChartSettings
 
 const createMenu = (onOpen: () => void = jest.fn()) => {
-    const queue = new Queue({} as CanvasRenderingContext2D)
+    const queue = new Queue()
 
     return new ChartMenu({} as HTMLCanvasElement, queue, onOpen, jest.fn())
 }

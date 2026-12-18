@@ -1,5 +1,5 @@
 import { lerp } from '@/helpers/Geometry'
-import { getImage } from '@/helpers/Images'
+import type { ImageResources } from '@/helpers/Images'
 import Rectangle from '@/helpers/Rectangle'
 import { FULL_ANGLE } from '@/static/constants/Index'
 import type { ImageCrossOrigin } from '@/static/Enums'
@@ -8,6 +8,7 @@ import type { Bounds } from '@/types/interfaces/RenderItemBase'
 import RenderItemBase from '@/types/interfaces/RenderItemBase'
 import type Point from '@/types/Point'
 import type RectangleDimensions from '@/types/RectangleDimensions'
+import type RenderItem from '@/types/RenderItem'
 
 type ImageCanvas = Point & {
     size: number
@@ -65,13 +66,9 @@ export default class RenderItemImage extends RenderItemBase {
         }
     }
 
-    canBeCached(): boolean {
-        return (getImage(this.url, this.crossOrigin) !== null)
-    }
-
-    render(ctx: CanvasRenderingContext2D): void {
+    render(ctx: CanvasRenderingContext2D, _item?: RenderItem, images?: ImageResources): void {
         if (this.box) {
-            this.renderBox(ctx)
+            this.renderBox(ctx, images)
 
             return
         }
@@ -80,7 +77,7 @@ export default class RenderItemImage extends RenderItemBase {
 
         ctx.arc(x, y, size / 2, 0, FULL_ANGLE)
 
-        const image = getImage(this.url, this.crossOrigin)
+        const image = this.getImage(images)
 
         if (!image) {
             ctx.fill()
@@ -101,12 +98,16 @@ export default class RenderItemImage extends RenderItemBase {
         ctx.restore()
     }
 
-    private renderBox(ctx: CanvasRenderingContext2D) {
-        const image = getImage(this.url, this.crossOrigin)
+    private renderBox(ctx: CanvasRenderingContext2D, images?: ImageResources) {
+        const image = this.getImage(images)
 
         if (image) {
             ctx.drawImage(image, this.canvasBox.x, this.canvasBox.y, this.canvasBox.width, this.canvasBox.height)
         }
+    }
+
+    private getImage(images?: ImageResources): CanvasImageSource | null {
+        return images?.getImage(this.url, this.crossOrigin) ?? null
     }
 
     getBounds(): Bounds {

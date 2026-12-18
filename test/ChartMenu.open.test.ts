@@ -14,7 +14,7 @@ const create = (overrides: Partial<ChartSettings> = {}) => {
     const onOpen = jest.fn()
     const menu = new ChartMenu(
         {} as HTMLCanvasElement,
-        new Queue({} as CanvasRenderingContext2D),
+        new Queue(),
         onOpen,
         jest.fn(),
     )

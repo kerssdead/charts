@@ -9,8 +9,8 @@ import { applyTreeBarViewState, colorTreeBarRows, getAllTreeBarRows } from '@/ty
 const TreeBarDefinition: ChartDefinition<TreeBarData> = {
     createProcess: (data, pixel, settings, context) => new TreeBarProcess(data, pixel, settings, context),
     prepareData: prepareTreeBarRows,
-    normalizeData: (data, numberLocale, scope) => {
-        normalizeTreeBarRows(data.values, numberLocale, scope)
+    normalizeData: (data, numberLocale, scope, texts, canvasFactory) => {
+        normalizeTreeBarRows(data.values, numberLocale, scope, texts, canvasFactory)
     },
     applyViewState: applyTreeBarViewState,
     getValuesWithChildren: data => getAllTreeBarRows(data.values),
@@ -18,7 +18,7 @@ const TreeBarDefinition: ChartDefinition<TreeBarData> = {
     applyOwnColors: (data, baseColor) => {
         colorTreeBarRows(data.values, baseColor)
     },
-    getTableRows: getTreeBarRows,
+    getTableRows: (data, isDisabled, texts) => getTreeBarRows(data, isDisabled, texts),
     hasLegend: () => false,
     hasMenu: true,
     hasFixedHeader: true,

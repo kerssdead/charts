@@ -1,16 +1,26 @@
 import { diffuse } from '@/helpers/FieldBlur'
+import CanvasFieldPainter from '@/render/canvas/CanvasFieldPainter'
 import type RenderItem from '@/types/RenderItem'
 
-import { bitmaps, pixels } from './RenderItemFieldCanvasMock'
+import { bitmaps, createCanvas, pixels } from './RenderItemFieldCanvasMock'
 import { context, fieldData, fieldItem, OPAQUE_LUT, renderItem, WINDOW } from './RenderItemFieldTestData'
 
 jest.mock('@/helpers/Canvas', () => jest.requireActual('./RenderItemFieldCanvasMock').canvasModule())
 
 const render = (item: ReturnType<typeof fieldItem>, ctx = context(), target?: RenderItem) => {
-    item.render(ctx as unknown as CanvasRenderingContext2D, target ?? renderItem(item))
+    let painter = painters.get(item)
+
+    if (!painter) {
+        painter = new CanvasFieldPainter(createCanvas)
+        painters.set(item, painter)
+    }
+
+    painter.render(ctx as unknown as CanvasRenderingContext2D, item, target ?? renderItem(item))
 
     return ctx
 }
+
+const painters = new WeakMap<ReturnType<typeof fieldItem>, CanvasFieldPainter>()
 
 const alphaOf = (value: number) => value >>> 24
 

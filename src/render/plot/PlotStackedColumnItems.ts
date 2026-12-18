@@ -139,7 +139,7 @@ export default class PlotStackedColumnItems {
                     span: { start: x, end: x + width },
                     edge: y - height,
                     value: total,
-                })
+                }, layout.textContext)
 
                 this.style.styleCapMarks(marks, series, slot, valueIndex)
             }

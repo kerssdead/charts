@@ -59,7 +59,7 @@ export default class PlotBarItems {
                         span: { start: bottom - height, end: bottom },
                         edge: end,
                         value: y,
-                    })
+                    }, layout.textContext)
 
                     this.style.styleCapMarks(marks, series, slot, valueIndex)
                 }

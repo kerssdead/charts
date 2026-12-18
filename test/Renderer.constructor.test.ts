@@ -116,7 +116,7 @@ describe('Creating renderer', () => {
         const { renderer } = createRenderer()
         renderer.apply(createSettings())
 
-        const onLoad = mockOnImageLoad.mock.calls.at(-1)?.[0] as (() => void) | undefined
+        const onLoad = mockOnImageLoad.mock.calls.at(-1)?.[0]
 
         onLoad?.()
 

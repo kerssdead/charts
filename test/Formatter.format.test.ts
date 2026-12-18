@@ -1,19 +1,14 @@
 import Formatter from '@/helpers/Formatter'
 import { PlotAxisType } from '@/static/Enums'
-import { setLocalization } from '@/static/Localization'
 
 describe('Getting formatted values', () => {
-    afterEach(() => {
-        setLocalization(undefined, undefined)
-    })
-
     it('Number', () => {
-        expect(Formatter.format(1000, PlotAxisType.Number))
+        expect(Formatter.format(1000, PlotAxisType.Number, undefined, undefined, 'en-US'))
             .toBe('1,000.00')
     })
 
     it('Date', () => {
-        expect(Formatter.format(new Date('2010-01-10'), PlotAxisType.Date))
+        expect(Formatter.format(new Date(2010, 0, 10, 12), PlotAxisType.Date, undefined, undefined, 'en-US'))
             .toBe('1/10/2010')
     })
 
@@ -23,12 +18,12 @@ describe('Getting formatted values', () => {
     })
 
     it('Number with prefix', () => {
-        expect(Formatter.format(2000, PlotAxisType.Number, ' $'))
+        expect(Formatter.format(2000, PlotAxisType.Number, ' $', undefined, 'en-US'))
             .toBe('2,000.00 $')
     })
 
     it('Date with prefix', () => {
-        expect(Formatter.format(new Date('2010-01-10'), PlotAxisType.Date, ' day'))
+        expect(Formatter.format(new Date(2010, 0, 10, 12), PlotAxisType.Date, ' day', undefined, 'en-US'))
             .toBe('1/10/2010 day')
     })
 
@@ -48,14 +43,12 @@ describe('Getting formatted values', () => {
     })
 
     it('Missing date', () => {
-        expect(Formatter.format(undefined, PlotAxisType.Date))
-            .toBe(new Date('').toLocaleDateString())
+        expect(Formatter.format(undefined, PlotAxisType.Date, undefined, undefined, 'en-US'))
+            .toBe(new Date('').toLocaleDateString('en-US'))
     })
 
     it('Should format date with the chart locale', () => {
-        setLocalization('de', undefined)
-
-        expect(Formatter.format(new Date(2010, 0, 10), PlotAxisType.Date))
+        expect(Formatter.format(new Date(2010, 0, 10), PlotAxisType.Date, undefined, undefined, 'de'))
             .toBe('10.1.2010')
     })
 })

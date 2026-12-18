@@ -39,12 +39,13 @@ describe('Updating context menu overlay', () => {
         overlay.update(frame)
 
         expect(MenuPopup)
-            .toHaveBeenCalledWith(expect.anything(), {
+            .toHaveBeenCalledWith(expect.anything(), expect.objectContaining({
                 options: buttons,
                 theme: DARK_THEME,
+                fontFamily: expect.any(String),
                 select: expect.any(Function),
                 dismiss: expect.any(Function),
-            })
+            }))
     })
 
     it('Should run the selected action and dismiss the popup', () => {

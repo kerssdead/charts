@@ -1,5 +1,6 @@
 import Formatter from '@/helpers/Formatter'
 import { PlotAxisType } from '@/static/Enums'
+import type { TextResources as Texts } from '@/static/TextResources'
 import TextResources from '@/static/TextResources'
 import type Value from '@/types/base/Value'
 import type { IsDisabled } from '@/types/ChartViewState'
@@ -17,8 +18,9 @@ export function getValueRows<T extends Value>(
     values: T[],
     isDisabled: IsDisabled,
     getValue: (value: T) => number = value => value.value ?? 0,
+    texts: Texts = TextResources,
 ): TableData {
-    const key = TextResources.value
+    const key = texts.value
 
     return {
         headers: [{ value: key, display: key }],
@@ -31,7 +33,12 @@ export function getValueRows<T extends Value>(
     }
 }
 
-export function getPlotRows(data: PlotData, isDisabled: IsDisabled): TableData {
+export function getPlotRows(
+    data: PlotData,
+    isDisabled: IsDisabled,
+    texts: Texts = TextResources,
+    locale?: string,
+): TableData {
     const headers = new Map<string, TableHeaderValue>()
 
     const values = data.values.map(series => {
@@ -47,7 +54,7 @@ export function getPlotRows(data: PlotData, isDisabled: IsDisabled): TableData {
             }
 
             if (!headers.has(key)) {
-                headers.set(key, { value: key, display: Formatter.axis(value.x, data.xType) })
+                headers.set(key, { value: key, display: Formatter.axis(value.x, data.xType, locale) })
             }
         }
 
@@ -65,7 +72,7 @@ export function getPlotRows(data: PlotData, isDisabled: IsDisabled): TableData {
     return { headers: uniqueHeaders, values }
 }
 
-export function getTreeBarRows(data: TreeBarData, isDisabled: IsDisabled): TableData {
+export function getTreeBarRows(data: TreeBarData, isDisabled: IsDisabled, texts: Texts = TextResources): TableData {
     const columns = data.columns ?? []
     const entries = flattenTreeBarRows(data.values)
     const nodes = entries.map(({ node }) => node)
@@ -81,7 +88,7 @@ export function getTreeBarRows(data: TreeBarData, isDisabled: IsDisabled): Table
                 values: new Map(columns.map(column => [column.key, getCellValue(row, column.key)])),
             })),
         }
-        : getValueRows(nodes, isDisabled, getTreeBarTotal)
+        : getValueRows(nodes, isDisabled, getTreeBarTotal, texts)
 
     for (const [index, row] of table.values.entries()) {
         row.name = row.name.replace(/\n/g, ' ')
@@ -91,9 +98,9 @@ export function getTreeBarRows(data: TreeBarData, isDisabled: IsDisabled): Table
     return table
 }
 
-export function getHeatMapRows(data: HeatMapData, isDisabled: IsDisabled): TableData {
+export function getHeatMapRows(data: HeatMapData, isDisabled: IsDisabled, texts: Texts = TextResources): TableData {
     if (isPointData(data)) {
-        return getValueRows(data.values, isDisabled)
+        return getValueRows(data.values, isDisabled, undefined, texts)
     }
 
     const rows = new Map(data.yLabels.map(label => [label, new Map<string, number>()]))

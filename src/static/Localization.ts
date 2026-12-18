@@ -1,39 +1,11 @@
-import type { TextOverrides } from '@/static/TextResources'
-import { setTextOverrides } from '@/static/TextResources'
-import Translations from '@/static/Translations'
+export function localeCached<T>(create: (locale: string | undefined) => T): (locale?: string) => T {
+    const values = new Map<string | undefined, T>()
 
-let locale: string | undefined
+    return (locale?: string): T => {
+        if (!values.has(locale)) {
+            values.set(locale, create(locale))
+        }
 
-const resetCallbacks: (() => void)[] = []
-
-export function getLocale(): string | undefined {
-    return locale
-}
-
-function getTranslation(locale: string | undefined) {
-    const tag = locale?.toLowerCase().replace('_', '-')
-
-    return tag ? Translations[tag] ?? Translations[tag.split('-')[0]] : undefined
-}
-
-export function setLocalization(newLocale: string | undefined, strings: TextOverrides | undefined): void {
-    setTextOverrides({ ...getTranslation(newLocale), ...strings })
-
-    if (newLocale === locale) {
-        return
+        return values.get(locale) as T
     }
-
-    locale = newLocale
-
-    for (const reset of resetCallbacks) {
-        reset()
-    }
-}
-
-export function localeCached<T>(create: (locale: string | undefined) => T): () => T {
-    let value: T | undefined
-
-    resetCallbacks.push(() => value = undefined)
-
-    return () => value ??= create(locale)
 }

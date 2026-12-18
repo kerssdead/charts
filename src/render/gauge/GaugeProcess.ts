@@ -58,10 +58,16 @@ export default class GaugeProcess extends ChartProcess<GaugeData> {
 
         this.enabledSectors = data.values.filter(sector => !this.state.isDisabled(sector))
         this.legendLines = GaugeLegend.getLegendLines(
-            GaugeLegend.getLegendItems(this.enabledSectors, value => this.formatValueWithRangeMark(value)),
+            GaugeLegend.getLegendItems(
+                this.enabledSectors,
+                value => this.formatValueWithRangeMark(value),
+                this.settings.textContext,
+            ),
             legendAvailableWidth,
         )
-        this.steps = this.data.disableStepLabels ? [] : GaugeSteps.getSteps(this.min, this.max, formatValue)
+        this.steps = this.data.disableStepLabels
+            ? []
+            : GaugeSteps.getSteps(this.min, this.max, formatValue, this.settings.textContext)
         this.sizing = new GaugeSizing(this.units, {
             innerRadiusPercent: this.data.innerRadius,
             steps: this.steps,
@@ -197,8 +203,8 @@ export default class GaugeProcess extends ChartProcess<GaugeData> {
         const maxLabel = { key: 'gauge-max', text: this.formatValue(this.max) }
         const width = this.units.toPxX(COORDS_MAX_X)
         const padding = this.units.toPxX(CANVAS_PADDING)
-        const minWidth = stringWidth(minLabel.text, RANGE_FONT_SIZE)
-        const maxWidth = stringWidth(maxLabel.text, RANGE_FONT_SIZE)
+        const minWidth = stringWidth(minLabel.text, RANGE_FONT_SIZE, this.settings.textContext)
+        const maxWidth = stringWidth(maxLabel.text, RANGE_FONT_SIZE, this.settings.textContext)
         const rangeLabelOffset = Math.max(ringMiddleRadius, (minWidth + maxWidth) / 4 + 2)
         const minX = Math.max(this.units.toPxX(x) - rangeLabelOffset, minWidth / 2 + padding)
         const maxX = Math.min(this.units.toPxX(x) + rangeLabelOffset, width - maxWidth / 2 - padding)
@@ -250,8 +256,8 @@ export default class GaugeProcess extends ChartProcess<GaugeData> {
             : this.formatValue(0)
 
         const rangeLabelWidth = Math.max(
-            stringWidth(this.formatValue(this.min), RANGE_FONT_SIZE),
-            stringWidth(this.formatValue(this.max), RANGE_FONT_SIZE),
+            stringWidth(this.formatValue(this.min), RANGE_FONT_SIZE, this.settings.textContext),
+            stringWidth(this.formatValue(this.max), RANGE_FONT_SIZE, this.settings.textContext),
         )
         const widthBetweenRangeLabels = (this.sizing.ringMiddleRadius - rangeLabelWidth / 2 - LABEL_GAP * 2) * 2
 
@@ -281,6 +287,7 @@ export default class GaugeProcess extends ChartProcess<GaugeData> {
             labelsBelow,
             widthBetweenRangeLabels,
             labelRowYs.length,
+            this.settings.textContext,
         )
 
         for (const label of labelsInRows) {

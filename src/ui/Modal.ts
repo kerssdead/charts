@@ -1,6 +1,7 @@
 import { Attribute, Icon, Tag } from '@/static/Enums'
+import type { TextResources as Texts } from '@/static/TextResources'
 import TextResources from '@/static/TextResources'
-import { getFontFamily } from '@/static/Typography'
+import { SYSTEM_FONT_FAMILY } from '@/static/Typography'
 
 const enum ModalClasses {
     Modal = 'o-modal',
@@ -23,11 +24,17 @@ class Modal {
 
     private isClosed = false
 
-    constructor(content?: HTMLElement, title?: string, isDark = false) {
+    constructor(
+        content?: HTMLElement,
+        title?: string,
+        isDark = false,
+        fontFamily = SYSTEM_FONT_FAMILY,
+        private readonly texts: Texts = TextResources,
+    ) {
         this.modal = document.createElement(Tag.Dialog)
 
         this.modal.classList.add(ModalClasses.Modal)
-        this.modal.style.fontFamily = getFontFamily()
+        this.modal.style.fontFamily = fontFamily
 
         if (isDark) {
             this.modal.classList.add(ModalClasses.Dark)
@@ -75,7 +82,7 @@ class Modal {
 
         closeButton.classList.add(ModalClasses.Close)
         closeButton.textContent = Icon.Close
-        closeButton.setAttribute(Attribute.AriaLabel, TextResources.close)
+        closeButton.setAttribute(Attribute.AriaLabel, this.texts.close)
 
         const header = document.createElement(Tag.Div)
 

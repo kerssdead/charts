@@ -1,9 +1,7 @@
 import ease from '@/animation/Animations'
-import { createCanvas, getContext } from '@/helpers/Canvas'
-import CellLabelsLayer from '@/helpers/CellLabelsLayer'
 import CellsHover from '@/helpers/CellsHover'
 import { clamp } from '@/helpers/Geometry'
-import { blendPacked, getPackedAlpha, scalePackedAlpha } from '@/helpers/PackedColor'
+import { blendPacked, getPackedAlpha } from '@/helpers/PackedColor'
 import Rectangle from '@/helpers/Rectangle'
 import { AnimationTiming } from '@/static/constants/Index'
 import type CanvasWindow from '@/types/CanvasWindow'
@@ -13,7 +11,6 @@ import RenderItemBase from '@/types/interfaces/RenderItemBase'
 import type ItemData from '@/types/ItemData'
 import type Point from '@/types/Point'
 import type RectangleDimensions from '@/types/RectangleDimensions'
-import type RenderItem from '@/types/RenderItem'
 
 export type CellLookup<T> = (index: number) => T | null
 
@@ -37,46 +34,30 @@ export default class RenderItemCells extends RenderItemBase {
 
     private readonly hover = new CellsHover()
 
-    private readonly labels = new CellLabelsLayer()
-
     private from: MorphSource | null = null
-
-    private layer: HTMLCanvasElement | null = null
-
-    private image: ImageData | null = null
 
     private morph = 1
 
-    private paintedInit = Number.NaN
+    get renderBox(): RectangleDimensions {
+        return this.canvasBox
+    }
 
-    private paintedMorph = Number.NaN
+    get morphProgress(): number {
+        return this.morph
+    }
 
-    private paintedHover = -1
+    get hoverVersion(): number {
+        return this.hover.version
+    }
+
+    hoverAlpha(index: number): number {
+        return this.hover.getAlpha(index)
+    }
 
     adjust(window: CanvasWindow, morph = 1): void {
         this.morph = morph
 
         window.mapBox(this.currentBox(), this.canvasBox)
-    }
-
-    render(ctx: CanvasRenderingContext2D, item: RenderItem): void {
-        const { x, y, width, height } = this.canvasBox
-
-        if (!this.cells || width < 1 || height < 1) {
-            return
-        }
-
-        const { init } = item.animation
-
-        ctx.imageSmoothingEnabled = false
-        ctx.drawImage(this.paint(this.cells, init), x, y, width, height)
-        ctx.imageSmoothingEnabled = true
-
-        this.labels.render(ctx, this.cells, {
-            box: this.canvasBox,
-            getAlpha: index => this.getReveal(index, init),
-            isChanging: init < 1 || this.morph < 1,
-        })
     }
 
     animateHover(point: Point | null, now: DOMHighResTimeStamp, isInstant = false): boolean {
@@ -160,13 +141,13 @@ export default class RenderItemCells extends RenderItemBase {
         return this.getColor(row * columns + column, morph)
     }
 
-    private getColor(index: number, morph: number) {
+    getColor(index: number, morph: number) {
         const color = this.getCells().colors[index]
 
         return this.from && morph < 1 ? blendPacked(this.from.colors[index], color, morph) : color
     }
 
-    private getReveal(index: number, init: number) {
+    getReveal(index: number, init: number) {
         if (init >= 1) {
             return 1
         }
@@ -176,41 +157,4 @@ export default class RenderItemCells extends RenderItemBase {
         return ease(clamp((init - delay) / CELL_SHARE, 0, 1))
     }
 
-    private paint(cells: CellsRenderData, init: number) {
-        const canvas = this.layer ??= createCanvas()
-        const { columns, rows } = cells
-
-        if (canvas.width !== columns || canvas.height !== rows) {
-            canvas.width = columns
-            canvas.height = rows
-
-            this.image = getContext(canvas).createImageData(columns, rows)
-            this.paintedInit = Number.NaN
-        }
-
-        const isPainted = init === this.paintedInit
-                          && this.morph === this.paintedMorph
-                          && this.hover.version === this.paintedHover
-
-        if (isPainted || !this.image) {
-            return canvas
-        }
-
-        this.paintedInit = init
-        this.paintedMorph = this.morph
-        this.paintedHover = this.hover.version
-
-        const pixels = new Uint32Array(this.image.data.buffer)
-
-        for (let index = 0; index < pixels.length; index++) {
-            pixels[index] = scalePackedAlpha(
-                this.getColor(index, this.morph),
-                this.getReveal(index, init) * this.hover.getAlpha(index),
-            )
-        }
-
-        getContext(canvas).putImageData(this.image, 0, 0)
-
-        return canvas
-    }
 }

@@ -1,3 +1,5 @@
+import type { CanvasFactory } from '@/helpers/CanvasFactory'
+
 interface Bitmap {
     canvas: { width: number; height: number }
     image: { data: Uint8ClampedArray }
@@ -6,16 +8,18 @@ interface Bitmap {
 
 export const bitmaps: Bitmap[] = []
 
+export const createCanvas: CanvasFactory = () => {
+    const canvas = { width: 0, height: 0 } as HTMLCanvasElement
+
+    bitmaps.push({ canvas, image: { data: new Uint8ClampedArray(0) }, put: jest.fn() })
+
+    return canvas
+}
+
 export const canvasModule = () => {
     return {
         ...jest.requireActual('@/helpers/Canvas'),
-        createCanvas: () => {
-            const canvas = { width: 0, height: 0 }
-
-            bitmaps.push({ canvas, image: { data: new Uint8ClampedArray(0) }, put: jest.fn() })
-
-            return canvas
-        },
+        createCanvas,
         getContext: (canvas: { width: number; height: number }) => {
             const bitmap = bitmaps.find(item => item.canvas === canvas)
 

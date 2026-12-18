@@ -14,7 +14,7 @@ const SegmentedBarDefinition: ChartDefinition<SegmentedBarData> = {
     normalizeData: normalizeSegmentedBar,
     getPaletteValues: data => getArrayOrEmpty(data.values),
     getUngroupedPaletteValues: data => getArrayOrEmpty(data.stops),
-    getTableRows: (data, isDisabled) => getValueRows(data.values, isDisabled),
+    getTableRows: (data, isDisabled, texts) => getValueRows(data.values, isDisabled, undefined, texts),
     hasLegend: () => false,
     hasMenu: false,
     hasFixedHeader: false,

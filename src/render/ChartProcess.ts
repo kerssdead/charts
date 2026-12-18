@@ -76,7 +76,12 @@ export default abstract class ChartProcess<
     }
 
     protected formatValue(value: number | Date | string): string {
-        return Formatter.value(value, this.settings.valuePostfix, this.settings.decimals)
+        return Formatter.value(
+            value,
+            this.settings.valuePostfix,
+            this.settings.decimals,
+            this.settings.textContext?.locale,
+        )
     }
 
     protected tooltip(...rows: (string | undefined)[]): string {
@@ -95,7 +100,7 @@ export default abstract class ChartProcess<
     }
 
     protected getFittingFontSize(text: string, availableWidth: number, maxFontSize: number): number {
-        return Math.min(maxFontSize, availableWidth / stringWidth(text, 1))
+        return Math.min(maxFontSize, availableWidth / stringWidth(text, 1, this.settings.textContext))
     }
 
     protected getFittingFontSizeInRing(
@@ -110,7 +115,7 @@ export default abstract class ChartProcess<
     }
 
     protected percent(ratio: number): string {
-        return formatPercent(ratio)
+        return formatPercent(ratio, 0, 1, this.settings.textContext?.locale)
     }
 
     protected share(value: number, ratio: number): string {

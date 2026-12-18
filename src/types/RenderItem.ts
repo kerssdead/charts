@@ -2,7 +2,6 @@ import AnimationData from '@/animation/AnimationData'
 import { boundsInside, boundsOverlap } from '@/helpers/Bounds'
 import { grayScale } from '@/helpers/Color'
 import Rectangle from '@/helpers/Rectangle'
-import { clipItemTo, drawItem, getScreenArea } from '@/render/RenderItemDrawing'
 import { AnimationTiming } from '@/static/constants/Index'
 import { MorphFade } from '@/static/Enums'
 import { ItemFlag as f } from '@/static/ItemFlag'
@@ -16,12 +15,15 @@ import type ItemData from '@/types/ItemData'
 import type Panel from '@/types/Panel'
 import type Point from '@/types/Point'
 import type RectangleDimensions from '@/types/RectangleDimensions'
-import type RenderFrame from '@/types/RenderFrame'
 import type { Tooltip } from '@/types/Tooltip'
 import { resolveTooltip } from '@/types/Tooltip'
 
 export default class RenderItem {
     gradientBounds: { top: number; bottom: number } = { top: 0, bottom: 0 }
+
+    isRenderable = false
+
+    renderClip: RectangleDimensions | null = null
 
     key: string | null = null
 
@@ -88,32 +90,32 @@ export default class RenderItem {
         }
     }
 
-    render(ctx: CanvasRenderingContext2D, { window, screen, now, theme }: RenderFrame): void {
-        this.gradientBounds = { top: 0, bottom: screen.height }
+    prepare(window: CanvasWindow, screen: CanvasWindow, now: DOMHighResTimeStamp, theme: ThemePalette): boolean {
+        this.gradientBounds.top = 0
+        this.gradientBounds.bottom = screen.height
+        this.renderClip = null
 
         if (!this.animateFrame(now)) {
-            return
+            this.isRenderable = false
+
+            return false
         }
 
         const clip = this.scrollPanel?.clip
         const bounds = this.adjustShape(window, screen)
 
         if (!this.isVisible(bounds, clip, screen)) {
-            return
+            this.isRenderable = false
+
+            return false
         }
 
-        const isClipped = this.isClipped(bounds, clip)
-
-        if (isClipped && clip) {
-            clipItemTo(ctx, clip)
-        }
+        this.renderClip = this.isClipped(bounds, clip) ? clip ?? null : null
 
         this.palette = theme
-        drawItem(ctx, { fill: this.fill, stroke: this.stroke ?? this.fill, shape: this.shape, item: this })
+        this.isRenderable = true
 
-        if (isClipped) {
-            ctx.restore()
-        }
+        return true
     }
 
     private isVisible(
@@ -121,7 +123,7 @@ export default class RenderItem {
         clip: RectangleDimensions | undefined,
         screen: CanvasWindow,
     ): boolean {
-        return !bounds || boundsOverlap(bounds, clip ?? getScreenArea(screen))
+        return !bounds || boundsOverlap(bounds, clip ?? Rectangle.screenArea(screen))
     }
 
     private isClipped(bounds: Bounds | null, clip: RectangleDimensions | undefined): boolean {

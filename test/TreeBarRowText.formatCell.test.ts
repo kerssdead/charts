@@ -2,8 +2,8 @@ import { formatCell } from '@/render/treeBar/TreeBarRowText'
 
 describe('Formatting tree bar cell', () => {
     it('Should format number in full form', () => {
-        expect(formatCell(1234.5))
-            .toBe((1234.5).toLocaleString(undefined, { maximumFractionDigits: 2 }))
+        expect(formatCell(1234.5, 'en-US'))
+            .toBe((1234.5).toLocaleString('en-US', { maximumFractionDigits: 2 }))
     })
 
     it('Should keep string as is', () => {

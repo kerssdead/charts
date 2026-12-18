@@ -32,6 +32,7 @@ export default class PlotAxisLabels {
             units,
             layout.margin.left + units.x(X_LABEL_SPACING * 2),
             COORDS_MAX_X - layout.margin.right,
+            layout.textContext,
         )
     }
 
@@ -94,7 +95,7 @@ export default class PlotAxisLabels {
         const positions = categories.map(category => category.position)
 
         const labelDistance = this.units.toPxX(categoryScale.minLabelDistance)
-        const widest = maxOf(labels, label => stringWidth(label, X_LABEL_FONT))
+        const widest = maxOf(labels, label => stringWidth(label, X_LABEL_FONT, layout.textContext))
         const every = this.labelSpacing.getLabelStep(
             labels,
             positions,

@@ -4,7 +4,7 @@ import noop from '@/helpers/Noop'
 const IMAGE_URL = 'https://example.com/headless.png'
 
 function createImage(width = 16, height = 16) {
-    return { width, height, naturalWidth: width, naturalHeight: height } as CanvasImageSource
+    return { width, height, naturalWidth: width, naturalHeight: height } as unknown as CanvasImageSource
 }
 
 function deferred() {
@@ -21,6 +21,8 @@ function deferred() {
 
 let Images: typeof ImagesModule
 
+let resources: InstanceType<typeof ImagesModule.ImageResources>
+
 let warn: jest.SpyInstance
 
 beforeEach(() => {
@@ -33,11 +35,11 @@ beforeEach(() => {
     })
 
     Images = jest.requireActual<typeof ImagesModule>('@/helpers/Images')
+    resources = new Images.ImageResources()
 })
 
 afterEach(() => {
-    Images.setImageLoader(null)
-
+    resources.dispose()
     warn.mockRestore()
 
     delete (globalThis as any).Image
@@ -51,32 +53,34 @@ describe('Loading an image through a loader', () => {
         expect((globalThis as any).Image)
             .toBeUndefined()
 
-        Images.setImageLoader(loader)
-        Images.getImage(IMAGE_URL)
+        resources = new Images.ImageResources(loader)
+        resources.getImage(IMAGE_URL)
 
         expect(loader)
             .toHaveBeenCalledWith(IMAGE_URL)
 
-        await Images.waitForPendingImages()
+        await resources.waitForPendingImages()
 
-        expect(Images.getImage(IMAGE_URL))
+        expect(resources.getImage(IMAGE_URL))
             .toBe(image)
+        expect(resources.getImageDimensions(IMAGE_URL))
+            .toEqual({ width: 16, height: 16 })
     })
 
     it('Should report pending images until they settle', async () => {
         const { promise, resolve } = deferred()
 
-        Images.setImageLoader(() => promise)
-        Images.getImage(IMAGE_URL)
+        resources = new Images.ImageResources(() => promise)
+        resources.getImage(IMAGE_URL)
 
-        expect(Images.hasPendingImages())
+        expect(resources.hasPendingImages())
             .toBe(true)
 
         resolve(createImage())
 
-        await Images.waitForPendingImages()
+        await resources.waitForPendingImages()
 
-        expect(Images.hasPendingImages())
+        expect(resources.hasPendingImages())
             .toBe(false)
     })
 
@@ -84,35 +88,75 @@ describe('Loading an image through a loader', () => {
         const image = createImage()
         const listener = jest.fn()
 
-        Images.setImageLoader(() => Promise.resolve(image))
-        Images.onImageLoad(listener)
-        Images.getImage(IMAGE_URL)
+        resources = new Images.ImageResources(() => Promise.resolve(image))
+        resources.onImageLoad(listener)
+        resources.getImage(IMAGE_URL)
 
-        expect(Images.getImage(IMAGE_URL))
+        expect(resources.getImage(IMAGE_URL))
             .toBeNull()
 
-        await Images.waitForPendingImages()
+        await resources.waitForPendingImages()
 
         expect(listener)
             .toHaveBeenCalledTimes(1)
-        expect(Images.getImage(IMAGE_URL))
+        expect(resources.getImage(IMAGE_URL))
             .toBe(image)
     })
 
     it('Should warn once and settle when the loader rejects', async () => {
-        Images.setImageLoader(() => Promise.reject(new Error('failed')))
+        resources = new Images.ImageResources(() => Promise.reject(new Error('failed')))
 
-        expect(Images.getImage(IMAGE_URL))
+        expect(resources.getImage(IMAGE_URL))
             .toBeNull()
 
-        await expect(Images.waitForPendingImages())
+        await expect(resources.waitForPendingImages())
             .resolves.toBeUndefined()
 
-        expect(Images.hasPendingImages())
+        expect(resources.hasPendingImages())
             .toBe(false)
         expect(warn)
             .toHaveBeenCalledTimes(1)
-        expect(Images.getImage(IMAGE_URL))
+        expect(resources.getImage(IMAGE_URL))
             .toBeNull()
+    })
+
+    it('Should clear pending state when the loader throws synchronously', () => {
+        resources = new Images.ImageResources(() => {
+            throw new Error('failed')
+        })
+
+        expect(() => resources.getImage(IMAGE_URL))
+            .toThrow('failed')
+        expect(resources.hasPendingImages())
+            .toBe(false)
+    })
+
+    it('Should stop waiting for pending images when disposed', async () => {
+        let resolve!: (image: CanvasImageSource) => void
+        resources = new Images.ImageResources(() => new Promise(done => resolve = done))
+        resources.getImage('pending.png')
+
+        const ready = resources.waitForPendingImages()
+        resources.dispose()
+
+        await expect(ready)
+            .resolves.toBeUndefined()
+
+        resolve({ width: 10, height: 10 } as unknown as CanvasImageSource)
+    })
+
+    it('Should handle subscriptions made after disposal', () => {
+        const resources = new Images.ImageResources()
+        const onLoad = jest.fn()
+        const onSettled = jest.fn()
+        const onDispose = jest.fn()
+
+        resources.dispose()
+        resources.onImageLoad(onLoad)()
+        resources.onImageSettled(onSettled)()
+        resources.onDispose(onDispose)()
+
+        expect([onLoad, onSettled, onDispose].map(listener => listener.mock.calls.length))
+            .toEqual([0, 0, 1])
     })
 })

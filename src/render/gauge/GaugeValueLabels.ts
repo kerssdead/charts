@@ -1,5 +1,6 @@
 import type QueueItemsBuilder from '@/builders/QueueItemsBuilder'
 import { stringWidth } from '@/helpers/Text'
+import type TextContext from '@/helpers/TextContext'
 import { LABEL_FONT_SIZE } from '@/render/gauge/GaugeConstants'
 import { AnimationTiming } from '@/static/constants/Index'
 import { TextAlignment } from '@/static/Enums'
@@ -32,13 +33,14 @@ export function getLabelsInRows(
     labels: ValueLabel[],
     firstRowWidth: number,
     rowCount: number,
+    textContext?: TextContext,
 ): ValueLabelInRow[] {
     const labelsInRows: ValueLabelInRow[] = []
 
     let rowIndex = 0
 
     for (const label of labels) {
-        if (rowIndex === 0 && stringWidth(label.text, LABEL_FONT_SIZE) > firstRowWidth) {
+        if (rowIndex === 0 && stringWidth(label.text, LABEL_FONT_SIZE, textContext) > firstRowWidth) {
             rowIndex++
         }
 

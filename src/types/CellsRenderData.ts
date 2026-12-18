@@ -10,4 +10,5 @@ export default interface CellsRenderData {
     delays: Float32Array
     labels: (CellLabel | null)[]
     labelSize: number
+    fontFamily?: string
 }

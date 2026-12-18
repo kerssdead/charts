@@ -1,4 +1,4 @@
-import { getImage, onImageLoad } from '@/helpers/Images'
+import { ImageResources } from '@/helpers/Images'
 
 class FakeImage {
     onload: (() => void) | null = null
@@ -22,24 +22,30 @@ afterEach(() => {
 
 describe('Subscribing to image loads', () => {
     it('Should notify subscribed listeners', () => {
+        const resources = new ImageResources()
         const listener = jest.fn()
 
-        onImageLoad(listener)
-        getImage('chart.png')
+        resources.onImageLoad(listener)
+        resources.getImage('chart.png')
 
         expect(listener)
             .toHaveBeenCalledTimes(1)
+
+        resources.dispose()
     })
 
     it('Should stop notifying unsubscribed listeners', () => {
+        const resources = new ImageResources()
         const listener = jest.fn()
 
-        const unsubscribe = onImageLoad(listener)
+        const unsubscribe = resources.onImageLoad(listener)
 
         unsubscribe()
-        getImage('other.png')
+        resources.getImage('other.png')
 
         expect(listener)
             .not.toHaveBeenCalled()
+
+        resources.dispose()
     })
 })

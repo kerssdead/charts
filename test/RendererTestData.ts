@@ -1,6 +1,5 @@
 import ViewState from '@/charts/ViewState'
-import { onImageLoad } from '@/helpers/Images'
-import noop from '@/helpers/Noop'
+import type { ImageResources } from '@/helpers/Images'
 import Legend from '@/legend/Legend'
 import ChartMenu from '@/renderer/ChartMenu'
 import ChartPanels from '@/renderer/ChartPanels'
@@ -24,17 +23,28 @@ export let mockFrameCallbacks: {
     rebuildForTheme: () => void
 } | null = null
 
-export const mockOnImageLoad = onImageLoad as jest.Mock
+const imageListeners = new Set<() => void>()
+
+export const mockOnImageLoad = jest.fn((listener: () => void) => {
+    imageListeners.add(listener)
+
+    return () => imageListeners.delete(listener)
+})
+
+const imageResources = {
+    isActive: true,
+    getImage: jest.fn(() => null),
+    hasPendingImages: jest.fn(() => false),
+    waitForPendingImages: jest.fn(async () => {}),
+    onImageLoad: mockOnImageLoad,
+    onImageSettled: jest.fn(() => () => {}),
+    onDispose: jest.fn(() => () => {}),
+    dispose: jest.fn(),
+} as unknown as ImageResources
 
 jest.mock('@/helpers/Canvas', () => ({
     ...jest.requireActual('@/helpers/Canvas'),
     getContext: () => ({}) as CanvasRenderingContext2D,
-}))
-
-jest.mock('@/helpers/Images', () => ({
-    onImageLoad: jest.fn(() => () => {
-        noop()
-    }),
 }))
 
 jest.mock('@/renderer/ChartPanels', () => ({
@@ -165,6 +175,7 @@ export const createSettings = (overrides: Partial<ChartSettings> = {}) => {
         disableInteractions: false,
         disableMenu: false,
         charts: [{ type: ChartType.Plot, data: { values: [] } }],
+        imageResources,
         ...overrides,
     } as ChartSettings
 }
@@ -175,8 +186,14 @@ export const createRenderer = (theme: ThemePalette = DARK_THEME) => {
 
     const viewState = new ViewState()
     const onError = jest.fn()
+    const context = {
+        setTransform: jest.fn(),
+        clearRect: jest.fn(),
+        globalAlpha: 1,
+    }
+    const canvas = { getContext: () => context } as unknown as HTMLCanvasElement
     const renderer = new Renderer(
-        {} as HTMLCanvasElement,
+        canvas,
         viewState,
         { getPalette: () => theme, sync: () => false },
         onError,

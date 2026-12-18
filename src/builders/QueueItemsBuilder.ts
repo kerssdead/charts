@@ -7,7 +7,10 @@ import QueueLeaderLineItemBuilder from '@/builders/QueueLeaderLineItemBuilder'
 import QueueLineItemBuilder from '@/builders/QueueLineItemBuilder'
 import QueueRectangleItemBuilder from '@/builders/QueueRectangleItemBuilder'
 import QueueTextItemBuilder from '@/builders/QueueTextItemBuilder'
+import type { CanvasFactory } from '@/helpers/CanvasFactory'
+import { getCanvasFactory } from '@/helpers/CanvasFactory'
 import noop from '@/helpers/Noop'
+import type TextContext from '@/helpers/TextContext'
 import type LeaderOrigin from '@/types/interfaces/LeaderOrigin'
 import type RenderItemBase from '@/types/interfaces/RenderItemBase'
 import type RenderItem from '@/types/RenderItem'
@@ -19,7 +22,11 @@ export default class QueueItemsBuilder {
 
     private current: QueueItemBaseBuilder | null = null
 
-    constructor(private readonly isInitialized = false) {
+    constructor(
+        private readonly isInitialized = false,
+        readonly textContext?: TextContext,
+        private readonly createCanvas: CanvasFactory = getCanvasFactory(),
+    ) {
     }
 
     build(): RenderItem[] {
@@ -37,7 +44,7 @@ export default class QueueItemsBuilder {
     }
 
     line(): QueueLineItemBuilder {
-        return this.next(new QueueLineItemBuilder())
+        return this.next(new QueueLineItemBuilder(this.createCanvas))
     }
 
     rect(): QueueRectangleItemBuilder {
@@ -53,7 +60,7 @@ export default class QueueItemsBuilder {
     }
 
     text(text: string): QueueTextItemBuilder {
-        return this.next(new QueueTextItemBuilder(text))
+        return this.next(new QueueTextItemBuilder(text, this.textContext))
     }
 
     field(): QueueFieldItemBuilder {
@@ -68,8 +75,13 @@ export default class QueueItemsBuilder {
         return this.next(new QueueImageItemBuilder(url))
     }
 
-    static build(actions: QueueAction | QueueAction[], isInitialized = false): RenderItem[] {
-        const builder = new QueueItemsBuilder(isInitialized)
+    static build(
+        actions: QueueAction | QueueAction[],
+        isInitialized = false,
+        textContext?: TextContext,
+        createCanvas?: CanvasFactory,
+    ): RenderItem[] {
+        const builder = new QueueItemsBuilder(isInitialized, textContext, createCanvas)
 
         for (const action of Array.isArray(actions) ? actions : [actions]) {
             action(builder)
@@ -88,7 +100,6 @@ export default class QueueItemsBuilder {
         }
 
         const item = this.current.build()
-
         if (this.isInitialized) {
             item.animation.init = 1
             item.animation.initDuration = 0

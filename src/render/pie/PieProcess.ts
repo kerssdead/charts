@@ -80,6 +80,7 @@ export default class PieProcess extends ChartProcess<PieData, PieProcessSettings
             this.state.isDisabled,
             sector => (sector.value ?? 0) * radiansPerUnit * this.sizing.radius < minArcLength,
             this.theme.other,
+            this.settings.textContext?.resources,
         )
     }
 
@@ -104,7 +105,7 @@ export default class PieProcess extends ChartProcess<PieData, PieProcessSettings
                 return {
                     angle: placements[sliceIndex].angle,
                     value: sector.value ?? 0,
-                    halfWidth: stringWidth(this.getLabelText(sector), LABEL_FONT_SIZE) / 2,
+                    halfWidth: stringWidth(this.getLabelText(sector), LABEL_FONT_SIZE, this.settings.textContext) / 2,
                     halfHeight: LABEL_FONT_SIZE / 2,
                 }
             }),

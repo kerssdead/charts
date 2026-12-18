@@ -111,12 +111,7 @@ describe('Getting plot rows for decomposition', () => {
     })
 
     it('Should has 6 date table headers', () => {
-        function getDate(days: number) {
-            const result = new Date(Date.now())
-            result.setDate(result.getDate() + days)
-
-            return result.toISOString()
-        }
+        const getDate = (days: number) => new Date(Date.UTC(2025, 0, 2 + days, 12)).toISOString()
 
         const data = {
             xType: 1,
@@ -158,7 +153,7 @@ describe('Getting plot rows for decomposition', () => {
             ],
         } as unknown as PlotData
 
-        expect(getPlotRows(data, isDisabledByFlag).headers.length)
+        expect(getPlotRows(data, isDisabledByFlag, undefined, 'en-US').headers.length)
             .toBe(6)
     })
 

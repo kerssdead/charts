@@ -3,6 +3,8 @@ import type { Bounds } from '@/types/interfaces/RenderItemBase'
 import type Point from '@/types/Point'
 import type RectangleDimensions from '@/types/RectangleDimensions'
 
+const screenAreas = new WeakMap<object, RectangleDimensions>()
+
 const Rectangle = {
     rect(x = 0, y = 0, width = 0, height = 0): DOMRect {
         if (typeof DOMRect === 'function') {
@@ -26,6 +28,20 @@ const Rectangle = {
 
     empty(): RectangleDimensions {
         return { x: 0, y: 0, width: 0, height: 0 }
+    },
+
+    screenArea(screen: RectangleDimensions): RectangleDimensions {
+        let area = screenAreas.get(screen)
+
+        if (!area) {
+            area = Rectangle.empty()
+            screenAreas.set(screen, area)
+        }
+
+        area.width = screen.width
+        area.height = screen.height
+
+        return area
     },
 
     copy({ x, y, width, height }: RectangleDimensions): RectangleDimensions {

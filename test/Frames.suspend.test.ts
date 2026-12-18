@@ -23,12 +23,10 @@ describe('Suspending frames', () => {
     })
 
     it('Should stop requesting frames of a running animation', () => {
-        const { frames, queue } = createFrames()
+        const { frames, queue, backend } = createFrames()
 
-        queue.render.mockImplementation(() => {
+        backend.render.mockImplementation(() => {
             frames.suspend()
-
-            return true
         })
 
         frames.request()

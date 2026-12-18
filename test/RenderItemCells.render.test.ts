@@ -1,12 +1,12 @@
-import CellLabelsLayer from '@/helpers/CellLabelsLayer'
 import { getPackedAlpha } from '@/helpers/PackedColor'
+import CellLabelsLayer from '@/render/canvas/CanvasCellLabels'
 
 import { BLUE, cellsData, cellsItem, RED, render, WINDOW } from './RenderItemCellsTestData'
 import { bitmaps, pixels } from './RenderItemFieldCanvasMock'
 
 jest.mock('@/helpers/Canvas', () => jest.requireActual('./RenderItemFieldCanvasMock').canvasModule())
 
-jest.mock('@/helpers/CellLabelsLayer')
+jest.mock('@/render/canvas/CanvasCellLabels')
 
 const labelsRender = () => (CellLabelsLayer as jest.Mock).mock.instances[0].render as jest.Mock
 
@@ -121,10 +121,13 @@ describe('Rendering cells', () => {
         const shape = adjusted()
 
         render(shape, .5)
+        expect(labelsRender().mock.calls[0][2].isChanging)
+            .toBe(true)
+
         render(shape, 1)
 
-        expect(labelsRender().mock.calls.map(call => call[2].isChanging))
-            .toEqual([true, false])
+        expect(labelsRender().mock.calls[1][2].isChanging)
+            .toBe(false)
     })
 
     it('Should tell the label layer to write the labels again while morphing', () => {

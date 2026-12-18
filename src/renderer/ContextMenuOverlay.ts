@@ -3,6 +3,7 @@ import type Frame from '@/renderer/Frame'
 import MenuPopup from '@/renderer/MenuPopup'
 import Overlay from '@/renderer/Overlay'
 import { ContextMenu } from '@/static/constants/Index'
+import { SYSTEM_FONT_FAMILY } from '@/static/Typography'
 import type ButtonOptions from '@/types/ButtonOptions'
 import { fromDropdownItems } from '@/types/ButtonOptions'
 import type DropdownItem from '@/types/DropdownItem'
@@ -19,6 +20,8 @@ export default class ContextMenuOverlay extends Overlay {
     private popup: MenuPopup | null = null
 
     private fade = new HoverProgress()
+
+    fontFamily = SYSTEM_FONT_FAMILY
 
     constructor(
         private readonly canvas: HTMLCanvasElement,
@@ -39,6 +42,7 @@ export default class ContextMenuOverlay extends Overlay {
                 this.popup = new MenuPopup(this.canvas, {
                     options: buttons,
                     theme,
+                    fontFamily: this.fontFamily,
                     select: action => {
                         this.dismiss()
                         this.onAction(action)
