@@ -53,6 +53,8 @@ describe('Guarding chart actions', () => {
 
         expect(rendererCalls)
             .toContain('resize')
+        expect(rendererCalls)
+            .not.toContain('render')
     })
 
     it('Should skip actions after the chart is destroyed', () => {

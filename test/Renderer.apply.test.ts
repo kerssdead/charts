@@ -51,6 +51,23 @@ describe('Applying renderer settings', () => {
             .toBe(settings.contextMenu)
     })
 
+    it('Should rebuild styled items when the theme changes without reapplying settings', () => {
+        const { renderer } = createRenderer()
+        const settings = createSettings()
+
+        renderer.resize(600, 300, 1)
+        renderer.apply(settings)
+        mockPanels().build.mockClear()
+        mockMenu().apply.mockClear()
+
+        renderer.themeChanged()
+
+        expect(mockMenu().apply)
+            .toHaveBeenCalledWith(settings, expect.any(Function), DARK_THEME)
+        expect(mockPanels().build)
+            .toHaveBeenCalledTimes(1)
+    })
+
     it('Should attach input with the move setting', () => {
         const { renderer } = createRenderer()
 

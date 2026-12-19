@@ -10,6 +10,7 @@ import { ImageCrossOrigin } from '@/static/Enums'
 import { LIGHT_THEME } from '@/Theme'
 import CanvasWindow from '@/types/CanvasWindow'
 import type TreeBarData from '@/types/data/TreeBarData'
+import type { PanelViewport } from '@/types/Panel'
 import Panel from '@/types/Panel'
 import type ProcessSettings from '@/types/ProcessSettings'
 import RenderItem from '@/types/RenderItem'
@@ -53,9 +54,9 @@ function create(
     return new TreeBarProcess({ values: [], ...data }, PIXEL, settings, { state, ...context })
 }
 
-function getItems(process: TreeBarProcess, textContext = SETTINGS.textContext) {
+function getItems(process: TreeBarProcess, textContext = SETTINGS.textContext, viewport?: PanelViewport | null) {
     return new Map<string, RenderItem>(QueueItemsBuilder.build(
-        [...process.getFixedData(), ...process.getData()],
+        [...process.getFixedData(), ...process.getData(viewport ?? undefined)],
         false,
         textContext,
     ).map(item => [item.key ?? '', item]))
@@ -261,13 +262,13 @@ describe('Getting tree bar data', () => {
             { values: Array.from({ length: 50 }, (_, i) => row(`r${ String(i) }`, [1])) },
             undefined,
             SETTINGS,
-            { panel },
         )
 
         panel.scroll = process.getScroll()
         panel.update(new CanvasWindow(500, 400))
+        const viewport = panel.getViewport()
 
-        const labels = texts(getItems(process), '-label-0')
+        const labels = texts(getItems(process, SETTINGS.textContext, viewport), '-label-0')
 
         expect(labels.length)
             .toBeGreaterThan(0)
@@ -283,14 +284,14 @@ describe('Getting tree bar data', () => {
             { values: Array.from({ length: 50 }, (_, i) => row(`r${ String(i) }`, [1])) },
             undefined,
             SETTINGS,
-            { panel },
         )
 
         panel.scroll = process.getScroll()
         panel.update(new CanvasWindow(500, 400))
+        panel.setContentWindow(panel.getViewport())
         panel.scrollTo(500)
 
-        const labels = texts(getItems(process), '-label-0')
+        const labels = texts(getItems(process, SETTINGS.textContext, panel.getViewport()), '-label-0')
 
         expect(labels[0])
             .toBe('r14')
@@ -302,7 +303,7 @@ describe('Getting tree bar data', () => {
         const values = Array.from({ length: 20 }, (_, index) => row(`row-${ String(index) }`, [1]))
         const data = { values } as TreeBarData
         const panel = new Panel(0, { x: 0, y: 0, width: 1, height: 1 })
-        const process = new TreeBarProcess(data, PIXEL, SETTINGS, { state: createState(data), panel })
+        const process = new TreeBarProcess(data, PIXEL, SETTINGS, { state: createState(data) })
         const ctx = {
             font: '',
             direction: 'inherit',
@@ -321,7 +322,7 @@ describe('Getting tree bar data', () => {
         panel.update(new CanvasWindow(1000, 400))
         panel.target = 100
 
-        const labels = [...getItems(process).values()]
+        const labels = [...getItems(process, SETTINGS.textContext, panel.getViewport()).values()]
             .filter(item => item.key?.endsWith('-label-0'))
             .map(item => getRenderItemText(item.shape))
 
@@ -346,7 +347,6 @@ describe('Getting tree bar data', () => {
         const initialWindow = new CanvasWindow(830, 225)
         const initialProcess = new TreeBarProcess(data, { x: 5000 / 830, y: 5000 / 225 }, SETTINGS, {
             state: createState(data),
-            panel,
         })
 
         panel.scroll = initialProcess.getScroll()
@@ -355,12 +355,12 @@ describe('Getting tree bar data', () => {
 
         const height = 1000
         const pixel = { x: 5000 / 1000, y: 5000 / height }
-        const process = new TreeBarProcess(data, pixel, SETTINGS, { state: createState(data), panel })
+        const process = new TreeBarProcess(data, pixel, SETTINGS, { state: createState(data) })
 
         panel.scroll = process.getScroll()
         panel.update(new CanvasWindow(1000, height))
 
-        const cellTexts = [...getItems(process).entries()]
+        const cellTexts = [...getItems(process, SETTINGS.textContext, panel.getViewport()).entries()]
             .filter(([key]) => key.endsWith('-cell-col0'))
             .map(([, item]) => getRenderItemText(item.shape))
 

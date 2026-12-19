@@ -107,6 +107,17 @@ describe('Gliding panel scroll', () => {
         expect([panel.offset, panel.target, panel.animateScroll(0)])
             .toEqual([20, 20, false])
     })
+
+    it('Should clamp preserved scroll when rebuilt content becomes shorter', () => {
+        const previous = create(300)
+        const next = create(150)
+
+        previous.scrollTo(180)
+        next.keepScroll(previous)
+
+        expect([next.offset, next.target, next.maxOffset])
+            .toEqual([50, 50, 50])
+    })
 })
 
 describe('Panel content window', () => {
@@ -122,7 +133,7 @@ describe('Panel content window', () => {
     it('Should rebuild when the scroll target leaves the built window', () => {
         const { panel, onChange } = createPanel()
 
-        panel.setContentWindow(20, 200)
+        panel.setContentWindow({ top: 20, bottom: 200 })
 
         panel.scrollTo(180)
 
@@ -138,7 +149,7 @@ describe('Panel content window', () => {
     it('Should rebuild when gliding past the built window', () => {
         const { panel, onChange } = createPanel()
 
-        panel.setContentWindow(20, 200)
+        panel.setContentWindow({ top: 20, bottom: 200 })
 
         panel.glideTo(180)
         panel.glideTo(181)
@@ -150,7 +161,7 @@ describe('Panel content window', () => {
     it('Should rebuild when scrolling before the built window', () => {
         const { panel, onChange } = createPanel()
 
-        panel.setContentWindow(150, 400)
+        panel.setContentWindow({ top: 150, bottom: 400 })
 
         panel.scrollTo(40)
 

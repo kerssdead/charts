@@ -45,7 +45,7 @@ describe('Resuming chart', () => {
             .toHaveLength(1)
     })
 
-    it('Should apply settings again when the theme changed while suspended', () => {
+    it('Should rebuild theme styles when the theme changed while suspended', () => {
         const environment = installChartEnvironment()
 
         environment.create()
@@ -55,7 +55,7 @@ describe('Resuming chart', () => {
         environment.observer().callback([])
 
         expect(rendererCalls)
-            .toEqual(['resume', 'apply'])
+            .toEqual(['resume', 'themeChanged'])
     })
 
     it('Should not apply settings again when the theme stayed the same', () => {

@@ -3,6 +3,7 @@ import type QueueItemsBuilder from '@/builders/QueueItemsBuilder'
 import Angle from '@/helpers/Angle'
 import { clamp } from '@/helpers/Geometry'
 import { stringWidth } from '@/helpers/Text'
+import { getFittingFontSizeInRing } from '@/helpers/TextFit'
 import type { ProcessContext } from '@/render/ChartProcess'
 import ChartProcess from '@/render/ChartProcess'
 import type { LabelPlacement } from '@/render/LabelLayout'
@@ -130,11 +131,14 @@ export default class PieProcess extends ChartProcess<PieData, PieProcessSettings
             return
         }
 
-        const fontSize = this.getFittingFontSizeInRing(
+        const fontSize = getFittingFontSizeInRing(
             title,
             this.sizing,
-            INNER_TITLE_WIDTH_RATIO,
-            INNER_TITLE_FONT_SIZE,
+            {
+                widthRatio: INNER_TITLE_WIDTH_RATIO,
+                maxFontSize: INNER_TITLE_FONT_SIZE,
+                context: this.settings.textContext,
+            },
         )
 
         if (fontSize < INNER_TITLE_MIN_FONT_SIZE) {

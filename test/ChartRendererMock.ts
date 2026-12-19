@@ -29,6 +29,10 @@ export const mockRendererModule = {
             }
         }
 
+        themeChanged() {
+            rendererCalls.push('themeChanged')
+        }
+
         destroy() {
             rendererCalls.push('destroy')
 

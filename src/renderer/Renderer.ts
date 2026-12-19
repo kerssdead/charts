@@ -14,6 +14,7 @@ import Frames from '@/renderer/Frames'
 import InputRouter from '@/renderer/InputRouter'
 import type Overlay from '@/renderer/Overlay'
 import type RendererTheme from '@/renderer/RendererTheme'
+import ResizeRebuild from '@/renderer/ResizeRebuild'
 import Scene from '@/renderer/Scene'
 import TooltipOverlay from '@/renderer/TooltipOverlay'
 import Transition from '@/renderer/Transition'
@@ -51,7 +52,7 @@ export default class Renderer {
 
     private isDestroyed = false
 
-    private rebuildTimer: ReturnType<typeof setTimeout> | null = null
+    private readonly resizeRebuild: ResizeRebuild
 
     private removeImageListener: (() => void) | null = null
 
@@ -95,9 +96,7 @@ export default class Renderer {
 
         this.frames = new Frames(this.scene, this.input, {
             getOverlays: () => this.overlays,
-            rebuildForTheme: () => {
-                this.rebuildAnimated()
-            },
+            rebuildForTheme: this.themeChanged.bind(this),
             renewCanvas: () => {
                 this.backend.renewBuffers()
             },
@@ -106,27 +105,34 @@ export default class Renderer {
             },
             onError,
         })
+
+        this.resizeRebuild = new ResizeRebuild(Renderer.RESIZE_REBUILD_DELAY, () => {
+            const isInitialized = this.isLaidOut && !this.scene.queue.items.some(item => item.isInitializing)
+
+            this.rebuild({ isInitialized })
+        })
     }
 
     private get settings() {
         return this.scene.settings
     }
 
-    apply(settings: ChartSettings): void {
+    apply(settings: ChartSettings, size?: { width: number; height: number; ratio: number }): void {
         if (this.isDestroyed) {
             return
         }
 
-        this.stopListeningToImages()
-        this.scene.settings = settings
-        this.backend.setCanvasFactory(settings.canvasFactory ?? getCanvasFactory())
-        this.imageResources = settings.imageResources ?? new ImageResources()
-        this.backend.setImageResources(this.imageResources)
-        this.backend.invalidate()
-        this.scene.queue.markChanged()
-        this.listenToImages()
+        if (size) {
+            this.scene.layout.width = size.width
+            this.scene.layout.height = size.height
+            this.menu.ratio = size.ratio
+            this.scene.queue.ratio = size.ratio
+        }
 
-        this.cancelPendingRebuild()
+        this.scene.settings = settings
+        this.applyResources(settings)
+
+        this.resizeRebuild.cancel()
         this.applyOverlaySettings(settings)
 
         if (settings.disableInteractions) {
@@ -144,6 +150,15 @@ export default class Renderer {
         this.isApplied = true
     }
 
+    themeChanged(): void {
+        if (this.isDestroyed || !this.isApplied) {
+            return
+        }
+
+        this.menu.apply(this.settings, value => this.viewState.isDisabled(value), this.scene.theme.getPalette())
+        this.rebuildAnimated()
+    }
+
     private applyOverlaySettings(settings: ChartSettings): void {
         this.menu.apply(settings, value => this.viewState.isDisabled(value), this.scene.theme.getPalette())
         this.syncLegend()
@@ -152,7 +167,15 @@ export default class Renderer {
         this.tooltip.apply(settings)
     }
 
-    private rebuild({ isInitialized }: { isInitialized: boolean }) {
+    private applyResources(settings: ChartSettings): void {
+        this.stopListeningToImages()
+        this.backend.setCanvasFactory(settings.canvasFactory ?? getCanvasFactory())
+        this.imageResources = settings.imageResources ?? new ImageResources()
+        this.backend.setImageResources(this.imageResources)
+        this.listenToImages()
+    }
+
+    private rebuild({ isInitialized, shouldRender = true }: { isInitialized: boolean; shouldRender?: boolean }) {
         const { queue, layout, panels, theme } = this.scene
 
         queue.clear()
@@ -160,8 +183,6 @@ export default class Renderer {
         for (const overlay of this.overlays) {
             overlay.clear(queue)
         }
-
-        this.input.pointer.closeContext()
 
         if (layout.hasArea) {
             panels.build({
@@ -178,7 +199,11 @@ export default class Renderer {
             panels.clear()
         }
 
-        this.render()
+        const didContextChange = this.input.pointer.closeContext(shouldRender)
+
+        if (shouldRender && !didContextChange) {
+            this.render()
+        }
     }
 
     private rebuildAnimated() {
@@ -217,42 +242,17 @@ export default class Renderer {
 
         if (isResized && layout.hasArea) {
             if (this.settings.staticMode) {
-                this.rebuild({ isInitialized: this.isLaidOut })
+                this.rebuild({ isInitialized: this.isLaidOut, shouldRender: false })
             } else if (this.isLaidOut) {
-                this.scheduleRebuild()
+                this.resizeRebuild.schedule()
             } else {
-                this.rebuild({ isInitialized: false })
+                this.rebuild({ isInitialized: false, shouldRender: false })
             }
-        } else {
-            this.render()
         }
 
         this.isLaidOut ||= layout.hasArea
 
         this.frames.drawNow()
-    }
-
-    private scheduleRebuild() {
-        if ((this.rebuildTimer !== null)) {
-            clearTimeout(this.rebuildTimer)
-        }
-
-        this.rebuildTimer = setTimeout(() => {
-            this.rebuildTimer = null
-
-            const isInitialized = this.isLaidOut && !this.scene.queue.items.some(item => item.isInitializing)
-
-            this.rebuild({ isInitialized })
-        }, Renderer.RESIZE_REBUILD_DELAY)
-    }
-
-    private cancelPendingRebuild() {
-        if ((this.rebuildTimer === null)) {
-            return
-        }
-
-        clearTimeout(this.rebuildTimer)
-        this.rebuildTimer = null
     }
 
     destroy(): void {
@@ -264,7 +264,7 @@ export default class Renderer {
 
         const { queue, panels, layout } = this.scene
 
-        this.cancelPendingRebuild()
+        this.resizeRebuild.cancel()
 
         this.input.pointer.detach()
         this.stopListeningToImages()
@@ -294,6 +294,7 @@ export default class Renderer {
         const { queue } = this.scene
 
         this.frames.suspend()
+        this.resizeRebuild.pause()
 
         this.input.pointer.detach()
         this.stopListeningToImages()
@@ -314,6 +315,8 @@ export default class Renderer {
         this.listenToImages()
 
         this.frames.resume()
+
+        this.resizeRebuild.resume()
     }
 
     private listenToImages() {

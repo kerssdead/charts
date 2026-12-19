@@ -40,6 +40,35 @@ describe('Resizing renderer', () => {
             .toHaveBeenCalled()
     })
 
+    it('Should draw once when a static chart is resized and rebuilt', () => {
+        const { renderer } = createRenderer()
+
+        renderer.apply(createSettings({ staticMode: true }))
+        renderer.resize(600, 300, 1)
+        mockFrames().drawNow.mockClear()
+
+        renderer.resize(500, 300, 1)
+
+        expect(mockFrames().drawNow)
+            .toHaveBeenCalledTimes(1)
+    })
+
+    it('Should draw once when only the pixel ratio changes', () => {
+        const { renderer } = createRenderer()
+
+        renderer.apply(createSettings({ staticMode: true }))
+        renderer.resize(600, 300, 1)
+        mockFrames().drawNow.mockClear()
+        mockPanels().build.mockClear()
+
+        renderer.resize(600, 300, 2)
+
+        expect(mockFrames().drawNow)
+            .toHaveBeenCalledTimes(1)
+        expect(mockPanels().build)
+            .not.toHaveBeenCalled()
+    })
+
     it('Should only render when the area is still empty', () => {
         const { renderer } = createRenderer()
 
@@ -94,6 +123,31 @@ describe('Resizing renderer', () => {
             .not.toHaveBeenCalled()
 
         jest.advanceTimersByTime(50)
+
+        expect(build)
+            .toHaveBeenCalledTimes(1)
+    })
+
+    it('Should defer a pending resize rebuild while suspended', () => {
+        jest.useFakeTimers()
+
+        const { renderer } = createRenderer()
+
+        renderer.apply(createSettings())
+        renderer.resize(600, 300, 1)
+        renderer.resize(500, 300, 1)
+
+        const build = mockPanels().build
+
+        build.mockClear()
+        renderer.suspend()
+        jest.advanceTimersByTime(150)
+
+        expect(build)
+            .not.toHaveBeenCalled()
+
+        renderer.resume()
+        jest.advanceTimersByTime(150)
 
         expect(build)
             .toHaveBeenCalledTimes(1)

@@ -64,7 +64,9 @@ export default class Chart {
     private viewState!: ViewState
 
     private readonly onThemeChange = () => {
-        this.applySettings(this.source)
+        this.errorHandler.guard(() => {
+            this.renderer?.themeChanged()
+        })
     }
 
     constructor(target: HTMLElement | HTMLCanvasElement | null, settings: ChartOptions) {
@@ -277,11 +279,12 @@ export default class Chart {
         }
 
         this.theme.updatePalette(normalizedSettings.isDarkThemeFunction)
-        renderer.apply(normalizedSettings)
 
         if (host instanceof HeadlessHost) {
             host.update(normalizedSettings)
-            renderer.resize(host.size.width, host.size.height, host.ratio)
+            renderer.apply(normalizedSettings, { ...host.size, ratio: host.ratio })
+        } else {
+            renderer.apply(normalizedSettings)
         }
 
         Debug.log(settings, normalizedSettings, host.canvas, this.theme.colorTheme)
@@ -356,7 +359,6 @@ export default class Chart {
 
             if (renderer) {
                 renderer.resize(width, height, ratio)
-                renderer.render()
             }
         })
     }

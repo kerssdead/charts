@@ -170,14 +170,18 @@ export default class Pointer {
         this.handlers.onChange()
     }
 
-    closeContext(): void {
+    closeContext(shouldNotify = true): boolean {
         if (!this.context) {
-            return
+            return false
         }
 
         this.context = null
 
-        this.handlers.onChange()
+        if (shouldNotify) {
+            this.handlers.onChange()
+        }
+
+        return true
     }
 
     private listen<E extends Events>(

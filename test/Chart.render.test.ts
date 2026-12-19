@@ -174,7 +174,7 @@ describe('Suspending chart', () => {
 })
 
 describe('Resizing chart', () => {
-    it('Should resize and render through the renderer', () => {
+    it('Should let renderer resize own the frame update', () => {
         create(settings())
 
         observer?.callback([{ target: host, contentRect: { width: 100, height: 50 } }])
@@ -182,7 +182,7 @@ describe('Resizing chart', () => {
         expect(mockRendererCalls)
             .toContain('resize')
         expect(mockRendererCalls)
-            .toContain('render')
+            .not.toContain('render')
     })
 })
 

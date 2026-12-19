@@ -1,6 +1,7 @@
 import { normalize } from '@/charts/Settings'
 import noop from '@/helpers/Noop'
 import OCharts from '@/OCharts'
+import ChartPanels from '@/renderer/ChartPanels'
 import { ChartType } from '@/static/Enums'
 import type ChartOptions from '@/types/ChartOptions'
 
@@ -288,6 +289,9 @@ describe('Rendering charts headlessly', () => {
     it('Should resize headless dimensions when settings are applied', () => {
         const canvas = createMockCanvas()
         const chart = createChart(canvas, createOptions(ChartType.Pie, PIE))
+        const build = jest.spyOn(ChartPanels.prototype, 'build')
+
+        build.mockClear()
 
         chart.applySettings(createOptions(ChartType.Pie, PIE, { width: 400, height: 200, pixelRatio: 1 }))
 
@@ -297,6 +301,8 @@ describe('Rendering charts headlessly', () => {
             .toBe(200)
         expect(drawCalls(canvas))
             .toBeGreaterThan(0)
+        expect(build)
+            .toHaveBeenCalledTimes(1)
         expect(() => {
             chart.destroy()
         })

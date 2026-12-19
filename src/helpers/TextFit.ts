@@ -27,3 +27,22 @@ export function truncate(label: string, maxWidth: number, font?: number, context
 
     return chars.slice(0, low).join('') + '…'
 }
+
+export function getFittingFontSize(
+    text: string,
+    availableWidth: number,
+    maxFontSize: number,
+    context?: TextContext,
+): number {
+    return Math.min(maxFontSize, availableWidth / stringWidth(text, 1, context))
+}
+
+export function getFittingFontSizeInRing(
+    text: string,
+    ring: { radius: number; innerRadiusRatio: number },
+    options: { widthRatio: number; maxFontSize: number; context?: TextContext },
+): number {
+    const innerDiameter = ring.radius * ring.innerRadiusRatio * 2
+
+    return getFittingFontSize(text, innerDiameter * options.widthRatio, options.maxFontSize, options.context)
+}

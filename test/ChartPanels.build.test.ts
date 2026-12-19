@@ -133,6 +133,45 @@ describe('Building chart panels', () => {
             .toBe(true)
     })
 
+    it('Should pass the owned scroll viewport into TreeBar virtualization', () => {
+        const layout = new Layout()
+
+        layout.width = 600
+        layout.height = 300
+        layout.update({ title: undefined })
+
+        const queue = new Queue()
+        const panels = new ChartPanels(queue, layout)
+        const values = Array.from({ length: 50 }, (_, index) => new TreeBarRow({
+            id: `row-${ String(index) }`,
+            label: `row-${ String(index) }`,
+            parts: [new Sector({ id: `part-${ String(index) }`, value: 1, color: '#ff0000' })],
+        }))
+        const chartSettings = {
+            valuePostfix: undefined,
+            charts: [{ type: ChartType.TreeBar, data: { values } }],
+        } as unknown as ChartSettings
+        const viewState = new ViewState()
+        const request = {
+            settings: chartSettings,
+            viewState,
+            isInitialized: true,
+            onChange: () => {
+                noop()
+            },
+            theme: LIGHT_THEME,
+        }
+
+        viewState.apply(chartSettings)
+        panels.build(request)
+        panels.list[0].scrollTo(500)
+        queue.clear()
+        panels.build(request)
+
+        expect(queue.items.find(item => item.key?.endsWith('-label-0'))?.key)
+            .toBe('tree-bar-row-row-14-label-0')
+    })
+
     it('Should build an empty panel for an unknown chart', () => {
         const panels = buildPanels({
             charts: [{ type: 'Unknown' as unknown as ChartType, data: { values: [] } }],

@@ -27,6 +27,11 @@ export interface PanelScroll {
     height: number
 }
 
+export interface PanelViewport {
+    top: number
+    bottom: number
+}
+
 export default class Panel {
     readonly window: CanvasWindow = new CanvasWindow(0, 0)
 
@@ -50,7 +55,7 @@ export default class Panel {
 
     private scrollTime: DOMHighResTimeStamp | null = null
 
-    private contentWindow: { top: number; bottom: number } | null = null
+    private contentWindow: PanelViewport | null = null
 
     constructor(readonly index: number, readonly rect: RectangleDimensions) {
     }
@@ -112,12 +117,23 @@ export default class Panel {
     }
 
     keepScroll(previous: Panel | undefined): void {
-        this.offset = previous?.offset ?? 0
-        this.target = previous?.target ?? 0
+        this.offset = this.clampOffset(previous?.offset ?? 0)
+        this.target = this.clampOffset(previous?.target ?? 0)
     }
 
-    setContentWindow(top: number, bottom: number): void {
-        this.contentWindow = { top, bottom }
+    getViewport(): PanelViewport | null {
+        if (!this.scroll) {
+            return null
+        }
+
+        return {
+            top: this.scroll.top + this.target,
+            bottom: this.baseHeight + this.target,
+        }
+    }
+
+    setContentWindow(window: PanelViewport | null): void {
+        this.contentWindow = window
     }
 
     scrollTo(offset: number): boolean {

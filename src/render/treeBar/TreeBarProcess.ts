@@ -26,7 +26,7 @@ import type ChartViewState from '@/types/ChartViewState'
 import type { TreeBarEntry } from '@/types/data/TreeBarData'
 import type TreeBarData from '@/types/data/TreeBarData'
 import { flattenTreeBarRows, getTreeBarTotal } from '@/types/data/TreeBarData'
-import type { PanelScroll } from '@/types/Panel'
+import type { PanelScroll, PanelViewport } from '@/types/Panel'
 import type Point from '@/types/Point'
 import type ProcessSettings from '@/types/ProcessSettings'
 
@@ -100,8 +100,8 @@ export default class TreeBarProcess extends ChartProcess<TreeBarData> {
         }]
     }
 
-    getData(): QueueAction[] {
-        const range = this.getVisibleRowRange()
+    getData(viewport?: PanelViewport): QueueAction[] {
+        const range = this.getVisibleRowRange(viewport)
 
         return this.rows.slice(range.start, range.end)
             .map(row => (items: QueueItemsBuilder) => {
@@ -136,22 +136,17 @@ export default class TreeBarProcess extends ChartProcess<TreeBarData> {
         }
     }
 
-    private getVisibleRowRange() {
-        const { panel, rows } = this
+    private getVisibleRowRange(viewport?: PanelViewport) {
+        const { rows } = this
         const all = { start: 0, end: rows.length }
 
-        if ((panel?.scroll === null || panel?.scroll === undefined)) {
+        if (!viewport) {
             return all
         }
 
-        const visibleTop = panel.scroll.top + panel.target
-        const visibleBottom = panel.baseHeight + panel.target
-
-        panel.setContentWindow(visibleTop, visibleBottom)
-
         return {
-            start: this.findRowIndex(row => row.y + row.height / 2 >= visibleTop),
-            end: this.findRowIndex(row => row.y + row.height / 2 >= visibleBottom),
+            start: this.findRowIndex(row => row.y + row.height / 2 >= viewport.top),
+            end: this.findRowIndex(row => row.y + row.height / 2 >= viewport.bottom),
         }
     }
 

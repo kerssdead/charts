@@ -4,8 +4,10 @@ import ChartProcess from '@/render/ChartProcess'
 import { getAxisAction } from '@/render/heatMap/HeatMapAxisItems'
 import HeatMapCellItems from '@/render/heatMap/HeatMapCellItems'
 import { AXIS_FONT } from '@/render/heatMap/HeatMapConstants'
+import type { Field } from '@/render/heatMap/HeatMapField'
 import { getField } from '@/render/heatMap/HeatMapField'
 import HeatMapFieldItem from '@/render/heatMap/HeatMapFieldItem'
+import type { Grid } from '@/render/heatMap/HeatMapGrid'
 import { getExtent, getGrid } from '@/render/heatMap/HeatMapGrid'
 import { getImageExtent } from '@/render/heatMap/HeatMapImage'
 import type { Extent } from '@/render/heatMap/HeatMapLayout'
@@ -23,14 +25,13 @@ interface Layout {
     yEdges: number[]
 }
 
-interface Content {
+interface ContentDimensions {
     columns: number
     rows: number
     extent: Extent | null
-    min: number
-    max: number
-    getActions: (layout: Layout) => QueueAction[]
 }
+
+type Content = { kind: 'field'; data: Field } | { kind: 'grid'; data: Grid }
 
 export default class HeatMapProcess extends ChartProcess<HeatMapData> {
     private readonly ramp = createRamp(this.data, '#00000000')
@@ -69,9 +70,12 @@ export default class HeatMapProcess extends ChartProcess<HeatMapData> {
         }
 
         const content = this.getContent(imageExtent)
+        const { min, max } = content.data
         const height = this.units.toPxY(COORDS_MAX_Y)
-        const layout = this.getLayout(content, height)
-        const actions = content.getActions(layout)
+        const layout = this.getLayout(content.data, height)
+        const actions = content.kind === 'field'
+            ? [this.fieldItem.getAction(content.data, layout.area)]
+            : this.cellItems.getActions(content.data, layout)
 
         if (this.data.image) {
             actions.unshift(this.getImageAction(this.data.image, layout.area))
@@ -89,8 +93,8 @@ export default class HeatMapProcess extends ChartProcess<HeatMapData> {
             units: this.units,
             area: layout.area,
             height,
-            minText: this.formatValue(content.min),
-            maxText: this.formatValue(content.max),
+            minText: this.formatValue(min),
+            maxText: this.formatValue(max),
             lut: this.lut,
         }))
 
@@ -107,17 +111,13 @@ export default class HeatMapProcess extends ChartProcess<HeatMapData> {
 
     private getContent(imageExtent: Extent | null): Content {
         if (this.data.smooth) {
-            const field = getField(this.data, imageExtent)
-
-            return { ...field, getActions: ({ area }) => [this.fieldItem.getAction(field, area)] }
+            return { kind: 'field', data: getField(this.data, imageExtent) }
         }
 
-        const grid = getGrid(this.data, imageExtent)
-
-        return { ...grid, getActions: layout => this.cellItems.getActions(grid, layout) }
+        return { kind: 'grid', data: getGrid(this.data, imageExtent) }
     }
 
-    private getLayout({ columns, rows, extent }: Content, height: number): Layout {
+    private getLayout({ columns, rows, extent }: ContentDimensions, height: number): Layout {
         const margins = HeatMapLayout.getMargins(
             this.hasAxes ? { ...this.data, font: AXIS_FONT } : null,
             this.settings.textContext,

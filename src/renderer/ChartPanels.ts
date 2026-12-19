@@ -93,7 +93,7 @@ export default class ChartPanels {
             chart,
             pixel,
             { ...build.settings, theme: build.theme },
-            { state: build.viewState.getChartState(index), panel, onChange: build.onChange },
+            { state: build.viewState.getChartState(index), onChange: build.onChange },
         )
 
         panel.valueAxis = process.getValueAxis()
@@ -101,12 +101,15 @@ export default class ChartPanels {
 
         panel.scroll = process.getScroll()
         panel.keepScroll(build.previousPanels[index])
+        const viewport = panel.getViewport()
+
+        panel.setContentWindow(viewport)
 
         const title = panel.window.height > 0
             ? this.layout.getPanelTitle(chart.title, pixel, panel)
             : QueueItemsBuilder.empty
         const empty = panel.window.height > 0 ? this.layout.getEmpty(pixel) : QueueItemsBuilder.empty
-        const data = this.getPanelData(process, title, empty)
+        const data = this.getPanelData(process, title, empty, viewport)
         const fixed = this.add(data.fixed, build)
         const content = this.add(data.content, build)
 
@@ -121,12 +124,17 @@ export default class ChartPanels {
         }
     }
 
-    private getPanelData(process: ChartProcess<Data>, title: QueueAction, empty: QueueAction): PanelData {
+    private getPanelData(
+        process: ChartProcess<Data>,
+        title: QueueAction,
+        empty: QueueAction,
+        viewport: ReturnType<Panel['getViewport']>,
+    ): PanelData {
         if (process.isEmpty()) {
             return { fixed: [title], content: [empty] }
         }
 
-        return { fixed: [...process.getFixedData(), title], content: process.getData() }
+        return { fixed: [...process.getFixedData(), title], content: process.getData(viewport ?? undefined) }
     }
 
     private add(actions: QueueAction[], build: PanelBuild) {

@@ -3,6 +3,7 @@ import { withAlpha } from '@/helpers/Color'
 import fail from '@/helpers/Errors'
 import { clamp } from '@/helpers/Geometry'
 import { stringWidth } from '@/helpers/Text'
+import { getFittingFontSizeInRing } from '@/helpers/TextFit'
 import type { ProcessContext } from '@/render/ChartProcess'
 import ChartProcess from '@/render/ChartProcess'
 import {
@@ -261,11 +262,14 @@ export default class GaugeProcess extends ChartProcess<GaugeData> {
         )
         const widthBetweenRangeLabels = (this.sizing.ringMiddleRadius - rangeLabelWidth / 2 - LABEL_GAP * 2) * 2
 
-        const valueFontSize = this.getFittingFontSizeInRing(
+        const valueFontSize = getFittingFontSizeInRing(
             valueText,
             this.sizing,
-            VALUE_WIDTH_RATIO,
-            VALUE_FONT_SIZE,
+            {
+                widthRatio: VALUE_WIDTH_RATIO,
+                maxFontSize: VALUE_FONT_SIZE,
+                context: this.settings.textContext,
+            },
         )
         const isValueInside = valueFontSize >= VALUE_MIN_FONT_SIZE
 
