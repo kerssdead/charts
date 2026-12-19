@@ -1,6 +1,5 @@
 import type { ArcShape } from '@/helpers/ArcSector'
-import { isFullCircle, isInsideSector, traceSector } from '@/helpers/ArcSector'
-import { GradientCache } from '@/helpers/Canvas'
+import { isFullCircle, isInsideSector } from '@/helpers/ArcSector'
 import { lerp } from '@/helpers/Geometry'
 import { AnimationTiming, FULL_ANGLE } from '@/static/constants/Index'
 import type CanvasWindow from '@/types/CanvasWindow'
@@ -53,8 +52,6 @@ export default class RenderItemArc extends RenderItemBase implements LeaderOrigi
     readonly pop: Point = { x: 0, y: 0 }
 
     private readonly drawnShape: ArcShape = { x: 0, y: 0, start: 0, end: 0, middle: 0 }
-
-    private readonly gradient = new GradientCache()
 
     startAngle = 0
 
@@ -137,33 +134,7 @@ export default class RenderItemArc extends RenderItemBase implements LeaderOrigi
         canvas.pull = window.scaleX(pull)
     }
 
-    render(ctx: CanvasRenderingContext2D, item: RenderItem): void {
-        const shape = this.shape(item.animation.init)
-        const fill = item.fill
-
-        if (this.isGradient && fill) {
-            ctx.fillStyle = ctx.strokeStyle = this.gradient.get(
-                ctx,
-                fill,
-                item.gradientBounds.top,
-                item.gradientBounds.bottom,
-            )
-        }
-
-        if (isFullCircle(shape.end - shape.start)) {
-            this.circle(ctx, shape)
-        } else if (!traceSector(ctx, shape, this.canvas)) {
-            return
-        }
-
-        if (this.isFill) {
-            ctx.fill()
-        }
-
-        ctx.stroke()
-    }
-
-    private shape(progress: number): ArcShape {
+    getDrawnShape(progress: number): ArcShape {
         let start = this.canvas.startAngle
         let end = this.canvas.endAngle
 
@@ -189,20 +160,12 @@ export default class RenderItemArc extends RenderItemBase implements LeaderOrigi
         return drawn
     }
 
-    private circle(ctx: CanvasRenderingContext2D, shape: ArcShape) {
-        ctx.arc(shape.x, shape.y, this.canvas.radius, 0, FULL_ANGLE)
-
-        if (this.canvas.innerRadius > 0) {
-            ctx.moveTo(shape.x + this.canvas.innerRadius, shape.y)
-            ctx.arc(shape.x, shape.y, this.canvas.innerRadius, FULL_ANGLE, 0, true)
-        }
-    }
-
     private get hoverOffset() {
         return isFullCircle(this.drawnShape.end - this.drawnShape.start) ? 0 : HOVER_OFFSET * this.hover
     }
 
-    leaderOrigin(): LeaderStart {
+    leaderOrigin(progress = 1): LeaderStart {
+        this.getDrawnShape(progress)
         const { x, y, middle } = this.drawnShape
         const lift = this.hoverOffset
 

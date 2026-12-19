@@ -2,8 +2,11 @@ import { TextAlignment, TextBaseline, TextDirection } from '@/static/Enums'
 import { SYSTEM_FONT_FAMILY } from '@/static/Typography'
 import { LIGHT_THEME } from '@/Theme'
 import CanvasWindow from '@/types/CanvasWindow'
+import RenderItem from '@/types/RenderItem'
 import RenderItemArc from '@/types/RenderItemArc'
 import RenderItemText from '@/types/RenderItemText'
+
+import { paint } from './CanvasItemPaintersTestData'
 
 const THEME = { ...LIGHT_THEME, text: '#123456' }
 
@@ -112,7 +115,7 @@ describe('Rendering text', () => {
         const ctx = context()
 
         target.adjust(WINDOW)
-        target.render(ctx as unknown as CanvasRenderingContext2D)
+        paint(ctx, new RenderItem(target))
 
         expect(ctx.font)
             .toBe(`14px ${ SYSTEM_FONT_FAMILY }`)
@@ -132,7 +135,7 @@ describe('Rendering text', () => {
         target.absolute = { x: 2500, y: 495 * 5000 / 400 }
         target.baseline = TextBaseline.Middle
         target.adjust(window)
-        target.render(ctx as unknown as CanvasRenderingContext2D)
+        paint(ctx, new RenderItem(target))
 
         expect(ctx.fillText)
             .not.toHaveBeenCalled()
@@ -146,7 +149,7 @@ describe('Rendering text', () => {
         target.absolute = { x: 2500, y: 1198 * 5000 / 1200 }
         target.baseline = TextBaseline.Middle
         target.adjust(window)
-        target.render(ctx as unknown as CanvasRenderingContext2D)
+        paint(ctx, new RenderItem(target))
 
         expect(ctx.fillText)
             .not.toHaveBeenCalled()
@@ -160,7 +163,7 @@ describe('Rendering text', () => {
         const ctx = context()
 
         target.adjust(WINDOW)
-        target.render(ctx as unknown as CanvasRenderingContext2D)
+        paint(ctx, new RenderItem(target))
 
         expect(ctx.save)
             .toHaveBeenCalled()
@@ -182,7 +185,7 @@ describe('Rendering text', () => {
         const ctx = context()
 
         target.adjust(WINDOW)
-        target.render(ctx as unknown as CanvasRenderingContext2D)
+        paint(ctx, new RenderItem(target))
 
         expect(ctx.save)
             .toHaveBeenCalled()
@@ -205,7 +208,7 @@ describe('Rendering text', () => {
         const ctx = context()
 
         target.adjust(WINDOW)
-        target.render(ctx as unknown as CanvasRenderingContext2D)
+        paint(ctx, new RenderItem(target))
 
         expect(ctx.textAlign)
             .toBe(TextAlignment.Center)
@@ -226,7 +229,7 @@ describe('Rendering text', () => {
         const ctx = context()
 
         target.adjust(WINDOW)
-        target.render(ctx as unknown as CanvasRenderingContext2D)
+        paint(ctx, new RenderItem(target))
 
         expect(ctx.fillText)
             .toHaveBeenCalledWith('Label', 1100, 1950)
@@ -245,7 +248,7 @@ describe('Rendering text', () => {
         ctx.fillText.mockImplementation(() => directions.push(ctx.direction))
 
         target.adjust(WINDOW)
-        target.render(ctx as unknown as CanvasRenderingContext2D)
+        paint(ctx, new RenderItem(target))
 
         expect(directions)
             .toEqual([TextDirection.LeftToRight])

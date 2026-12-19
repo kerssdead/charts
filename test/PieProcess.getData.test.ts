@@ -11,12 +11,13 @@ import { ItemFlag as f } from '@/static/ItemFlag'
 import { LIGHT_THEME } from '@/Theme'
 import CanvasWindow from '@/types/CanvasWindow'
 import type PieData from '@/types/data/PieData'
-import type RenderItem from '@/types/RenderItem'
+import RenderItem from '@/types/RenderItem'
 import type RenderItemArc from '@/types/RenderItemArc'
 import type RenderItemLeaderLine from '@/types/RenderItemLeaderLine'
 import type RenderItemText from '@/types/RenderItemText'
 import Sector from '@/types/Sector'
 
+import { paint } from './CanvasItemPaintersTestData'
 import { DARK_THEME } from './TestTheme'
 import { createState } from './ViewStateTestData'
 
@@ -56,8 +57,6 @@ function traceLeaderPath(
     const leader = getRenderItemLeaderLine(leaderItem.shape)
 
     arc.adjust(window)
-    const arcShape = arc as unknown as { shape: (progress: number) => unknown }
-    arcShape.shape(1)
     label.adjust(window)
     leader.adjust(window)
 
@@ -92,7 +91,7 @@ function traceLeaderPath(
         },
     }
 
-    leader.render(context as unknown as CanvasRenderingContext2D)
+    paint(context, new RenderItem(leader))
 
     return { id: value.id, points }
 }

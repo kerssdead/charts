@@ -37,7 +37,7 @@ export default class Chart {
 
     private source!: ChartOptions
 
-    private settings!: ChartSettings
+    private settings: ChartSettings | undefined
 
     private readonly failure: ChartFailure
 
@@ -90,7 +90,7 @@ export default class Chart {
                 getOnError: () => this.source.onError,
             },
         )
-        this.rendererTheme = createChartRendererTheme(this.theme, () => this.settings.isDarkThemeFunction)
+        this.rendererTheme = createChartRendererTheme(this.theme, () => this.settings?.isDarkThemeFunction)
         this.environment = new ChartEnvironment(this.element, () => {
             if (this.isInactive) {
                 return
@@ -121,7 +121,7 @@ export default class Chart {
     }
 
     async whenReady(): Promise<void> {
-        const imageResources = this.settings.imageResources
+        const imageResources = this.settings?.imageResources
 
         if (this.isInactive || !imageResources?.hasPendingImages()) {
             return
@@ -149,10 +149,10 @@ export default class Chart {
 
         try {
             this.viewState = new ViewState()
-            this.normalizeAndApply(settings)
+            const normalizedSettings = this.normalizeAndApply(settings)
 
             if (this.externalCanvas) {
-                this.startHeadless(this.externalCanvas)
+                this.startHeadless(this.externalCanvas, normalizedSettings)
 
                 return
             }
@@ -163,7 +163,7 @@ export default class Chart {
                 return
             }
 
-            applyFallbackHostSize(element, this.settings)
+            applyFallbackHostSize(element, normalizedSettings)
 
             const host = new CanvasHost(element, {
                 onResize: (width, height, ratio) => {
@@ -175,13 +175,13 @@ export default class Chart {
                 onAttach: () => {
                     this.resume()
                 },
-            }, this.settings.canvasFactory)
+            }, normalizedSettings.canvasFactory)
 
             this.host = host
-            this.tableHint = new TableHint(element, host.canvas, this.settings.textContext?.resources)
+            this.tableHint = new TableHint(element, host.canvas, normalizedSettings.textContext?.resources)
             this.applyAccessibility()
 
-            this.createRenderer()
+            this.createRenderer(normalizedSettings)
             this.environment.bind()
 
             if (!host.isAttached) {
@@ -192,22 +192,22 @@ export default class Chart {
         }
     }
 
-    private startHeadless(canvas: HTMLCanvasElement) {
-        const host = new HeadlessHost(canvas, this.settings)
+    private startHeadless(canvas: HTMLCanvasElement, settings: ChartSettings) {
+        const host = new HeadlessHost(canvas, settings)
 
         this.host = host
-        const renderer = this.createRenderer()
+        const renderer = this.createRenderer(settings)
         renderer.resize(host.size.width, host.size.height, host.ratio)
     }
 
-    private createRenderer(): Renderer {
+    private createRenderer(settings: ChartSettings): Renderer {
         const host = this.host
 
         if (!host) {
             throw new Error('Chart host is not initialized')
         }
 
-        this.theme.initialize(this.onThemeChange, this.settings.isDarkThemeFunction)
+        this.theme.initialize(this.onThemeChange, settings.isDarkThemeFunction)
 
         const renderer = new Renderer(
             host.canvas,
@@ -217,13 +217,13 @@ export default class Chart {
                 onError: error => {
                     this.errorHandler.handle(error)
                 },
-                createCanvas: this.settings.canvasFactory,
+                createCanvas: settings.canvasFactory,
             },
         )
         this.renderer = renderer
-        renderer.apply(this.settings)
+        renderer.apply(settings)
 
-        Debug.log(this.source, this.settings, host.canvas, this.theme.colorTheme)
+        Debug.log(this.source, settings, host.canvas, this.theme.colorTheme)
 
         return renderer
     }
@@ -236,7 +236,7 @@ export default class Chart {
         this.theme.detach()
 
         this.renderer?.destroy()
-        this.settings.imageResources.dispose()
+        this.settings?.imageResources?.dispose()
     }
 
     private recover(settings: ChartOptions) {
@@ -264,7 +264,7 @@ export default class Chart {
     private update(settings: ChartOptions) {
         this.source = settings
 
-        this.normalizeAndApply(settings)
+        const normalizedSettings = this.normalizeAndApply(settings)
 
         const { host, renderer } = this
 
@@ -276,19 +276,19 @@ export default class Chart {
             this.applyAccessibility()
         }
 
-        this.theme.updatePalette(this.settings.isDarkThemeFunction)
-        renderer.apply(this.settings)
+        this.theme.updatePalette(normalizedSettings.isDarkThemeFunction)
+        renderer.apply(normalizedSettings)
 
         if (host instanceof HeadlessHost) {
-            host.update(this.settings)
+            host.update(normalizedSettings)
             renderer.resize(host.size.width, host.size.height, host.ratio)
         }
 
-        Debug.log(settings, this.settings, host.canvas, this.theme.colorTheme)
+        Debug.log(settings, normalizedSettings, host.canvas, this.theme.colorTheme)
     }
 
-    private normalizeAndApply(settings: ChartOptions) {
-        const previousImages = this.settings.imageResources
+    private normalizeAndApply(settings: ChartOptions): ChartSettings {
+        const previousImages = this.settings?.imageResources
         const canvasFactory = this.getCanvasFactory(settings.createCanvas)
         let fontFamily = settings.fontFamily
 
@@ -305,15 +305,26 @@ export default class Chart {
 
         this.failure.setTextResources(textContext.resources)
         const imageResources = new ImageResources(settings.loadImage ?? null)
+        let nextSettings: ChartSettings
 
-        this.settings = normalize(settings, { scope: this.element, textContext, imageResources, canvasFactory })
-        this.viewState.apply(this.settings)
+        try {
+            nextSettings = normalize(settings, { scope: this.element, textContext, imageResources, canvasFactory })
+        } catch (error) {
+            imageResources.dispose()
+
+            throw error
+        }
+
+        this.settings = nextSettings
+        this.viewState.apply(nextSettings)
         previousImages?.dispose()
 
         if (this.element) {
-            bindMenuActions(this.settings, this.element)
-            applyHostSize(this.element, this.settings)
+            bindMenuActions(nextSettings, this.element)
+            applyHostSize(this.element, nextSettings)
         }
+
+        return nextSettings
     }
 
     private getCanvasFactory(source: ChartOptions['createCanvas']): CanvasFactory {
@@ -332,8 +343,10 @@ export default class Chart {
         const host = this.host
         const tableHint = this.tableHint
 
-        if (host && tableHint) {
-            applyAccessibility(host.canvas, this.settings, tableHint)
+        const settings = this.settings
+
+        if (host && tableHint && settings) {
+            applyAccessibility(host.canvas, settings, tableHint)
         }
     }
 
@@ -349,13 +362,15 @@ export default class Chart {
     }
 
     private suspend() {
-        if (this.isSuspended || this.isDestroyed) {
+        const settings = this.settings
+
+        if (this.isSuspended || this.isDestroyed || !settings) {
             return
         }
 
         this.isSuspended = true
 
-        this.theme.updatePalette(this.settings.isDarkThemeFunction)
+        this.theme.updatePalette(settings.isDarkThemeFunction)
         this.suspendedTheme = this.theme.colorTheme
 
         this.environment.unbind()
@@ -364,14 +379,16 @@ export default class Chart {
     }
 
     private resume() {
-        if (!this.isSuspended || this.isDestroyed) {
+        const settings = this.settings
+
+        if (!this.isSuspended || this.isDestroyed || !settings) {
             return
         }
 
         this.isSuspended = false
 
         this.environment.bind()
-        this.theme.initialize(this.onThemeChange, this.settings.isDarkThemeFunction)
+        this.theme.initialize(this.onThemeChange, settings.isDarkThemeFunction)
         this.renderer?.resume()
 
         if (this.theme.colorTheme !== this.suspendedTheme) {

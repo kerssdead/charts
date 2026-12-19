@@ -1,5 +1,4 @@
 import QueueItemBaseBuilder from '@/builders/QueueItemBaseBuilder'
-import type { CanvasFactory } from '@/helpers/CanvasFactory'
 import LinePathTracer from '@/helpers/LinePathTracer'
 import type { LineDrawMode } from '@/static/Enums'
 import type RectangleDimensions from '@/types/RectangleDimensions'
@@ -7,8 +6,8 @@ import RenderItemLine from '@/types/RenderItemLine'
 import type { Tooltip } from '@/types/Tooltip'
 
 export default class QueueLineItemBuilder extends QueueItemBaseBuilder<RenderItemLine> {
-    constructor(createCanvas?: CanvasFactory) {
-        super(new RenderItemLine(createCanvas))
+    constructor() {
+        super(new RenderItemLine())
     }
 
     stop(x: number, y: number, tooltip?: Tooltip): this {

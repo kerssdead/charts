@@ -1,4 +1,4 @@
-import { GradientCache, verticalGradient } from '@/helpers/Canvas'
+import { GradientCache, verticalGradient } from '@/render/canvas/CanvasUtilities'
 
 const context = () => {
     const addColorStop = jest.fn()

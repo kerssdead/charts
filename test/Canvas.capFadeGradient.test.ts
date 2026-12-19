@@ -1,4 +1,4 @@
-import { capFadeGradient } from '@/helpers/Canvas'
+import { capFadeGradient } from '@/render/canvas/CanvasUtilities'
 import { FadeEdge } from '@/static/Enums'
 
 const context = () => {

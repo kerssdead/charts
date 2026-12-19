@@ -3,11 +3,6 @@ import type { CurveSegment } from '@/helpers/MonotoneCurve'
 import { getMonotoneSegments, splitCurveSegment } from '@/helpers/MonotoneCurve'
 import { LineDrawMode } from '@/static/Enums'
 import type Point from '@/types/Point'
-import type Span from '@/types/Span'
-
-function traceCurveSegment(ctx: CanvasRenderingContext2D, { firstControl, secondControl, end }: CurveSegment) {
-    ctx.bezierCurveTo(firstControl.x, firstControl.y, secondControl.x, secondControl.y, end.x, end.y)
-}
 
 function segmentLength(stops: Point[], index: number) {
     return Math.hypot(stops[index].x - stops[index - 1].x, stops[index].y - stops[index - 1].y)
@@ -32,6 +27,10 @@ export default class LinePathTracer {
 
     constructor(drawMode: LineDrawMode = LineDrawMode.Straight) {
         this.isSmooth = drawMode === LineDrawMode.Smooth
+    }
+
+    get isSmoothCurve(): boolean {
+        return this.isSmooth
     }
 
     updateCurve(stops: Point[], isMorphing = false): void {
@@ -104,39 +103,11 @@ export default class LinePathTracer {
         this.partialStop.y = lerp(from.y, to.y, segmentProgress)
     }
 
-    trace(ctx: CanvasRenderingContext2D, stops: Point[], drawnStopCount: number, hasPartialStop: boolean): void {
-        const end = hasPartialStop ? drawnStopCount : drawnStopCount - 1
-
-        this.traceSlice(ctx, stops, drawnStopCount, { start: 0, end })
-    }
-
-    traceSlice(ctx: CanvasRenderingContext2D, stops: Point[], drawnStopCount: number, { start, end }: Span): void {
-        const first = this.pointAt(stops, drawnStopCount, start)
-
-        ctx.moveTo(first.x, first.y)
-
-        for (let i = start + 1; i <= end; i++) {
-            this.traceSegmentTo(ctx, stops, drawnStopCount, i)
-        }
-    }
-
-    private pointAt(stops: Point[], drawnStopCount: number, index: number) {
+    pointAt(stops: Point[], drawnStopCount: number, index: number): Point {
         return index < drawnStopCount ? stops[index] : this.partialStop
     }
 
-    private traceSegmentTo(ctx: CanvasRenderingContext2D, stops: Point[], drawnStopCount: number, index: number) {
-        if (!this.isSmooth) {
-            const point = this.pointAt(stops, drawnStopCount, index)
-
-            ctx.lineTo(point.x, point.y)
-
-            return
-        }
-
-        const segment = index < drawnStopCount ? this.curveSegments[index - 1] : this.partialCurveSegment
-
-        if (segment) {
-            traceCurveSegment(ctx, segment)
-        }
+    curveSegmentTo(index: number, drawnStopCount: number): CurveSegment | null {
+        return index < drawnStopCount ? this.curveSegments[index - 1] ?? null : this.partialCurveSegment
     }
 }

@@ -2,6 +2,8 @@ import CanvasWindow from '@/types/CanvasWindow'
 import RenderItem from '@/types/RenderItem'
 import RenderItemArc from '@/types/RenderItemArc'
 
+import { paint } from './CanvasItemPaintersTestData'
+
 const CENTER = 2500
 
 const WINDOW = new CanvasWindow(5000, 5000)
@@ -42,7 +44,7 @@ const ring = (innerRadius: number, endAngle: number, cornerRadius: number, gap =
     arc.gap = gap
 
     arc.adjust(WINDOW)
-    arc.render(ctx as unknown as CanvasRenderingContext2D, new RenderItem(arc))
+    paint(ctx, new RenderItem(arc))
 
     return ctx
 }
@@ -89,7 +91,7 @@ describe('Rendering arc', () => {
         arc.isGradient = true
 
         arc.adjust(WINDOW)
-        arc.render(ctx as unknown as CanvasRenderingContext2D, new RenderItem(arc))
+        paint(ctx, new RenderItem(arc))
 
         expect(ctx.createLinearGradient)
             .not.toHaveBeenCalled()
@@ -106,7 +108,7 @@ describe('Rendering arc', () => {
 
         const ctx = context()
 
-        target.render(ctx as unknown as CanvasRenderingContext2D, item)
+        paint(ctx, item)
 
         expect(ctx.createLinearGradient)
             .toHaveBeenCalled()
@@ -123,7 +125,7 @@ describe('Rendering arc', () => {
 
         const ctx = context()
 
-        target.render(ctx as unknown as CanvasRenderingContext2D, new RenderItem(target))
+        paint(ctx, new RenderItem(target))
 
         expect(ctx.fill)
             .toHaveBeenCalled()
@@ -140,7 +142,7 @@ describe('Rendering arc', () => {
 
         const ctx = context()
 
-        target.render(ctx as unknown as CanvasRenderingContext2D, new RenderItem(target))
+        paint(ctx, new RenderItem(target))
 
         expect(ctx.stroke)
             .not.toHaveBeenCalled()
@@ -155,7 +157,7 @@ describe('Rendering arc', () => {
 
         const ctx = context()
 
-        target.render(ctx as unknown as CanvasRenderingContext2D, new RenderItem(target))
+        paint(ctx, new RenderItem(target))
 
         expect(ctx.moveTo)
             .toHaveBeenCalled()
@@ -177,9 +179,9 @@ describe('Rendering arc', () => {
 
         const ctx = context()
 
-        target.render(ctx as unknown as CanvasRenderingContext2D, item)
+        paint(ctx, item)
 
-        const shape = (target as unknown as { drawnShape: { start: number; end: number } }).drawnShape
+        const shape = target.getDrawnShape(item.animation.init)
 
         expect(shape.start)
             .toBeCloseTo(.25, 3)

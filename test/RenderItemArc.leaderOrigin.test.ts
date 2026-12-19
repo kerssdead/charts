@@ -1,6 +1,5 @@
 import { FULL_ANGLE } from '@/static/constants/Index'
 import CanvasWindow from '@/types/CanvasWindow'
-import RenderItem from '@/types/RenderItem'
 import RenderItemArc, { HOVER_OFFSET } from '@/types/RenderItemArc'
 
 const CENTER = 2500
@@ -10,19 +9,6 @@ const MIDDLE = .5
 const WINDOW = new CanvasWindow(5000, 5000)
 
 const HALF_WINDOW = new CanvasWindow(2500, 2500)
-
-const context = () => ({
-    globalAlpha: 1,
-    strokeStyle: '',
-    fillStyle: '',
-    arc: jest.fn(),
-    lineTo: jest.fn(),
-    moveTo: jest.fn(),
-    closePath: jest.fn(),
-    beginPath: jest.fn(),
-    fill: jest.fn(),
-    stroke: jest.fn(),
-})
 
 const drawnArc = (extra: Partial<RenderItemArc> = {}, window: CanvasWindow = WINDOW) => {
     const arc = Object.assign(new RenderItemArc(), {
@@ -34,7 +20,6 @@ const drawnArc = (extra: Partial<RenderItemArc> = {}, window: CanvasWindow = WIN
     })
 
     arc.adjust(window)
-    arc.render(context() as unknown as CanvasRenderingContext2D, new RenderItem(arc))
 
     return arc
 }

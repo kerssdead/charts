@@ -3,6 +3,8 @@ import RenderItem from '@/types/RenderItem'
 import RenderItemLine from '@/types/RenderItemLine'
 import RenderItemRectangle from '@/types/RenderItemRectangle'
 
+import { paint } from './CanvasItemPaintersTestData'
+
 const WINDOW = new CanvasWindow(500, 500)
 
 const STOPS = [{ x: 100, y: 100 }, { x: 300, y: 100 }]
@@ -46,7 +48,7 @@ const getClipRectAt = (from: typeof CLIP | null, to: typeof CLIP, morph: number)
 
     next.morphFrom(previous, 1)
     next.adjust(WINDOW, morph)
-    next.render(ctx as unknown as CanvasRenderingContext2D, new RenderItem(next))
+    paint(ctx, new RenderItem(next))
 
     return ctx.rect.mock.calls[0]
 }

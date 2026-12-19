@@ -4,6 +4,8 @@ import RenderItemArc, { HOVER_OFFSET } from '@/types/RenderItemArc'
 import RenderItemLeaderLine from '@/types/RenderItemLeaderLine'
 import RenderItemText from '@/types/RenderItemText'
 
+import { paint } from './CanvasItemPaintersTestData'
+
 jest.mock('@/helpers/Text', () => ({
     ...jest.requireActual('@/helpers/Text'),
     stringWidth: (text: string) => text.length * 10,
@@ -67,10 +69,10 @@ const leaderPath = (arc: RenderItemArc, leader: RenderItemLeaderLine, morph = 1)
     const recorder = ctx as unknown as ReturnType<typeof context>
 
     arc.adjust(WINDOW, morph)
-    arc.render(ctx, new RenderItem(arc))
+    paint(ctx, new RenderItem(arc))
 
     leader.adjust(WINDOW, morph)
-    leader.render(ctx)
+    paint(ctx, new RenderItem(leader))
 
     return {
         start: recorder.moveTo.mock.lastCall,
@@ -105,13 +107,13 @@ const draw = (prepare: (parts: ReturnType<typeof sector>) => void) => {
     prepare(parts)
 
     parts.arc.adjust(WINDOW)
-    parts.arc.render(ctx as unknown as CanvasRenderingContext2D, new RenderItem(parts.arc))
+    paint(ctx, new RenderItem(parts.arc))
 
     ctx.globalAlpha = 1
     ctx.stroke.mockClear()
 
     parts.leader.adjust(WINDOW)
-    parts.leader.render(ctx as unknown as CanvasRenderingContext2D)
+    paint(ctx, new RenderItem(parts.leader))
 
     return ctx
 }

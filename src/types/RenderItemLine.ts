@@ -1,6 +1,3 @@
-import { GradientCache } from '@/helpers/Canvas'
-import type { CanvasFactory } from '@/helpers/CanvasFactory'
-import { getCanvasFactory } from '@/helpers/CanvasFactory'
 import { lerp } from '@/helpers/Geometry'
 import LineArea from '@/helpers/LineArea'
 import { getLineBounds, mapLineStops } from '@/helpers/LineGeometry'
@@ -8,7 +5,6 @@ import LineMarkers from '@/helpers/LineMarkers'
 import LinePathTracer from '@/helpers/LinePathTracer'
 import { findClosestStop, getVisibleStops, reduceStops } from '@/helpers/LineStops'
 import Rectangle from '@/helpers/Rectangle'
-import { clipToBox, renderLine } from '@/render/LinePainter'
 import { AnimationTiming } from '@/static/constants/Index'
 import type CanvasWindow from '@/types/CanvasWindow'
 import type { Bounds } from '@/types/interfaces/RenderItemBase'
@@ -48,7 +44,7 @@ export default class RenderItemLine extends RenderItemBase {
 
     private fromClip: RectangleDimensions | null = null
 
-    private readonly canvasClip = Rectangle.empty()
+    readonly canvasClip = Rectangle.empty()
 
     private isSortedX = true
 
@@ -58,13 +54,15 @@ export default class RenderItemLine extends RenderItemBase {
 
     private isBoundsCached = false
 
-    private readonly gradient = new GradientCache()
+    readonly markers = new LineMarkers()
 
-    private readonly markers = new LineMarkers()
-
-    constructor(createCanvas: CanvasFactory = getCanvasFactory()) {
+    constructor() {
         super()
-        this.area = new LineArea(createCanvas)
+        this.area = new LineArea()
+    }
+
+    get drawingStops(): Point[] {
+        return this.drawCanvas ?? this.canvas
     }
 
     current(morph = 1): Point[] {
@@ -185,38 +183,6 @@ export default class RenderItemLine extends RenderItemBase {
     private invalidateAdjust() {
         this.adjustedWindow = null
         this.isBoundsCached = false
-    }
-
-    render(ctx: CanvasRenderingContext2D, item: RenderItem): void {
-        const bounds = this.getBounds()
-
-        if (!bounds) {
-            return
-        }
-
-        const isClipped = this.clip
-
-        if (isClipped) {
-            ctx.save()
-            clipToBox(ctx, this.canvasClip)
-        }
-
-        renderLine(ctx, item, bounds, {
-            width: this.width,
-            dash: this.dash,
-            isGradient: this.isGradient,
-            gradient: this.gradient,
-            drawCanvas: this.drawCanvas ?? this.canvas,
-            canvas: this.canvas,
-            pathTracer: this.pathTracer,
-            clip: isClipped ? this.canvasClip : undefined,
-            area: this.area,
-            markers: this.markers,
-        })
-
-        if (isClipped) {
-            ctx.restore()
-        }
     }
 
     getBounds(): Bounds | null {

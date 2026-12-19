@@ -44,6 +44,14 @@ export default class RenderItemLeaderLine extends RenderItemBase {
 
     private canvas: LeaderCanvas = { gap: 0, length: 0, offset: 0, anchor: 0 }
 
+    private readonly path: LeaderPath = {
+        opacity: 0,
+        start: { x: 0, y: 0 },
+        controlStart: { x: 0, y: 0 },
+        controlEnd: { x: 0, y: 0 },
+        end: { x: 0, y: 0 },
+    }
+
     constructor(readonly origin: LeaderOrigin, readonly originItem: RenderItem) {
         super()
     }
@@ -87,28 +95,7 @@ export default class RenderItemLeaderLine extends RenderItemBase {
         return this.targetItem ? [this.originItem.shape, this.targetItem.shape] : [this.originItem.shape]
     }
 
-    render(ctx: CanvasRenderingContext2D): void {
-        const path = this.getPath()
-
-        if (!path) {
-            return
-        }
-
-        ctx.globalAlpha *= path.opacity
-        ctx.beginPath()
-        ctx.moveTo(path.start.x, path.start.y)
-        ctx.bezierCurveTo(
-            path.controlStart.x,
-            path.controlStart.y,
-            path.controlEnd.x,
-            path.controlEnd.y,
-            path.end.x,
-            path.end.y,
-        )
-        ctx.stroke()
-    }
-
-    private getPath(): LeaderPath | null {
+    getDrawPath(): LeaderPath | null {
         const target = this.target
         const targetItem = this.targetItem
         const visibility = targetItem?.animation.visibility ?? 0
@@ -119,7 +106,7 @@ export default class RenderItemLeaderLine extends RenderItemBase {
             return null
         }
 
-        const { x, y, angle, distance, lift } = this.origin.leaderOrigin()
+        const { x, y, angle, distance, lift } = this.origin.leaderOrigin(originAnimation.init)
         const anchorAngle = angle + this.canvas.anchor
         const turn = this.canvas.offset - this.canvas.anchor
         const targetAngle = anchorAngle + turn
@@ -134,21 +121,18 @@ export default class RenderItemLeaderLine extends RenderItemBase {
 
         const box = target.leaderBox(this.window, targetItem.animation.morph)
 
-        return {
-            opacity: this.originItem.animation.visibility * visibility,
-            start: { x: x + liftedStart * Math.cos(anchorAngle), y: y + liftedStart * Math.sin(anchorAngle) },
-            controlStart: {
-                x: x + end * Math.cos(anchorAngle) - handle * Math.sin(anchorAngle),
-                y: y + end * Math.sin(anchorAngle) + handle * Math.cos(anchorAngle),
-            },
-            controlEnd: {
-                x: endX + handle * Math.sin(targetAngle),
-                y: endY - handle * Math.cos(targetAngle),
-            },
-            end: {
-                x: clamp(endX, box.x - box.halfWidth, box.x + box.halfWidth),
-                y: clamp(endY, box.y - box.halfHeight, box.y + box.halfHeight),
-            },
-        }
+        const path = this.path
+
+        path.opacity = this.originItem.animation.visibility * visibility
+        path.start.x = x + liftedStart * Math.cos(anchorAngle)
+        path.start.y = y + liftedStart * Math.sin(anchorAngle)
+        path.controlStart.x = x + end * Math.cos(anchorAngle) - handle * Math.sin(anchorAngle)
+        path.controlStart.y = y + end * Math.sin(anchorAngle) + handle * Math.cos(anchorAngle)
+        path.controlEnd.x = endX + handle * Math.sin(targetAngle)
+        path.controlEnd.y = endY - handle * Math.cos(targetAngle)
+        path.end.x = clamp(endX, box.x - box.halfWidth, box.x + box.halfWidth)
+        path.end.y = clamp(endY, box.y - box.halfHeight, box.y + box.halfHeight)
+
+        return path
     }
 }

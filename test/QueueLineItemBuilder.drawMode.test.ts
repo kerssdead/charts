@@ -2,6 +2,7 @@ import QueueItemsBuilder from '@/builders/QueueItemsBuilder'
 import type QueueLineItemBuilder from '@/builders/QueueLineItemBuilder'
 import noop from '@/helpers/Noop'
 import { getRenderItemLine } from '@/helpers/RenderItemShapes'
+import { traceLinePath } from '@/render/canvas/CanvasLinePath'
 import { LineDrawMode } from '@/static/Enums'
 import type RenderItemLine from '@/types/RenderItemLine'
 
@@ -17,7 +18,14 @@ const curveCount = (line: RenderItemLine) => {
     const ctx = { moveTo: jest.fn(), lineTo: jest.fn(), bezierCurveTo: jest.fn() }
 
     line.pathTracer.updateCurve(STOPS)
-    line.pathTracer.trace(ctx as unknown as CanvasRenderingContext2D, STOPS, STOPS.length, false)
+    traceLinePath(
+        ctx as unknown as CanvasRenderingContext2D,
+        line.pathTracer,
+        STOPS,
+        STOPS.length,
+        0,
+        STOPS.length - 1,
+    )
 
     return ctx.bezierCurveTo.mock.calls.length
 }

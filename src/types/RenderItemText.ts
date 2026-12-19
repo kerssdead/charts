@@ -1,6 +1,6 @@
 import { boxEdgeDistance, clamp, lerp } from '@/helpers/Geometry'
 import { stringWidth } from '@/helpers/Text'
-import { TextAlignment, TextBaseline, TextDirection } from '@/static/Enums'
+import { TextAlignment, TextBaseline } from '@/static/Enums'
 import { SYSTEM_FONT_FAMILY } from '@/static/Typography'
 import type { ThemePalette } from '@/Theme'
 import type CanvasWindow from '@/types/CanvasWindow'
@@ -16,12 +16,6 @@ export interface Orbit {
     y: number
     radiusX: number
     radiusY: number
-}
-
-const CLIP_FACTOR = {
-    [TextAlignment.Left]: 0,
-    [TextAlignment.Center]: .5,
-    [TextAlignment.Right]: 1,
 }
 
 type TextCanvas = Point & {
@@ -59,7 +53,7 @@ export default class RenderItemText extends RenderItemBase implements LeaderTarg
 
     clipWidth: number | null = null
 
-    private canvasClipWidth = 0
+    canvasClipWidth = 0
 
     private halfWidth: number | null = null
 
@@ -84,7 +78,7 @@ export default class RenderItemText extends RenderItemBase implements LeaderTarg
         return theme.text
     }
 
-    private get baselineShift() {
+    get baselineShift() {
         return this.orbit || this.baseline !== TextBaseline.Alphabetic ? 0 : this.fontSize * 0.3
     }
 
@@ -204,77 +198,7 @@ export default class RenderItemText extends RenderItemBase implements LeaderTarg
         return this.follow ? [this.follow] : []
     }
 
-    render(ctx: CanvasRenderingContext2D): void {
-        if (this.isOutsideViewport()) {
-            return
-        }
-
-        this.setTextStyle(ctx)
-
-        if (this.rotate !== 0) {
-            this.renderRotated(ctx)
-
-            return
-        }
-
-        if (this.orbit) {
-            this.renderOrbit(ctx)
-
-            return
-        }
-
-        if (this.clipWidth === null) {
-            ctx.fillText(this.value, this.canvas.x, this.canvas.y)
-
-            return
-        }
-
-        this.renderClipped(ctx)
-    }
-
-    private setTextStyle(ctx: CanvasRenderingContext2D): void {
-        ctx.font = `${ String(this.fontSize) }px ${ this.fontFamily }`
-        ctx.direction = TextDirection.LeftToRight
-        ctx.textAlign = this.alignment
-        ctx.textBaseline = this.baseline
-    }
-
-    private renderRotated(ctx: CanvasRenderingContext2D): void {
-        ctx.save()
-
-        ctx.translate(this.canvas.x, this.canvas.y)
-        ctx.rotate(this.rotate)
-
-        ctx.fillText(this.value, 0, this.baselineShift)
-
-        ctx.restore()
-    }
-
-    private renderOrbit(ctx: CanvasRenderingContext2D): void {
-        const { x, y } = this.orbitBox()
-
-        ctx.textAlign = TextAlignment.Center
-        ctx.textBaseline = TextBaseline.Middle
-        ctx.fillText(this.value, x, y)
-    }
-
-    private renderClipped(ctx: CanvasRenderingContext2D): void {
-        ctx.save()
-
-        ctx.rect(
-            this.canvas.x - this.canvasClipWidth * CLIP_FACTOR[this.alignment],
-            this.canvas.y - this.fontSize,
-            this.canvasClipWidth,
-            this.fontSize * 2,
-        )
-        ctx.clip()
-
-        ctx.fillText(this.value, this.canvas.x, this.canvas.y)
-
-        ctx.restore()
-    }
-
-    private isOutsideViewport() {
+    isOutsideViewport(): boolean {
         const { y, height } = this.viewport
         const center = this.orbit ? this.orbitBox().y : this.canvas.y
         const halfHeight = this.rotate === 0 || this.orbit

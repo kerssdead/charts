@@ -134,7 +134,6 @@ export default class ChartPanels {
             actions,
             build.isInitialized || build.settings.staticMode,
             build.settings.textContext,
-            build.settings.canvasFactory,
         )
 
         this.queue.add(items)

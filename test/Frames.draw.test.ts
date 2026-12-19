@@ -25,7 +25,7 @@ describe('Drawing frames', () => {
     })
 
     it('Should keep the scene when the palette is unchanged', () => {
-        const { frames, rebuildForTheme, backend } = createFrames()
+        const { frames, rebuildForTheme, queue, backend } = createFrames()
 
         frames.request()
         runFrame(100)

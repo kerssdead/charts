@@ -27,20 +27,20 @@ export type PlacedSector = SectorOutline & {
     pull: number
 }
 
-interface Ring {
+export interface Ring {
     radius: number
     cornerRadius: number
     isOuter: boolean
 }
 
-type Corner = Point & {
+export type SectorCorner = Point & {
     radius: number
     angle: number
     edge: number
     circle: number
 }
 
-interface SectorTraceGeometry {
+export interface SectorTraceGeometry {
     isApex: boolean
     inner: number
     halfGap: number
@@ -50,30 +50,7 @@ interface SectorTraceGeometry {
 
 export const isFullCircle = (sweep: number): boolean => sweep >= FULL_ANGLE - FULL_CIRCLE_EPSILON
 
-export function traceSector(ctx: CanvasRenderingContext2D, shape: ArcShape, outline: SectorOutline): boolean {
-    const angle = shape.end - shape.start
-
-    if (angle <= 0) {
-        return false
-    }
-
-    const geometry = getSectorTraceGeometry(angle, outline)
-    const outerRing = { radius: outline.radius, cornerRadius: geometry.outerCorner, isOuter: true }
-    const outerStart = getCorner(shape, ArcEdge.Start, outerRing, geometry.halfGap)
-    const outerEnd = getCorner(shape, ArcEdge.End, outerRing, geometry.halfGap)
-
-    traceCorner(ctx, outerStart, outerStart.edge, outerStart.circle)
-    ctx.arc(shape.x, shape.y, outline.radius, outerStart.angle, outerEnd.angle)
-    traceCorner(ctx, outerEnd, outerEnd.circle, outerEnd.edge)
-
-    traceInnerSector(ctx, shape, geometry)
-
-    ctx.closePath()
-
-    return true
-}
-
-function getSectorTraceGeometry(angle: number, outline: SectorOutline): SectorTraceGeometry {
+export function getSectorTraceGeometry(angle: number, outline: SectorOutline): SectorTraceGeometry {
     const sin = Math.sin(Math.min(angle, Math.PI) / 2)
     const outer = outline.radius
     const halfGap = Math.min(outline.gap / 2, outer * sin / 2)
@@ -92,26 +69,6 @@ function getSectorTraceGeometry(angle: number, outline: SectorOutline): SectorTr
         : Math.max(Math.min(outline.cornerRadius, radialLimit, innerArcLimit), 0)
 
     return { isApex, inner, halfGap, outerCorner, innerCorner }
-}
-
-function traceInnerSector(
-    ctx: CanvasRenderingContext2D,
-    shape: ArcShape,
-    { isApex, inner, halfGap, innerCorner }: SectorTraceGeometry,
-): void {
-    if (isApex) {
-        ctx.lineTo(shape.x + inner * Math.cos(shape.middle), shape.y + inner * Math.sin(shape.middle))
-
-        return
-    }
-
-    const innerRing = { radius: inner, cornerRadius: innerCorner, isOuter: false }
-    const innerEnd = getCorner(shape, ArcEdge.End, innerRing, halfGap)
-    const innerStart = getCorner(shape, ArcEdge.Start, innerRing, halfGap)
-
-    traceCorner(ctx, innerEnd, innerEnd.edge, innerEnd.circle)
-    ctx.arc(shape.x, shape.y, inner, innerEnd.angle, innerStart.angle, true)
-    traceCorner(ctx, innerStart, innerStart.circle, innerStart.edge)
 }
 
 export function isInsideSector(point: Point, sector: PlacedSector): boolean {
@@ -143,13 +100,7 @@ export function isInsideSector(point: Point, sector: PlacedSector): boolean {
     return rayDistance(dx, dy, sector.startAngle) >= half && rayDistance(dx, dy, sector.endAngle) >= half
 }
 
-function traceCorner(ctx: CanvasRenderingContext2D, corner: Corner, from: number, to: number) {
-    const turn = Math.atan2(Math.sin(to - from), Math.cos(to - from))
-
-    ctx.arc(corner.x, corner.y, corner.radius, from, from + turn, turn < 0)
-}
-
-function getCorner(shape: ArcShape, edge: ArcEdge, ring: Ring, halfGap: number): Corner {
+export function getSectorCorner(shape: ArcShape, edge: ArcEdge, ring: Ring, halfGap: number): SectorCorner {
     const { radius, cornerRadius, isOuter } = ring
     const edgeAngle = edge === ArcEdge.Start ? shape.start : shape.end
     const side = edge === ArcEdge.Start ? 1 : -1

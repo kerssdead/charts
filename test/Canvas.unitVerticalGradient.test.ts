@@ -1,4 +1,4 @@
-import { unitVerticalGradient } from '@/helpers/Canvas'
+import { unitVerticalGradient } from '@/render/canvas/CanvasUtilities'
 
 const context = () => {
     const createLinearGradient = jest.fn(() => ({ addColorStop: jest.fn() }))

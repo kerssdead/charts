@@ -1,4 +1,5 @@
 import LineMarkers from '@/helpers/LineMarkers'
+import { renderLineMarkers } from '@/render/canvas/CanvasLinePath'
 
 const context = () => ({
     beginPath: jest.fn(),
@@ -19,7 +20,12 @@ describe('Rendering line markers', () => {
         const markers = markersWithHover(1)
         const ctx = context()
 
-        markers.render(ctx as unknown as CanvasRenderingContext2D, [{ x: 10, y: 20 }, { x: 30, y: 40 }], 4)
+        renderLineMarkers(
+            ctx as unknown as CanvasRenderingContext2D,
+            markers,
+            [{ x: 10, y: 20 }, { x: 30, y: 40 }],
+            4,
+        )
 
         expect(ctx.arc)
             .toHaveBeenCalledWith(30, 40, 6, 0, Math.PI * 2)
@@ -31,7 +37,7 @@ describe('Rendering line markers', () => {
         const markers = markersWithHover(5)
         const ctx = context()
 
-        markers.render(ctx as unknown as CanvasRenderingContext2D, [{ x: 10, y: 20 }], 4)
+        renderLineMarkers(ctx as unknown as CanvasRenderingContext2D, markers, [{ x: 10, y: 20 }], 4)
 
         expect(ctx.beginPath)
             .not.toHaveBeenCalled()
@@ -45,7 +51,12 @@ describe('Rendering line markers', () => {
 
         const ctx = context()
 
-        markers.render(ctx as unknown as CanvasRenderingContext2D, [{ x: 10, y: 20 }, { x: 30, y: 40 }], 4)
+        renderLineMarkers(
+            ctx as unknown as CanvasRenderingContext2D,
+            markers,
+            [{ x: 10, y: 20 }, { x: 30, y: 40 }],
+            4,
+        )
 
         expect(ctx.beginPath)
             .not.toHaveBeenCalled()

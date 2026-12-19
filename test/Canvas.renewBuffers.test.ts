@@ -1,4 +1,4 @@
-import { renewBuffers } from '@/helpers/Canvas'
+import { renewBuffers } from '@/render/canvas/CanvasUtilities'
 
 const canvasWithWidth = (width: number) => {
     const widths: number[] = []

@@ -142,7 +142,7 @@ export function normalize(
         canvasFactory,
     })
 
-    applyDefaultColors(settings, scope, canvasFactory)
+    applyDefaultColors(settings, scope ?? undefined, canvasFactory)
 
     return applyMotionSettings(settings, charts)
 }

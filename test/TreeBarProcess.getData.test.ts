@@ -12,13 +12,14 @@ import CanvasWindow from '@/types/CanvasWindow'
 import type TreeBarData from '@/types/data/TreeBarData'
 import Panel from '@/types/Panel'
 import type ProcessSettings from '@/types/ProcessSettings'
-import type RenderItem from '@/types/RenderItem'
+import RenderItem from '@/types/RenderItem'
 import type RenderItemImage from '@/types/RenderItemImage'
 import type RenderItemRectangle from '@/types/RenderItemRectangle'
 import type RenderItemText from '@/types/RenderItemText'
 import Sector from '@/types/Sector'
 import TreeBarRow from '@/types/TreeBarRow'
 
+import { paint } from './CanvasItemPaintersTestData'
 import { DARK_THEME } from './TestTheme'
 import { createState } from './ViewStateTestData'
 
@@ -326,7 +327,7 @@ describe('Getting tree bar data', () => {
 
         for (const label of labels) {
             label.adjust(panel.body, 1, panel.window)
-            label.render(ctx as unknown as CanvasRenderingContext2D)
+            paint(ctx, new RenderItem(label))
         }
 
         expect(ctx.fillText.mock.calls.length)

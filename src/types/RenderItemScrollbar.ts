@@ -3,7 +3,6 @@ import type { ThemePalette } from '@/Theme'
 import RenderItemBase from '@/types/interfaces/RenderItemBase'
 import type Panel from '@/types/Panel'
 import type RectangleDimensions from '@/types/RectangleDimensions'
-import type RenderItem from '@/types/RenderItem'
 
 const ALPHA = .3
 
@@ -26,15 +25,8 @@ export default class RenderItemScrollbar extends RenderItemBase {
         return false
     }
 
-    render(ctx: CanvasRenderingContext2D, _item: RenderItem): void {
-        if (!this.thumb) {
-            return
-        }
-
-        const { x, y, width, height } = this.thumb
-
-        ctx.roundRect(x, y, width, height, width / 2)
-        ctx.fill()
+    get renderThumb(): RectangleDimensions | null {
+        return this.thumb
     }
 
     getBounds(): { left: number; top: number; right: number; bottom: number } | null {

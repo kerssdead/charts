@@ -11,8 +11,13 @@ export const rendererFailures: { apply?: Error; destroy?: Error } = {}
 export const mockRendererModule = {
     __esModule: true,
     default: class {
-        constructor(_canvas: unknown, _viewState: unknown, _theme: unknown, onError: (error: unknown) => void) {
-            rendererErrorHandlers.push(onError)
+        constructor(
+            _canvas: unknown,
+            _viewState: unknown,
+            _theme: unknown,
+            options: { onError: (error: unknown) => void },
+        ) {
+            rendererErrorHandlers.push(options.onError)
         }
 
         apply(settings: ChartSettings) {

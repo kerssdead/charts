@@ -201,7 +201,7 @@ export default class Legend extends Overlay {
     private build(queue: Queue, area: DOMRect, progress: number, theme: ThemePalette) {
         this.clear(queue)
 
-        const builder = new QueueItemsBuilder(false, this.settings.textContext, this.settings.canvasFactory)
+        const builder = new QueueItemsBuilder(false, this.settings.textContext)
 
         builder.rect()
             .box(this.units, this.motion.getArea(area, progress))
@@ -252,7 +252,7 @@ export default class Legend extends Overlay {
     }
 
     private createEntry(entry: LegendEntry, hover: number, alpha: number, theme: ThemePalette) {
-        const builder = new QueueItemsBuilder(false, this.settings.textContext, this.settings.canvasFactory)
+        const builder = new QueueItemsBuilder(false, this.settings.textContext)
         const background = addLegendEntry(builder, this.units, entry, {
             hover,
             isDisabled: this.values.isDisabled(entry.value),

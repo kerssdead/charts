@@ -1,6 +1,7 @@
 import Chart from '@/Chart'
+import { ImageResources } from '@/helpers/Images'
 import noop from '@/helpers/Noop'
-import { Tag } from '@/static/Enums'
+import { ChartType, Tag } from '@/static/Enums'
 import TextResources from '@/static/TextResources'
 import { SYSTEM_FONT_FAMILY } from '@/static/Typography'
 import type ChartOptions from '@/types/ChartOptions'
@@ -108,6 +109,25 @@ const create = (initial: ChartOptions) => {
 const children = () => host.elements.map(element => element.tagName)
 
 describe('Applying settings', () => {
+    it('Should dispose image resources when settings normalization fails', () => {
+        const dispose = jest.spyOn(ImageResources.prototype, 'dispose')
+        const chart = create({
+            type: ChartType.Pie,
+            data: { values: [{ label: 'item', value: 1, color: 'red' }] },
+            createCanvas: () => {
+                throw new Error('Canvas creation failed')
+            },
+        } as unknown as ChartOptions)
+
+        expect(dispose)
+            .toHaveBeenCalledTimes(1)
+
+        chart.destroy()
+
+        expect(dispose)
+            .toHaveBeenCalledTimes(1)
+    })
+
     it('Should recover when the chart failed to create', () => {
         const chart = create(settings(BROKEN_TITLE))
 

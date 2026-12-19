@@ -1,11 +1,11 @@
-import type * as CanvasModule from '@/helpers/Canvas'
 import noop from '@/helpers/Noop'
+import type * as CanvasModule from '@/render/canvas/CanvasUtilities'
 
 const load = () => {
     let canvas!: typeof CanvasModule
 
     jest.isolateModules(() => {
-        canvas = jest.requireActual<typeof CanvasModule>('@/helpers/Canvas')
+        canvas = jest.requireActual<typeof CanvasModule>('@/render/canvas/CanvasUtilities')
     })
 
     return canvas

@@ -3,6 +3,8 @@ import CanvasWindow from '@/types/CanvasWindow'
 import RenderItem from '@/types/RenderItem'
 import RenderItemRectangle from '@/types/RenderItemRectangle'
 
+import { paint } from './CanvasItemPaintersTestData'
+
 const WINDOW = new CanvasWindow(500, 500)
 
 const context = () => ({
@@ -37,7 +39,7 @@ const render = (height: number, isGradient = true) => {
     shape.absolute = { x: 1000, y: 2000, width: 500, height }
     shape.align = { x: HorizontalAlignment.Left, y: VerticalAlignment.Top }
     shape.adjust(WINDOW)
-    shape.render(ctx as unknown as CanvasRenderingContext2D, item)
+    paint(ctx, item)
 
     return ctx
 }
@@ -74,11 +76,54 @@ describe('Rendering rectangle', () => {
         for (const height of [1000, 500, 250]) {
             shape.absolute = { x: 1000, y: 2000, width: 500, height }
             shape.adjust(WINDOW)
-            shape.render(ctx as unknown as CanvasRenderingContext2D, item)
+            paint(ctx, item)
         }
 
         expect(ctx.createLinearGradient)
             .toHaveBeenCalledTimes(1)
+    })
+
+    it('Should rebuild gradient when the color or range changes', () => {
+        const ctx = context()
+        const shape = new RenderItemRectangle()
+        const item = new RenderItem(shape)
+
+        item.color = '#123456'
+        item.gradientBounds = { top: 0, bottom: 500 }
+        shape.isGradient = true
+        shape.absolute = { x: 1000, y: 2000, width: 500, height: 1000 }
+        shape.adjust(WINDOW)
+        paint(ctx, item)
+
+        item.gradientBounds = { top: 10, bottom: 510 }
+        paint(ctx, item)
+        item.color = '#654321'
+        paint(ctx, item)
+
+        expect(ctx.createLinearGradient.mock.calls)
+            .toEqual([[0, 0, 0, 500], [0, 10, 0, 510], [0, 10, 0, 510]])
+    })
+
+    it('Should keep gradients independent between rectangles', () => {
+        const ctx = context()
+        const items = [new RenderItemRectangle(), new RenderItemRectangle()].map(shape => {
+            const item = new RenderItem(shape)
+
+            item.color = '#123456'
+            item.gradientBounds = { top: 0, bottom: 500 }
+            shape.isGradient = true
+            shape.absolute = { x: 1000, y: 2000, width: 500, height: 1000 }
+            shape.adjust(WINDOW)
+
+            return item
+        })
+
+        items.forEach(item => {
+            paint(ctx, item)
+        })
+
+        expect(ctx.createLinearGradient)
+            .toHaveBeenCalledTimes(2)
     })
 
     it('Should draw an unchanged rectangle without transform on the next frame', () => {
@@ -94,7 +139,7 @@ describe('Rendering rectangle', () => {
         shape.adjust(WINDOW)
 
         for (let frame = 0; frame < 2; frame++) {
-            shape.render(ctx as unknown as CanvasRenderingContext2D, item)
+            paint(ctx, item)
         }
 
         expect([
@@ -117,7 +162,7 @@ describe('Rendering rectangle', () => {
         shape.growOrigin = 3000
         item.animation.init = .5
         shape.adjust(WINDOW)
-        shape.render(ctx as unknown as CanvasRenderingContext2D, item)
+        paint(ctx, item)
 
         expect(ctx.roundRect.mock.calls[0].slice(0, 4))
             .toEqual([100, 250, 50, 50])
@@ -134,7 +179,7 @@ describe('Rendering rectangle', () => {
         shape.growOrigin = 0
         item.animation.init = .5
         shape.adjust(WINDOW)
-        shape.render(ctx as unknown as CanvasRenderingContext2D, item)
+        paint(ctx, item)
 
         expect(ctx.roundRect.mock.calls[0].slice(0, 4))
             .toEqual([50, 200, 25, 100])
@@ -161,7 +206,7 @@ describe('Rendering rectangle', () => {
         shape.isGradient = true
         shape.absolute = { x: 1000, y: 2000, width: 500, height: 1000 }
         shape.adjust(WINDOW)
-        shape.render(ctx as unknown as CanvasRenderingContext2D, new RenderItem(shape))
+        paint(ctx, new RenderItem(shape))
 
         expect([
             ctx.createLinearGradient.mock.calls.length,
@@ -180,7 +225,7 @@ describe('Rendering rectangle', () => {
         shape.align = { x: HorizontalAlignment.Left, y: VerticalAlignment.Top }
         item.animation.init = .5
         shape.adjust(WINDOW)
-        shape.render(ctx as unknown as CanvasRenderingContext2D, item)
+        paint(ctx, item)
 
         expect(ctx.roundRect.mock.calls[0].slice(0, 4))
             .toEqual([100, 200, 25, 50])
@@ -195,7 +240,7 @@ describe('Rendering rectangle', () => {
         shape.align = { x: HorizontalAlignment.Left, y: VerticalAlignment.Top }
         shape.clip = { x: 100, y: 100, width: 2000, height: 2000, radius: 10 }
         shape.adjust(WINDOW)
-        shape.render(ctx as unknown as CanvasRenderingContext2D, item)
+        paint(ctx, item)
 
         expect(ctx.save)
             .toHaveBeenCalled()
@@ -218,7 +263,7 @@ describe('Rendering rectangle', () => {
         shape.align = { x: HorizontalAlignment.Left, y: VerticalAlignment.Top }
         shape.clip = { x: 100, y: 100, width: 2000, height: 2000, radius: 10 }
         shape.adjust(WINDOW)
-        shape.render(ctx as unknown as CanvasRenderingContext2D, item)
+        paint(ctx, item)
 
         expect([ctx.save.mock.calls.length, ctx.clip.mock.calls.length, ctx.restore.mock.calls.length])
             .toEqual([0, 0, 0])
@@ -235,7 +280,7 @@ describe('Rendering rectangle', () => {
         shape.absolute = { x: 1000, y: 2000, width: 500, height: 1000 }
         shape.align = { x: HorizontalAlignment.Left, y: VerticalAlignment.Top }
         shape.adjust(WINDOW)
-        shape.render(ctx as unknown as CanvasRenderingContext2D, item)
+        paint(ctx, item)
 
         expect([ctx.createLinearGradient.mock.calls[0], ctx.fill.mock.calls.length, ctx.stroke.mock.calls.length])
             .toEqual([[0, 200, 0, 300], 1, 0])

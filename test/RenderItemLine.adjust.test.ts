@@ -1,4 +1,5 @@
 import LinePathTracer from '@/helpers/LinePathTracer'
+import { traceLinePath } from '@/render/canvas/CanvasLinePath'
 import { LineDrawMode } from '@/static/Enums'
 import CanvasWindow from '@/types/CanvasWindow'
 import RenderItemLine from '@/types/RenderItemLine'
@@ -8,7 +9,14 @@ const WINDOW = new CanvasWindow(500, 500)
 const curveEnds = (shape: RenderItemLine) => {
     const ctx = { moveTo: jest.fn(), lineTo: jest.fn(), bezierCurveTo: jest.fn() }
 
-    shape.pathTracer.trace(ctx as unknown as CanvasRenderingContext2D, shape.canvas, shape.canvas.length, false)
+    traceLinePath(
+        ctx as unknown as CanvasRenderingContext2D,
+        shape.pathTracer,
+        shape.canvas,
+        shape.canvas.length,
+        0,
+        shape.canvas.length - 1,
+    )
 
     return ctx.bezierCurveTo.mock.calls.map(call => ({ x: call[4], y: call[5] }))
 }

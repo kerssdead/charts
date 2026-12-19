@@ -7,8 +7,6 @@ import QueueLeaderLineItemBuilder from '@/builders/QueueLeaderLineItemBuilder'
 import QueueLineItemBuilder from '@/builders/QueueLineItemBuilder'
 import QueueRectangleItemBuilder from '@/builders/QueueRectangleItemBuilder'
 import QueueTextItemBuilder from '@/builders/QueueTextItemBuilder'
-import type { CanvasFactory } from '@/helpers/CanvasFactory'
-import { getCanvasFactory } from '@/helpers/CanvasFactory'
 import noop from '@/helpers/Noop'
 import type TextContext from '@/helpers/TextContext'
 import type LeaderOrigin from '@/types/interfaces/LeaderOrigin'
@@ -25,7 +23,6 @@ export default class QueueItemsBuilder {
     constructor(
         private readonly isInitialized = false,
         readonly textContext?: TextContext,
-        private readonly createCanvas: CanvasFactory = getCanvasFactory(),
     ) {
     }
 
@@ -44,7 +41,7 @@ export default class QueueItemsBuilder {
     }
 
     line(): QueueLineItemBuilder {
-        return this.next(new QueueLineItemBuilder(this.createCanvas))
+        return this.next(new QueueLineItemBuilder())
     }
 
     rect(): QueueRectangleItemBuilder {
@@ -79,9 +76,8 @@ export default class QueueItemsBuilder {
         actions: QueueAction | QueueAction[],
         isInitialized = false,
         textContext?: TextContext,
-        createCanvas?: CanvasFactory,
     ): RenderItem[] {
-        const builder = new QueueItemsBuilder(isInitialized, textContext, createCanvas)
+        const builder = new QueueItemsBuilder(isInitialized, textContext)
 
         for (const action of Array.isArray(actions) ? actions : [actions]) {
             action(builder)

@@ -3,6 +3,8 @@ import Panel from '@/types/Panel'
 import RenderItem from '@/types/RenderItem'
 import RenderItemScrollbar from '@/types/RenderItemScrollbar'
 
+import { paint } from './CanvasItemPaintersTestData'
+
 const THEME = { ...LIGHT_THEME, text: '#123456' }
 
 const panel = () => {
@@ -56,7 +58,7 @@ describe('Rendering scrollbar', () => {
 
         const ctx = context()
 
-        scrollbar.render(ctx as unknown as CanvasRenderingContext2D, new RenderItem(scrollbar))
+        paint(ctx, new RenderItem(scrollbar))
 
         expect(ctx.roundRect)
             .toHaveBeenCalledWith(94, 0, 4, 50, 2)
@@ -71,7 +73,7 @@ describe('Rendering scrollbar', () => {
 
         const ctx = context()
 
-        scrollbar.render(ctx as unknown as CanvasRenderingContext2D, new RenderItem(scrollbar))
+        paint(ctx, new RenderItem(scrollbar))
 
         expect(ctx.fill)
             .not.toHaveBeenCalled()

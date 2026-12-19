@@ -1,12 +1,12 @@
-import type { LinePath } from '@/helpers/LineArea'
-import LineArea from '@/helpers/LineArea'
+import CanvasLineAreaPainter from '@/render/canvas/CanvasLineAreaPainter'
+import RenderItemLine from '@/types/RenderItemLine'
 
 import { layerContext, WINDOW } from './RenderItemLineTestData'
 
 const mockLayer: { current: unknown; requests: number[][] } = { current: null, requests: [] }
 
-jest.mock('@/helpers/Canvas', () => ({
-    ...jest.requireActual('@/helpers/Canvas'),
+jest.mock('@/render/canvas/CanvasUtilities', () => ({
+    ...jest.requireActual('@/render/canvas/CanvasUtilities'),
     offscreenLayer: (...size: number[]) => {
         mockLayer.requests.push(size.slice(0, 2))
 
@@ -19,18 +19,26 @@ const BOUNDS = { left: 9.5, top: 9.5, right: 50.5, bottom: 40.5 }
 const fill = (left: number, right: number, ratio = 1) => {
     const ctx = { canvas: { width: 500, height: 500 }, getTransform: () => ({ a: ratio }), drawImage: jest.fn() }
     const layer = layerContext()
-    const area = new LineArea()
+    const shape = new RenderItemLine()
+    const painter = new CanvasLineAreaPainter(() => null as never)
+    const stops = [{ x: left, y: 20 }, { x: right, y: 20 }]
 
     mockLayer.current = layer
     mockLayer.requests = []
 
-    area.baseline = 400
-    area.adjust(WINDOW, 1)
-    area.fill(
+    shape.area.baseline = 400
+    shape.area.adjust(WINDOW, 1)
+    shape.pathTracer.updateCurve(stops)
+    painter.fill(
         ctx as unknown as CanvasRenderingContext2D,
+        shape,
         '#ff0000',
         BOUNDS,
-        { left, right, trace: jest.fn() } as unknown as LinePath,
+        stops,
+        stops.length,
+        stops.length - 1,
+        left,
+        right,
     )
 
     return { ctx, layer }
@@ -84,17 +92,26 @@ describe('Filling line area', () => {
     it('Should clamp offscreen layer to the target canvas bounds', () => {
         const ctx = { canvas: { width: 100, height: 80 }, getTransform: () => ({ a: 1 }), drawImage: jest.fn() }
         const layer = layerContext()
-        const area = new LineArea()
+        const shape = new RenderItemLine()
+        const painter = new CanvasLineAreaPainter(() => null as never)
+        const stops = [{ x: 10, y: 20 }, { x: 150, y: 20 }]
 
         mockLayer.current = layer
         mockLayer.requests = []
 
-        area.adjust(WINDOW, 1)
-        area.fill(
+        shape.area.baseline = 400
+        shape.area.adjust(WINDOW, 1)
+        shape.pathTracer.updateCurve(stops)
+        painter.fill(
             ctx as unknown as CanvasRenderingContext2D,
+            shape,
             '#ff0000',
             { left: 10, top: -1e12, right: 150, bottom: 50 },
-            { left: 10, right: 150, trace: jest.fn() } as unknown as LinePath,
+            stops,
+            stops.length,
+            stops.length - 1,
+            10,
+            150,
         )
 
         expect([mockLayer.requests, ctx.drawImage.mock.calls])
@@ -104,17 +121,26 @@ describe('Filling line area', () => {
     it('Should skip fill when area lies completely outside the target canvas', () => {
         const ctx = { canvas: { width: 100, height: 80 }, getTransform: () => ({ a: 1 }), drawImage: jest.fn() }
         const layer = layerContext()
-        const area = new LineArea()
+        const shape = new RenderItemLine()
+        const painter = new CanvasLineAreaPainter(() => null as never)
+        const stops = [{ x: 10, y: -300 }, { x: 50, y: -300 }]
 
         mockLayer.current = layer
         mockLayer.requests = []
 
-        area.adjust(WINDOW, 1)
-        area.fill(
+        shape.area.baseline = 400
+        shape.area.adjust(WINDOW, 1)
+        shape.pathTracer.updateCurve(stops)
+        painter.fill(
             ctx as unknown as CanvasRenderingContext2D,
+            shape,
             '#ff0000',
             { left: 10, top: -500, right: 50, bottom: -100 },
-            { left: 10, right: 50, trace: jest.fn() } as unknown as LinePath,
+            stops,
+            stops.length,
+            stops.length - 1,
+            10,
+            50,
         )
 
         expect([mockLayer.requests, ctx.drawImage.mock.calls])

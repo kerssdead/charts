@@ -65,8 +65,8 @@ function getTranslation(locale: string | undefined): TextOverrides | undefined {
 }
 
 export function createTextResources(
-    locale: string | undefined,
-    strings: TextOverrides | undefined,
+    locale?: string,
+    strings?: TextOverrides,
 ): TextResources {
     return { ...DEFAULT_TEXTS, ...getTranslation(locale), ...strings }
 }

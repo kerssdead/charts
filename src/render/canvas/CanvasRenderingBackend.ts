@@ -1,9 +1,10 @@
-import { releaseOffscreenLayer, renewBuffers } from '@/helpers/Canvas'
 import type { CanvasFactory } from '@/helpers/CanvasFactory'
 import { getCanvasFactory, getContext } from '@/helpers/CanvasFactory'
 import { ImageResources } from '@/helpers/Images'
 import CanvasCellsPainter from '@/render/canvas/CanvasCellsPainter'
 import CanvasFieldPainter from '@/render/canvas/CanvasFieldPainter'
+import CanvasItemPainters from '@/render/canvas/CanvasItemPainters'
+import { releaseOffscreenLayer, renewBuffers } from '@/render/canvas/CanvasUtilities'
 import type { LayerPainter } from '@/render/canvas/QueueLayers'
 import QueueLayers, { findDimBand } from '@/render/canvas/QueueLayers'
 import { clipItemTo, drawItem } from '@/render/canvas/RenderItemDrawing'
@@ -14,10 +15,6 @@ import type RenderItem from '@/types/RenderItem'
 import RenderItemCells from '@/types/RenderItemCells'
 import RenderItemField from '@/types/RenderItemField'
 import RenderItemImage from '@/types/RenderItemImage'
-
-interface CanvasRenderableShape extends RenderItemBase {
-    render(ctx: CanvasRenderingContext2D, item: RenderItem, images?: ImageResources): void
-}
 
 interface ItemRange {
     start: number
@@ -35,6 +32,8 @@ export default class CanvasRenderingBackend implements RenderingBackend {
     private createCanvas: CanvasFactory
 
     private images: ImageResources
+
+    private itemPainters: CanvasItemPainters
 
     private frame: RenderFrame | null = null
 
@@ -106,9 +105,7 @@ export default class CanvasRenderingBackend implements RenderingBackend {
             return
         }
 
-        const drawable = shape as CanvasRenderableShape
-
-        drawable.render(ctx, item, this.images)
+        this.itemPainters.draw(ctx, item, this.images)
     }
 
     constructor(
@@ -121,6 +118,7 @@ export default class CanvasRenderingBackend implements RenderingBackend {
         this.createCanvas = createCanvas
         this.images = images
         this.layers = new QueueLayers(createCanvas)
+        this.itemPainters = new CanvasItemPainters(createCanvas)
     }
 
     render(frame: RenderFrame, canReuseLayers: boolean): void {
@@ -165,6 +163,7 @@ export default class CanvasRenderingBackend implements RenderingBackend {
         releaseOffscreenLayer(this.createCanvas)
         this.createCanvas = createCanvas
         this.layers.setCanvasFactory(createCanvas)
+        this.itemPainters = new CanvasItemPainters(createCanvas)
         this.painterVersion = -1
     }
 

@@ -1,4 +1,4 @@
-import { fadingGradient } from '@/helpers/Canvas'
+import { fadingGradient } from '@/render/canvas/CanvasUtilities'
 
 const context = () => {
     const addColorStop = jest.fn()

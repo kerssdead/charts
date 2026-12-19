@@ -41,6 +41,11 @@ describe('Rendering backend contract', () => {
         expect(backend.frames[0].items.map(item => item.key)).toEqual(['bottom', 'top'])
         expect(backend.frames[0].items[0].geometry).toEqual(preparedGeometry)
         expect(backend.frames[0].items[1].text).toBe('caption')
+        expect(backend.frames[0]).toMatchObject({
+            screenWidth: WINDOW.width,
+            screenHeight: WINDOW.height,
+            isAnimating: false,
+        })
     })
 
     it('captures stable values across subsequent animation and queue updates', () => {
@@ -50,16 +55,25 @@ describe('Rendering backend contract', () => {
         const backend = new RecordingBackend()
 
         shape.absolute = { x: 5, y: 10, width: 15, height: 20 }
+        item.color = '#123456'
+        item.animation.startInit(100, false)
         queue.add([item])
 
-        backend.render(queue.prepare({ now: 0, window: WINDOW, screen: WINDOW, theme: LIGHT_THEME }), false)
+        queue.prepare({ now: 0, window: WINDOW, screen: WINDOW, theme: LIGHT_THEME })
+        backend.render(queue.prepare({ now: 16, window: WINDOW, screen: WINDOW, theme: LIGHT_THEME }), false)
         const recorded = backend.frames[0].items[0]
         const firstGeometry = structuredClone(recorded.geometry)
+        const firstInit = recorded.animation.init
 
         shape.absolute.x = 40
-        queue.prepare({ now: 16, window: WINDOW, screen: WINDOW, theme: LIGHT_THEME })
+        item.color = '#654321'
+        item.key = 'changed'
+        queue.prepare({ now: 32, window: WINDOW, screen: WINDOW, theme: LIGHT_THEME })
 
-        expect(recorded.geometry).toEqual(firstGeometry)
+        expect([recorded.geometry, recorded.animation.init, recorded.fill, recorded.key])
+            .toEqual([firstGeometry, firstInit, '#123456', null])
+        expect(firstInit).toBeGreaterThan(0)
+        expect(firstInit).toBeLessThan(1)
     })
 
     it('includes clipping and opacity state after item preparation', () => {
@@ -88,8 +102,8 @@ describe('Rendering backend contract', () => {
             stroke: '#123456',
             isRenderable: true,
         })
-        expect(backend.frames[0].items[0].visibility).toBeGreaterThan(0)
-        expect(backend.frames[0].items[0].visibility).toBeLessThan(1)
+        expect(backend.frames[0].items[0].animation.visibility).toBeGreaterThan(0)
+        expect(backend.frames[0].items[0].animation.visibility).toBeLessThan(1)
         expect(backend.frames[0].items[0].clip)
             .toEqual(panel.clip)
     })

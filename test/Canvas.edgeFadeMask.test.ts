@@ -1,4 +1,4 @@
-import { edgeFadeMask } from '@/helpers/Canvas'
+import { edgeFadeMask } from '@/render/canvas/CanvasUtilities'
 
 const context = () => {
     const addColorStop = jest.fn()

@@ -1,4 +1,5 @@
 import LinePathTracer from '@/helpers/LinePathTracer'
+import { traceLinePath } from '@/render/canvas/CanvasLinePath'
 import { LineDrawMode } from '@/static/Enums'
 import type Point from '@/types/Point'
 
@@ -18,7 +19,14 @@ const trace = (
 ) => {
     const ctx = context()
 
-    tracer.trace(ctx as unknown as CanvasRenderingContext2D, stops, drawnStopCount, hasPartialStop)
+    traceLinePath(
+        ctx as unknown as CanvasRenderingContext2D,
+        tracer,
+        stops,
+        drawnStopCount,
+        0,
+        hasPartialStop ? drawnStopCount : drawnStopCount - 1,
+    )
 
     return ctx
 }

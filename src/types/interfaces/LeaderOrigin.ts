@@ -7,5 +7,5 @@ export interface LeaderStart {
 }
 
 export default interface LeaderOrigin {
-    leaderOrigin(): LeaderStart
+    leaderOrigin(progress?: number): LeaderStart
 }

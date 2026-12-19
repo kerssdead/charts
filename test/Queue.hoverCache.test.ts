@@ -12,47 +12,115 @@ const WINDOW = new CanvasWindow(5000, 5000)
 
 const X_STOPS = [10, 50, 100, 150, 190]
 
-interface Line { item: RenderItem; alphas: number[] }
+interface Line { item: RenderItem; alphas: number[]; y: number }
+
+interface LineDraw { y: number; alpha: number }
 
 interface TargetContext {
     canvas: { width: number; height: number }
     setTransform: jest.Mock
     beginPath: jest.Mock
+    moveTo: jest.Mock
+    lineTo: jest.Mock
+    bezierCurveTo: jest.Mock
+    arc: jest.Mock
+    rect: jest.Mock
+    roundRect: jest.Mock
+    clip: jest.Mock
+    save: jest.Mock
+    restore: jest.Mock
     setLineDash: jest.Mock
     stroke: jest.Mock
+    fill: jest.Mock
     fillRect: jest.Mock
+    clearRect: jest.Mock
     drawImage: jest.Mock
     globalAlpha: number
     fillStyle: string
 }
 
-const target = () => {
-    const alphas: number[] = []
+const target = (draws: LineDraw[]) => {
+    let currentY = 0
+    let isLinePath = false
+    let globalAlpha = 1
+
     const ctx: TargetContext = {
         canvas: { width: 200, height: 200 },
         setTransform: jest.fn(),
-        beginPath: jest.fn(),
+        beginPath: jest.fn(() => isLinePath = false),
+        moveTo: jest.fn((_x: number, y: number) => {
+            currentY = y
+            isLinePath = true
+        }),
+        lineTo: jest.fn(),
+        bezierCurveTo: jest.fn(),
+        arc: jest.fn(() => isLinePath = false),
+        rect: jest.fn(),
+        roundRect: jest.fn(() => isLinePath = false),
+        clip: jest.fn(),
+        save: jest.fn(),
+        restore: jest.fn(),
         setLineDash: jest.fn(),
-        stroke: jest.fn(),
+        stroke: jest.fn(() => {
+            if (isLinePath) {
+                draws.push({ y: currentY, alpha: globalAlpha })
+            }
+        }),
+        fill: jest.fn(),
         fillRect: jest.fn(),
-        globalAlpha: 1,
+        clearRect: jest.fn(),
+        get globalAlpha() {
+            return globalAlpha
+        },
+        set globalAlpha(value: number) {
+            globalAlpha = value
+        },
         fillStyle: '',
         drawImage: jest.fn(function (this: TargetContext) {
-            alphas.push(this.globalAlpha)
+            draws.push({ y: -1, alpha: this.globalAlpha })
         }),
     }
 
-    return { ctx: ctx as unknown as CanvasRenderingContext2D, alphas }
+    return { ctx: ctx as unknown as CanvasRenderingContext2D }
 }
 
-const layerCanvas = () => {
-    const ctx = {
+const layerCanvas = (draws: LineDraw[]) => {
+    let currentY = 0
+    let isLinePath = false
+    let globalAlpha = 1
+
+    const ctx: TargetContext = {
+        canvas: { width: 200, height: 200 },
         setTransform: jest.fn(),
         clearRect: jest.fn(),
-        beginPath: jest.fn(),
+        beginPath: jest.fn(() => isLinePath = false),
+        moveTo: jest.fn((_x: number, y: number) => {
+            currentY = y
+            isLinePath = true
+        }),
+        lineTo: jest.fn(),
+        bezierCurveTo: jest.fn(),
+        arc: jest.fn(() => isLinePath = false),
+        rect: jest.fn(),
+        roundRect: jest.fn(() => isLinePath = false),
+        clip: jest.fn(),
+        save: jest.fn(),
+        restore: jest.fn(),
         setLineDash: jest.fn(),
+        stroke: jest.fn(() => {
+            if (isLinePath) {
+                draws.push({ y: currentY, alpha: globalAlpha })
+            }
+        }),
+        fill: jest.fn(),
         fillRect: jest.fn(),
-        globalAlpha: 1,
+        drawImage: jest.fn(),
+        get globalAlpha() {
+            return globalAlpha
+        },
+        set globalAlpha(value: number) {
+            globalAlpha = value
+        },
         fillStyle: '',
     }
 
@@ -72,11 +140,8 @@ const line = (key: string, y: number): Line => {
     item.layer = 502
     item.hoverGroup = key
     item.set(f.Interactive, true)
-    shape.render = jest.fn((ctx: CanvasRenderingContext2D) => {
-        alphas.push(ctx.globalAlpha)
-    })
 
-    return { item, alphas }
+    return { item, alphas, y }
 }
 
 const other = (key: string, layer: number) => {
@@ -85,15 +150,15 @@ const other = (key: string, layer: number) => {
 
     item.key = key
     item.layer = layer
-    shape.render = jest.fn()
 
     return item
 }
 
 const setup = () => {
-    const { ctx, alphas: drawnAlphas } = target()
+    const draws: LineDraw[] = []
+    const { ctx } = target(draws)
     const canvas = { width: 200, height: 200, getContext: () => ctx } as unknown as HTMLCanvasElement
-    const backend = new CanvasRenderingBackend(canvas, layerCanvas)
+    const backend = new CanvasRenderingBackend(canvas, () => layerCanvas(draws))
     const lines = [
         line('g0', 20),
         line('g1', 40),
@@ -106,10 +171,9 @@ const setup = () => {
     queue.add([other('axis', 200), ...lines.map(({ item }) => item), other('legend', 700)])
 
     const reset = () => {
-        drawnAlphas.length = 0
+        draws.length = 0
 
-        for (const { item, alphas } of lines) {
-            (item.shape.render as jest.Mock).mockClear()
+        for (const { alphas } of lines) {
             alphas.length = 0
         }
     }
@@ -120,14 +184,20 @@ const setup = () => {
         queue.completeFrame()
     }
 
-    const counts = () => lines.map(({ item }) => (item.shape.render as jest.Mock).mock.calls.length)
+    const counts = () => lines.map(line => {
+        const lineDraws = draws.filter(draw => draw.y === line.y)
 
-    return { queue, lines, drawnAlphas, reset, render, counts }
+        line.alphas.push(...lineDraws.map(draw => draw.alpha))
+
+        return lineDraws.length
+    })
+
+    return { queue, lines, draws, reset, render, counts }
 }
 
 describe('Caching hovered group layers', () => {
     it('Should reuse cached group layer instead of redrawing every dimmed item on hover', () => {
-        const { lines, drawnAlphas, reset, render, counts } = setup()
+        const { lines, draws, reset, render, counts } = setup()
 
         render(0)
 
@@ -144,7 +214,7 @@ describe('Caching hovered group layers', () => {
             .toBeGreaterThan(0)
         expect(lines[2].alphas)
             .toContain(1)
-        expect(drawnAlphas.some(alpha => alpha > 0 && alpha < 1))
+        expect(draws.some(draw => draw.y === -1 && draw.alpha > 0 && draw.alpha < 1))
             .toBe(true)
     })
 

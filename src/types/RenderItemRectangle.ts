@@ -1,7 +1,5 @@
-import { capFadeGradient, clipRoundedRectUnlessBoxInside } from '@/helpers/Canvas'
 import { lerp } from '@/helpers/Geometry'
 import Rectangle from '@/helpers/Rectangle'
-import RectangleGradient from '@/helpers/RectangleGradient'
 import { AnimationTiming } from '@/static/constants/Index'
 import type { FadeEdge } from '@/static/Enums'
 import { Axis, HorizontalAlignment, VerticalAlignment } from '@/static/Enums'
@@ -76,8 +74,6 @@ export default class RenderItemRectangle extends RenderItemBase {
     private readonly grownArea = Rectangle.empty()
 
     private readonly edges: Bounds = { left: 0, top: 0, right: 0, bottom: 0 }
-
-    private readonly gradient = new RectangleGradient()
 
     current(
         morph = 1,
@@ -194,52 +190,8 @@ export default class RenderItemRectangle extends RenderItemBase {
             : window.mapY(this.growOrigin)
     }
 
-    render(ctx: CanvasRenderingContext2D, item: RenderItem): void {
-        const box = this.grow(item.animation.init)
-        const { x, y, width, height } = box
-
-        if (width === 0 || height === 0) {
-            return
-        }
-
-        const isClipped = (this.clip !== null) && clipRoundedRectUnlessBoxInside(
-            ctx,
-            this.canvasClip,
-            this.canvasClip.radius,
-            box,
-        )
-
-        ctx.roundRect(x, y, width, height, this.canvas.radii)
-
-        if (this.fadeEdge && item.fill) {
-            ctx.fillStyle = capFadeGradient(ctx, item.fill, this.fadeEdge, box)
-            ctx.fill()
-        } else {
-            const top = item.gradientBounds.top
-            const height = item.gradientBounds.bottom - top
-
-            this.paint(ctx, item, top, height)
-        }
-
-        if (isClipped) {
-            ctx.restore()
-        }
-    }
-
-    private paint(ctx: CanvasRenderingContext2D, item: RenderItem, top: number, height: number) {
-        const gradientFill = this.isGradient ? item.fill : undefined
-
-        if (gradientFill) {
-            this.gradient.apply(ctx, gradientFill, top, height)
-        }
-
-        if (this.isFill) {
-            ctx.fill()
-        }
-
-        ctx.stroke()
-
-        this.gradient.restore(ctx)
+    get renderClipBox(): ClipBox {
+        return this.canvasClip
     }
 
     getBounds(): Bounds {
@@ -267,7 +219,7 @@ export default class RenderItemRectangle extends RenderItemBase {
         item.animation.alpha = 1 - ALPHA_DELTA * k
     }
 
-    private grow(progress: number) {
+    getDrawnBounds(progress: number) {
         if (progress >= 1) {
             return this.bounds(1, this.area)
         }

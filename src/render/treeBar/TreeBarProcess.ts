@@ -118,8 +118,7 @@ export default class TreeBarProcess extends ChartProcess<TreeBarData> {
             this.data.columns ?? [],
             entries,
             contentRight,
-            width,
-            this.settings.textContext,
+            { chartWidth: width, textContext: this.settings.textContext },
         )
         const barLabelWidth = Math.max(maxOf(entries, ({ node }) => {
             return node.barLabel

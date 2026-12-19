@@ -1,6 +1,4 @@
-import { FULL_ANGLE } from '@/static/constants/Index'
 import HoverMap from '@/types/HoverMap'
-import type Point from '@/types/Point'
 
 const MARKER_RADIUS = 4
 
@@ -19,19 +17,12 @@ export default class LineMarkers {
         return false
     }
 
-    render(ctx: CanvasRenderingContext2D, stops: Point[], lineWidth: number): void {
-        for (const index of this.hovers.keys()) {
-            const marker = stops[index]
-            const radius = (lineWidth / 2 + MARKER_RADIUS) * this.hovers.value(index)
+    get hoveredIndices(): IterableIterator<number> {
+        return this.hovers.keys()
+    }
 
-            if (index < 0 || index >= stops.length || radius <= 0) {
-                continue
-            }
-
-            ctx.beginPath()
-            ctx.arc(marker.x, marker.y, radius, 0, FULL_ANGLE)
-            ctx.fill()
-        }
+    radius(index: number, lineWidth: number): number {
+        return (lineWidth / 2 + MARKER_RADIUS) * this.hovers.value(index)
     }
 
     animate(hoveredIndex: number, now: DOMHighResTimeStamp, isInstant = false): boolean {

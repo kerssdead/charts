@@ -1,4 +1,4 @@
-import { clipRoundedRectUnlessBoxInside } from '@/helpers/Canvas'
+import { clipRoundedRectUnlessBoxInside } from '@/render/canvas/CanvasUtilities'
 
 const CLIP = { x: 0, y: 0, width: 200, height: 40 }
 

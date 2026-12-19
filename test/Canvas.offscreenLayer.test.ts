@@ -1,5 +1,5 @@
-import type * as CanvasModule from '@/helpers/Canvas'
 import noop from '@/helpers/Noop'
+import type * as CanvasModule from '@/render/canvas/CanvasUtilities'
 
 class FakeCanvas {
     style = {}
@@ -41,7 +41,7 @@ const loadModule = () => {
     let canvas!: typeof CanvasModule
 
     jest.isolateModules(() => {
-        canvas = jest.requireActual<typeof CanvasModule>('@/helpers/Canvas')
+        canvas = jest.requireActual<typeof CanvasModule>('@/render/canvas/CanvasUtilities')
     })
 
     return canvas

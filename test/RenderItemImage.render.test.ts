@@ -1,6 +1,8 @@
 import type { ImageResources } from '@/helpers/Images'
 import { ImageCrossOrigin } from '@/static/Enums'
+import RenderItem from '@/types/RenderItem'
 
+import { paint } from './CanvasItemPaintersTestData'
 import { context, image, WINDOW } from './RenderItemImageTestData'
 
 const getImage = jest.fn()
@@ -17,7 +19,7 @@ describe('Rendering image', () => {
         const ctx = context()
 
         item.adjust(WINDOW)
-        item.render(ctx as unknown as CanvasRenderingContext2D, undefined, resources)
+        paint(ctx, new RenderItem(item), resources)
 
         expect(ctx.arc)
             .toHaveBeenCalledWith(200, 400, 50, 0, Math.PI * 2)
@@ -34,7 +36,7 @@ describe('Rendering image', () => {
         const ctx = context()
 
         item.adjust(WINDOW)
-        item.render(ctx as unknown as CanvasRenderingContext2D, undefined, resources)
+        paint(ctx, new RenderItem(item), resources)
 
         expect(ctx.save)
             .toHaveBeenCalled()
@@ -55,7 +57,7 @@ describe('Rendering image', () => {
 
         item.box = { x: 1000, y: 2000, width: 500, height: 250 }
         item.adjust(WINDOW)
-        item.render(ctx as unknown as CanvasRenderingContext2D, undefined, resources)
+        paint(ctx, new RenderItem(item), resources)
 
         expect(ctx.drawImage)
             .toHaveBeenCalledWith(loadedImage, 200, 400, 100, 50)
@@ -71,7 +73,7 @@ describe('Rendering image', () => {
 
         item.box = { x: 1000, y: 2000, width: 500, height: 250 }
         item.adjust(WINDOW)
-        item.render(ctx as unknown as CanvasRenderingContext2D, undefined, resources)
+        paint(ctx, new RenderItem(item), resources)
 
         expect(ctx.drawImage)
             .not.toHaveBeenCalled()
@@ -91,7 +93,7 @@ describe('Rendering image', () => {
         const ctx = { arc: jest.fn(), fill: jest.fn() }
 
         item.adjust(WINDOW)
-        item.render(ctx as unknown as CanvasRenderingContext2D, undefined, resources)
+        paint(ctx, new RenderItem(item), resources)
 
         expect(getImage)
             .toHaveBeenCalledWith('chart.png', ImageCrossOrigin.Anonymous)

@@ -2,6 +2,8 @@ import CanvasWindow from '@/types/CanvasWindow'
 import RenderItem from '@/types/RenderItem'
 import RenderItemLine from '@/types/RenderItemLine'
 
+import { paint } from './CanvasItemPaintersTestData'
+
 const WINDOW = new CanvasWindow(500, 500)
 
 const STOPS = [{ x: 100, y: 100 }, { x: 300, y: 100 }]
@@ -66,7 +68,7 @@ describe('Rendering line', () => {
         const target = new RenderItemLine()
         const ctx = { stroke: jest.fn() }
 
-        target.render(ctx as unknown as CanvasRenderingContext2D, new RenderItem(target))
+        paint(ctx, new RenderItem(target))
 
         expect(ctx.stroke)
             .not.toHaveBeenCalled()
@@ -97,7 +99,7 @@ describe('Rendering line', () => {
             beginPath: jest.fn(),
         }
 
-        target.render(ctx as unknown as CanvasRenderingContext2D, item)
+        paint(ctx, item)
 
         expect(ctx.createLinearGradient)
             .toHaveBeenCalled()

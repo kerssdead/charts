@@ -1,5 +1,5 @@
 import type { ArcShape, SectorOutline } from '@/helpers/ArcSector'
-import { traceSector } from '@/helpers/ArcSector'
+import { traceSector } from '@/render/canvas/CanvasArcPath'
 
 const shape = (start: number, end: number): ArcShape => {
     return { x: 0, y: 0, start, end, middle: (start + end) / 2 }

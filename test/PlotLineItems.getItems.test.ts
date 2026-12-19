@@ -1,4 +1,5 @@
 import { getRenderItemLine } from '@/helpers/RenderItemShapes'
+import { traceLinePath } from '@/render/canvas/CanvasLinePath'
 import PlotLineItems from '@/render/plot/PlotLineItems'
 import { LineDrawMode, PlotAxisType, PlotScaleType, PlotType } from '@/static/Enums'
 import type PlotData from '@/types/data/PlotData'
@@ -31,7 +32,14 @@ const curveCount = (line: RenderItemLine) => {
     const ctx = { moveTo: jest.fn(), lineTo: jest.fn(), bezierCurveTo: jest.fn() }
 
     line.pathTracer.updateCurve(line.absolute)
-    line.pathTracer.trace(ctx as unknown as CanvasRenderingContext2D, line.absolute, line.absolute.length, false)
+    traceLinePath(
+        ctx as unknown as CanvasRenderingContext2D,
+        line.pathTracer,
+        line.absolute,
+        line.absolute.length,
+        0,
+        line.absolute.length - 1,
+    )
 
     return ctx.bezierCurveTo.mock.calls.length
 }

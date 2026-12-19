@@ -3,12 +3,13 @@ import { LineDrawMode, LineJoin } from '@/static/Enums'
 import RenderItem from '@/types/RenderItem'
 import RenderItemLine from '@/types/RenderItemLine'
 
+import { paint } from './CanvasItemPaintersTestData'
 import { AREA_STOPS, CLIP, context, layerContext, STOPS, WINDOW } from './RenderItemLineTestData'
 
 const mockLayer: { current: unknown; requests: number[][] } = { current: null, requests: [] }
 
-jest.mock('@/helpers/Canvas', () => ({
-    ...jest.requireActual('@/helpers/Canvas'),
+jest.mock('@/render/canvas/CanvasUtilities', () => ({
+    ...jest.requireActual('@/render/canvas/CanvasUtilities'),
     offscreenLayer: (...size: number[]) => {
         mockLayer.requests.push(size.slice(0, 2))
 
@@ -24,7 +25,7 @@ const render = (stops: { x: number; y: number }[], progress: number) => {
     shape.canvas = stops
     item.animation.init = progress
 
-    shape.render(ctx as unknown as CanvasRenderingContext2D, item)
+    paint(ctx, item)
 
     return ctx
 }
@@ -44,7 +45,7 @@ const renderArea = (stops: { x: number; y: number }[], areaBaseline: number | nu
     item.color = '#ff0000'
     item.animation.init = progress
 
-    shape.render(ctx as unknown as CanvasRenderingContext2D, item)
+    paint(ctx, item)
 
     return { ctx, layer }
 }
@@ -65,7 +66,7 @@ const renderSmooth = (areaBaseline: number | null, progress: number) => {
     item.color = '#ff0000'
     item.animation.init = progress
 
-    shape.render(ctx as unknown as CanvasRenderingContext2D, item)
+    paint(ctx, item)
 
     return { ctx, layer, shape }
 }
@@ -81,7 +82,7 @@ const renderClipped = (stops: { x: number; y: number }[], clip: typeof CLIP | nu
 
     item.animation.init = 1
 
-    shape.render(ctx as unknown as CanvasRenderingContext2D, item)
+    paint(ctx, item)
 
     return ctx
 }
@@ -154,7 +155,7 @@ describe('Rendering line', () => {
 
         for (const progress of [.5, 1]) {
             item.animation.init = progress
-            shape.render(ctx as unknown as CanvasRenderingContext2D, item)
+            paint(ctx, item)
         }
 
         expect(ctx.lineTo.mock.calls.slice(2))
@@ -242,7 +243,7 @@ describe('Rendering line', () => {
         shape.canvas = STOPS
         shape.isGradient = true
 
-        shape.render(ctx as unknown as CanvasRenderingContext2D, new RenderItem(shape))
+        paint(ctx, new RenderItem(shape))
 
         expect(ctx.createLinearGradient)
             .not.toHaveBeenCalled()
@@ -258,7 +259,7 @@ describe('Rendering line', () => {
         shape.area.baseline = 400
         shape.adjust(WINDOW)
 
-        shape.render(context() as unknown as CanvasRenderingContext2D, new RenderItem(shape))
+        paint(context(), new RenderItem(shape))
 
         expect(layer.fill)
             .not.toHaveBeenCalled()
@@ -281,7 +282,7 @@ describe('Rendering line', () => {
         item.color = '#ff0000'
         item.animation.init = 1
 
-        shape.render(ctx as unknown as CanvasRenderingContext2D, item)
+        paint(ctx, item)
 
         expect(mockLayer.requests)
             .toEqual([[30, 20]])

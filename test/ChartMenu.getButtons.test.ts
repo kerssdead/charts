@@ -155,7 +155,10 @@ describe('Getting chart menu buttons', () => {
         menu.getButtons().find(item => item.text === TextResources.decomposeToTable)?.action()
 
         expect(Modal)
-            .toHaveBeenCalledWith('table', TextResources.dataAsTable, true, expect.any(String), TextResources)
+            .toHaveBeenCalledWith('table', TextResources.dataAsTable, true, {
+                fontFamily: expect.any(String),
+                texts: TextResources,
+            })
         expect(open)
             .toHaveBeenCalled()
     })
