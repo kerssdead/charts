@@ -42,7 +42,7 @@ describe('Getting visible tree bar entries', () => {
 
         const state = createState({ values: rows, sortColumn: 'amount' })
 
-        expect(getVisibleEntries(rows, state, 'de-DE').map(({ node }) => node.id))
+        expect(getVisibleEntries(rows, state, { numberLocale: 'de-DE' }).map(({ node }) => node.id))
             .toEqual(['a', 'a2', 'a1'])
     })
 })

@@ -5,6 +5,11 @@ import type RenderItem from '@/types/RenderItem'
 
 const SOLID_LINE: number[] = []
 
+interface ItemStyle {
+    fill: string | undefined
+    stroke: string | undefined
+}
+
 export function clipItemTo(ctx: CanvasRenderingContext2D, clip: RectangleDimensions): void {
     ctx.save()
     ctx.beginPath()
@@ -15,8 +20,7 @@ export function clipItemTo(ctx: CanvasRenderingContext2D, clip: RectangleDimensi
 export function drawItem(
     ctx: CanvasRenderingContext2D,
     item: RenderItem,
-    fill: string | undefined,
-    stroke: string | undefined,
+    { fill, stroke }: ItemStyle,
     drawShape: (ctx: CanvasRenderingContext2D, item: RenderItem) => void,
 ): void {
     ctx.beginPath()

@@ -17,7 +17,10 @@ export function getLabelSpace(units: Units, text?: string, textContext?: TextCon
         return 0
     }
 
-    const labelWidth = Math.min(units.x(stringWidth(text, LABEL_FONT_SIZE, textContext)), COORDS_MAX_X * LABEL_MAX_SHARE)
+    const labelWidth = Math.min(
+        units.x(stringWidth(text, LABEL_FONT_SIZE, textContext)),
+        COORDS_MAX_X * LABEL_MAX_SHARE,
+    )
 
     return labelWidth + units.x(LABEL_GAP)
 }

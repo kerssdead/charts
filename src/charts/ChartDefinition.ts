@@ -1,4 +1,4 @@
-import type { CanvasFactory } from '@/helpers/CanvasFactory'
+import type { ValueNormalizationOptions } from '@/helpers/ValueNormalization'
 import type { ProcessContext } from '@/render/ChartProcess'
 import type ChartProcess from '@/render/ChartProcess'
 import type { TextResources } from '@/static/TextResources'
@@ -19,13 +19,7 @@ interface ChartDefinition<TData extends Data> {
         context: ProcessContext,
     ) => ChartProcess<TData>
     prepareData: (data: TData, numberLocale: string | undefined, texts: TextResources) => void
-    normalizeData: (
-        data: TData,
-        numberLocale: string | undefined,
-        scope: Element | undefined,
-        texts: TextResources,
-        canvasFactory: CanvasFactory,
-    ) => void
+    normalizeData: (data: TData, numberLocale: string | undefined, options: ValueNormalizationOptions) => void
     mergeSameLabelValues?: (data: TData) => void
     applyViewState?: (data: TData, state: ChartViewState) => void
     getValuesWithChildren?: (data: TData) => Value[]

@@ -8,7 +8,7 @@ import { FakeElement, installFakeDocument } from './FakeDocument'
 const create = (isDark?: boolean, fontFamily?: string, texts = TextResources) => {
     const body = installFakeDocument()
 
-    const modal = new Modal(undefined, 'Title', isDark, fontFamily, texts)
+    const modal = new Modal(undefined, 'Title', isDark, { fontFamily, texts })
 
     const element = body.elements[0]
 

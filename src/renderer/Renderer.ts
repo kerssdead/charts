@@ -21,6 +21,11 @@ import { AnimationTiming } from '@/static/constants/Index'
 import { SYSTEM_FONT_FAMILY } from '@/static/Typography'
 import type ChartSettings from '@/types/ChartSettings'
 
+interface RendererOptions {
+    onError: (error: unknown) => void
+    createCanvas?: CanvasFactory
+}
+
 export default class Renderer {
     private static readonly RESIZE_REBUILD_DELAY = 150
 
@@ -56,9 +61,10 @@ export default class Renderer {
         canvas: HTMLCanvasElement,
         private readonly viewState: ViewState,
         theme: RendererTheme,
-        onError: (error: unknown) => void,
-        createCanvas: CanvasFactory = getCanvasFactory(),
+        options: RendererOptions,
     ) {
+        const { onError, createCanvas = getCanvasFactory() } = options
+
         this.backend = new CanvasRenderingBackend(canvas, createCanvas, this.imageResources)
         this.scene = new Scene(new Queue(), this.backend, theme)
 
@@ -121,14 +127,7 @@ export default class Renderer {
         this.listenToImages()
 
         this.cancelPendingRebuild()
-
-        this.menu.apply(settings, value => this.viewState.isDisabled(value), this.scene.theme.getPalette())
-        this.syncLegend()
-
-        this.contextMenu.menu = settings.contextMenu
-        this.contextMenu.fontFamily = settings.textContext?.fontFamily ?? SYSTEM_FONT_FAMILY
-
-        this.tooltip.apply(settings)
+        this.applyOverlaySettings(settings)
 
         if (settings.disableInteractions) {
             this.input.pointer.detach()
@@ -143,6 +142,14 @@ export default class Renderer {
         }
 
         this.isApplied = true
+    }
+
+    private applyOverlaySettings(settings: ChartSettings): void {
+        this.menu.apply(settings, value => this.viewState.isDisabled(value), this.scene.theme.getPalette())
+        this.syncLegend()
+        this.contextMenu.menu = settings.contextMenu
+        this.contextMenu.fontFamily = settings.textContext?.fontFamily ?? SYSTEM_FONT_FAMILY
+        this.tooltip.apply(settings)
     }
 
     private rebuild({ isInitialized }: { isInitialized: boolean }) {

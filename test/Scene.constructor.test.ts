@@ -20,7 +20,11 @@ describe('Creating scene', () => {
 
     it('Should build panels on the scene queue and layout', () => {
         const queue = new Queue()
-        const scene = new Scene(queue, new RecordingBackend(), { getPalette: () => LIGHT_THEME, sync: () => false })
+        const scene = new Scene(
+            queue,
+            new RecordingBackend(),
+            { getPalette: () => LIGHT_THEME, sync: () => false },
+        )
 
         expect(ChartPanels)
             .toHaveBeenLastCalledWith(queue, scene.layout)

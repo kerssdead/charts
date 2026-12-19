@@ -72,7 +72,11 @@ function toHex(channel: number) {
     return Math.round(clamp(channel, 0, 255)).toString(16).padStart(2, '0')
 }
 
-export function normalizeColor(color: string, scope?: Element, factory: CanvasFactory = getCanvasFactory()): string {
+export function normalizeColor(
+    color: string,
+    scope?: Element,
+    factory: CanvasFactory = getCanvasFactory(),
+): string {
     color = resolveVariable(color, scope)
 
     if (color.startsWith('#')) {

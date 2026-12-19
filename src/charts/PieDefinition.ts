@@ -11,7 +11,7 @@ import type PieData from '@/types/data/PieData'
 const PieDefinition: ChartDefinition<PieData> = {
     createProcess: (data, pixel, settings, context) => new PieProcess(data, pixel, settings, context),
     prepareData: prepareSectors,
-    normalizeData: (data, numberLocale, scope, _texts, canvasFactory) => {
+    normalizeData: (data, numberLocale, { scope, canvasFactory }) => {
         normalizeValues(data.values, numberLocale, scope, canvasFactory)
     },
     mergeSameLabelValues: mergeSectors,

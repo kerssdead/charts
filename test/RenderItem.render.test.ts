@@ -44,7 +44,11 @@ const frame = (screen: CanvasWindow, now = 0) => {
 }
 
 const render = (target: RenderItem, screen: CanvasWindow, ctx = context(), now = 0) => {
-    const canvas = { width: screen.width, height: screen.height, getContext: () => ctx } as unknown as HTMLCanvasElement
+    const canvas = {
+        width: screen.width,
+        height: screen.height,
+        getContext: () => ctx,
+    } as unknown as HTMLCanvasElement
     const backend = new CanvasRenderingBackend(canvas)
     const queue = new Queue()
 

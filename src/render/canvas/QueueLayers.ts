@@ -46,7 +46,11 @@ function getBandRange(items: readonly RenderItem[], canCache: (item: RenderItem)
     return end > start ? { start, end } : null
 }
 
-function isContinuousBand(items: readonly RenderItem[], { start, end }: Span, canCache: (item: RenderItem) => boolean): boolean {
+function isContinuousBand(
+    items: readonly RenderItem[],
+    { start, end }: Span,
+    canCache: (item: RenderItem) => boolean,
+): boolean {
     for (let index = start; index <= end; index++) {
         if (!isBandItem(items[index], canCache)) {
             return false

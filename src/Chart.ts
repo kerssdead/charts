@@ -121,7 +121,7 @@ export default class Chart {
     }
 
     async whenReady(): Promise<void> {
-        const imageResources = this.settings?.imageResources
+        const imageResources = this.settings.imageResources
 
         if (this.isInactive || !imageResources?.hasPendingImages()) {
             return
@@ -213,10 +213,12 @@ export default class Chart {
             host.canvas,
             this.viewState,
             this.rendererTheme,
-            error => {
-                this.errorHandler.handle(error)
+            {
+                onError: error => {
+                    this.errorHandler.handle(error)
+                },
+                createCanvas: this.settings.canvasFactory,
             },
-            this.settings.canvasFactory,
         )
         this.renderer = renderer
         renderer.apply(this.settings)
@@ -234,7 +236,7 @@ export default class Chart {
         this.theme.detach()
 
         this.renderer?.destroy()
-        this.settings?.imageResources?.dispose()
+        this.settings.imageResources.dispose()
     }
 
     private recover(settings: ChartOptions) {
@@ -286,7 +288,7 @@ export default class Chart {
     }
 
     private normalizeAndApply(settings: ChartOptions) {
-        const previousImages = this.settings?.imageResources
+        const previousImages = this.settings.imageResources
         const canvasFactory = this.getCanvasFactory(settings.createCanvas)
         let fontFamily = settings.fontFamily
 
@@ -304,7 +306,7 @@ export default class Chart {
         this.failure.setTextResources(textContext.resources)
         const imageResources = new ImageResources(settings.loadImage ?? null)
 
-        this.settings = normalize(settings, this.element ?? undefined, textContext, imageResources, canvasFactory)
+        this.settings = normalize(settings, { scope: this.element, textContext, imageResources, canvasFactory })
         this.viewState.apply(this.settings)
         previousImages?.dispose()
 
@@ -323,7 +325,7 @@ export default class Chart {
                 : (width, height) => createDefaultCanvas(width, height)
         }
 
-        return this.canvasFactory!
+        return this.canvasFactory ?? createDefaultCanvas
     }
 
     private applyAccessibility() {

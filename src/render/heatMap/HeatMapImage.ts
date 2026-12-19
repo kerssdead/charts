@@ -35,21 +35,21 @@ export function getImageExtent({ url, crossOrigin, owner, onLoad, resources }: I
     }
 
     if (onLoad) {
-        wait(url, crossOrigin, owner, onLoad, resources)
+        wait({ url, crossOrigin, owner, onLoad, resources })
     }
 
     return null
 }
 
-function wait(
-    url: string,
-    crossOrigin: ImageCrossOrigin | undefined,
-    owner: object,
-    onLoad: () => void,
-    resources: ImageDimensionsProvider,
-): void {
+function wait({ url, crossOrigin, owner, onLoad, resources }: {
+    url: string
+    crossOrigin: ImageCrossOrigin | undefined
+    owner: object
+    onLoad: () => void
+    resources: ImageDimensionsProvider
+}): void {
     const state = getState(resources)
-    const key = `${ crossOrigin } ${ url }`
+    const key = `${ String(crossOrigin) } ${ url }`
     const entry = state.waiting.get(key) ?? { crossOrigin, owners: new Map() }
 
     entry.owners.set(owner, onLoad)

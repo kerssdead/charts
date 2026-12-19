@@ -9,8 +9,8 @@ import { applyTreeBarViewState, colorTreeBarRows, getAllTreeBarRows } from '@/ty
 const TreeBarDefinition: ChartDefinition<TreeBarData> = {
     createProcess: (data, pixel, settings, context) => new TreeBarProcess(data, pixel, settings, context),
     prepareData: prepareTreeBarRows,
-    normalizeData: (data, numberLocale, scope, texts, canvasFactory) => {
-        normalizeTreeBarRows(data.values, numberLocale, scope, texts, canvasFactory)
+    normalizeData: (data, numberLocale, options) => {
+        normalizeTreeBarRows(data.values, numberLocale, options)
     },
     applyViewState: applyTreeBarViewState,
     getValuesWithChildren: data => getAllTreeBarRows(data.values),

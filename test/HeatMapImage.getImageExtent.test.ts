@@ -38,7 +38,13 @@ const load = () => {
 }
 
 const request = (url: string, owner: object, resources: TestResources, onLoad?: () => void) => {
-    return { url, crossOrigin: ImageCrossOrigin.Anonymous, owner, onLoad, resources: resources as unknown as ImageDimensionsProvider }
+    return {
+        url,
+        crossOrigin: ImageCrossOrigin.Anonymous,
+        owner,
+        onLoad,
+        resources: resources as unknown as ImageDimensionsProvider,
+    }
 }
 
 describe('Getting the extent of an image', () => {

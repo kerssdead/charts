@@ -26,7 +26,7 @@ describe('Sorting tree bar rows', () => {
     })
 
     it('Should sort text naturally', () => {
-        expect(ids(sortRows([row('a', 'Item 10'), row('b', 'Item 2')], 'amount', false, undefined, 'en-US')))
+        expect(ids(sortRows([row('a', 'Item 10'), row('b', 'Item 2')], 'amount', false, { locale: 'en-US' })))
             .toEqual(['b', 'a'])
     })
 
@@ -49,7 +49,7 @@ describe('Sorting tree bar rows', () => {
     })
 
     it('Should parse numeric strings with number locale', () => {
-        expect(ids(sortRows([row('a', '1.500'), row('b', '20')], 'amount', false, 'de-DE')))
+        expect(ids(sortRows([row('a', '1.500'), row('b', '20')], 'amount', false, { numberLocale: 'de-DE' })))
             .toEqual(['b', 'a'])
     })
 })

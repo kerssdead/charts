@@ -11,8 +11,6 @@ globalThis.DOMRect = class {
     }
 } as unknown as typeof DOMRect
 
-const context = () => ({}) as CanvasRenderingContext2D
-
 const create = (width: number, height: number, top: number) => {
     const button = new MenuButton()
     const queue = new Queue()

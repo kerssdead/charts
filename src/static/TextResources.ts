@@ -52,7 +52,7 @@ const DEFAULT_TEXTS = {
     sortDescending: ' ▼',
 }
 
-export type TextKey = keyof typeof DEFAULT_TEXTS
+type TextKey = keyof typeof DEFAULT_TEXTS
 
 export type TextOverrides = Partial<Record<TextKey, string>>
 
@@ -64,10 +64,13 @@ function getTranslation(locale: string | undefined): TextOverrides | undefined {
     return tag ? Translations[tag] ?? Translations[tag.split('-')[0]] : undefined
 }
 
-export function createTextResources(locale: string | undefined, strings: TextOverrides | undefined): TextResources {
+export function createTextResources(
+    locale: string | undefined,
+    strings: TextOverrides | undefined,
+): TextResources {
     return { ...DEFAULT_TEXTS, ...getTranslation(locale), ...strings }
 }
 
-const TextResources = Object.freeze(createTextResources())
+const DEFAULT_TEXT_RESOURCES = Object.freeze(createTextResources())
 
-export default TextResources
+export default DEFAULT_TEXT_RESOURCES

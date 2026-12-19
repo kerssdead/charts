@@ -11,7 +11,9 @@ const BROKEN_TITLE = 'Broken'
 
 const mockThemeGetters: (() => { isDark: boolean })[] = []
 
-const mockAppliedSettings: { textContext?: { locale?: string; fontFamily: string; resources: typeof TextResources } }[] = []
+const mockAppliedSettings: {
+    textContext?: { locale?: string; fontFamily: string; resources: typeof TextResources }
+}[] = []
 
 jest.mock('@/renderer/Renderer', () => ({
     __esModule: true,
@@ -24,7 +26,10 @@ jest.mock('@/renderer/Renderer', () => ({
             mockThemeGetters.push(theme.getPalette)
         }
 
-        apply(settings: { title?: string; textContext?: { locale?: string; fontFamily: string; resources: typeof TextResources } }) {
+        apply(settings: {
+            title?: string
+            textContext?: { locale?: string; fontFamily: string; resources: typeof TextResources }
+        }) {
             mockAppliedSettings.push(settings)
 
             if (settings.title === 'Broken') {

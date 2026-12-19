@@ -1,3 +1,4 @@
+import noop from '@/helpers/Noop'
 import type RenderingBackend from '@/render/RenderingBackend'
 import type { RenderFrame } from '@/render/RenderingBackend'
 import type RenderItem from '@/types/RenderItem'
@@ -34,12 +35,15 @@ export default class RecordingBackend implements RenderingBackend {
     }
 
     invalidate(): void {
+        noop()
     }
 
     release(): void {
+        noop()
     }
 
     destroy(): void {
+        noop()
     }
 
     private static capture(item: RenderItem): RecordedItem {
@@ -72,11 +76,16 @@ export default class RecordingBackend implements RenderingBackend {
         }
 
         if (ArrayBuffer.isView(value)) {
-            return Array.from(value as unknown as ArrayLike<number>)
+            return Array.from(
+                value as unknown as ArrayLike<number>,
+            )
         }
 
         if (value && typeof value === 'object') {
-            return Object.fromEntries(Object.entries(value).map(([key, item]) => [key, RecordingBackend.clone(item)]))
+            return Object.fromEntries(Object.entries(value).map(([key, item]) => [
+                key,
+                RecordingBackend.clone(item),
+            ]))
         }
 
         return value

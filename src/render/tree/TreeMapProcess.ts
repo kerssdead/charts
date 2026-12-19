@@ -111,7 +111,8 @@ export default class TreeMapProcess extends ChartProcess<TreeData> {
     }
 
     private fitsLabel(label: string, box: RectangleDimensions) {
-        return stringWidth(label, LABEL_FONT_SIZE, this.settings.textContext) + LABEL_PADDING * 2 <= this.units.toPxX(box.width)
+        return stringWidth(label, LABEL_FONT_SIZE, this.settings.textContext) + LABEL_PADDING * 2
+               <= this.units.toPxX(box.width)
                && LABEL_FONT_SIZE + LABEL_PADDING * 2 <= this.units.toPxY(box.height)
     }
 

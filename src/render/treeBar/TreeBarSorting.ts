@@ -5,6 +5,15 @@ import type { TreeBarEntry } from '@/types/data/TreeBarData'
 import { getCellNumber } from '@/types/data/TreeBarData'
 import type TreeBarRow from '@/types/TreeBarRow'
 
+interface SortOptions {
+    numberLocale?: string
+    locale?: string
+}
+
+interface VisibleEntriesOptions extends SortOptions {
+    level?: number
+}
+
 function isMissing(value: string | number | undefined) {
     return String(value ?? '') === ''
 }
@@ -13,8 +22,7 @@ export function sortRows(
     rows: TreeBarRow[],
     sortColumn: string | undefined,
     isDescending: boolean | undefined,
-    numberLocale?: string,
-    locale?: string,
+    { numberLocale, locale }: SortOptions = {},
 ): TreeBarRow[] {
     if (sortColumn === undefined) {
         return rows
@@ -46,14 +54,12 @@ export type TreeBarView = Pick<ChartViewState, 'sort' | 'expanded'>
 export function getVisibleEntries(
     rows: TreeBarRow[],
     view: TreeBarView,
-    numberLocale?: string,
-    level = 0,
-    locale?: string,
+    { numberLocale, level = 0, locale }: VisibleEntriesOptions = {},
 ): TreeBarEntry[] {
-    return sortRows(rows, view.sort.column, view.sort.isDescending, numberLocale, locale).flatMap(node => [
+    return sortRows(rows, view.sort.column, view.sort.isDescending, { numberLocale, locale }).flatMap(node => [
         { node, level },
         ...(view.expanded.has(node) && node.children
-            ? getVisibleEntries(node.children, view, numberLocale, level + 1, locale)
+            ? getVisibleEntries(node.children, view, { numberLocale, level: level + 1, locale })
             : []),
     ])
 }

@@ -6,7 +6,7 @@ import { SYSTEM_FONT_FAMILY } from '@/static/Typography'
 import type CellsRenderData from '@/types/CellsRenderData'
 import type RectangleDimensions from '@/types/RectangleDimensions'
 
-export type LabelAlpha = (index: number) => number
+type LabelAlpha = (index: number) => number
 
 export interface LabelsFrame {
     box: RectangleDimensions
@@ -29,8 +29,10 @@ export default class CellLabelsLayer {
     render(
         ctx: CanvasRenderingContext2D,
         cells: CellsRenderData,
-        { box, getAlpha, isChanging }: LabelsFrame,
+        frame: LabelsFrame,
     ): void {
+        const { box, isChanging } = frame
+
         if (cells.labels.length === 0) {
             return
         }
@@ -40,7 +42,7 @@ export default class CellLabelsLayer {
         const key = [box.x, box.y, box.width, box.height, ratio, fontFamily].map(String).join('|')
 
         if (isChanging || key !== this.paintedKey) {
-            this.paint(cells, box, ratio, getAlpha, fontFamily)
+            this.paint(cells, frame, ratio, fontFamily)
         }
 
         this.paintedKey = isChanging ? null : key
@@ -66,9 +68,8 @@ export default class CellLabelsLayer {
 
     private paint(
         cells: CellsRenderData,
-        box: RectangleDimensions,
+        { box, getAlpha }: LabelsFrame,
         ratio: number,
-        getAlpha: LabelAlpha,
         fontFamily: string,
     ) {
         const layer = this.layer ??= this.createCanvas(0, 0)

@@ -106,7 +106,9 @@ describe('Rendering cell labels', () => {
     })
 
     it('Should align the layer to whole pixels', () => {
-        const ctx = render(new CellLabelsLayer(createCanvas), TWO, { box: { x: 10.5, y: 20.25, width: 200, height: 100 } })
+        const ctx = render(new CellLabelsLayer(createCanvas), TWO, {
+            box: { x: 10.5, y: 20.25, width: 200, height: 100 },
+        })
 
         expect(ctx.drawImage)
             .toHaveBeenCalledWith(layers[0].canvas, 10, 20, 201, 101)

@@ -6,7 +6,7 @@ import { isDisabledByFlag } from './ViewStateTestData'
 const isSmall = (sector: Sector) => sector.value !== null && sector.value < 10
 
 const group = (sectors: Sector[]) => {
-    return getSectorsWithSmallGroupedIntoOther(sectors, isDisabledByFlag, isSmall, '#888888')
+    return getSectorsWithSmallGroupedIntoOther(sectors, isDisabledByFlag, isSmall, { otherColor: '#888888' })
 }
 
 describe('Getting sectors with small grouped into other', () => {

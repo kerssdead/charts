@@ -19,18 +19,27 @@ const enum ModalClasses {
 
 let titleCount = 0
 
+interface ModalOptions {
+    fontFamily?: string
+    texts?: Texts
+}
+
 class Modal {
     private readonly modal: HTMLDialogElement
 
     private isClosed = false
 
+    private readonly texts: Texts
+
     constructor(
         content?: HTMLElement,
         title?: string,
         isDark = false,
-        fontFamily = SYSTEM_FONT_FAMILY,
-        private readonly texts: Texts = TextResources,
+        options: ModalOptions = {},
     ) {
+        const { fontFamily = SYSTEM_FONT_FAMILY, texts = TextResources } = options
+
+        this.texts = texts
         this.modal = document.createElement(Tag.Dialog)
 
         this.modal.classList.add(ModalClasses.Modal)

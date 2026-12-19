@@ -147,7 +147,11 @@ export function isCanvasLike(value: unknown): value is HTMLCanvasElement {
     return (value !== null && value !== undefined) && typeof value === 'object' && typeof (value as HTMLCanvasElement).getContext === 'function'
 }
 
-export function offscreenLayer(width: number, height: number, factory = getCanvasFactory()): CanvasRenderingContext2D {
+export function offscreenLayer(
+    width: number,
+    height: number,
+    factory = getCanvasFactory(),
+): CanvasRenderingContext2D {
     let sharedLayer = sharedLayers.get(factory)
 
     if (!sharedLayer) {

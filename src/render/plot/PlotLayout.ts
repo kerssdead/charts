@@ -56,10 +56,15 @@ export default class PlotLayout {
             units,
             data.simple,
             { left: this.leftTitle, bottom: this.bottomTitle },
-            this.getLeftLabels(horizontalAxis, horizontalSlots, yAxisValues),
-            textContext,
+            {
+                leftLabels: this.getLeftLabels(horizontalAxis, horizontalSlots, yAxisValues),
+                textContext,
+            },
         )
-        const capRoom = getCapRoom(units, seriesGroups.enabledSeries, this.yMax, seriesGroups.hasOnlyBarSeries, textContext)
+        const capRoom = getCapRoom(units, seriesGroups.enabledSeries, this.yMax, {
+            isBarOnly: seriesGroups.hasOnlyBarSeries,
+            textContext,
+        })
 
         this.margin = { ...margin, top: margin.top + capRoom.top, right: margin.right + capRoom.right }
 

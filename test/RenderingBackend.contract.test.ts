@@ -14,7 +14,8 @@ const WINDOW = new CanvasWindow(100, 100)
 describe('Rendering backend contract', () => {
     it('passes ordered prepared items without creating drawing-command copies', () => {
         const queue = new Queue()
-        const bottom = new RenderItem(new RenderItemRectangle())
+        const bottomShape = new RenderItemRectangle()
+        const bottom = new RenderItem(bottomShape)
         const top = new RenderItem(new RenderItemText('caption'))
         const backend = new RecordingBackend()
 
@@ -29,7 +30,7 @@ describe('Rendering backend contract', () => {
 
         const frame = queue.prepare({ now: 0, window: WINDOW, screen: WINDOW, theme: LIGHT_THEME })
         const shapeReference = frame.items[0].shape
-        const prepared = (bottom.shape as RenderItemRectangle).canvas
+        const prepared = bottomShape.canvas
         const preparedGeometry = { ...prepared, radii: [...prepared.radii] }
 
         backend.render(frame, false)

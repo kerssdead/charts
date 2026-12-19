@@ -1,3 +1,4 @@
+import noop from '@/helpers/Noop'
 import { ImageCrossOrigin } from '@/static/Enums'
 import type ImageDimensionsProvider from '@/types/ImageDimensionsProvider'
 import type { ImageDimensions } from '@/types/ImageDimensionsProvider'
@@ -251,7 +252,7 @@ export class ImageResources implements ImageDimensionsProvider {
 
     onImageLoad(listener: () => void): () => void {
         if (this.isDisposed) {
-            return () => {}
+            return noop
         }
 
         this.listeners.add(listener)
@@ -273,7 +274,7 @@ export class ImageResources implements ImageDimensionsProvider {
 
     onImageSettled(listener: () => void): () => void {
         if (this.isDisposed) {
-            return () => {}
+            return noop
         }
 
         this.settledListeners.add(listener)
@@ -297,7 +298,7 @@ export class ImageResources implements ImageDimensionsProvider {
         if (this.isDisposed) {
             listener()
 
-            return () => {}
+            return noop
         }
 
         this.disposeListeners.add(listener)
@@ -328,6 +329,6 @@ export class ImageResources implements ImageDimensionsProvider {
 
     private track(promise: Promise<void>): void {
         this.pending.add(promise)
-        promise.finally(() => this.pending.delete(promise))
+        void promise.finally(() => this.pending.delete(promise))
     }
 }

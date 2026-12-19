@@ -11,16 +11,24 @@ import type { IsDisabled } from '@/types/ChartViewState'
 
 const FILTER_MIN_ROWS = 10
 
+interface DecompositionOptions {
+    decimals?: number
+    texts?: Texts
+    locale?: string
+}
+
 const Decomposition = {
     fromCharts(
         charts: ChartItem[],
         isDisabled: IsDisabled,
         onSave: () => void,
-        decimals?: number,
-        texts: Texts = TextResources,
-        locale?: string,
+        { decimals, texts = TextResources, locale }: DecompositionOptions = {},
     ): HTMLDivElement {
-        const tables = charts.map(chart => summarizeTable(chart, getTableRows(chart, isDisabled, texts, locale), texts))
+        const tables = charts.map(chart => summarizeTable(
+            chart,
+            getTableRows(chart, isDisabled, texts, locale),
+            texts,
+        ))
         const views = tables.map(table => new TableView(table, decimals, texts, locale))
 
         const list = div(TableClasses.List, views.map((view, index) => {

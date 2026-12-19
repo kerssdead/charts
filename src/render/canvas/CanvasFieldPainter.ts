@@ -34,13 +34,7 @@ export default class CanvasFieldPainter {
             return
         }
 
-        const layer = this.paint(
-            shape,
-            clamp(Math.ceil(width / BITMAP_DOWNSCALE), 1, BITMAP_MAX_SIZE),
-            clamp(Math.ceil(height / BITMAP_DOWNSCALE), 1, BITMAP_MAX_SIZE),
-            field,
-            item.animation.init,
-        )
+        const layer = this.paint(shape, field, item.animation.init)
 
         ctx.imageSmoothingEnabled = true
         ctx.drawImage(layer, x, y, width, height)
@@ -59,43 +53,70 @@ export default class CanvasFieldPainter {
 
     private paint(
         shape: RenderItemField,
-        width: number,
-        height: number,
         source: FieldRenderData,
         reveal: number,
     ): HTMLCanvasElement {
-        const canvas = this.layer ??= this.createCanvas(0, 0)
-
-        if (canvas.width !== width || canvas.height !== height || source !== this.paintedSource) {
-            canvas.width = width
-            canvas.height = height
-            shape.prepareRaster(width, height, source)
-            this.image = getContext(canvas).createImageData(width, height)
-            this.paintedReveal = Number.NaN
-            this.paintedSource = source
-        }
+        const { width, height } = shape.renderBox
+        const columns = clamp(Math.ceil(width / BITMAP_DOWNSCALE), 1, BITMAP_MAX_SIZE)
+        const rows = clamp(Math.ceil(height / BITMAP_DOWNSCALE), 1, BITMAP_MAX_SIZE)
+        const canvas = this.prepareLayer(shape, source, columns, rows)
+        const image = this.image
 
         const isPainted = reveal === this.paintedReveal
                           && shape.morphProgress === this.paintedMorph
                           && shape.lifeFrame === this.paintedFrame
 
-        if (isPainted || !this.image) {
+        if (isPainted || !image) {
             return canvas
         }
 
+        this.paintPixels(shape, source, reveal, { columns, rows, canvas, image })
+
+        return canvas
+    }
+
+    private prepareLayer(
+        shape: RenderItemField,
+        source: FieldRenderData,
+        columns: number,
+        rows: number,
+    ): HTMLCanvasElement {
+        const canvas = this.layer ??= this.createCanvas(0, 0)
+
+        if (canvas.width !== columns || canvas.height !== rows || source !== this.paintedSource) {
+            canvas.width = columns
+            canvas.height = rows
+            shape.prepareRaster(columns, rows, source)
+            this.image = getContext(canvas).createImageData(columns, rows)
+            this.paintedReveal = Number.NaN
+            this.paintedSource = source
+        }
+
+        return canvas
+    }
+
+    private paintPixels(
+        shape: RenderItemField,
+        source: FieldRenderData,
+        reveal: number,
+        { columns, rows, canvas, image }: {
+            columns: number
+            rows: number
+            canvas: HTMLCanvasElement
+            image: ImageData
+        },
+    ): void {
         this.paintedReveal = reveal
         this.paintedMorph = shape.morphProgress
         this.paintedFrame = shape.lifeFrame
 
-        const { levels, lut } = shape.getLevels(width, height, source, reveal)
-        const pixels = new Uint32Array(this.image.data.buffer)
+        const { levels, lut } = shape.getLevels(columns, rows, source, reveal)
+        const pixels = new Uint32Array(image.data.buffer)
 
         for (let index = 0; index < pixels.length; index++) {
             pixels[index] = lut[levels[index]]
         }
 
-        getContext(canvas).putImageData(this.image, 0, 0)
-
-        return canvas
+        getContext(canvas).putImageData(image, 0, 0)
     }
 }

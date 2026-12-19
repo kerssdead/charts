@@ -7,7 +7,11 @@ let hintCount = 0
 export default class TableHint {
     private readonly element: HTMLElement
 
-    constructor(parent: HTMLElement, private readonly canvas: HTMLCanvasElement, private texts: Texts = TextResources) {
+    constructor(
+        parent: HTMLElement,
+        private readonly canvas: HTMLCanvasElement,
+        private texts: Texts = TextResources,
+    ) {
         this.element = document.createElement(Tag.Span)
         this.element.id = `o-table-hint-${ String(++hintCount) }`
 

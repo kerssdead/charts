@@ -108,6 +108,10 @@ const cropHorizontally = (source: HTMLCanvasElement, trim: number) => {
 const Export = {
     asPng(canvas: HTMLCanvasElement, options: PngOptions): void {
         const { ratio, title, prepare } = options
+        const defaultName = options.defaultName && options.defaultName.length > 0
+            ? options.defaultName
+            : TextResources.defaultImageName
+        const imageName = title.length > 0 ? title : defaultName
 
         requestAnimationFrame(() => {
             prepare?.()
@@ -126,7 +130,7 @@ const Export = {
             cropHorizontally(source, trim).toBlob(blob => {
                 if (blob) {
                     void Export.saveAs(
-                        (title || options.defaultName || TextResources.defaultImageName) + '.png',
+                        imageName + '.png',
                         blob,
                         { accept: { 'image/png': '.png' } },
                     )

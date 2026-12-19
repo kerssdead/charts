@@ -2,8 +2,6 @@ import Queue from '@/render/Queue'
 import RenderItem from '@/types/RenderItem'
 import RenderItemRectangle from '@/types/RenderItemRectangle'
 
-const context = () => ({}) as CanvasRenderingContext2D
-
 const item = (key: string) => {
     const result = new RenderItem(new RenderItemRectangle())
 

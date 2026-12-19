@@ -36,7 +36,7 @@ export function getValueRows<T extends Value>(
 export function getPlotRows(
     data: PlotData,
     isDisabled: IsDisabled,
-    texts: Texts = TextResources,
+    _texts: Texts = TextResources,
     locale?: string,
 ): TableData {
     const headers = new Map<string, TableHeaderValue>()
@@ -72,7 +72,11 @@ export function getPlotRows(
     return { headers: uniqueHeaders, values }
 }
 
-export function getTreeBarRows(data: TreeBarData, isDisabled: IsDisabled, texts: Texts = TextResources): TableData {
+export function getTreeBarRows(
+    data: TreeBarData,
+    isDisabled: IsDisabled,
+    texts: Texts = TextResources,
+): TableData {
     const columns = data.columns ?? []
     const entries = flattenTreeBarRows(data.values)
     const nodes = entries.map(({ node }) => node)
@@ -98,7 +102,11 @@ export function getTreeBarRows(data: TreeBarData, isDisabled: IsDisabled, texts:
     return table
 }
 
-export function getHeatMapRows(data: HeatMapData, isDisabled: IsDisabled, texts: Texts = TextResources): TableData {
+export function getHeatMapRows(
+    data: HeatMapData,
+    isDisabled: IsDisabled,
+    texts: Texts = TextResources,
+): TableData {
     if (isPointData(data)) {
         return getValueRows(data.values, isDisabled, undefined, texts)
     }

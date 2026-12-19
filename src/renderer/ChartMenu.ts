@@ -108,14 +108,11 @@ export default class ChartMenu {
                             () => {
                                 Export.asCsv(charts, title, texts, locale)
                             },
-                            this.settings.decimals,
-                            texts,
-                            locale,
+                            { decimals: this.settings.decimals, texts, locale },
                         ),
                         title || texts.dataAsTable,
                         this.theme.isDark,
-                        fontFamily,
-                        texts,
+                        { fontFamily, texts },
                     ).open()
                 },
             },

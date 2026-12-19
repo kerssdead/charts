@@ -10,7 +10,7 @@ import type GaugeData from '@/types/data/GaugeData'
 const GaugeDefinition: ChartDefinition<GaugeData> = {
     createProcess: (data, pixel, settings, context) => new GaugeProcess(data, pixel, settings, context),
     prepareData: prepareSectors,
-    normalizeData: (data, numberLocale, scope, _texts, canvasFactory) => {
+    normalizeData: (data, numberLocale, { scope, canvasFactory }) => {
         normalizeValues(data.values, numberLocale, scope, canvasFactory)
     },
     mergeSameLabelValues: mergeSectors,

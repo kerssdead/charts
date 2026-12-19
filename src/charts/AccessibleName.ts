@@ -34,7 +34,11 @@ export function getAccessibleName(settings: ChartSettings): string {
         return settings.ariaLabel
     }
 
-    return [settings.title, ...settings.charts.map(chart => describeChart(chart, settings))]
+    const name = [settings.title, ...settings.charts.map(chart => describeChart(chart, settings))]
         .filter(Boolean)
-        .join('. ') || settings.textContext?.resources.defaultImageName || TextResources.defaultImageName
+        .join('. ')
+
+    return name.length > 0
+        ? name
+        : settings.textContext?.resources.defaultImageName ?? TextResources.defaultImageName
 }

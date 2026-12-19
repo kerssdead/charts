@@ -70,10 +70,6 @@ export default class RenderItemField extends RenderItemBase {
 
     private activeViewport: ViewportField | undefined
 
-    constructor() {
-        super()
-    }
-
     get renderBox(): RectangleDimensions {
         return this.canvasBox
     }

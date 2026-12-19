@@ -1,5 +1,6 @@
 import ViewState from '@/charts/ViewState'
 import type { ImageResources } from '@/helpers/Images'
+import noop from '@/helpers/Noop'
 import Legend from '@/legend/Legend'
 import ChartMenu from '@/renderer/ChartMenu'
 import ChartPanels from '@/renderer/ChartPanels'
@@ -35,10 +36,10 @@ const imageResources = {
     isActive: true,
     getImage: jest.fn(() => null),
     hasPendingImages: jest.fn(() => false),
-    waitForPendingImages: jest.fn(async () => {}),
+    waitForPendingImages: jest.fn(() => Promise.resolve()),
     onImageLoad: mockOnImageLoad,
-    onImageSettled: jest.fn(() => () => {}),
-    onDispose: jest.fn(() => () => {}),
+    onImageSettled: jest.fn(() => noop),
+    onDispose: jest.fn(() => noop),
     dispose: jest.fn(),
 } as unknown as ImageResources
 
@@ -196,7 +197,7 @@ export const createRenderer = (theme: ThemePalette = DARK_THEME) => {
         canvas,
         viewState,
         { getPalette: () => theme, sync: () => false },
-        onError,
+        { onError },
     )
 
     return { renderer, viewState, theme, onError }

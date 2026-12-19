@@ -97,7 +97,11 @@ export function prepareTreeBarRows(
     data.numberLocale = numberLocale
 }
 
-export function prepareHeatMapCells(data: HeatMapData, _numberLocale?: string, texts: Texts = TextResources): void {
+export function prepareHeatMapCells(
+    data: HeatMapData,
+    _numberLocale?: string,
+    _texts: Texts = TextResources,
+): void {
     data.values = ((data as Partial<HeatMapData>).values ?? []).map(value => {
         const cell = value instanceof Value ? value : new HeatMapCell(value)
 

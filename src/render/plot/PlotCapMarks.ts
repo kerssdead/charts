@@ -123,8 +123,7 @@ export function getCapRoom(
     units: Units,
     series: PlotSeries[],
     yMax: number | undefined,
-    isBarOnly: boolean,
-    textContext?: TextContext,
+    { isBarOnly, textContext }: { isBarOnly: boolean; textContext?: TextContext },
 ): { top: number; right: number } {
     if (yMax === undefined) {
         return { top: 0, right: 0 }
@@ -132,7 +131,10 @@ export function getCapRoom(
 
     const columns = getColumnTotals(series).filter(total => total > yMax)
     const bars = isBarOnly ? getValues(series, PlotType.Bar).filter(value => value > yMax) : []
-    const widestBar = maxOf(bars, value => stringWidth(short(value, true, textContext?.locale), CAP_VALUE_FONT, textContext))
+    const widestBar = maxOf(
+        bars,
+        value => stringWidth(short(value, true, textContext?.locale), CAP_VALUE_FONT, textContext),
+    )
 
     return {
         top: columns.length > 0 ? units.y(COLUMN_CAP_HEIGHT) : 0,

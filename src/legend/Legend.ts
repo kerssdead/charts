@@ -92,7 +92,11 @@ export default class Legend extends Overlay {
     private get buttonWidth() {
         return this.settings.disableInteractions
             ? 0
-            : stringWidth(this.settings.textContext?.resources.reset ?? TextResources.reset, undefined, this.settings.textContext) + BUTTON_TEXT_PADDING
+            : stringWidth(
+                this.settings.textContext?.resources.reset ?? TextResources.reset,
+                undefined,
+                this.settings.textContext,
+            ) + BUTTON_TEXT_PADDING
     }
 
     private get hasSize() {

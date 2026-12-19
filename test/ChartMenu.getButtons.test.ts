@@ -88,7 +88,10 @@ describe('Getting chart menu buttons', () => {
         expect(Decomposition.fromCharts)
             .toHaveBeenCalled()
         expect(Modal)
-            .toHaveBeenCalledWith('table', 'Chart', true, expect.any(String), TextResources)
+            .toHaveBeenCalledWith('table', 'Chart', true, {
+                fontFamily: expect.any(String),
+                texts: TextResources,
+            })
     })
 
     it('Should export PNG with the ratio, title and clean frame preparation after the menu fades', () => {

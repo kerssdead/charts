@@ -41,8 +41,7 @@ export function getSectorsWithSmallGroupedIntoOther(
     sectors: Sector[],
     isDisabled: IsDisabled,
     isSmall: (sector: Sector) => boolean,
-    otherColor: string,
-    texts: Texts = TextResources,
+    { otherColor, texts = TextResources }: { otherColor: string; texts?: Texts },
 ): KeyedSector[] {
     const keyedSectors = toKeyedSectors(sectors)
     const smallSectors = sectors.filter(sector => hasVisibleValue(sector, isDisabled) && isSmall(sector))

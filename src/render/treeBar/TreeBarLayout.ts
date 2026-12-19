@@ -47,18 +47,27 @@ export function getColumns(
     columns: TreeBarColumn[],
     entries: TreeBarEntry[],
     contentRight: number,
-    chartWidth: number,
-    textContext?: TextContext,
+    { chartWidth, textContext }: { chartWidth: number; textContext?: TextContext },
 ): Column[] {
     const availableWidth = Math.max(contentRight - PADDING, 0)
     const gap = Math.min(COLUMN_GAP, availableWidth / Math.max(columns.length - 1, 1))
     const maxColumnWidth = Math.max(availableWidth - gap * (columns.length - 1), 0)
-    const widths = columns.map(column => Math.min(Math.max(
-        stringWidth(column.title + (textContext?.resources.sortAscending ?? TextResources.sortAscending), HEADER_FONT_SIZE, textContext),
-        maxOf(entries, ({ node }) => {
-            return stringWidth(TreeBarRowText.formatCell(node.cells?.[column.key], textContext?.locale), CELL_FONT_SIZE, textContext)
-        }),
-    ), chartWidth * COLUMN_MAX_SHARE))
+    const widths = columns.map(column => {
+        const titleWidth = stringWidth(
+            column.title + (textContext?.resources.sortAscending ?? TextResources.sortAscending),
+            HEADER_FONT_SIZE,
+            textContext,
+        )
+        const cellWidth = maxOf(entries, ({ node }) => {
+            return stringWidth(
+                TreeBarRowText.formatCell(node.cells?.[column.key], textContext?.locale),
+                CELL_FONT_SIZE,
+                textContext,
+            )
+        })
+
+        return Math.min(Math.max(titleWidth, cellWidth), chartWidth * COLUMN_MAX_SHARE)
+    })
     const scale = Math.min(maxColumnWidth / (widths.reduce((sum, width) => sum + width, 0) || 1), 1)
     let right = contentRight
 

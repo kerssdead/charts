@@ -78,7 +78,11 @@ export default class HeatMapProcess extends ChartProcess<HeatMapData> {
         }
 
         if (this.hasAxes) {
-            actions.push(getAxisAction(this.data, { units: this.units, textContext: this.settings.textContext, ...layout }))
+            actions.push(getAxisAction(this.data, {
+                units: this.units,
+                textContext: this.settings.textContext,
+                ...layout,
+            }))
         }
 
         actions.push(getScaleAction({

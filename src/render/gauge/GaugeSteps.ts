@@ -18,6 +18,10 @@ export function getSteps(
         const ratio = (index + 1) / STEP_DIVISIONS
         const text = formatValue(min + (max - min) * ratio)
 
-        return { angle: START_ANGLE + SWEEP_ANGLE * ratio, text, textWidth: stringWidth(text, RANGE_FONT_SIZE, textContext) }
+        return {
+            angle: START_ANGLE + SWEEP_ANGLE * ratio,
+            text,
+            textWidth: stringWidth(text, RANGE_FONT_SIZE, textContext),
+        }
     })
 }

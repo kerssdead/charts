@@ -8,28 +8,28 @@ import { ImageResources } from '@/helpers/Images'
 import { prefersReducedMotion } from '@/helpers/Motion'
 import { CanvasTextMeasurer } from '@/helpers/TextContext'
 import TextContext from '@/helpers/TextContext'
+import type { ValueNormalizationOptions } from '@/helpers/ValueNormalization'
 import { ChartType, LegendPlace } from '@/static/Enums'
 import type ChartItem from '@/types/ChartItem'
 import type ChartOptions from '@/types/ChartOptions'
 import type ChartSettings from '@/types/ChartSettings'
 import type Data from '@/types/interfaces/Data'
 
-function normalizeChart(
-    { type, data }: ChartItem,
-    numberLocale: string | undefined,
-    scope: Element | undefined,
-    textContext: TextContext,
-    canvasFactory: CanvasFactory,
-) {
+interface ChartNormalizationContext extends ValueNormalizationOptions {
+    numberLocale: string | undefined
+    textContext: TextContext
+}
+
+function normalizeChart({ type, data }: ChartItem, context: ChartNormalizationContext) {
     if (!Array.isArray(Reflect.get(data, 'values'))) {
         return
     }
 
     const definition = getChartDefinition(type)
 
-    definition.prepareData(data, numberLocale, textContext.resources)
+    definition.prepareData(data, context.numberLocale, context.textContext.resources)
 
-    definition.normalizeData(data, numberLocale, scope, textContext.resources, canvasFactory)
+    definition.normalizeData(data, context.numberLocale, context)
 
     definition.mergeSameLabelValues?.(data)
 }
@@ -88,13 +88,23 @@ function applyMotionSettings(settings: ChartSettings, charts: ChartItem[]): Char
     }
 }
 
+function normalizeCharts(charts: ChartItem[], context: ChartNormalizationContext): void {
+    for (const chart of charts) {
+        normalizeChart(chart, context)
+    }
+}
+
 export function normalize(
     source: ChartOptions,
-    scope?: Element,
-    textContext?: TextContext,
-    imageResources?: ImageResources,
-    canvasFactory?: CanvasFactory,
+    options: {
+        scope?: Element | null
+        textContext?: TextContext
+        imageResources?: ImageResources
+        canvasFactory?: CanvasFactory
+    } = {},
 ): ChartSettings {
+    const { scope } = options
+    let { textContext, imageResources, canvasFactory } = options
     const { createCanvas, loadImage, ...serializable } = source
     canvasFactory ??= createCanvas ?? createDefaultCanvas
 
@@ -124,9 +134,13 @@ export function normalize(
         canvasFactory,
     } as ChartSettings
 
-    for (const chart of charts) {
-        normalizeChart(chart, settings.numberLocale ?? settings.locale, scope, textContext, canvasFactory)
-    }
+    normalizeCharts(charts, {
+        numberLocale: settings.numberLocale ?? settings.locale,
+        scope: scope ?? undefined,
+        textContext,
+        texts: textContext.resources,
+        canvasFactory,
+    })
 
     applyDefaultColors(settings, scope, canvasFactory)
 

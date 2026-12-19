@@ -1,13 +1,17 @@
 import type { ImageLoader } from '@/helpers/Images'
 import { ImageResources } from '@/helpers/Images'
+import noop from '@/helpers/Noop'
 
 const createDeferredLoader = () => {
-    let resolve: (image: CanvasImageSource) => void = () => {}
+    let resolve: (image: CanvasImageSource) => void = noop
     const imageLoader: jest.MockedFunction<ImageLoader> = jest.fn(() => new Promise(done => resolve = done))
 
-    return { imageLoader, resolve: (image: CanvasImageSource) => {
-        resolve(image)
-    } }
+    return {
+        imageLoader,
+        resolve: (image: CanvasImageSource) => {
+            resolve(image)
+        },
+    }
 }
 
 describe('Scoping image resources', () => {
@@ -27,7 +31,12 @@ describe('Scoping image resources', () => {
         first.resolve(firstImage)
         await firstReady
 
-        expect([first.imageLoader.mock.calls, second.imageLoader.mock.calls, firstResources.hasPendingImages(), secondResources.hasPendingImages()])
+        expect([
+            first.imageLoader.mock.calls,
+            second.imageLoader.mock.calls,
+            firstResources.hasPendingImages(),
+            secondResources.hasPendingImages(),
+        ])
             .toEqual([[['same.png']], [['same.png']], false, true])
 
         second.resolve(secondImage)

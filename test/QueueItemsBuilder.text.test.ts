@@ -1,7 +1,7 @@
 import QueueItemsBuilder from '@/builders/QueueItemsBuilder'
 import TextContext from '@/helpers/TextContext'
 import CanvasWindow from '@/types/CanvasWindow'
-import type RenderItemText from '@/types/RenderItemText'
+import RenderItemText from '@/types/RenderItemText'
 
 describe('Building text items', () => {
     it('Should store the chart font and measured geometry without retaining the text context', () => {
@@ -12,7 +12,12 @@ describe('Building text items', () => {
                 .orbit(0, { x: 0, y: 0, radiusX: 10, radiusY: 10 })
                 .size(12)
         }, false, textContext)
-        const shape = item.shape as RenderItemText
+        const shape = item.shape
+
+        if (!(shape instanceof RenderItemText)) {
+            throw new Error('Expected a text shape')
+        }
+
         const box = shape.leaderBox(new CanvasWindow(100, 100), 1)
 
         expect([shape.fontFamily, box.halfWidth, measure])

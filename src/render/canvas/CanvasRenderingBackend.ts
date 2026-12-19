@@ -19,6 +19,12 @@ interface CanvasRenderableShape extends RenderItemBase {
     render(ctx: CanvasRenderingContext2D, item: RenderItem, images?: ImageResources): void
 }
 
+interface ItemRange {
+    start: number
+    end: number
+    alpha?: number
+}
+
 export default class CanvasRenderingBackend implements RenderingBackend {
     private readonly canvas: HTMLCanvasElement
 
@@ -61,12 +67,12 @@ export default class CanvasRenderingBackend implements RenderingBackend {
         },
         items: (ctx, start, end) => {
             if (this.frame) {
-                this.drawItems(ctx, this.frame, start, end)
+                this.drawItems(ctx, this.frame, { start, end })
             }
         },
         band: (ctx, start, end) => {
             if (this.frame) {
-                this.drawItems(ctx, this.frame, start, end, 1)
+                this.drawItems(ctx, this.frame, { start, end, alpha: 1 })
             }
         },
     }
@@ -244,9 +250,7 @@ export default class CanvasRenderingBackend implements RenderingBackend {
     private drawItems(
         ctx: CanvasRenderingContext2D,
         frame: RenderFrame,
-        start: number,
-        end: number,
-        alpha?: number,
+        { start, end, alpha }: ItemRange,
     ): void {
         for (let index = start; index < end; index++) {
             const item = frame.items[index]
@@ -261,7 +265,7 @@ export default class CanvasRenderingBackend implements RenderingBackend {
                 clipItemTo(ctx, item.renderClip)
             }
 
-            drawItem(ctx, item, item.fill, item.stroke ?? item.fill, this.drawShape)
+            drawItem(ctx, item, { fill: item.fill, stroke: item.stroke ?? item.fill }, this.drawShape)
 
             if (item.renderClip) {
                 ctx.restore()

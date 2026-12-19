@@ -19,6 +19,12 @@ import type PlotPoint from '@/types/PlotPoint'
 import type PlotSeries from '@/types/PlotSeries'
 import type TreeBarRow from '@/types/TreeBarRow'
 
+export interface ValueNormalizationOptions {
+    scope?: Element
+    texts?: Texts
+    canvasFactory?: CanvasFactory
+}
+
 function toNumber<T>(value: T, numberLocale: string | undefined) {
     if (typeof value === 'number') {
         return Number.isFinite(value) ? value : null
@@ -51,9 +57,7 @@ export function normalizeValues(
 export function normalizeSeries(
     data: PlotData,
     numberLocale?: string,
-    scope?: Element,
-    texts: Texts = TextResources,
-    canvasFactory: CanvasFactory = getCanvasFactory(),
+    { scope, texts = TextResources, canvasFactory = getCanvasFactory() }: ValueNormalizationOptions = {},
 ): void {
     data.xType = parseEnumInput(PlotAxisType, data.xType) ?? PlotAxisType.Number
     data.xScale = parseEnumInput(PlotScaleType, data.xScale)
@@ -105,9 +109,7 @@ function normalizeDates(data: PlotData) {
 export function normalizeTreeValues(
     data: TreeData,
     numberLocale?: string,
-    scope?: Element,
-    _texts: Texts = TextResources,
-    canvasFactory: CanvasFactory = getCanvasFactory(),
+    { scope, canvasFactory = getCanvasFactory() }: ValueNormalizationOptions = {},
 ): void {
     normalizeValues(data.values, numberLocale, scope, canvasFactory)
 
@@ -119,9 +121,7 @@ export function normalizeTreeValues(
 export function normalizeSegmentedBar(
     data: SegmentedBarData,
     numberLocale?: string,
-    scope?: Element,
-    _texts: Texts = TextResources,
-    canvasFactory: CanvasFactory = getCanvasFactory(),
+    { scope, canvasFactory = getCanvasFactory() }: ValueNormalizationOptions = {},
 ): void {
     normalizeValues(data.values, numberLocale, scope, canvasFactory)
     normalizeValues(data.stops, numberLocale, scope, canvasFactory)
@@ -130,24 +130,20 @@ export function normalizeSegmentedBar(
 export function normalizeTreeBarRows(
     rows?: TreeBarRow[],
     numberLocale?: string,
-    scope?: Element,
-    _texts: Texts = TextResources,
-    canvasFactory: CanvasFactory = getCanvasFactory(),
+    { scope, canvasFactory = getCanvasFactory() }: ValueNormalizationOptions = {},
 ): void {
     normalizeValues(rows, numberLocale, scope, canvasFactory)
 
     for (const row of rows ?? []) {
         normalizeValues(row.parts, numberLocale, scope, canvasFactory)
-        normalizeTreeBarRows(row.children, numberLocale, scope, _texts, canvasFactory)
+        normalizeTreeBarRows(row.children, numberLocale, { scope, canvasFactory })
     }
 }
 
 export function normalizeHeatMap(
     data: HeatMapData,
     numberLocale?: string,
-    scope?: Element,
-    _texts: Texts = TextResources,
-    canvasFactory: CanvasFactory = getCanvasFactory(),
+    { scope, canvasFactory = getCanvasFactory() }: ValueNormalizationOptions = {},
 ): void {
     normalizeValues(data.values, numberLocale, scope, canvasFactory)
 

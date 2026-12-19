@@ -21,12 +21,16 @@ export interface AxisTitles {
     bottom: string
 }
 
+interface MarginOptions {
+    leftLabels: string[]
+    textContext?: TextContext
+}
+
 export function getMargin(
     units: Units,
     isSimple: boolean,
     titles: AxisTitles,
-    leftLabels: string[],
-    textContext?: TextContext,
+    { leftLabels, textContext }: MarginOptions,
 ): Paddings {
     return isSimple
         ? { top: SIMPLE_MARGIN, right: SIMPLE_MARGIN, bottom: SIMPLE_MARGIN, left: SIMPLE_MARGIN }

@@ -170,7 +170,15 @@ export default class Layout {
         const width = pixel ? COORDS_MAX_X / pixel.x - PANEL_TITLE_PADDING * 2 : undefined
         const font = (width === undefined)
             ? PANEL_TITLE_FONT
-            : clamp(width / stringWidth(this.textContext?.resources.noData ?? TextResources.noData, 1, this.textContext), PANEL_TITLE_MIN_FONT, PANEL_TITLE_FONT)
+            : clamp(
+                width / stringWidth(
+                    this.textContext?.resources.noData ?? TextResources.noData,
+                    1,
+                    this.textContext,
+                ),
+                PANEL_TITLE_MIN_FONT,
+                PANEL_TITLE_FONT,
+            )
         const emptyText = this.textContext?.resources.noData ?? TextResources.noData
         const text = (width === undefined) ? emptyText : truncate(emptyText, width, font, this.textContext)
 

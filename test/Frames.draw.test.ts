@@ -25,7 +25,7 @@ describe('Drawing frames', () => {
     })
 
     it('Should keep the scene when the palette is unchanged', () => {
-        const { frames, rebuildForTheme, queue, backend } = createFrames()
+        const { frames, rebuildForTheme, backend } = createFrames()
 
         frames.request()
         runFrame(100)
@@ -44,7 +44,7 @@ describe('Drawing frames', () => {
     })
 
     it('Should skip rendering when nothing changed since the previous frame', () => {
-        const { frames, queue, backend } = createFrames()
+        const { frames, backend } = createFrames()
 
         frames.request()
         runFrame(100)
@@ -104,7 +104,7 @@ describe('Drawing frames', () => {
     })
 
     it('Should render when the theme changes', () => {
-        const { frames, queue, backend } = createFrames()
+        const { frames, queue } = createFrames()
 
         frames.request()
         runFrame(100)
