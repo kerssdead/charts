@@ -1,6 +1,7 @@
 import type QueueItemsBuilder from '@/builders/QueueItemsBuilder'
 import { getRenderItemText } from '@/helpers/RenderItemShapes'
 import { stringWidth } from '@/helpers/Text'
+import TextContext from '@/helpers/TextContext'
 import Units from '@/helpers/Units'
 import PlotAxisLabels from '@/render/plot/PlotAxisLabels'
 import PlotLayout from '@/render/plot/PlotLayout'
@@ -13,7 +14,7 @@ import { buildItems, createPlot, createSeries, UNITS } from './PlotTestData'
 
 jest.mock('@/helpers/Text', () => ({
     ...jest.requireActual('@/helpers/Text'),
-    stringWidth: (text: string | undefined, font = 14) => (text?.length ?? 0) * font / 2,
+    stringWidth: jest.fn((text: string | undefined, font = 14) => (text?.length ?? 0) * font / 2),
 }))
 
 const getLabels = (
@@ -38,6 +39,41 @@ const keysOf = (items: { key: string | null }[], prefix: string) => {
 }
 
 describe('Adding plot axis labels', () => {
+    it('Should reuse category label width for the same chart data and text context', () => {
+        const plot = createPlot([createSeries(PlotType.Line, Array<number>(400).fill(1))])
+        const buildLabels = (layout: PlotLayout) => {
+            const labels = new PlotAxisLabels(plot.data, UNITS, layout, plot.seriesGroups)
+
+            return buildItems((builder: QueueItemsBuilder) => {
+                labels.addItems(builder)
+            })
+        }
+
+        jest.mocked(stringWidth).mockClear()
+
+        const firstItems = buildLabels(plot.layout)
+        const firstCallCount = jest.mocked(stringWidth).mock.calls.length
+        const nextLayout = new PlotLayout(plot.data, UNITS, plot.seriesGroups, plot.layout.textContext)
+        const nextItems = buildLabels(nextLayout)
+        const nextCallCount = jest.mocked(stringWidth).mock.calls.length - firstCallCount
+
+        expect(keysOf(nextItems, 'x-category-'))
+            .toEqual(keysOf(firstItems, 'x-category-'))
+        expect(nextCallCount)
+            .toBeLessThan(firstCallCount)
+
+        const nextTextContext = new TextContext('en-US', undefined, undefined, {
+            measure: text => text.length / 2,
+        })
+        const nextFontLayout = new PlotLayout(plot.data, UNITS, plot.seriesGroups, nextTextContext)
+
+        jest.mocked(stringWidth).mockClear()
+        buildLabels(nextFontLayout)
+
+        expect(jest.mocked(stringWidth).mock.calls.length)
+            .toBeGreaterThan(400)
+    })
+
     it('Should put y value labels left of plot at their values', () => {
         const { layout, items, texts } = getLabels([createSeries(PlotType.Line, [10, 40])])
         const { valueScale } = layout.vertical

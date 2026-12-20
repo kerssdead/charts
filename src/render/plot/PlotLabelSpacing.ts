@@ -20,7 +20,12 @@ export default class PlotLabelSpacing {
             .map(isShort => values.map(value => short(value, isShort, this.textContext?.locale)))
             .concat([values.map(value => scientific(value, this.textContext?.locale))])
 
-        const labels = variants.find(labels => !this.isOverlapping(labels, positions, 1))
+        const labels = variants.find(labels => !this.isOverlapping(
+            labels.length,
+            index => labels[index],
+            index => positions[index],
+            1,
+        ))
                        ?? variants[variants.length - 1]
         const every = this.getLabelStep(labels, positions, 1)
 
@@ -28,9 +33,18 @@ export default class PlotLabelSpacing {
     }
 
     getLabelStep(labels: string[], positions: number[], from: number): number {
+        return this.getIndexedLabelStep(labels.length, index => labels[index], index => positions[index], from)
+    }
+
+    getIndexedLabelStep(
+        count: number,
+        getLabel: (index: number) => string,
+        getPosition: (index: number) => number,
+        from: number,
+    ): number {
         let every = Math.max(1, from)
 
-        while (every < labels.length && this.isOverlapping(labels, positions, every)) {
+        while (every < count && this.isOverlapping(count, getLabel, getPosition, every)) {
             every++
         }
 
@@ -62,21 +76,31 @@ export default class PlotLabelSpacing {
         return { text: truncate(text, width, AXIS_LABEL_FONT, this.textContext), x: right }
     }
 
-    private isOverlapping(labels: string[], positions: number[], every: number) {
+    private isOverlapping(
+        count: number,
+        getLabel: (index: number) => string,
+        getPosition: (index: number) => number,
+        every: number,
+    ) {
         let right = -Infinity
 
-        return labels.some((label, i) => {
-            if (i % every !== 0) {
-                return false
+        for (let index = 0; index < count; index++) {
+            if (index % every !== 0) {
+                continue
             }
 
+            const label = getLabel(index)
             const half = this.units.x(stringWidth(label, X_LABEL_FONT, this.textContext) / 2)
-            const x = this.clampLabel(label, positions[i])
+            const x = this.clampLabel(label, getPosition(index))
             const isOverlap = x - half < right
 
             right = x + half + this.units.x(X_LABEL_SPACING)
 
-            return isOverlap
-        })
+            if (isOverlap) {
+                return true
+            }
+        }
+
+        return false
     }
 }

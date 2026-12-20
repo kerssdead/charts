@@ -35,4 +35,14 @@ describe('Getting plot label step', () => {
         expect(spacing.getLabelStep(LABELS, [100, 100, 100, 100], 1))
             .toBe(4)
     })
+
+    it('Should get labels and positions by index without changing the label step', () => {
+        expect(spacing.getIndexedLabelStep(
+            LABELS.length,
+            index => LABELS[index],
+            index => [100, 110, 120, 130][index],
+            1,
+        ))
+            .toBe(2)
+    })
 })

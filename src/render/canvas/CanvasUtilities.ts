@@ -7,6 +7,8 @@ import type RectangleDimensions from '@/types/RectangleDimensions'
 
 const GRADIENT_DELTA = 20
 
+const GRADIENT_STOP_CACHE_LIMIT = 4096
+
 const gradientStops = new Map<string, [string, string]>()
 
 type GradientFactory = (ctx: CanvasRenderingContext2D, color: string, y1: number, y2: number) => CanvasGradient
@@ -40,6 +42,10 @@ export function verticalGradient(
     let stops = gradientStops.get(color)
 
     if (!stops) {
+        if (gradientStops.size >= GRADIENT_STOP_CACHE_LIMIT) {
+            gradientStops.clear()
+        }
+
         const base = color.slice(0, 7)
         const alpha = color.slice(7)
 

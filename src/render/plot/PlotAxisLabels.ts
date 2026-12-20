@@ -1,6 +1,7 @@
 import type QueueItemsBuilder from '@/builders/QueueItemsBuilder'
 import { maxOf } from '@/helpers/Collections'
 import { stringWidth } from '@/helpers/Text'
+import type TextContext from '@/helpers/TextContext'
 import type Units from '@/helpers/Units'
 import {
     AXIS_LABEL_FONT,
@@ -18,6 +19,8 @@ import { COORDS_MAX_X } from '@/static/constants/Index'
 import { TextAlignment, TextBaseline } from '@/static/Enums'
 import type PlotData from '@/types/data/PlotData'
 import type Point from '@/types/Point'
+
+const widestCategoryLabelWidths = new WeakMap<PlotData, WeakMap<TextContext, number>>()
 
 export default class PlotAxisLabels {
     private readonly labelSpacing: PlotLabelSpacing
@@ -89,28 +92,74 @@ export default class PlotAxisLabels {
             ).axisValue(value)
         }
 
-        const categories = this.getBottomCategories(section)
-
-        const labels = categories.map(category => category.label)
-        const positions = categories.map(category => category.position)
+        const categories = categoryScale.isContinuous ? this.getBottomCategories(section) : null
+        const labels = categories?.map(category => category.label)
+        const labelCount = labels?.length ?? categoryScale.labelValues.length
+        const getLabel = labels
+            ? (index: number) => labels[index]
+            : (index: number) => layout.formatX(categoryScale.labelValues[index])
+        const positionAt = categories
+            ? (index: number) => categories[index].position
+            : (index: number) => categoryScale.getLabelCoordinate(index)
 
         const labelDistance = this.units.toPxX(categoryScale.minLabelDistance)
-        const widest = maxOf(labels, label => stringWidth(label, X_LABEL_FONT, layout.textContext))
-        const every = this.labelSpacing.getLabelStep(
-            labels,
-            positions,
+        const widest = categories
+            ? maxOf(labels ?? [], label => stringWidth(label, X_LABEL_FONT, layout.textContext))
+            : this.getWidestCategoryLabelWidth(labelCount, getLabel)
+        const every = this.labelSpacing.getIndexedLabelStep(
+            labelCount,
+            getLabel,
+            positionAt,
             Math.ceil((widest + X_LABEL_SPACING) / labelDistance),
         )
 
-        categories.forEach(({ label, index, position }, i) => {
-            if (i % every === 0) {
-                const text = categoryScale.isContinuous ? label : this.labelSpacing.fitInPlot(label)
-
-                if (text) {
-                    this.bottomLabel(items, text, { x: position, y: band.bottom }, `x-category-${ String(index) }`)
-                }
+        for (let index = 0; index < labelCount; index++) {
+            if (index % every !== 0) {
+                continue
             }
-        })
+
+            const label = getLabel(index)
+            const categoryIndex = categories?.[index].index ?? index
+            const position = positionAt(index)
+            const text = categoryScale.isContinuous ? label : this.labelSpacing.fitInPlot(label)
+
+            if (text) {
+                const key = `x-category-${ String(categoryIndex) }`
+
+                this.bottomLabel(items, text, { x: position, y: band.bottom }, key)
+            }
+        }
+    }
+
+    private getWidestCategoryLabelWidth(count: number, getLabel: (index: number) => string): number {
+        const textContext = this.layout.textContext
+
+        if (textContext) {
+            const cached = widestCategoryLabelWidths.get(this.data)?.get(textContext)
+
+            if (cached !== undefined) {
+                return cached
+            }
+        }
+
+        let widest = -Infinity
+
+        for (let index = 0; index < count; index++) {
+            widest = Math.max(widest, stringWidth(getLabel(index), X_LABEL_FONT, textContext))
+        }
+
+        if (textContext) {
+            let widths = widestCategoryLabelWidths.get(this.data)
+
+            if (!widths) {
+                widths = new WeakMap()
+                widestCategoryLabelWidths.set(this.data, widths)
+            }
+
+            widths.set(textContext, widest)
+        }
+
+        return widest
     }
 
     private getBottomCategories(section: PlotSection) {
