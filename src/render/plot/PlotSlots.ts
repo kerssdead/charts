@@ -22,13 +22,25 @@ export function getSlots(series: PlotSeries[], xType: PlotAxisType): Slots {
 
     const values = Array.from(unique.values())
 
-    const order = (x: PlotPoint['x']) => xType === PlotAxisType.Date ? Formatter.toDate(x).getTime() : Number(x)
-
-    if (xType !== PlotAxisType.Text && values.every(x => !Number.isNaN(order(x)))) {
-        values.sort((a, b) => order(a) - order(b))
+    if (xType === PlotAxisType.Date) {
+        sortDateValues(values)
+    } else if (xType !== PlotAxisType.Text && values.every(value => !Number.isNaN(Number(value)))) {
+        values.sort((a, b) => Number(a) - Number(b))
     }
 
     return { values, index: new Map(values.map((x, i) => [x.toString(), i])) }
+}
+
+function sortDateValues(values: PlotPoint['x'][]): void {
+    const orderByValue = new Map<PlotPoint['x'], number>()
+
+    for (const value of values) {
+        orderByValue.set(value, Formatter.toDate(value).getTime())
+    }
+
+    if (values.every(value => !Number.isNaN(orderByValue.get(value) ?? Number.NaN))) {
+        values.sort((a, b) => (orderByValue.get(a) ?? Number.NaN) - (orderByValue.get(b) ?? Number.NaN))
+    }
 }
 
 export function getGap(available: number, count: number): number {

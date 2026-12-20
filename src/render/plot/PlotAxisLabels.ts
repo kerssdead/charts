@@ -20,7 +20,13 @@ import { TextAlignment, TextBaseline } from '@/static/Enums'
 import type PlotData from '@/types/data/PlotData'
 import type Point from '@/types/Point'
 
-const widestCategoryLabelWidths = new WeakMap<PlotData, WeakMap<TextContext, number>>()
+interface CategoryLabelWidths {
+    widest: number
+    widths: Float64Array<ArrayBuffer>
+    measurementVersion: number
+}
+
+const widestCategoryLabelWidths = new WeakMap<PlotData, WeakMap<TextContext, CategoryLabelWidths>>()
 
 export default class PlotAxisLabels {
     private readonly labelSpacing: PlotLabelSpacing
@@ -103,13 +109,17 @@ export default class PlotAxisLabels {
             : (index: number) => categoryScale.getLabelCoordinate(index)
 
         const labelDistance = this.units.toPxX(categoryScale.minLabelDistance)
+        const categoryWidths = categories ? undefined : this.getWidestCategoryLabelWidth(labelCount, getLabel)
         const widest = categories
             ? maxOf(labels ?? [], label => stringWidth(label, X_LABEL_FONT, layout.textContext))
-            : this.getWidestCategoryLabelWidth(labelCount, getLabel)
+            : categoryWidths?.widest ?? -Infinity
         const every = this.labelSpacing.getIndexedLabelStep(
-            labelCount,
-            getLabel,
-            positionAt,
+            {
+                count: labelCount,
+                getLabel,
+                getPosition: positionAt,
+                getWidth: categoryWidths ? index => categoryWidths.widths[index] : undefined,
+            },
             Math.ceil((widest + X_LABEL_SPACING) / labelDistance),
         )
 
@@ -121,7 +131,9 @@ export default class PlotAxisLabels {
             const label = getLabel(index)
             const categoryIndex = categories?.[index].index ?? index
             const position = positionAt(index)
-            const text = categoryScale.isContinuous ? label : this.labelSpacing.fitInPlot(label)
+            const text = categoryScale.isContinuous
+                ? label
+                : this.labelSpacing.fitInPlot(label, categoryWidths?.widths[index])
 
             if (text) {
                 const key = `x-category-${ String(categoryIndex) }`
@@ -131,35 +143,45 @@ export default class PlotAxisLabels {
         }
     }
 
-    private getWidestCategoryLabelWidth(count: number, getLabel: (index: number) => string): number {
+    private getWidestCategoryLabelWidth(count: number, getLabel: (index: number) => string): CategoryLabelWidths {
         const textContext = this.layout.textContext
 
         if (textContext) {
             const cached = widestCategoryLabelWidths.get(this.data)?.get(textContext)
 
-            if (cached !== undefined) {
+            if (cached?.measurementVersion === textContext.measurementsVersion) {
                 return cached
             }
         }
 
         let widest = -Infinity
+        const widths = new Float64Array(count)
 
         for (let index = 0; index < count; index++) {
-            widest = Math.max(widest, stringWidth(getLabel(index), X_LABEL_FONT, textContext))
+            const width = stringWidth(getLabel(index), X_LABEL_FONT, textContext)
+
+            widths[index] = width
+            widest = Math.max(widest, width)
+        }
+
+        const categoryWidths = {
+            widest,
+            widths,
+            measurementVersion: textContext?.measurementsVersion ?? 0,
         }
 
         if (textContext) {
-            let widths = widestCategoryLabelWidths.get(this.data)
+            let contexts = widestCategoryLabelWidths.get(this.data)
 
-            if (!widths) {
-                widths = new WeakMap()
-                widestCategoryLabelWidths.set(this.data, widths)
+            if (!contexts) {
+                contexts = new WeakMap()
+                widestCategoryLabelWidths.set(this.data, contexts)
             }
 
-            widths.set(textContext, widest)
+            contexts.set(textContext, categoryWidths)
         }
 
-        return widest
+        return categoryWidths
     }
 
     private getBottomCategories(section: PlotSection) {

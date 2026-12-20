@@ -39,6 +39,21 @@ describe('Normalizing plot series', () => {
             .toEqual([0])
     })
 
+    it('Should compact valid cloned points in place and leave dropped points untouched', () => {
+        const dropped = { x: null, y: 'not a number' }
+        const points = [dropped, { x: 1, y: '2' }]
+        const data = { xType: PlotAxisType.Number, values: [new PlotSeries({ values: points })] } as PlotData
+
+        normalizeSeries(data)
+
+        expect(data.values[0].values)
+            .toBe(points)
+        expect(data.values[0].values)
+            .toEqual([{ x: 1, y: 2 }])
+        expect(dropped.y)
+            .toBe('not a number')
+    })
+
     it('Should label points with empty x', () => {
         expect(normalize([{ x: '', y: 1 }]).values[0].x)
             .toBe(TextResources.noLabel)

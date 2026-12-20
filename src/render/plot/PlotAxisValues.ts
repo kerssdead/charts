@@ -43,10 +43,11 @@ export function getAxisValues(
     const stacks = new Map<string, number>()
     const yValues: number[] = []
     const xValues: number[] = []
+    const buckets = { xValues, yValues, stacks }
 
     for (const item of series) {
         for (const value of item.values) {
-            appendAxisValue(item, value, { xValues, yValues, stacks })
+            appendAxisValue(item, value, buckets)
         }
     }
 
@@ -59,7 +60,7 @@ export function getAxisValues(
     }
 
     return {
-        yAxisValues: getValues([...stacks.values(), ...yValues], yMax),
+        yAxisValues: getValues(stacks.size > 0 ? [...stacks.values(), ...yValues] : yValues, yMax),
         xAxisValues: getValues(xValues, hasOnlyBarSeries ? yMax : undefined),
     }
 }

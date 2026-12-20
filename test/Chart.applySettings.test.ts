@@ -5,6 +5,7 @@ import { ChartType, Tag } from '@/static/Enums'
 import TextResources from '@/static/TextResources'
 import { SYSTEM_FONT_FAMILY } from '@/static/Typography'
 import type ChartOptions from '@/types/ChartOptions'
+import type ChartSettings from '@/types/ChartSettings'
 
 import { FakeElement, installFakeDocument } from './FakeDocument'
 
@@ -12,9 +13,7 @@ const BROKEN_TITLE = 'Broken'
 
 const mockThemeGetters: (() => { isDark: boolean })[] = []
 
-const mockAppliedSettings: {
-    textContext?: { locale?: string; fontFamily: string; resources: typeof TextResources }
-}[] = []
+const mockAppliedSettings: ChartSettings[] = []
 
 jest.mock('@/renderer/Renderer', () => ({
     __esModule: true,
@@ -27,10 +26,7 @@ jest.mock('@/renderer/Renderer', () => ({
             mockThemeGetters.push(theme.getPalette)
         }
 
-        apply(settings: {
-            title?: string
-            textContext?: { locale?: string; fontFamily: string; resources: typeof TextResources }
-        }) {
+        apply(settings: ChartSettings) {
             mockAppliedSettings.push(settings)
 
             if (settings.title === 'Broken') {
@@ -109,6 +105,23 @@ const create = (initial: ChartOptions) => {
 const children = () => host.elements.map(element => element.tagName)
 
 describe('Applying settings', () => {
+    it('Should read data mutated in place when the same options object is applied', () => {
+        const point = { x: 'A', y: 1 }
+        const options = {
+            data: { xType: 'text', values: [{ type: 'line', label: 'Line', values: [point] }] },
+        } as unknown as ChartOptions
+        const chart = create(options)
+
+        point.y = 7
+        chart.applySettings(options)
+
+        const firstData = mockAppliedSettings[0].charts[0].data as { values: { values: { y: number }[] }[] }
+        const nextData = mockAppliedSettings.at(-1)?.charts[0].data as { values: { values: { y: number }[] }[] }
+
+        expect([firstData.values[0].values[0].y, nextData.values[0].values[0].y, point.y])
+            .toEqual([1, 7, 7])
+    })
+
     it('Should dispose image resources when settings normalization fails', () => {
         const dispose = jest.spyOn(ImageResources.prototype, 'dispose')
         const chart = create({

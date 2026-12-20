@@ -34,7 +34,7 @@ export default class PlotProcess extends ChartProcess<PlotData> {
         this.seriesItems = new PlotSeriesItems(
             data.values,
             this.layout,
-            (series, value) => this.getValueTooltip(series, value),
+            settings.disableInteractions ? undefined : (series, value) => this.getValueTooltip(series, value),
             this.theme,
         )
     }

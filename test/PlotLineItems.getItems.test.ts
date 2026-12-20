@@ -1,7 +1,9 @@
 import { getRenderItemLine } from '@/helpers/RenderItemShapes'
 import { traceLinePath } from '@/render/canvas/CanvasLinePath'
+import PlotItemStyle from '@/render/plot/PlotItemStyle'
 import PlotLineItems from '@/render/plot/PlotLineItems'
 import { LineDrawMode, PlotAxisType, PlotScaleType, PlotType } from '@/static/Enums'
+import { LIGHT_THEME } from '@/Theme'
 import type PlotData from '@/types/data/PlotData'
 import type PlotSeries from '@/types/PlotSeries'
 import type RenderItemLine from '@/types/RenderItemLine'
@@ -55,6 +57,17 @@ describe('Getting plot line items', () => {
                 { x: categoryScale.getSlotCenter(0), y: valueScale.getCoordinate(10) },
                 { x: categoryScale.getSlotCenter(1), y: valueScale.getCoordinate(40) },
             ])
+    })
+
+    it('Should omit tooltip closures when line tooltips are disabled', () => {
+        const series = createSeries(PlotType.Line, [10, 40])
+        const plot = createPlot([series])
+        const style = new PlotItemStyle(plot.layout, plot.seriesGroups, undefined, LIGHT_THEME)
+        const lines = new PlotLineItems(plot.layout, style)
+        const [item] = buildItems(lines.getItems(series))
+
+        expect(getRenderItemLine(item.shape).tooltips)
+            .toEqual([])
     })
 
     it('Should order stops by slot', () => {

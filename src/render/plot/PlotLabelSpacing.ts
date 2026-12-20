@@ -6,6 +6,13 @@ import type Units from '@/helpers/Units'
 import { AXIS_LABEL_FONT, X_LABEL_FONT, X_LABEL_SPACING } from '@/render/plot/PlotConstants'
 import { COORDS_MAX_X } from '@/static/constants/Index'
 
+interface IndexedLabels {
+    count: number
+    getLabel: (index: number) => string
+    getPosition: (index: number) => number
+    getWidth?: (index: number) => number
+}
+
 export default class PlotLabelSpacing {
     constructor(
         private readonly units: Units,
@@ -21,9 +28,11 @@ export default class PlotLabelSpacing {
             .concat([values.map(value => scientific(value, this.textContext?.locale))])
 
         const labels = variants.find(labels => !this.isOverlapping(
-            labels.length,
-            index => labels[index],
-            index => positions[index],
+            {
+                count: labels.length,
+                getLabel: index => labels[index],
+                getPosition: index => positions[index],
+            },
             1,
         ))
                        ?? variants[variants.length - 1]
@@ -33,18 +42,17 @@ export default class PlotLabelSpacing {
     }
 
     getLabelStep(labels: string[], positions: number[], from: number): number {
-        return this.getIndexedLabelStep(labels.length, index => labels[index], index => positions[index], from)
+        return this.getIndexedLabelStep({
+            count: labels.length,
+            getLabel: index => labels[index],
+            getPosition: index => positions[index],
+        }, from)
     }
 
-    getIndexedLabelStep(
-        count: number,
-        getLabel: (index: number) => string,
-        getPosition: (index: number) => number,
-        from: number,
-    ): number {
+    getIndexedLabelStep(labels: IndexedLabels, from: number): number {
         let every = Math.max(1, from)
 
-        while (every < count && this.isOverlapping(count, getLabel, getPosition, every)) {
+        while (every < labels.count && this.isOverlapping(labels, every)) {
             every++
         }
 
@@ -57,14 +65,22 @@ export default class PlotLabelSpacing {
         return x - half >= this.leftBoundary && x + half <= this.plotRight
     }
 
-    fitInPlot(text: string): string {
+    fitInPlot(text: string, textWidth?: number): string {
         const width = this.units.toPxX(this.plotRight - this.leftBoundary)
 
-        return width >= stringWidth('…', X_LABEL_FONT, this.textContext) ? truncate(text, width, X_LABEL_FONT, this.textContext) : ''
+        if (width < stringWidth('…', X_LABEL_FONT, this.textContext)) {
+            return ''
+        }
+
+        if (textWidth !== undefined && textWidth <= width) {
+            return text
+        }
+
+        return truncate(text, width, X_LABEL_FONT, this.textContext)
     }
 
-    clampLabel(text: string, x: number): number {
-        const half = this.units.x(stringWidth(text, X_LABEL_FONT, this.textContext) / 2)
+    clampLabel(text: string, x: number, textWidth?: number): number {
+        const half = this.units.x((textWidth ?? stringWidth(text, X_LABEL_FONT, this.textContext)) / 2)
 
         return clamp(x, this.leftBoundary + half, COORDS_MAX_X - half)
     }
@@ -76,22 +92,18 @@ export default class PlotLabelSpacing {
         return { text: truncate(text, width, AXIS_LABEL_FONT, this.textContext), x: right }
     }
 
-    private isOverlapping(
-        count: number,
-        getLabel: (index: number) => string,
-        getPosition: (index: number) => number,
-        every: number,
-    ) {
+    private isOverlapping(labels: IndexedLabels, every: number) {
         let right = -Infinity
 
-        for (let index = 0; index < count; index++) {
+        for (let index = 0; index < labels.count; index++) {
             if (index % every !== 0) {
                 continue
             }
 
-            const label = getLabel(index)
-            const half = this.units.x(stringWidth(label, X_LABEL_FONT, this.textContext) / 2)
-            const x = this.clampLabel(label, getPosition(index))
+            const label = labels.getLabel(index)
+            const width = labels.getWidth?.(index) ?? stringWidth(label, X_LABEL_FONT, this.textContext)
+            const half = this.units.x(width / 2)
+            const x = this.clampLabel(label, labels.getPosition(index), width)
             const isOverlap = x - half < right
 
             right = x + half + this.units.x(X_LABEL_SPACING)

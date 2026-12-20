@@ -28,7 +28,7 @@ export default class PlotSeriesItems {
     constructor(
         private readonly allSeries: PlotSeries[],
         layout: PlotLayout,
-        getValueTooltip: ValueTooltip,
+        getValueTooltip: ValueTooltip | undefined,
         theme: ThemePalette,
     ) {
         const seriesGroups = layout.seriesGroups

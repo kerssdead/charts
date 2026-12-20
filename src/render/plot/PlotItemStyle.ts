@@ -22,7 +22,7 @@ export default class PlotItemStyle {
     constructor(
         private readonly layout: PlotLayout,
         private readonly seriesGroups: PlotSeriesGroups,
-        readonly getValueTooltip: ValueTooltip,
+        readonly getValueTooltip: ValueTooltip | undefined,
         private readonly theme: ThemePalette,
     ) {
     }
@@ -41,9 +41,14 @@ export default class PlotItemStyle {
             .key(this.getKey(series, 'rect', this.getPointKey(series, valueIndex)))
             .interact()
             .init(AnimationTiming.plotInit, slot * this.initStagger)
-            .tooltip(() => this.getValueTooltip(series, value))
             .data(value.data)
             .contextMenu()
+
+        const getValueTooltip = this.getValueTooltip
+
+        if (getValueTooltip) {
+            item.tooltip(() => getValueTooltip(series, value))
+        }
 
         this.groupHover(item, series)
 

@@ -21,14 +21,21 @@ export function getLinearTicks(min: number, max: number, targetTicks: number): n
 }
 
 export function getLogAxisValues(all: number[], max?: number): number[] {
-    const positive = all.filter(value => value > 0 && Number.isFinite(value))
+    let largest = -Infinity
+    let smallest = Infinity
 
-    if (positive.length === 0) {
-        return []
+    for (const value of all) {
+        if (value <= 0 || !Number.isFinite(value)) {
+            continue
+        }
+
+        largest = Math.max(largest, value)
+        smallest = Math.min(smallest, value)
     }
 
-    const largest = positive.reduce((acc, value) => Math.max(acc, value))
-    const smallest = positive.reduce((acc, value) => Math.min(acc, value))
+    if (smallest === Infinity) {
+        return []
+    }
 
     const top = max !== undefined && max > 0
         ? max

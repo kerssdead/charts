@@ -25,10 +25,17 @@ export default class PlotContinuousAxis {
         this.isLog = isLog
         this.min = toScaleUnits(slotValues[0], isLog)
         this.max = toScaleUnits(slotValues[slotValues.length - 1], isLog)
-        this.minSlotDistance = slotValues.slice(1).reduce(
-            (min, value, i) => Math.min(min, this.getRatio(value) - this.getRatio(slotValues[i])),
-            1,
-        )
+
+        let minSlotDistance = 1
+
+        for (let index = 1; index < slotValues.length; index++) {
+            minSlotDistance = Math.min(
+                minSlotDistance,
+                this.getRatio(slotValues[index]) - this.getRatio(slotValues[index - 1]),
+            )
+        }
+
+        this.minSlotDistance = minSlotDistance
     }
 
     static create(slots: Slots, xType: PlotAxisType, xScale: PlotScaleType): PlotContinuousAxis | null {

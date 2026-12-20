@@ -1,11 +1,12 @@
 import QueueItemsBuilder from '@/builders/QueueItemsBuilder'
-import { getRenderItemRectangle, getRenderItemText } from '@/helpers/RenderItemShapes'
+import { getRenderItemLine, getRenderItemRectangle, getRenderItemText } from '@/helpers/RenderItemShapes'
 import PlotProcess from '@/render/plot/PlotProcess'
 import { PlotAxisType, PlotType } from '@/static/Enums'
 import { LIGHT_THEME } from '@/Theme'
 import type PlotData from '@/types/data/PlotData'
 import PlotSeries from '@/types/PlotSeries'
 import type ProcessSettings from '@/types/ProcessSettings'
+import RenderItemLine from '@/types/RenderItemLine'
 import RenderItemRectangle from '@/types/RenderItemRectangle'
 import RenderItemText from '@/types/RenderItemText'
 import { resolveTooltip } from '@/types/Tooltip'
@@ -36,6 +37,37 @@ function leftEdge(text: RenderItemText) {
 }
 
 describe('Getting plot data', () => {
+    it('Should omit line tooltip closures when interactions are disabled', () => {
+        const data = {
+            xType: PlotAxisType.Text,
+            values: [new PlotSeries({ type: PlotType.Line, label: 'Orders', values: [{ x: 'Day 1', y: 5 }] })],
+        } as PlotData
+        const settings = { ...SETTINGS, disableInteractions: true }
+        const process = new PlotProcess(data, PIXEL, settings, { state: createState(data) })
+        const item = QueueItemsBuilder.build(process.getData()).find(item => item.shape instanceof RenderItemLine)
+
+        expect(item && getRenderItemLine(item.shape).tooltips)
+            .toEqual([])
+    })
+
+    it('Should omit rectangle tooltip closures when interactions are disabled', () => {
+        const data = {
+            xType: PlotAxisType.Text,
+            values: [new PlotSeries({
+                type: PlotType.Column,
+                label: 'Orders',
+                values: [{ x: 'Day 1', y: 5 }],
+            })],
+        } as PlotData
+        const settings = { ...SETTINGS, disableInteractions: true }
+        const process = new PlotProcess(data, PIXEL, settings, { state: createState(data) })
+        const item = QueueItemsBuilder.build(process.getData())
+            .find(item => item.shape instanceof RenderItemRectangle)
+
+        expect(item?.tooltipTemplate)
+            .toBeUndefined()
+    })
+
     it('Should keep first x-axis label right of y-axis labels', () => {
         const texts = getTexts({
             xType: PlotAxisType.Date,

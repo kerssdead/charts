@@ -68,26 +68,42 @@ export function normalizeSeries(
     for (const series of getArrayOrEmpty<PlotSeries>(data.values)) {
         const sourcePoints: unknown = Reflect.get(series, 'values')
 
-        if (!Array.isArray(sourcePoints)) {
-            continue
-        }
+        if (Array.isArray(sourcePoints)) {
+            const points = sourcePoints as PlotPoint[]
 
-        series.values = (sourcePoints as PlotPoint[]).filter(point => {
-            const x: unknown = Reflect.get(point, 'x')
-
-            return x !== undefined && x !== null
-        })
-
-        for (const point of series.values) {
-            point.y = toNumber(point.y, numberLocale) ?? null
-
-            if (String(point.x) === '') {
-                point.x = texts.noLabel
-            }
+            normalizeSeriesPoints(points, numberLocale, texts.noLabel)
+            series.values = points
         }
     }
 
     normalizeDates(data)
+}
+
+function normalizeSeriesPoints(points: PlotPoint[], numberLocale: string | undefined, noLabel: string): void {
+    let nextIndex = 0
+
+    for (let index = 0; index < points.length; index++) {
+        if (!(index in points)) {
+            continue
+        }
+
+        const point = points[index]
+        const x: unknown = Reflect.get(point, 'x')
+
+        if (x === undefined || x === null) {
+            continue
+        }
+
+        point.y = toNumber(point.y, numberLocale) ?? null
+
+        if (String(point.x) === '') {
+            point.x = noLabel
+        }
+
+        points[nextIndex++] = point
+    }
+
+    points.length = nextIndex
 }
 
 function normalizeDates(data: PlotData) {

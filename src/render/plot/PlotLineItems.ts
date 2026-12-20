@@ -10,9 +10,11 @@ import type PlotSeries from '@/types/PlotSeries'
 
 interface LineStop {
     value: PlotPoint
-    y: number
+    y: number | null
     slot: number
 }
+
+type VisibleLineStop = Omit<LineStop, 'y'> & { y: number }
 
 export default class PlotLineItems {
     constructor(private readonly layout: PlotLayout, private readonly style: PlotItemStyle) {
@@ -21,17 +23,21 @@ export default class PlotLineItems {
     getItems(series: PlotSeries) {
         const { layout } = this
         const { categoryScale, valueScale, baseline } = layout.vertical
+        const getValueTooltip = this.style.getValueTooltip
 
         return (items: QueueItemsBuilder): void => {
             this.getUnbrokenRuns(series).forEach((run, runIndex) => {
                 const line = items.line()
 
                 run.forEach(({ value, y, slot }) => {
-                    line.stop(
-                        categoryScale.getSlotCenter(slot),
-                        valueScale.getCoordinate(y),
-                        () => this.style.getValueTooltip(series, value),
-                    )
+                    const x = categoryScale.getSlotCenter(slot)
+                    const coordinate = valueScale.getCoordinate(y)
+
+                    if (getValueTooltip) {
+                        line.stop(x, coordinate, () => getValueTooltip(series, value))
+                    } else {
+                        line.stop(x, coordinate)
+                    }
                 })
 
                 line.clip(this.plotBox)
@@ -49,22 +55,45 @@ export default class PlotLineItems {
     }
 
     private getUnbrokenRuns(series: PlotSeries) {
-        const { categoryScale, valueScale } = this.layout.vertical
+        const { valueScale } = this.layout.vertical
+        const runs: VisibleLineStop[][] = []
+        let run: VisibleLineStop[] = []
 
-        const stops = series.values.map(value => ({ value, y: getY(value), slot: categoryScale.getSlot(value) }))
-            .sort((a, b) => a.slot - b.slot)
-
-        const runs: LineStop[][] = [[]]
-
-        for (const { value, y, slot } of stops) {
-            if (valueScale.canShow(y)) {
-                runs[runs.length - 1].push({ value, y, slot })
-            } else if (runs[runs.length - 1].length > 0) {
-                runs.push([])
+        for (const stop of this.getSortedStops(series)) {
+            if (valueScale.canShow(stop.y)) {
+                run.push(stop as VisibleLineStop)
+            } else if (run.length > 0) {
+                runs.push(run)
+                run = []
             }
         }
 
-        return runs.filter(run => run.length > 0)
+        if (run.length > 0) {
+            runs.push(run)
+        }
+
+        return runs
+    }
+
+    private getSortedStops(series: PlotSeries): LineStop[] {
+        const { categoryScale } = this.layout.vertical
+        const stops: LineStop[] = []
+        let isSorted = true
+        let previousSlot = -Infinity
+
+        for (const value of series.values) {
+            const slot = categoryScale.getSlot(value)
+
+            isSorted &&= slot >= previousSlot
+            previousSlot = slot
+            stops.push({ value, y: getY(value), slot })
+        }
+
+        if (!isSorted) {
+            stops.sort((a, b) => a.slot - b.slot)
+        }
+
+        return stops
     }
 
     getAttentionItems(series: PlotSeries): QueueAction {

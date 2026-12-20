@@ -75,6 +75,8 @@ export class CanvasTextMeasurer implements TextMeasurer {
 }
 
 export default class TextContext {
+    private measurementVersion = 0
+
     readonly fontFamily: string
 
     readonly resources: TextResources
@@ -95,5 +97,10 @@ export default class TextContext {
 
     clearMeasurements(): void {
         this.measurer.clear?.()
+        this.measurementVersion++
+    }
+
+    get measurementsVersion(): number {
+        return this.measurementVersion
     }
 }
