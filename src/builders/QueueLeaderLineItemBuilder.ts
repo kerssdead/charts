@@ -11,26 +11,34 @@ export default class QueueLeaderLineItemBuilder extends QueueItemBaseBuilder<Ren
         this.fade(false)
     }
 
-    gap(gap: number): this {
-        return this.chain(() => this.shape.gap = gap)
+    gap(gap: number) {
+        this.shape.gap = gap
+
+        return this
     }
 
-    length(length: number): this {
-        return this.chain(() => this.shape.length = length)
+    length(length: number) {
+        this.shape.length = length
+
+        return this
     }
 
-    offset(angle: number): this {
-        return this.chain(() => this.shape.offset = angle)
+    offset(angle: number) {
+        this.shape.offset = angle
+
+        return this
     }
 
-    anchor(angle: number): this {
-        return this.chain(() => this.shape.anchor = angle)
+    anchor(angle: number) {
+        this.shape.anchor = angle
+
+        return this
     }
 
-    target(target: QueueItemBaseBuilder<RenderItemBase & LeaderTarget>): this {
-        return this.chain(() => {
-            this.shape.target = target.shape
-            this.shape.targetItem = target.build()
-        })
+    target(target: QueueItemBaseBuilder<RenderItemBase & LeaderTarget>) {
+        this.shape.target = target.shape
+        this.shape.targetItem = target.build()
+
+        return this
     }
 }

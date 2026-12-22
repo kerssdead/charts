@@ -10,37 +10,49 @@ export default class QueueLineItemBuilder extends QueueItemBaseBuilder<RenderIte
         super(new RenderItemLine())
     }
 
-    stop(x: number, y: number, tooltip?: Tooltip): this {
-        return this.chain(() => {
-            this.shape.absolute.push({ x, y })
+    stop(x: number, y: number, tooltip?: Tooltip) {
+        this.shape.absolute.push({ x, y })
 
-            if (tooltip !== undefined) {
-                this.shape.tooltips.push(tooltip)
-            }
-        })
+        if (tooltip !== undefined) {
+            this.shape.tooltips.push(tooltip)
+        }
+
+        return this
     }
 
-    width(width: number): this {
-        return this.chain(() => this.shape.width = width)
+    width(width: number) {
+        this.shape.width = width
+
+        return this
     }
 
-    dash(segments: number[]): this {
-        return this.chain(() => this.shape.dash = segments)
+    dash(segments: number[]) {
+        this.shape.dash = segments
+
+        return this
     }
 
-    drawMode(mode?: LineDrawMode): this {
-        return this.chain(() => this.shape.pathTracer = new LinePathTracer(mode))
+    drawMode(mode?: LineDrawMode) {
+        this.shape.pathTracer = new LinePathTracer(mode)
+
+        return this
     }
 
-    area(baseline: number): this {
-        return this.chain(() => this.shape.area.baseline = baseline)
+    area(baseline: number) {
+        this.shape.area.baseline = baseline
+
+        return this
     }
 
-    clip(box: RectangleDimensions): this {
-        return this.chain(() => this.shape.clip = box)
+    clip(box: RectangleDimensions) {
+        this.shape.clip = box
+
+        return this
     }
 
-    gradient(): this {
-        return this.chain(() => this.shape.isGradient = true)
+    gradient() {
+        this.shape.isGradient = true
+
+        return this
     }
 }

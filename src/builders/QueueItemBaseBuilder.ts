@@ -16,106 +16,124 @@ export default class QueueItemBaseBuilder<S extends RenderItemBase = RenderItemB
         return this.current
     }
 
-    protected chain(update: () => void): this {
-        update()
+    interact() {
+        this.current.set(f.Interactive)
 
         return this
     }
 
-    interact(): this {
-        return this.chain(() => {
-            this.current.set(f.Interactive, true)
-        })
+    init(duration: number, delay = 0, fade = false) {
+        this.current.animation.init = 0
+        this.current.animation.initDuration = duration
+        this.current.animation.initDelay = delay
+        this.current.animation.initFade = fade
+
+        if (fade) {
+            this.current.animation.visibility = 0
+        }
+
+        return this
     }
 
-    init(duration: number, delay = 0, fade = false): this {
-        return this.chain(() => {
-            this.current.animation.init = 0
-            this.current.animation.initDuration = duration
-            this.current.animation.initDelay = delay
-            this.current.animation.initFade = fade
+    appearDelay(delay: number) {
+        this.current.animation.appearDelay = delay
 
-            if (fade) {
-                this.current.animation.visibility = 0
-            }
-        })
+        return this
     }
 
-    appearDelay(delay: number): this {
-        return this.chain(() => this.current.animation.appearDelay = delay)
+    appearDuration(duration: number) {
+        this.current.animation.appearDuration = duration
+
+        return this
     }
 
-    appearDuration(duration: number): this {
-        return this.chain(() => this.current.animation.appearDuration = duration)
+    hoverGroup(group: string) {
+        this.current.hoverGroup = group
+
+        return this
     }
 
-    hoverGroup(group: string): this {
-        return this.chain(() => this.current.hoverGroup = group)
+    tooltip(template: Tooltip) {
+        this.current.tooltipTemplate = template
+
+        return this
     }
 
-    tooltip(template: Tooltip): this {
-        return this.chain(() => this.current.tooltipTemplate = template)
+    data(data: ItemData | undefined) {
+        this.current.data = data ?? null
+
+        return this
     }
 
-    data(data: ItemData | undefined): this {
-        return this.chain(() => this.current.data = data ?? null)
+    color(color: string) {
+        this.current.color = color
+
+        return this
     }
 
-    color(color: string): this {
-        return this.chain(() => this.current.color = color)
+    stroke(color: string) {
+        this.current.stroke = color
+
+        return this
     }
 
-    stroke(color: string): this {
-        return this.chain(() => this.current.stroke = color)
+    layer(layer: number) {
+        this.current.layer = layer
+
+        return this
     }
 
-    layer(layer: number): this {
-        return this.chain(() => this.current.layer = layer)
+    fixed(value = true) {
+        this.current.set(f.Fixed, value)
+
+        return this
     }
 
-    fixed(value = true): this {
-        return this.chain(() => {
-            this.current.set(f.Fixed, value)
-        })
+    key(value: string) {
+        this.current.key = value
+
+        return this
     }
 
-    key(value: string): this {
-        return this.chain(() => this.current.key = value)
+    ghost(value = true) {
+        this.current.setGhost(value)
+
+        return this
     }
 
-    ghost(value = true): this {
-        return this.chain(() => {
-            this.current.setGhost(value)
-        })
+    axisValue(value: number) {
+        this.current.axisValue = value
+
+        return this
     }
 
-    axisValue(value: number): this {
-        return this.chain(() => this.current.axisValue = value)
+    fade(value: boolean) {
+        this.current.set(f.Fading, value)
+
+        return this
     }
 
-    fade(value: boolean): this {
-        return this.chain(() => {
-            this.current.set(f.Fading, value)
-        })
+    monochrome() {
+        this.current.set(f.Monochrome)
+
+        return this
     }
 
-    monochrome(): this {
-        return this.chain(() => {
-            this.current.set(f.Monochrome, true)
-        })
+    contextMenu() {
+        this.current.set(f.ContextMenu)
+
+        return this
     }
 
-    contextMenu(): this {
-        return this.chain(() => {
-            this.current.set(f.ContextMenu, true)
-        })
+    focusable(order: FocusOrder = FocusOrder.Chart) {
+        this.current.focusOrder = order
+
+        return this
     }
 
-    focusable(order: FocusOrder = FocusOrder.Chart): this {
-        return this.chain(() => this.current.focusOrder = order)
-    }
+    onClick(action: () => void) {
+        this.current.onClick = action
 
-    onClick(action: () => void): this {
-        return this.chain(() => this.current.onClick = action)
+        return this
     }
 }

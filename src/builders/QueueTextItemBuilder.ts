@@ -26,38 +26,52 @@ export default class QueueTextItemBuilder extends QueueItemBaseBuilder<RenderIte
         return super.build()
     }
 
-    position(x: number, y: number): this {
-        return this.chain(() => this.shape.absolute = { x, y })
+    position(x: number, y: number) {
+        this.shape.absolute = { x, y }
+
+        return this
     }
 
-    orbit(angle: number, orbit: Orbit): this {
-        return this.chain(() => {
-            this.shape.angle = angle
-            this.shape.orbit = orbit
-        })
+    orbit(angle: number, orbit: Orbit) {
+        this.shape.angle = angle
+        this.shape.orbit = orbit
+
+        return this
     }
 
-    follow(arc: RenderItemArc): this {
-        return this.chain(() => this.shape.follow = arc)
+    follow(arc: RenderItemArc) {
+        this.shape.follow = arc
+
+        return this
     }
 
-    size(value: number): this {
-        return this.chain(() => this.shape.fontSize = value)
+    size(value: number) {
+        this.shape.fontSize = value
+
+        return this
     }
 
-    align(value: TextAlignment): this {
-        return this.chain(() => this.shape.alignment = value)
+    align(value: TextAlignment) {
+        this.shape.alignment = value
+
+        return this
     }
 
-    baseline(value: TextBaseline): this {
-        return this.chain(() => this.shape.baseline = value)
+    baseline(value: TextBaseline) {
+        this.shape.baseline = value
+
+        return this
     }
 
-    rotate(angle: number): this {
-        return this.chain(() => this.shape.rotate = angle)
+    rotate(angle: number) {
+        this.shape.rotate = angle
+
+        return this
     }
 
-    clip(width: number): this {
-        return this.chain(() => this.shape.clipWidth = width)
+    clip(width: number) {
+        this.shape.clipWidth = width
+
+        return this
     }
 }

@@ -8,15 +8,21 @@ export default class QueueFieldItemBuilder extends QueueItemBaseBuilder<RenderIt
         super(new RenderItemField())
     }
 
-    box(x: number, y: number, width: number, height: number): this {
-        return this.chain(() => this.shape.box = { x, y, width, height })
+    box(x: number, y: number, width: number, height: number) {
+        this.shape.box = { x, y, width, height }
+
+        return this
     }
 
-    field(field: FieldRenderData): this {
-        return this.chain(() => this.shape.field = field)
+    field(field: FieldRenderData) {
+        this.shape.field = field
+
+        return this
     }
 
-    lookup(lookup: FieldLookup): this {
-        return this.chain(() => this.shape.lookup = lookup)
+    lookup(lookup: FieldLookup) {
+        this.shape.lookup = lookup
+
+        return this
     }
 }

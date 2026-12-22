@@ -9,19 +9,27 @@ export default class QueueCellsItemBuilder extends QueueItemBaseBuilder<RenderIt
         super(new RenderItemCells())
     }
 
-    box(x: number, y: number, width: number, height: number): this {
-        return this.chain(() => this.shape.box = { x, y, width, height })
+    box(x: number, y: number, width: number, height: number) {
+        this.shape.box = { x, y, width, height }
+
+        return this
     }
 
-    cells(cells: CellsRenderData): this {
-        return this.chain(() => this.shape.cells = cells)
+    cells(cells: CellsRenderData) {
+        this.shape.cells = cells
+
+        return this
     }
 
-    lookup(lookup: CellLookup<string>): this {
-        return this.chain(() => this.shape.lookup = lookup)
+    lookup(lookup: CellLookup<string>) {
+        this.shape.lookup = lookup
+
+        return this
     }
 
-    dataLookup(lookup: CellLookup<ItemData>): this {
-        return this.chain(() => this.shape.dataLookup = lookup)
+    dataLookup(lookup: CellLookup<ItemData>) {
+        this.shape.dataLookup = lookup
+
+        return this
     }
 }

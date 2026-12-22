@@ -37,12 +37,7 @@ export declare enum PlotScaleType {
 	Linear = "linear",
 	Log = "log"
 }
-declare const enum ImageCrossOrigin {
-	Auto = "auto",
-	Anonymous = "anonymous",
-	UseCredentials = "use-credentials",
-	None = "none"
-}
+type ImageCrossOriginInput = "auto" | "anonymous" | "use-credentials" | "none";
 declare const DEFAULT_TEXTS: {
 	exportPNG: string;
 	decomposeToTable: string;
@@ -72,30 +67,132 @@ declare const DEFAULT_TEXTS: {
 };
 type TextKey = keyof typeof DEFAULT_TEXTS;
 type TextOverrides = Partial<Record<TextKey, string>>;
-type ItemData = Record<string, string>;
-declare class Value {
-	id: string;
-	color: string;
+export type EnumInput<E extends string> = E | `${E}` | number;
+export interface ValueOptions {
+	id?: string;
+	color?: string;
 	label?: string;
 	disabled?: boolean;
 	hideInLegend?: boolean;
-	data?: ItemData;
-	value: number | null;
-	labelIndex: number;
-	constructor(fields?: object);
-	private isGetterOrMethod;
-	get isBlank(): boolean;
-	protected isBlankValue(): boolean;
-	canToggle(): boolean;
+	pinned?: boolean;
+	data?: Record<string, string>;
+	value?: number | string | null;
 }
-interface Data {
-	values: Value[];
+export interface PlotPointOptions {
+	x: number | Date | string;
+	y: number | Date | string | null;
+	label?: string;
+	data?: Record<string, string>;
 }
-interface ChartItem {
-	type: ChartType;
-	data: Data;
-	title?: string;
+export interface PlotSeriesOptions extends ValueOptions {
+	type?: EnumInput<PlotType>;
+	values?: PlotPointOptions[];
+	width?: number;
+	dash?: number[];
+	drawMode?: EnumInput<LineDrawMode>;
 }
+export interface PlotDataOptions {
+	shortLabels?: boolean;
+	simple?: boolean;
+	yMax?: number;
+	xTitle?: string;
+	yTitle?: string;
+	values?: PlotSeriesOptions[];
+	xType?: EnumInput<PlotAxisType>;
+	xScale?: EnumInput<PlotScaleType>;
+	yScale?: EnumInput<PlotScaleType>;
+	enableMerging?: boolean;
+}
+export interface PieDataOptions {
+	values?: ValueOptions[];
+	innerRadius?: number;
+	innerTitle?: string;
+	labelPercent?: boolean;
+	enableMerging?: boolean;
+	startAngle?: number;
+}
+export interface GaugeDataOptions {
+	values?: ValueOptions[];
+	min?: number;
+	max?: number;
+	innerRadius?: number;
+	enableTrack?: boolean;
+	disableStepLabels?: boolean;
+	enableMerging?: boolean;
+}
+export interface TreeMapValueOptions extends ValueOptions {
+	sectors?: ValueOptions[];
+}
+export interface TreeMapDataOptions {
+	values?: TreeMapValueOptions[];
+	padding?: number;
+	gap?: number;
+	enableMerging?: boolean;
+}
+export interface SegmentedBarDataOptions {
+	values?: ValueOptions[];
+	stops?: ValueOptions[];
+	leftLabel?: string;
+	rightLabel?: string;
+	percentageMode?: boolean;
+}
+export interface TreeBarColumnOptions {
+	key: string;
+	title: string;
+}
+export interface TreeBarRowOptions extends ValueOptions {
+	label?: string;
+	subLabel?: string;
+	image?: string;
+	parts?: ValueOptions[];
+	barLabel?: string;
+	cells?: Record<string, string | number>;
+	expanded?: boolean;
+	children?: TreeBarRowOptions[];
+}
+export interface TreeBarDataOptions {
+	values?: TreeBarRowOptions[];
+	columns?: TreeBarColumnOptions[];
+	sortColumn?: string;
+	sortDescending?: boolean;
+	numberLocale?: string;
+}
+export interface HeatMapCellOptions extends ValueOptions {
+	x?: string | number;
+	y?: string | number;
+}
+export type HeatMapResolutionOptions = number | {
+	columns: number;
+	rows: number;
+};
+export interface HeatMapDataOptions {
+	values?: HeatMapCellOptions[];
+	xLabels?: string[];
+	yLabels?: string[];
+	color?: string;
+	colors?: string[];
+	smooth?: boolean;
+	alive?: boolean;
+	radius?: number;
+	xTitle?: string;
+	yTitle?: string;
+	disableAxes?: boolean;
+	image?: string;
+	width?: number;
+	height?: number;
+	resolution?: HeatMapResolutionOptions;
+	opacity?: number;
+}
+export interface ChartDataOptionsByType {
+	[ChartType.Plot]: PlotDataOptions;
+	[ChartType.Pie]: PieDataOptions;
+	[ChartType.Gauge]: GaugeDataOptions;
+	[ChartType.TreeMap]: TreeMapDataOptions;
+	[ChartType.SegmentedBar]: SegmentedBarDataOptions;
+	[ChartType.TreeBar]: TreeBarDataOptions;
+	[ChartType.HeatMap]: HeatMapDataOptions;
+}
+type ItemData = Record<string, string>;
 interface DropdownItem {
 	isDivider?: boolean | undefined;
 	condition?: (arg?: ItemData) => boolean;
@@ -103,8 +200,7 @@ interface DropdownItem {
 	text: string;
 	action?: (arg?: ItemData) => void;
 }
-type EnumInput<E extends string> = E | `${E}` | number;
-interface CommonOptions {
+export interface ChartCommonOptions {
 	enableLegend?: boolean;
 	enableTooltip?: boolean;
 	enableOther?: boolean;
@@ -131,26 +227,61 @@ interface CommonOptions {
 	createCanvas?: (width: number, height: number) => HTMLCanvasElement;
 	loadImage?: (src: string) => Promise<CanvasImageSource>;
 	contextMenu?: DropdownItem[];
-	imageCrossOrigin?: ImageCrossOrigin;
+	imageCrossOrigin?: ImageCrossOriginOption;
 	isDarkThemeFunction?: () => boolean;
 	onError?: (error: unknown) => unknown;
 }
-type ChartItemOptions = Omit<ChartItem, "type"> & {
-	type?: EnumInput<ChartType>;
+export type ImageCrossOriginOption = ImageCrossOriginInput;
+export type ChartTypeInput = ChartType | `${ChartType}`;
+type PlotChartTypeInput = ChartType.Plot | `${ChartType.Plot}`;
+type ChartTypeOption<Type extends ChartTypeInput> = [
+	Type | `${Type}`
+] extends [
+	PlotChartTypeInput
+] ? {
+	type?: Type | `${Type}`;
+} : {
+	type: Type | `${Type}`;
 };
-interface SingleChart {
-	type?: EnumInput<ChartType>;
-	data: Data;
+type ChartDataFor<Type extends ChartTypeInput> = ChartDataOptionsByType[Extract<ChartType, Type | `${Type}`>];
+export type ChartOptionsFor<Type extends ChartTypeInput = ChartType.Plot> = ChartCommonOptions & ChartTypeOption<Type> & {
+	data: ChartDataFor<NoInfer<Type>>;
+	charts?: never;
+	columns?: never;
+};
+interface NumericChartOptions extends ChartCommonOptions {
+	type: number;
+	data: {
+		values?: ValueOptions[];
+	};
 	charts?: never;
 	columns?: never;
 }
+type KnownChartOptions = {
+	[Type in ChartType]: ChartOptionsFor<Type>;
+}[ChartType];
+type SingleChart = KnownChartOptions | NumericChartOptions;
+type ChartItemOptionsFor<Type extends ChartType> = ChartTypeOption<Type> & {
+	data: ChartDataOptionsByType[Type];
+	title?: string;
+};
+interface NumericChartItemOptions {
+	type: number;
+	data: {
+		values?: ValueOptions[];
+	};
+	title?: string;
+}
+type ChartItemOptions = {
+	[Type in ChartType]: ChartItemOptionsFor<Type>;
+}[ChartType] | NumericChartItemOptions;
 interface MultipleCharts {
 	charts: ChartItemOptions[];
 	columns?: number;
 	type?: never;
 	data?: never;
 }
-export type ChartOptions = (SingleChart | MultipleCharts) & CommonOptions;
+export type ChartOptions = SingleChart | (MultipleCharts & ChartCommonOptions);
 declare class Chart {
 	private isDestroyed;
 	private isSuspended;
@@ -167,6 +298,9 @@ declare class Chart {
 	private host;
 	private tableHint;
 	private renderer;
+	private canvasFactorySource;
+	private canvasFactory;
+	private hasCanvasFactorySource;
 	private viewState;
 	private readonly onThemeChange;
 	constructor(target: HTMLElement | HTMLCanvasElement | null, settings: ChartOptions);
@@ -179,22 +313,29 @@ declare class Chart {
 	private createRenderer;
 	private stop;
 	private recover;
+	applySettings<Type extends ChartTypeInput = ChartType.Plot>(settings: ChartOptionsFor<Type>): void;
 	applySettings(settings: ChartOptions): void;
 	private update;
 	private normalizeAndApply;
+	private getCanvasFactory;
 	private applyAccessibility;
 	private resize;
 	private suspend;
 	private resume;
 	private renderWhenActive;
 }
+export type ChartInstance = InstanceType<typeof Chart>;
+export declare function chart<Type extends ChartTypeInput = ChartType.Plot>(context: HTMLElement | HTMLCanvasElement | null, options: ChartOptionsFor<Type>): ChartInstance;
+export declare function chart(context: HTMLElement | HTMLCanvasElement | null, options: ChartOptions): ChartInstance;
 declare const OCharts: {
-	chart(context: HTMLElement | HTMLCanvasElement | null, options: ChartOptions): Chart;
+	chart: typeof chart;
 };
 
 export {
 	ChartOptions as ChartSettings,
+	DropdownItem as ContextMenuItem,
 	OCharts as default,
+	TextOverrides as ChartTextOverrides,
 };
 
 export as namespace OCharts;

@@ -6,47 +6,69 @@ export default class QueueArcItemBuilder extends QueueItemBaseBuilder<RenderItem
         super(new RenderItemArc())
     }
 
-    position(x: number, y: number): this {
-        return this.chain(() => this.shape.absolute = { x, y })
+    position(x: number, y: number) {
+        this.shape.absolute = { x, y }
+
+        return this
     }
 
-    radius(radius: number): this {
-        return this.chain(() => this.shape.radius = radius)
+    radius(radius: number) {
+        this.shape.radius = radius
+
+        return this
     }
 
-    innerRadius(radius: number): this {
-        return this.chain(() => this.shape.innerRadius = radius)
+    innerRadius(radius: number) {
+        this.shape.innerRadius = radius
+
+        return this
     }
 
-    gap(gap: number): this {
-        return this.chain(() => this.shape.gap = gap)
+    gap(gap: number) {
+        this.shape.gap = gap
+
+        return this
     }
 
-    cornerRadius(radius: number): this {
-        return this.chain(() => this.shape.cornerRadius = radius)
+    cornerRadius(radius: number) {
+        this.shape.cornerRadius = radius
+
+        return this
     }
 
-    startAngle(angle: number): this {
-        return this.chain(() => this.shape.startAngle = angle)
+    startAngle(angle: number) {
+        this.shape.startAngle = angle
+
+        return this
     }
 
-    endAngle(angle: number): this {
-        return this.chain(() => this.shape.endAngle = angle)
+    endAngle(angle: number) {
+        this.shape.endAngle = angle
+
+        return this
     }
 
-    pull(distance: number): this {
-        return this.chain(() => this.shape.pull = distance)
+    pull(distance: number) {
+        this.shape.pull = distance
+
+        return this
     }
 
-    gradient(): this {
-        return this.chain(() => this.shape.isGradient = true)
+    gradient() {
+        this.shape.isGradient = true
+
+        return this
     }
 
-    grow(angle: number): this {
-        return this.chain(() => this.shape.growOrigin = angle)
+    grow(angle: number) {
+        this.shape.growOrigin = angle
+
+        return this
     }
 
-    fill(isFill = true): this {
-        return this.chain(() => this.shape.isFill = isFill)
+    fill(isFill = true) {
+        this.shape.isFill = isFill
+
+        return this
     }
 }

@@ -76,7 +76,7 @@ export default class RenderItem {
         return (this.flags & flag) !== 0
     }
 
-    set(flag: f, value: boolean): void {
+    set(flag: f, value = true): void {
         this.flags = value ? this.flags | flag : this.flags & ~flag
     }
 
