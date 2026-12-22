@@ -6,6 +6,6 @@ export default interface PieData extends Data {
     innerRadius: number
     innerTitle: string
     labelPercent: boolean
-    enableMerging: boolean
+    enableMerging?: boolean
     startAngle?: number
 }

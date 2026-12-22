@@ -23,7 +23,8 @@ export default class FieldMorph {
             for (let column = 0; column < columns; column++) {
                 values[row * columns + column] = previous.getValueAt(
                     previousField,
-                    { u: (column + .5) / columns, v: (row + .5) / rows },
+                    (column + .5) / columns,
+                    (row + .5) / rows,
                     progress,
                 )
             }
@@ -47,7 +48,7 @@ export default class FieldMorph {
         }
     }
 
-    private getValueAt(field: FieldRenderData, { u, v }: { u: number; v: number }, progress: number) {
+    private getValueAt(field: FieldRenderData, u: number, v: number, progress: number) {
         const to = sampleField(field, u, v)
 
         if (!this.from || progress >= 1) {

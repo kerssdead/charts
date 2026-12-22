@@ -23,20 +23,27 @@ const PALETTE_ROUND_SHIFT = 40
 
 const CSS_VARIABLE = /^(?:var\(\s*)?(--[\w-]+)\s*(?:,\s*([^)]+))?\)?$/
 
-export function adjustColor(color: string, amount: number): string {
+export function adjustColor(color: string, amount: number) {
     const rgb = hexToRgb(color)
 
-    if (!rgb) {
-        return color
-    }
+    return rgb ? adjustRgb(rgb, amount) : color
+}
 
-    return '#' + [rgb.r, rgb.g, rgb.b].map(channel => toHex(channel + amount)).join('')
+function adjustRgb(rgb: Color, amount: number) {
+    const adjustChannel = (channel: number) => toHex(channel + amount)
+
+    return '#' + adjustChannel(rgb.r) + adjustChannel(rgb.g) + adjustChannel(rgb.b)
 }
 
 export function spreadColor(base: string, index: number, count: number, range: number): string {
-    const rgb = hexToRgb(base)
+    if (count === 1) {
+        return base
+    }
 
-    if (count === 1 || !rgb) {
+    const hex = expandHex(base)
+    const rgb = parseRgb(hex)
+
+    if (!rgb) {
         return base
     }
 
@@ -44,27 +51,32 @@ export function spreadColor(base: string, index: number, count: number, range: n
     const max = Math.max(rgb.r, rgb.g, rgb.b)
     const shift = Math.max(0, range - min) - Math.max(0, range - (255 - max))
 
-    return adjustColor(base, Math.round((index / (count - 1) * 2 - 1) * range) + shift) + expandHex(base).slice(7)
+    return adjustRgb(rgb, Math.round((index / (count - 1) * 2 - 1) * range) + shift) + hex.slice(7)
 }
 
 export function blendColors(from: string, to: string, ratio: number): string {
-    const start = hexToRgb(from)
-    const end = hexToRgb(to)
+    const startHex = expandHex(from)
+    const endHex = expandHex(to)
+    const start = parseRgb(startHex)
+    const end = parseRgb(endHex)
 
     if (!start || !end) {
         return to
     }
 
-    const channels = [[start.r, end.r], [start.g, end.g], [start.b, end.b]]
-    const alpha = lerp(getAlpha(from), getAlpha(to), ratio)
-    const hasAlpha = expandHex(from).length > 7 || expandHex(to).length > 7
+    const blendChannel = (a: number, b: number) => toHex(lerp(a, b, ratio))
 
-    return '#' + channels.map(([a, b]) => toHex(lerp(a, b, ratio))).join('') + (hasAlpha ? toHex(alpha) : '')
+    const hasAlpha = startHex.length > 7 || endHex.length > 7
+    const alpha = hasAlpha ? toHex(lerp(getAlpha(startHex), getAlpha(endHex), ratio)) : ''
+
+    return '#'
+           + blendChannel(start.r, end.r)
+           + blendChannel(start.g, end.g)
+           + blendChannel(start.b, end.b)
+           + alpha
 }
 
-function getAlpha(color: string) {
-    const hex = expandHex(color)
-
+function getAlpha(hex: string) {
     return hex.length > 7 ? Number.parseInt(hex.slice(7, 9), 16) : 255
 }
 
@@ -147,7 +159,8 @@ export function grayScale(color: string, amount = 1): string {
         return color
     }
 
-    const rgb = hexToRgb(color)
+    const hex = expandHex(color)
+    const rgb = parseRgb(hex)
 
     if (!rgb) {
         return color
@@ -155,10 +168,10 @@ export function grayScale(color: string, amount = 1): string {
 
     const gray = .3 * rgb.r + .59 * rgb.g + .11 * rgb.b
 
-    const grayChannels = [rgb.r, rgb.g, rgb.b].map(channel => lerp(channel, gray, amount))
-    const alpha = expandHex(color).slice(7)
+    const grayChannel = (channel: number) => toHex(lerp(channel, gray, amount))
+    const alpha = hex.slice(7)
 
-    return '#' + grayChannels.map(toHex).join('') + alpha
+    return '#' + grayChannel(rgb.r) + grayChannel(rgb.g) + grayChannel(rgb.b) + alpha
 }
 
 export function paletteColor(index: number): string {
@@ -193,15 +206,19 @@ export function luminance(color: string): number {
 }
 
 export function hexToRgb(hex: string): Color | null {
-    const value = getHexValues(expandHex(hex))
+    return parseRgb(expandHex(hex))
+}
+
+function parseRgb(hex: string) {
+    const value = getHexValues(hex)
 
     return value
-        ? {
+           ? {
             r: Number.parseInt(value[1], 16),
             g: Number.parseInt(value[2], 16),
             b: Number.parseInt(value[3], 16),
         }
-        : null
+           : null
 }
 
 function getHexValues(str: string) {
@@ -211,7 +228,13 @@ function getHexValues(str: string) {
 function expandHex(str: string) {
     const short = /^#?([a-f\d])([a-f\d])([a-f\d])([a-f\d])?$/i.exec(str)
 
-    return short ? '#' + short.slice(1).filter(Boolean).map(value => value + value).join('') : str
+    if (!short) {
+        return str
+    }
+
+    const [, r, g, b, a = ''] = short
+
+    return `#${ r }${ r }${ g }${ g }${ b }${ b }${ a }${ a }`
 }
 
 export function withAlpha(color: string, alpha: number): string {

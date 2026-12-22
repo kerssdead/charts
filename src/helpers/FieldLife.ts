@@ -77,7 +77,7 @@ export default class FieldLife {
 
         this.startedAt ??= now
         this.lastTick = now
-        this.heat += ((target ? 1 : 0) - this.heat) * (1 - Math.exp(-seconds * POINTER_FADE))
+        this.heat = lerp(this.heat, target ? 1 : 0, 1 - Math.exp(-seconds * POINTER_FADE))
 
         if (!target) {
             return
@@ -115,17 +115,20 @@ export default class FieldLife {
         const rowFalloff = FieldLife.getFalloff(rows, this.pointer.v, diffusion.sigmaY * POINTER_SPREAD)
 
         for (let row = 0; row < rows; row++) {
+            const rowOffset = row * columns
             const rowAmount = amount * rowFalloff[row]
 
             for (let column = 0; column < columns; column++) {
-                values[row * columns + column] += rowAmount * columnFalloff[column]
+                values[rowOffset + column] += rowAmount * columnFalloff[column]
             }
         }
     }
 
     private static getFalloff(count: number, center: number, sigma: number) {
+        const centerPosition = center * count
+
         return Float32Array.from({ length: count }, (_, index) => {
-            const distance = (index + .5 - center * count) / sigma
+            const distance = (index + .5 - centerPosition) / sigma
 
             return Math.exp(-distance * distance / 2)
         })
@@ -145,10 +148,13 @@ export default class FieldLife {
         }))
 
         for (let row = 0; row < rows; row++) {
-            for (let column = 0; column < columns; column++) {
-                const index = row * columns + column
+            const rowOffset = row * columns
 
-                if (sources[index] === 0) {
+            for (let column = 0; column < columns; column++) {
+                const index = rowOffset + column
+                const source = sources[index]
+
+                if (source === 0) {
                     continue
                 }
 
@@ -158,7 +164,7 @@ export default class FieldLife {
                     wave += weight * (across.sin[column] * down.cos[row] + across.cos[column] * down.sin[row])
                 }
 
-                result[index] = sources[index] * (1 + wave)
+                result[index] = source * (1 + wave)
             }
         }
 
@@ -170,8 +176,10 @@ export default class FieldLife {
         const cos = new Float64Array(count)
 
         for (let index = 0; index < count; index++) {
-            sin[index] = Math.sin(start + step * index)
-            cos[index] = Math.cos(start + step * index)
+            const phase = start + step * index
+
+            sin[index] = Math.sin(phase)
+            cos[index] = Math.cos(phase)
         }
 
         return { sin, cos }

@@ -22,19 +22,39 @@ export interface TreeBarEntry {
     level: number
 }
 
+function visitRows(
+    rows: TreeBarRow[] | undefined,
+    visit: (node: TreeBarRow, level: number) => void,
+    isOpen: (node: TreeBarRow) => boolean = () => true,
+    level = 0,
+) {
+    rows?.forEach(node => {
+        visit(node, level)
+
+        if (isOpen(node)) {
+            visitRows(node.children, visit, isOpen, level + 1)
+        }
+    })
+}
+
 export function flattenTreeBarRows(
     rows: TreeBarRow[] | undefined,
     isOpen: (node: TreeBarRow) => boolean = () => true,
     level = 0,
 ): TreeBarEntry[] {
-    return (rows ?? []).flatMap(node => [
-        { node, level },
-        ...(isOpen(node) ? flattenTreeBarRows(node.children, isOpen, level + 1) : []),
-    ])
+    const entries: TreeBarEntry[] = []
+
+    visitRows(rows, (node, level) => entries.push({ node, level }), isOpen, level)
+
+    return entries
 }
 
 export function getAllTreeBarRows(rows?: TreeBarRow[]): TreeBarRow[] {
-    return flattenTreeBarRows(rows).map(({ node }) => node)
+    const result: TreeBarRow[] = []
+
+    visitRows(rows, node => result.push(node))
+
+    return result
 }
 
 export function applyTreeBarViewState(data: TreeBarData, state: ChartViewState): void {
@@ -47,11 +67,7 @@ export function colorTreeBarRows(rows: TreeBarRow[] | undefined, color: string):
         row.color ||= color
 
         for (const part of (row as Partial<TreeBarRow>).parts ?? []) {
-            const partColor: unknown = Reflect.get(part, 'color')
-
-            if (!partColor) {
-                part.color = row.color
-            }
+            part.color ||= row.color
         }
 
         colorTreeBarRows(row.children, row.color)

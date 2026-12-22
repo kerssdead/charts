@@ -11,9 +11,7 @@ import type PlotSeries from '@/types/PlotSeries'
 import Sector from '@/types/Sector'
 
 export function mergeSectors(data: PieData | GaugeData): void {
-    const enableMerging: unknown = Reflect.get(data, 'enableMerging')
-
-    if (enableMerging === false) {
+    if (data.enableMerging === false) {
         return
     }
 

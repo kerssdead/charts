@@ -1,4 +1,4 @@
-import { sum } from '@/helpers/Collections'
+import { maxOf, sum } from '@/helpers/Collections'
 import { clamp } from '@/helpers/Geometry'
 import { PERCENT_SCALE } from '@/render/segmentedBar/SegmentedBarConstants'
 import type RectangleDimensions from '@/types/RectangleDimensions'
@@ -20,9 +20,9 @@ export function getFullBarValue(values: Sector[], stops: SegmentedBarStop[], isP
         return PERCENT_SCALE
     }
 
-    const largestStopValue = Math.max(...stops.filter(stop => !stop.isPercent).map(stop => stop.value ?? 0), 0)
-
-    return sum(values, value => value.value ?? 0) || largestStopValue || 1
+    return sum(values, value => value.value ?? 0)
+           || Math.max(0, maxOf(stops, stop => stop.isPercent ? 0 : stop.value ?? 0))
+           || 1
 }
 
 export function getParts(

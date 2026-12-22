@@ -29,7 +29,7 @@ function createValuePreparer(texts: Texts) {
         counts.set(label, count + 1)
 
         value.labelIndex = count
-        const id: unknown = Reflect.get(value, 'id')
+        const id: unknown = value.id
 
         if (id === null || id === undefined || id === '') {
             value.id = `${ label }-${ String(count) }`
@@ -102,20 +102,21 @@ export function prepareHeatMapCells(
     _numberLocale?: string,
     _texts: Texts = TextResources,
 ): void {
+    const hasPointData = isPointData(data)
+
     data.values = ((data as Partial<HeatMapData>).values ?? []).map(value => {
         const cell = value instanceof Value ? value : new HeatMapCell(value)
 
-        if (!isPointData(data)) {
+        if (!hasPointData) {
             cell.x = String(cell.x)
             cell.y = String(cell.y)
         }
 
-        const defaultLabel = isPointData(data)
+        cell.label ??= hasPointData
             ? `x ${ String(cell.x) }, y ${ String(cell.y) }`
             : `${ String(cell.y) } / ${ String(cell.x) }`
 
-        cell.label ??= defaultLabel
-        const id: unknown = Reflect.get(cell, 'id')
+        const id: unknown = cell.id
 
         if (id === null || id === undefined || id === '') {
             cell.id = `${ String(cell.x) }|${ String(cell.y) }`

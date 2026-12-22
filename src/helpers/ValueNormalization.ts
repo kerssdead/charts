@@ -15,6 +15,7 @@ import type PlotData from '@/types/data/PlotData'
 import type SegmentedBarData from '@/types/data/SegmentedBarData'
 import type TreeData from '@/types/data/TreeData'
 import type { TreeValue } from '@/types/data/TreeData'
+import type HeatMapCell from '@/types/HeatMapCell'
 import type PlotPoint from '@/types/PlotPoint'
 import type PlotSeries from '@/types/PlotSeries'
 import type TreeBarRow from '@/types/TreeBarRow'
@@ -66,13 +67,10 @@ export function normalizeSeries(
     normalizeValues(data.values, numberLocale, scope, canvasFactory)
 
     for (const series of getArrayOrEmpty<PlotSeries>(data.values)) {
-        const sourcePoints: unknown = Reflect.get(series, 'values')
+        const points = series.values
 
-        if (Array.isArray(sourcePoints)) {
-            const points = sourcePoints as PlotPoint[]
-
+        if (Array.isArray(points)) {
             normalizeSeriesPoints(points, numberLocale, texts.noLabel)
-            series.values = points
         }
     }
 
@@ -88,7 +86,7 @@ function normalizeSeriesPoints(points: PlotPoint[], numberLocale: string | undef
         }
 
         const point = points[index]
-        const x: unknown = Reflect.get(point, 'x')
+        const x: unknown = point.x
 
         if (x === undefined || x === null) {
             continue
@@ -96,7 +94,7 @@ function normalizeSeriesPoints(points: PlotPoint[], numberLocale: string | undef
 
         point.y = toNumber(point.y, numberLocale) ?? null
 
-        if (String(point.x) === '') {
+        if (String(x) === '') {
             point.x = noLabel
         }
 
@@ -182,20 +180,27 @@ export function normalizeHeatMap(
         return
     }
 
-    const cells = new Map(data.values.filter(cell => Number.isFinite(cell.value))
-        .map(cell => [JSON.stringify([cell.x, cell.y]), cell]))
+    const cells = new Map<string, HeatMapCell>()
 
-    data.xLabels = getLabels(data.xLabels, [...cells.values()].map(cell => String(cell.x)))
-    data.yLabels = getLabels(data.yLabels, [...cells.values()].map(cell => String(cell.y)))
+    for (const cell of data.values) {
+        if (Number.isFinite(cell.value)) {
+            cells.set(JSON.stringify([cell.x, cell.y]), cell)
+        }
+    }
+
+    const uniqueCells = [...cells.values()]
+
+    data.xLabels = getLabels(data.xLabels, () => uniqueCells.map(cell => String(cell.x)))
+    data.yLabels = getLabels(data.yLabels, () => uniqueCells.map(cell => String(cell.y)))
 
     const xs = new Set(data.xLabels)
     const ys = new Set(data.yLabels)
 
-    data.values = [...cells.values()].filter(cell => xs.has(String(cell.x)) && ys.has(String(cell.y)))
+    data.values = uniqueCells.filter(cell => xs.has(String(cell.x)) && ys.has(String(cell.y)))
 }
 
-function getLabels(input: unknown, fallback: string[]): string[] {
-    const labels = Array.isArray(input) ? input.map((label: unknown) => String(label)) : fallback
+function getLabels(input: unknown, fallback: () => string[]) {
+    const labels = Array.isArray(input) ? input.map((label: unknown) => String(label)) : fallback()
 
     return [...new Set(labels)]
 }
@@ -206,5 +211,7 @@ function normalizeHeatMapPoints(data: HeatMapData, numberLocale: string | undefi
         point.y = toNumber(point.y, numberLocale) as number
     }
 
-    data.values = data.values.filter(point => [point.value, point.x, point.y].every(Number.isFinite))
+    data.values = data.values.filter(({ value, x, y }) =>
+        Number.isFinite(value) && Number.isFinite(x) && Number.isFinite(y)
+    )
 }
