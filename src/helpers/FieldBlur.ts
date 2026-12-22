@@ -38,9 +38,12 @@ export function diffuse(
 function convolve(source: Float32Array, result: Float32Array, pass: Pass, sigma: number) {
     const { lines, length, step, lineStep } = pass
     const reach = Math.min(Math.ceil(sigma * REACH_SIGMAS), length - 1)
-    const weights = Float32Array.from({ length: reach + 1 }, (_, offset) => {
-        return Math.exp(-(offset * offset) / (2 * sigma * sigma))
-    })
+
+    const denominator = 2 * sigma * sigma
+    const weights = Float32Array.from({ length: reach + 1 }, (_, offset) =>
+        Math.exp(-(offset * offset) / denominator)
+    )
+
     const padded = new Float32Array(length + reach * 2)
 
     for (let line = 0; line < lines; line++) {

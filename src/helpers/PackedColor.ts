@@ -10,10 +10,18 @@ const CHANNEL_MASK = 0xff
 const CHANNEL_SHIFTS = [0, 8, 16, 24]
 
 export function packColor(color: string): number {
+    const packingBytes = new Uint8ClampedArray(4)
+    const packingResult = new Uint32Array(packingBytes.buffer)
+
     const { r, g, b } = hexToRgb(color) ?? { r: 0, g: 0, b: 0 }
     const alpha = color.length > 7 ? Number.parseInt(color.slice(7, 9), 16) : CHANNEL_MASK
 
-    return new Uint32Array(new Uint8ClampedArray([r, g, b, alpha]).buffer)[0]
+    packingBytes[0] = r
+    packingBytes[1] = g
+    packingBytes[2] = b
+    packingBytes[3] = alpha
+
+    return packingResult[0]
 }
 
 export function getPackedAlpha(color: number): number {

@@ -80,7 +80,7 @@ function getPointGrid(data: HeatMapData, knownExtent: Extent | null): Grid {
         sums.set(index, (sums.get(index) ?? 0) + (point.value ?? 0))
     }
 
-    const cells = [...sums].map(([index, value]) => {
+    const cells = Array.from(sums, ([index, value]) => {
         const column = index % columns
         const row = Math.floor(index / columns)
 

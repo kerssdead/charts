@@ -11,6 +11,8 @@ export default class FieldReveal {
 
     private revealed: Uint32Array | null = null
 
+    private revealedBytes: Uint8ClampedArray | null = null
+
     measure(levels: Uint8Array, levelCount: number): void {
         const counts = new Float32Array(levelCount)
 
@@ -34,12 +36,14 @@ export default class FieldReveal {
         }
 
         const result = this.revealed ??= new Uint32Array(lut.length)
-        const bytes = new Uint8ClampedArray(result.buffer)
+        const bytes = this.revealedBytes ??= new Uint8ClampedArray(result.buffer)
 
         result.set(lut)
 
+        const revealProgress = progress * (1 + FEATHER)
+
         for (let level = 0; level < lut.length; level++) {
-            const visible = clamp((progress * (1 + FEATHER) - this.arrivals[level]) / FEATHER, 0, 1)
+            const visible = clamp((revealProgress - this.arrivals[level]) / FEATHER, 0, 1)
 
             bytes[level * BYTES_PER_COLOR + ALPHA_BYTE] *= visible
         }

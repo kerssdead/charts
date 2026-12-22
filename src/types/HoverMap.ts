@@ -6,7 +6,7 @@ export default class HoverMap<K> {
 
     private items = new Map<K, HoverProgress>()
 
-    update(targets: [K, boolean][], now: DOMHighResTimeStamp, isInstant = false): boolean {
+    update(targets: Iterable<[K, boolean]>, now: DOMHighResTimeStamp, isInstant = false): boolean {
         const items = new Map<K, HoverProgress>()
 
         let isChanged = false

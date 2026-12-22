@@ -19,18 +19,28 @@ export default class FieldMorph {
         const { columns, rows } = next
         const values = new Float32Array(columns * rows)
 
+        const from = progress >= 1 ? null : previous.from
+        const fromField = from ? { ...previousField, values: from.values } : null
+
         for (let row = 0; row < rows; row++) {
+            const rowOffset = row * columns
+            const v = (row + .5) / rows
+
             for (let column = 0; column < columns; column++) {
-                values[row * columns + column] = previous.getValueAt(
-                    previousField,
-                    (column + .5) / columns,
-                    (row + .5) / rows,
-                    progress,
-                )
+                const u = (column + .5) / columns
+                const to = sampleField(previousField, u, v)
+
+                values[rowOffset + column] = fromField
+                                                 ? lerp(sampleField(fromField, u, v), to, progress)
+                                                 : to
             }
         }
 
-        this.from = { values, ...previous.getRange(previousField, progress) }
+        this.from = {
+            values,
+            min: from ? lerp(from.min, previousField.min, progress) : previousField.min,
+            max: from ? lerp(from.max, previousField.max, progress) : previousField.max,
+        }
     }
 
     blend(field: FieldRenderData, progress: number): FieldRenderData {
@@ -46,23 +56,5 @@ export default class FieldMorph {
             min: lerp(from.min, field.min, progress),
             max: lerp(from.max, field.max, progress),
         }
-    }
-
-    private getValueAt(field: FieldRenderData, u: number, v: number, progress: number) {
-        const to = sampleField(field, u, v)
-
-        if (!this.from || progress >= 1) {
-            return to
-        }
-
-        return lerp(sampleField({ ...field, values: this.from.values }, u, v), to, progress)
-    }
-
-    private getRange(field: FieldRenderData, progress: number) {
-        if (!this.from || progress >= 1) {
-            return { min: field.min, max: field.max }
-        }
-
-        return { min: lerp(this.from.min, field.min, progress), max: lerp(this.from.max, field.max, progress) }
     }
 }

@@ -1,6 +1,5 @@
 import { hasLegend } from '@/charts/ChartDefinitions'
 import type ViewState from '@/charts/ViewState'
-import { groupBy } from '@/helpers/Collections'
 import { AnimationTiming } from '@/static/constants/Index'
 import type Value from '@/types/base/Value'
 import type ChartSettings from '@/types/ChartSettings'
@@ -28,9 +27,21 @@ export default class LegendValues {
     }
 
     getVisible(): Value[] {
-        const groups = groupBy(this.values.filter(value => !value.hideInLegend), value => this.getKey(value))
+        const visible = new Map<string, Value>()
 
-        return Array.from(groups.values(), group => group[0])
+        for (const value of this.values) {
+            if (value.hideInLegend) {
+                continue
+            }
+
+            const key = this.getKey(value)
+
+            if (!visible.has(key)) {
+                visible.set(key, value)
+            }
+        }
+
+        return [...visible.values()]
     }
 
     getKey(value: Value): string {

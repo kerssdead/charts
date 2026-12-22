@@ -41,7 +41,7 @@ export default class LineMarkers {
             targets.set(hoveredIndex, true)
         }
 
-        this.hovers.update([...targets], now, isInstant)
+        this.hovers.update(targets, now, isInstant)
 
         return isTargetChanged || this.hovers.isAnimating
     }
