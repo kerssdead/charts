@@ -54,7 +54,7 @@ class LabelArranger {
 
         const maxVisibleCount = getMaxVisibleCount(labels, this.distance, this.bounds)
         const boxes = allBoxes.length > maxVisibleCount
-            ? [...allBoxes].sort((a, b) => b.value - a.value).slice(0, maxVisibleCount)
+            ? allBoxes.sort((a, b) => b.value - a.value).slice(0, maxVisibleCount)
             : allBoxes
 
         for (const box of boxes) {
@@ -201,8 +201,13 @@ class LabelArranger {
 }
 
 function getMaxVisibleCount(labels: LabelBox[], distance: number, bounds: Point) {
-    const minHalfWidth = labels.reduce((min, label) => Math.min(min, label.halfWidth), Infinity)
-    const minHalfHeight = labels.reduce((min, label) => Math.min(min, label.halfHeight), Infinity)
+    let minHalfWidth = Infinity
+    let minHalfHeight = Infinity
+
+    labels.forEach(({ halfWidth, halfHeight }) => {
+        minHalfWidth = Math.min(minHalfWidth, halfWidth)
+        minHalfHeight = Math.min(minHalfHeight, halfHeight)
+    })
 
     const excludedRadius = Math.max(Math.min(distance - SPACING / 2, bounds.x, bounds.y), 0)
     const boundsArea = (2 * bounds.x + SPACING) * (2 * bounds.y + SPACING)

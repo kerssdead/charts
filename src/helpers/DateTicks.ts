@@ -50,18 +50,18 @@ export function getDateTicks(min: number, max: number, targetTicks: number): num
     return ticks
 }
 
-function getTimeStep(rawDuration: number): TimeStep {
-    const steps = [
-        ...SECOND_SIZES.map(size => ({ unit: TimeUnit.Second, size })),
-        ...MINUTE_SIZES.map(size => ({ unit: TimeUnit.Minute, size })),
-        ...HOUR_SIZES.map(size => ({ unit: TimeUnit.Hour, size })),
-        ...DAY_SIZES.map(size => ({ unit: TimeUnit.Day, size })),
-        ...MONTH_SIZES.map(size => ({ unit: TimeUnit.Month, size })),
-    ]
+const TIME_STEPS = [
+    ...SECOND_SIZES.map(size => ({ unit: TimeUnit.Second, size })),
+    ...MINUTE_SIZES.map(size => ({ unit: TimeUnit.Minute, size })),
+    ...HOUR_SIZES.map(size => ({ unit: TimeUnit.Hour, size })),
+    ...DAY_SIZES.map(size => ({ unit: TimeUnit.Day, size })),
+    ...MONTH_SIZES.map(size => ({ unit: TimeUnit.Month, size })),
+]
 
+function getTimeStep(rawDuration: number): TimeStep {
     const rawYears = rawDuration / UNIT_DURATIONS[TimeUnit.Year]
 
-    return steps.find(step => getStepDuration(step) >= rawDuration)
+    return TIME_STEPS.find(step => getStepDuration(step) >= rawDuration)
            ?? { unit: TimeUnit.Year, size: Math.max(1, getNiceStep(rawYears, YEAR_MULTIPLIERS)) }
 }
 

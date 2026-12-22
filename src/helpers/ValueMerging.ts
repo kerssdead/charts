@@ -47,15 +47,22 @@ function mergeByLabel<T extends Value>(values: T[], merge: (target: T, source: T
         return value.label === undefined || value.label === '' ? value : value.label
     })
 
-    return [...groups.values()].map(([target, ...sources]) => {
-        for (const source of sources) {
-            merge(target, source)
+    const merged: T[] = []
 
+    for (const group of groups.values()) {
+        const target = group[0]
+
+        for (let i = 1; i < group.length; i++) {
+            const source = group[i]
+
+            merge(target, source)
             target.color ||= source.color
         }
 
-        return target
-    })
+        merged.push(target)
+    }
+
+    return merged
 }
 
 function addValue(target: Value, source: Value) {
@@ -85,7 +92,11 @@ function toSectors(value: TreeValue): Value[] {
 function addPoints(target: PlotSeries, source: PlotSeries) {
     target.values = getArrayOrEmpty<PlotPoint>(target.values)
 
-    const pointsByX = new Map(target.values.map(point => [point.x.toString(), point]))
+    const pointsByX = new Map<string, PlotPoint>()
+
+    for (const point of target.values) {
+        pointsByX.set(point.x.toString(), point)
+    }
 
     for (const point of getArrayOrEmpty<PlotPoint>(source.values)) {
         const x = point.x.toString()

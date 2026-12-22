@@ -9,9 +9,7 @@ export function prefersReducedMotion(): boolean {
 
 export function onReducedMotionChange(listener: () => void) {
     if (typeof matchMedia !== 'function') {
-        return () => {
-            noop()
-        }
+        return noop
     }
 
     const query = matchMedia(REDUCED_MOTION_QUERY)

@@ -113,8 +113,11 @@ export function getSectorCorner(shape: ArcShape, edge: ArcEdge, ring: Ring, half
     const x = shape.x + distance * Math.cos(angle)
     const y = shape.y + distance * Math.sin(angle)
 
-    const edgeX = shape.x + along * Math.cos(edgeAngle) - side * halfGap * Math.sin(edgeAngle)
-    const edgeY = shape.y + along * Math.sin(edgeAngle) + side * halfGap * Math.cos(edgeAngle)
+    const cos = Math.cos(edgeAngle)
+    const sin = Math.sin(edgeAngle)
+
+    const edgeX = shape.x + along * cos - side * halfGap * sin
+    const edgeY = shape.y + along * sin + side * halfGap * cos
 
     return {
         x,

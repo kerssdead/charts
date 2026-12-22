@@ -47,8 +47,13 @@ function getTicks(start: number, step: number, count: number) {
 }
 
 function getValueRange(all: number[]): ValueRange | null {
-    const lowest = all.reduce((acc, value) => Math.min(acc, value), 0)
-    const highest = all.reduce((acc, value) => Math.max(acc, value), 0)
+    let lowest = 0
+    let highest = 0
+
+    all.forEach(value => {
+        lowest = Math.min(lowest, value)
+        highest = Math.max(highest, value)
+    })
 
     if (!Number.isFinite(lowest) || !Number.isFinite(highest) || lowest === 0 && highest === 0) {
         return null
@@ -159,10 +164,10 @@ function getSeparators(locale: string) {
     return separators
 }
 
-function isThousandsComma(text: string) {
-    const [integer, fraction] = text.split(',')
+const THOUSANDS_COMMA_PATTERN = /^[1-9]\d{0,2},\d{3}$/
 
-    return /^[1-9]\d{0,2}$/.test(integer) && /^\d{3}$/.test(fraction)
+function isThousandsComma(text: string) {
+    return THOUSANDS_COMMA_PATTERN.test(text)
 }
 
 function normalizeByLocale(text: string, locale: string) {
@@ -170,13 +175,6 @@ function normalizeByLocale(text: string, locale: string) {
 
     return text.split(group).join('').replace(decimal, '.')
 }
-
-const REPLACE_PATTERNS: Partial<Record<'.' | ',', RegExp>> = {
-    '.': /,/g,
-    ',': /\./g,
-}
-
-const DEFAULT_PATTERN = /[.,]/g
 
 function detectDecimal(text: string) {
     const lastDot = text.lastIndexOf('.')
@@ -197,12 +195,20 @@ function detectDecimal(text: string) {
     return isSingle && !isGrouping ? separator : null
 }
 
-function normalizeByDetection(text: string) {
-    const decimal = detectDecimal(text)
-    const pattern = decimal === null ? DEFAULT_PATTERN : REPLACE_PATTERNS[decimal] ?? DEFAULT_PATTERN
-    const normalized = text.replace(pattern, '')
+const SEPARATOR_PATTERN = /[.,]/g
 
-    return decimal === ',' ? normalized.replace(',', '.') : normalized
+function normalizeByDetection(text: string) {
+    switch (detectDecimal(text)) {
+        case '.':
+            return text.replaceAll(',', '')
+
+        case ',':
+            return text.replaceAll('.', '')
+                       .replace(',', '.')
+
+        default:
+            return text.replace(SEPARATOR_PATTERN, '')
+    }
 }
 
 export function parseNumber(value: string | number | null | undefined, locale?: string): number {
@@ -210,7 +216,7 @@ export function parseNumber(value: string | number | null | undefined, locale?: 
         return value
     }
 
-    if ((value === null || value === undefined) || value === '') {
+    if (!value) {
         return 0
     }
 

@@ -54,7 +54,7 @@ export function deepClone<T>(value: T): T {
         return new Date(value) as T
     }
 
-    if ((value === null || value === undefined) || typeof value !== 'object') {
+    if (!value || typeof value !== 'object') {
         return value
     }
 

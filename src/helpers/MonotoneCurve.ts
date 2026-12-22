@@ -58,16 +58,21 @@ export function getMonotoneSegments(stops: Point[]): CurveSegment[] {
 
     const tangents = getTangents(stops)
 
-    return stops.slice(1).map((end, i) => {
+    const segments: CurveSegment[] = []
+
+    for (let i = 0; i < stops.length - 1; i++) {
         const start = stops[i]
+        const end = stops[i + 1]
         const controlOffset = (end.x - start.x) / 3
 
-        return {
+        segments.push({
             firstControl: { x: start.x + controlOffset, y: start.y + tangents[i] * controlOffset },
             secondControl: { x: end.x - controlOffset, y: end.y - tangents[i + 1] * controlOffset },
             end,
-        }
-    })
+        })
+    }
+
+    return segments
 }
 
 function lerpPoint(from: Point, to: Point, t: number): Point {

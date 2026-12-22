@@ -51,13 +51,18 @@ export function getLogAxisValues(all: number[], max?: number): number[] {
         ticks.push(powerOfTen(exponent))
     }
 
-    return [...ticks, top]
+    ticks.push(top)
+
+    return ticks
 }
 
 export function getLogTicksBetween(min: number, max: number): number[] {
     const ticks: number[] = []
 
-    for (let exponent = Math.ceil(Math.log10(min)); exponent <= Math.floor(Math.log10(max)); exponent++) {
+    const first = Math.ceil(Math.log10(min))
+    const last = Math.floor(Math.log10(max))
+
+    for (let exponent = first; exponent <= last; exponent++) {
         ticks.push(powerOfTen(exponent))
     }
 

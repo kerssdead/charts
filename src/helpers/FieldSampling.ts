@@ -1,4 +1,4 @@
-import { clamp, smoothstep } from '@/helpers/Geometry'
+import { clamp, lerp, smoothstep } from '@/helpers/Geometry'
 
 interface Samples {
     values: Float32Array
@@ -7,8 +7,8 @@ interface Samples {
 }
 
 export function sampleField({ values, columns, rows }: Samples, u: number, v: number): number {
-    const x = Math.min(Math.max(u * columns - .5, 0), columns - 1)
-    const y = Math.min(Math.max(v * rows - .5, 0), rows - 1)
+    const x = clamp(u * columns - .5, 0, columns - 1)
+    const y = clamp(v * rows - .5, 0, rows - 1)
 
     const column = Math.min(Math.floor(x), columns - 2)
     const row = Math.min(Math.floor(y), rows - 2)
@@ -21,10 +21,10 @@ export function sampleField({ values, columns, rows }: Samples, u: number, v: nu
     const ty = smoothstep(y - row)
     const index = row * columns + column
 
-    const top = values[index] + (values[index + 1] - values[index]) * tx
-    const bottom = values[index + columns] + (values[index + columns + 1] - values[index + columns]) * tx
+    const top = lerp(values[index], values[index + 1], tx)
+    const bottom = lerp(values[index + columns], values[index + columns + 1], tx)
 
-    return top + (bottom - top) * ty
+    return lerp(top, bottom, ty)
 }
 
 type Levels = Samples & {
@@ -64,7 +64,7 @@ export function sampleLevels(
         const offset = row * width
 
         for (let column = 0; column < width; column++) {
-            const level = (upper[column] + (lower[column] - upper[column]) * ty - min) * scale
+            const level = (lerp(upper[column], lower[column], ty) - min) * scale
 
             levels[offset + column] = clamp(level + .5, 0, last)
         }
@@ -93,9 +93,11 @@ class FieldRowSampler {
         const result = new Float32Array(this.width)
 
         for (let column = 0; column < this.width; column++) {
-            const left = values[offset + first[column]]
-
-            result[column] = left + (values[offset + second[column]] - left) * weight[column]
+            result[column] = lerp(
+                values[offset + first[column]],
+                values[offset + second[column]],
+                weight[column],
+            )
         }
 
         return result
@@ -106,7 +108,7 @@ function getAxis(size: number, nodes: number): Axis {
     const axis = { first: new Int32Array(size), second: new Int32Array(size), weight: new Float32Array(size) }
 
     for (let index = 0; index < size; index++) {
-        const position = Math.min(Math.max((index + .5) / size * nodes - .5, 0), nodes - 1)
+        const position = clamp((index + .5) / size * nodes - .5, 0, nodes - 1)
         const first = Math.floor(position)
 
         axis.first[index] = first

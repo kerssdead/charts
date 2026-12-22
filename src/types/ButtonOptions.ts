@@ -8,9 +8,11 @@ interface ButtonOptions {
     isDivider?: boolean
 }
 
-export const DIVIDER: ButtonOptions = { text: '', action: () => {
-    noop()
-}, isDivider: true }
+export const DIVIDER: ButtonOptions = {
+    text: '',
+    action: noop,
+    isDivider: true
+}
 
 function isShown(item: DropdownItem, data?: ItemData) {
     return item.condition?.(data) ?? true

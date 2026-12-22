@@ -14,8 +14,10 @@ export function getSlots(series: PlotSeries[], xType: PlotAxisType): Slots {
 
     for (const item of series) {
         for (const value of item.values) {
-            if (!unique.has(value.x.toString())) {
-                unique.set(value.x.toString(), value.x)
+            const key = value.x.toString()
+
+            if (!unique.has(key)) {
+                unique.set(key, value.x)
             }
         }
     }

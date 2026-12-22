@@ -1,6 +1,6 @@
 {
   "name": "charts",
-  "version": "2.2.36",
+  "version": "2.2.61",
   "description": "Typescript Canvas Charts",
   "main": "./dist/ocharts.js",
   "module": "./dist/ocharts.esm.js",
@@ -46,8 +46,10 @@
     "dashboard"
   ],
   "scripts": {
-    "prebuild": "npm version patch --no-git-tag-version",
-    "build": "tsc --noEmit -p . && webpack && npm run sass && dts-bundle-generator --no-check --project tsconfig.json --umd-module-name OCharts -o dist/ocharts.d.ts src/OCharts.ts",
+    "build": "node scripts/build.js",
+    "build:compile": "tsc --noEmit -p .",
+    "build:webpack": "webpack",
+    "build:bundle": "dts-bundle-generator --no-check --project tsconfig.json --umd-module-name OCharts -o dist/ocharts.d.ts src/OCharts.ts",
     "watch": "webpack --watch --env dev",
     "test": "jest",
     "lint": "npx eslint && npx knip",
