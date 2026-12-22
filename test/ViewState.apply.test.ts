@@ -1,15 +1,14 @@
 import { normalize } from '@/charts/Settings'
 import ViewState from '@/charts/ViewState'
 import { ChartType } from '@/static/Enums'
-import type ChartOptions from '@/types/ChartOptions'
 import type ChartSettings from '@/types/ChartSettings'
 import type TreeBarData from '@/types/data/TreeBarData'
 
 import { getSector } from './ModelInstances'
 
-const pie = (values: object[]) => normalize({ type: ChartType.Pie, data: { values } } as unknown as ChartOptions)
+const pie = (values: object[]) => normalize({ type: ChartType.Pie, data: { values } })
 
-const treeBar = (data: object) => normalize({ type: ChartType.TreeBar, data } as unknown as ChartOptions)
+const treeBar = (data: object) => normalize({ type: ChartType.TreeBar, data })
 
 const rows = (settings: ChartSettings) => (settings.charts[0].data as TreeBarData).values
 
@@ -75,7 +74,7 @@ describe('Applying view state', () => {
                 { type: ChartType.Pie, data: { values: [{ label: 'A', value: 1, disabled: true }] } },
                 { type: ChartType.Pie, data: { values: [{ label: 'A', value: 2 }] } },
             ],
-        } as unknown as ChartOptions)
+        })
 
         viewState.apply(settings)
 

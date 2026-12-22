@@ -1,4 +1,4 @@
-import type { ImageCrossOrigin } from '@/static/Enums'
+import type { ImageCrossOriginInput } from '@/static/Enums'
 
 export interface ImageDimensions {
     width: number
@@ -7,7 +7,7 @@ export interface ImageDimensions {
 
 export default interface ImageDimensionsProvider {
     readonly isActive: boolean
-    getImageDimensions(url: string, crossOrigin?: ImageCrossOrigin): ImageDimensions | null
+    getImageDimensions(url: string, crossOrigin?: ImageCrossOriginInput): ImageDimensions | null
     onImageSettled(listener: () => void): () => void
     onDispose(listener: () => void): () => void
 }

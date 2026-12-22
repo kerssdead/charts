@@ -130,7 +130,7 @@ describe('Applying settings', () => {
             createCanvas: () => {
                 throw new Error('Canvas creation failed')
             },
-        } as unknown as ChartOptions)
+        })
 
         expect(dispose)
             .toHaveBeenCalledTimes(1)

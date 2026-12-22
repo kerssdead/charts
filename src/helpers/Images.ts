@@ -1,4 +1,5 @@
 import noop from '@/helpers/Noop'
+import type { ImageCrossOriginInput } from '@/static/Enums'
 import { ImageCrossOrigin } from '@/static/Enums'
 import type ImageDimensionsProvider from '@/types/ImageDimensionsProvider'
 import type { ImageDimensions } from '@/types/ImageDimensionsProvider'
@@ -30,7 +31,7 @@ class ImageCache {
     constructor(private readonly imageLoader: ImageLoader | null) {
     }
 
-    getImage(url: string, crossOrigin: ImageCrossOrigin): ImageResult {
+    getImage(url: string, crossOrigin: ImageCrossOriginInput): ImageResult {
         const key = `${ crossOrigin } ${ url }`
         const entry = this.images.get(key)
 
@@ -66,7 +67,7 @@ class ImageCache {
         return (entry.failedAt !== null) && Date.now() - entry.failedAt >= IMAGE_RETRY_DELAY
     }
 
-    private load(key: string, url: string, crossOrigin: ImageCrossOrigin, entry: ImageEntry): void {
+    private load(key: string, url: string, crossOrigin: ImageCrossOriginInput, entry: ImageEntry): void {
         let complete!: () => void
         const pending = new Promise<void>(resolve => complete = resolve)
 
@@ -113,7 +114,7 @@ class ImageCache {
             this.request(url, ImageCrossOrigin.None, onLoad, onError)
         }
 
-        if (crossOrigin === ImageCrossOrigin.Auto) {
+        if (crossOrigin === 'auto') {
             this.request(url, ImageCrossOrigin.Anonymous, onLoad, onCorsError)
         } else {
             this.request(url, crossOrigin, onLoad, onError)
@@ -122,13 +123,13 @@ class ImageCache {
 
     private request(
         url: string,
-        crossOrigin: ImageCrossOrigin,
+        crossOrigin: ImageCrossOriginInput,
         onLoad: (image: CanvasImageSource) => void,
         onError: () => void,
     ): void {
         const image = new Image()
 
-        if (crossOrigin !== ImageCrossOrigin.None) {
+        if (crossOrigin !== 'none') {
             image.crossOrigin = crossOrigin
         }
 
@@ -139,14 +140,14 @@ class ImageCache {
         image.src = url
     }
 
-    private warnOnce(key: string, url: string, crossOrigin: ImageCrossOrigin): void {
+    private warnOnce(key: string, url: string, crossOrigin: ImageCrossOriginInput): void {
         if (this.warnedKeys.has(key)) {
             return
         }
 
         this.warnedKeys.add(key)
 
-        if (crossOrigin === ImageCrossOrigin.Auto || crossOrigin === ImageCrossOrigin.None) {
+        if (crossOrigin === 'auto' || crossOrigin === 'none') {
             console.warn('OCharts: image failed to load:', url)
         } else {
             console.warn(
@@ -212,7 +213,7 @@ export class ImageResources implements ImageDimensionsProvider {
         return !this.isDisposed
     }
 
-    getImage(url: string, crossOrigin = ImageCrossOrigin.Auto): CanvasImageSource | null {
+    getImage(url: string, crossOrigin: ImageCrossOriginInput = ImageCrossOrigin.Auto): CanvasImageSource | null {
         if (this.isDisposed) {
             return null
         }
@@ -226,7 +227,10 @@ export class ImageResources implements ImageDimensionsProvider {
         return result.image
     }
 
-    getImageDimensions(url: string, crossOrigin = ImageCrossOrigin.Auto): ImageDimensions | null {
+    getImageDimensions(
+        url: string,
+        crossOrigin: ImageCrossOriginInput = ImageCrossOrigin.Auto,
+    ): ImageDimensions | null {
         const image = this.getImage(url, crossOrigin) as {
             naturalWidth?: number
             naturalHeight?: number

@@ -1,7 +1,7 @@
 import type { CanvasFactory } from '@/helpers/CanvasFactory'
 import type { ImageResources } from '@/helpers/Images'
 import type TextContext from '@/helpers/TextContext'
-import type { ImageCrossOrigin, LegendPlace } from '@/static/Enums'
+import type { ImageCrossOriginInput, LegendPlace } from '@/static/Enums'
 import type { TextOverrides } from '@/static/TextResources'
 import type ChartItem from '@/types/ChartItem'
 import type DropdownItem from '@/types/DropdownItem'
@@ -35,7 +35,7 @@ export default interface ChartSettings {
     height?: string | number
     pixelRatio?: number
     contextMenu?: DropdownItem[]
-    imageCrossOrigin?: ImageCrossOrigin
+    imageCrossOrigin?: ImageCrossOriginInput
     isDarkThemeFunction: (() => boolean) | undefined
     onError?: (error: unknown) => unknown
 }

@@ -1,6 +1,6 @@
 import { lerp } from '@/helpers/Geometry'
 import Rectangle from '@/helpers/Rectangle'
-import type { ImageCrossOrigin } from '@/static/Enums'
+import type { ImageCrossOriginInput } from '@/static/Enums'
 import type CanvasWindow from '@/types/CanvasWindow'
 import type { Bounds } from '@/types/interfaces/RenderItemBase'
 import RenderItemBase from '@/types/interfaces/RenderItemBase'
@@ -12,7 +12,7 @@ export type ImageDimensions = Point & {
 }
 
 export default class RenderItemImage extends RenderItemBase {
-    crossOrigin?: ImageCrossOrigin
+    crossOrigin?: ImageCrossOriginInput
 
     absolute: Point = { x: 0, y: 0 }
 

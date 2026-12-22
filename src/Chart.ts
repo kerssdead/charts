@@ -18,8 +18,10 @@ import type { ChartHost } from '@/renderer/HeadlessHost'
 import HeadlessHost from '@/renderer/HeadlessHost'
 import Renderer from '@/renderer/Renderer'
 import type RendererTheme from '@/renderer/RendererTheme'
+import type { ChartType } from '@/static/Enums'
 import Theme, { ColorTheme } from '@/Theme'
 import type ChartOptions from '@/types/ChartOptions'
+import type { ChartOptionsFor, ChartTypeInput } from '@/types/ChartOptions'
 import type ChartSettings from '@/types/ChartSettings'
 import ChartFailure from '@/ui/ChartFailure'
 import TableHint from '@/ui/TableHint'
@@ -249,16 +251,20 @@ export default class Chart {
         this.start(settings)
     }
 
-    applySettings(settings: ChartOptions): void {
+    applySettings<Type extends ChartTypeInput = ChartType.Plot>(settings: ChartOptionsFor<Type>): void
+    applySettings(settings: ChartOptions): void
+    applySettings(settings: ChartOptions | ChartOptionsFor<ChartTypeInput>): void {
         if (this.isDestroyed) {
             return
         }
 
+        const chartOptions = settings as ChartOptions
+
         if (this.failure.isActive) {
-            this.recover(settings)
+            this.recover(chartOptions)
         } else {
             this.errorHandler.guard(() => {
-                this.update(settings)
+                this.update(chartOptions)
             })
         }
     }

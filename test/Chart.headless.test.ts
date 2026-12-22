@@ -344,7 +344,7 @@ describe('Normalizing static mode', () => {
             data: PIE,
             staticMode: true,
             enableTooltip: true,
-        } as unknown as ChartOptions)
+        })
 
         expect(settings.staticMode)
             .toBe(true)
@@ -363,7 +363,7 @@ describe('Normalizing static mode', () => {
             type: ChartType.Pie,
             data: PIE,
             enableTooltip: true,
-        } as unknown as ChartOptions)
+        })
 
         expect(settings.staticMode)
             .toBe(true)

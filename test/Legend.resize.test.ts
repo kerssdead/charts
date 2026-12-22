@@ -2,7 +2,6 @@ import { normalize } from '@/charts/Settings'
 import ViewState from '@/charts/ViewState'
 import Legend from '@/legend/Legend'
 import { ChartType, LegendPlace } from '@/static/Enums'
-import type ChartOptions from '@/types/ChartOptions'
 
 jest.mock('@/helpers/Text', () => ({
     ...jest.requireActual('@/helpers/Text'),
@@ -21,7 +20,7 @@ const legend = (legendPlace: LegendPlace, disableInteractions = true) => {
         disableInteractions,
         enableLegend: true,
         data: { values: [1, 2, 3, 4, 5].map(index => ({ label: `Label ${ String(index) }`, value: index })) },
-    } as unknown as ChartOptions)
+    })
 
     const viewState = new ViewState()
 

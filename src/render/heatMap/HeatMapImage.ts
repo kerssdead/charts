@@ -1,11 +1,11 @@
 import type { Extent } from '@/render/heatMap/HeatMapLayout'
-import type { ImageCrossOrigin } from '@/static/Enums'
+import type { ImageCrossOriginInput } from '@/static/Enums'
 import type ImageDimensionsProvider from '@/types/ImageDimensionsProvider'
 
 const FLUSH_DELAY = 1500
 
 interface Waiting {
-    crossOrigin: ImageCrossOrigin | undefined
+    crossOrigin: ImageCrossOriginInput | undefined
     owners: Map<object, () => void>
 }
 
@@ -19,7 +19,7 @@ interface WaitingState {
 
 export interface ImageRequest {
     url: string
-    crossOrigin: ImageCrossOrigin | undefined
+    crossOrigin: ImageCrossOriginInput | undefined
     owner: object
     onLoad: (() => void) | undefined
     resources: ImageDimensionsProvider
@@ -43,7 +43,7 @@ export function getImageExtent({ url, crossOrigin, owner, onLoad, resources }: I
 
 function wait({ url, crossOrigin, owner, onLoad, resources }: {
     url: string
-    crossOrigin: ImageCrossOrigin | undefined
+    crossOrigin: ImageCrossOriginInput | undefined
     owner: object
     onLoad: () => void
     resources: ImageDimensionsProvider

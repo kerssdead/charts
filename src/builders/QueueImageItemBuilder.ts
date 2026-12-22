@@ -1,5 +1,5 @@
 import QueueItemBaseBuilder from '@/builders/QueueItemBaseBuilder'
-import type { ImageCrossOrigin } from '@/static/Enums'
+import type { ImageCrossOriginInput } from '@/static/Enums'
 import RenderItemImage from '@/types/RenderItemImage'
 
 export default class QueueImageItemBuilder extends QueueItemBaseBuilder<RenderItemImage> {
@@ -19,7 +19,7 @@ export default class QueueImageItemBuilder extends QueueItemBaseBuilder<RenderIt
         return this.chain(() => this.shape.box = { x, y, width, height })
     }
 
-    crossOrigin(mode: ImageCrossOrigin | undefined): this {
+    crossOrigin(mode: ImageCrossOriginInput | undefined): this {
         return this.chain(() => this.shape.crossOrigin = mode)
     }
 }

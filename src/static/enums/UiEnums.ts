@@ -188,6 +188,8 @@ export const enum ImageCrossOrigin {
     None = 'none',
 }
 
+export type ImageCrossOriginInput = 'auto' | 'anonymous' | 'use-credentials' | 'none'
+
 export const enum MorphFade {
     In,
 

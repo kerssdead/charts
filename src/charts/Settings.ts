@@ -67,7 +67,7 @@ function getCharts(clone: ChartOptions): ChartItem[] {
 function getSettingsOptions(clone: ChartOptions): Omit<ChartOptions, 'charts' | 'type' | 'legendPlace'> {
     const options = { ...clone }
 
-    delete options.charts
+    Reflect.deleteProperty(options, 'charts')
     delete options.type
     delete options.legendPlace
 
@@ -124,7 +124,9 @@ export function normalize(
     const charts = getCharts(clone)
 
     const parsedLegendPlace: unknown = parseEnumInput(LegendPlace, clone.legendPlace)
-    const legendPlace = Object.values(LegendPlace).find(value => value === parsedLegendPlace) ?? LegendPlace.Bottom
+    const legendPlace = Object.values(LegendPlace).find(
+        (value): value is LegendPlace => value === parsedLegendPlace,
+    ) ?? LegendPlace.Bottom
     const settings = {
         ...getSettingsOptions(clone),
         charts,

@@ -25,7 +25,7 @@ import { addClickArea, getMutedTextColor } from '@/render/treeBar/TreeBarItems'
 import type { BarArea, Column } from '@/render/treeBar/TreeBarLayout'
 import * as TreeBarRowText from '@/render/treeBar/TreeBarRowText'
 import { Layer } from '@/static/constants/Index'
-import type { ImageCrossOrigin } from '@/static/Enums'
+import type { ImageCrossOriginInput } from '@/static/Enums'
 import { TextAlignment } from '@/static/Enums'
 import type { ThemePalette } from '@/Theme'
 import type { TreeBarEntry } from '@/types/data/TreeBarData'
@@ -58,7 +58,7 @@ export interface TreeBarRowActions {
 }
 
 export interface TreeBarRowStyle {
-    imageCrossOrigin: ImageCrossOrigin | undefined
+    imageCrossOrigin: ImageCrossOriginInput | undefined
     theme: ThemePalette
     textContext?: TextContext
 }
@@ -70,7 +70,7 @@ interface RowContext {
 }
 
 export default class TreeBarRowItems {
-    private readonly imageCrossOrigin?: ImageCrossOrigin
+    private readonly imageCrossOrigin?: ImageCrossOriginInput
 
     private readonly theme: ThemePalette
 

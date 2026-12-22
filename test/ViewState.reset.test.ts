@@ -10,7 +10,7 @@ describe('Resetting view state', () => {
         const settings = normalize({
             type: ChartType.Pie,
             data: { values: [{ id: 'a', label: 'A', value: 1, disabled: true }, { id: 'b', label: 'B', value: 1, pinned: true }] },
-        } as unknown as ChartOptions)
+        })
         const viewState = new ViewState()
         const [first, second] = settings.charts[0].data.values.map(getSector)
 

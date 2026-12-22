@@ -7,7 +7,6 @@ import { Layer } from '@/static/constants/Index'
 import { ChartType, LegendPlace } from '@/static/Enums'
 import type { ThemePalette } from '@/Theme'
 import { LIGHT_THEME } from '@/Theme'
-import type ChartOptions from '@/types/ChartOptions'
 import RenderItemText from '@/types/RenderItemText'
 
 import { DARK_THEME } from './TestTheme'
@@ -34,7 +33,7 @@ const createSettings = (legendPlace: LegendPlace) => {
                 { id: 'b', label: 'B', value: 2, color: '#00ff00' },
             ],
         },
-    } as unknown as ChartOptions)
+    })
 }
 
 const create = (legendPlace: LegendPlace = LegendPlace.Bottom, onChange?: () => void) => {
@@ -125,7 +124,7 @@ describe('Updating legend', () => {
             legendPlace: LegendPlace.Bottom,
             enableLegend: true,
             data: { values: [{ id: 'a', label: 'A', value: 1, color: '#ff0000' }] },
-        } as unknown as ChartOptions)
+        })
         const viewState = new ViewState()
 
         viewState.apply(settings)
@@ -184,7 +183,7 @@ describe('Updating legend', () => {
             enableLegend: true,
             disableInteractions: false,
             data: { values: [{ id: 'a', label: 'A', value: 1, color: '#ff0000' }] },
-        } as unknown as ChartOptions)
+        })
 
         legend.applySettings(next)
 

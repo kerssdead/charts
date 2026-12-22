@@ -1,11 +1,10 @@
-import type { ChartType, ImageCrossOrigin, LegendPlace } from '@/static/Enums'
+import type { ChartType, ImageCrossOriginInput, LegendPlace } from '@/static/Enums'
 import type { TextOverrides } from '@/static/TextResources'
-import type ChartItem from '@/types/ChartItem'
+import type { ChartDataOptionsByType, ValueOptions } from '@/types/ChartDataOptions'
 import type DropdownItem from '@/types/DropdownItem'
 import type EnumInput from '@/types/EnumInput'
-import type Data from '@/types/interfaces/Data'
 
-interface CommonOptions {
+export interface ChartCommonOptions {
     enableLegend?: boolean
     enableTooltip?: boolean
     enableOther?: boolean
@@ -32,19 +31,49 @@ interface CommonOptions {
     createCanvas?: (width: number, height: number) => HTMLCanvasElement
     loadImage?: (src: string) => Promise<CanvasImageSource>
     contextMenu?: DropdownItem[]
-    imageCrossOrigin?: ImageCrossOrigin
+    imageCrossOrigin?: ImageCrossOriginOption
     isDarkThemeFunction?: () => boolean
     onError?: (error: unknown) => unknown
 }
 
-type ChartItemOptions = Omit<ChartItem, 'type'> & { type?: EnumInput<ChartType> }
+export type ImageCrossOriginOption = ImageCrossOriginInput
 
-interface SingleChart {
-    type?: EnumInput<ChartType>
-    data: Data
+export type ChartTypeInput = ChartType | `${ChartType}`
+
+type PlotChartTypeInput = ChartType.Plot | `${ChartType.Plot}`
+
+type ChartTypeOption<Type extends ChartTypeInput> = [Type | `${Type}`] extends [PlotChartTypeInput]
+    ? { type?: Type | `${Type}` }
+    : { type: Type | `${Type}` }
+
+type ChartDataFor<Type extends ChartTypeInput> = ChartDataOptionsByType[Extract<ChartType, Type | `${Type}`>]
+
+/** Options for one chart with data fields selected by its chart type. */
+export type ChartOptionsFor<Type extends ChartTypeInput = ChartType.Plot> = ChartCommonOptions
+    & ChartTypeOption<Type>
+    & { data: ChartDataFor<NoInfer<Type>>; charts?: never; columns?: never }
+
+interface NumericChartOptions extends ChartCommonOptions {
+    type: number
+    data: { values?: ValueOptions[] }
     charts?: never
     columns?: never
 }
+
+type KnownChartOptions = { [Type in ChartType]: ChartOptionsFor<Type> }[ChartType]
+
+type SingleChart = KnownChartOptions | NumericChartOptions
+
+type ChartItemOptionsFor<Type extends ChartType> = ChartTypeOption<Type>
+    & { data: ChartDataOptionsByType[Type]; title?: string }
+
+interface NumericChartItemOptions {
+    type: number
+    data: { values?: ValueOptions[] }
+    title?: string
+}
+
+type ChartItemOptions = { [Type in ChartType]: ChartItemOptionsFor<Type> }[ChartType] | NumericChartItemOptions
 
 interface MultipleCharts {
     charts: ChartItemOptions[]
@@ -53,6 +82,6 @@ interface MultipleCharts {
     data?: never
 }
 
-type ChartOptions = (SingleChart | MultipleCharts) & CommonOptions
+type ChartOptions = SingleChart | (MultipleCharts & ChartCommonOptions)
 
 export default ChartOptions

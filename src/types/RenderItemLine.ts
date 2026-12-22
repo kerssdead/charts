@@ -122,7 +122,6 @@ export default class RenderItemLine extends RenderItemBase {
         }
 
         const stops = this.from && morph < 1 ? this.current(morph) : this.absolute
-        const mappingStartedAt = performance.now()
         const { canvas, isSortedX } = mapLineStops(window, stops, this.canvas)
 
         this.canvas = canvas
@@ -134,7 +133,7 @@ export default class RenderItemLine extends RenderItemBase {
             window.mapBox(clip, this.canvasClip)
         }
 
-        this.prepareDrawCanvas(window, canvas, morph, mappingStartedAt)
+        this.prepareDrawCanvas(window, canvas, morph)
 
         this.area.adjust(window, morph)
 
@@ -146,7 +145,6 @@ export default class RenderItemLine extends RenderItemBase {
         window: CanvasWindow,
         canvas: Point[],
         morph: number,
-        mappingStartedAt: number,
     ): void {
         const visible = this.isSortedX
             ? getVisibleStops(this.canvas, window, (this.clip !== null), this.canvasClip)
@@ -154,26 +152,14 @@ export default class RenderItemLine extends RenderItemBase {
         const shouldReduce = morph >= 1 && (visible !== null) && canvas.length > visible.width * 4
 
         if (visible !== null && shouldReduce) {
-            console.log(`Map line stops:\t\t${ String(performance.now() - mappingStartedAt) } ms elapsed\n`)
-
-            const reductionStartedAt = performance.now()
-
             this.drawCanvas = reduceStops(canvas, visible.start, visible.end)
-
-            console.log(`Reduce line stops:\t\t${ String(performance.now() - reductionStartedAt) } ms elapsed\n`)
         } else {
             this.drawCanvas = canvas
         }
 
-        const curveStartedAt = performance.now()
-
         const drawCanvas = this.drawCanvas
 
         this.pathTracer.updateCurve(drawCanvas, morph < 1)
-
-        if (shouldReduce) {
-            console.log(`Build line curve:\t\t${ String(performance.now() - curveStartedAt) } ms elapsed\n`)
-        }
     }
 
     private isAdjusted(window: CanvasWindow) {

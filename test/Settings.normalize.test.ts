@@ -57,7 +57,7 @@ describe('Normalizing settings', () => {
             type: ChartType.Pie,
             data: { values: [{ value: 1, color: 'custom-color' }] },
             createCanvas: chartFactory,
-        } as unknown as ChartOptions)
+        })
 
         expect(settings.charts[0].data.values[0].color)
             .toBe('#0c2238')
@@ -89,7 +89,7 @@ describe('Normalizing settings', () => {
         const settings = normalize({
             type: ChartType.Pie,
             data: { values: [{ label: 'A', value: '1' }, { label: 'A', value: '2' }] },
-        } as unknown as ChartOptions)
+        })
 
         expect(settings.charts[0].data.values.map(value => value.value))
             .toEqual([3])
@@ -169,7 +169,7 @@ describe('Normalizing settings', () => {
             enableTooltip: true,
             enableLegend: true,
             disableInteractions: true,
-        } as unknown as ChartOptions)
+        })
 
         expect([settings.enableTooltip, settings.enableLegend])
             .toEqual([false, false])
@@ -200,7 +200,7 @@ describe('Normalizing settings', () => {
     it('Should keep values of unknown chart type untouched', () => {
         const settings = normalize({
             charts: [{ type: -1, data: { values: [{ label: 'A', value: '5' }, { label: 'A', value: '1' }] } }],
-        } as unknown as ChartOptions)
+        })
 
         expect(settings.charts[0].data.values)
             .toEqual([{ label: 'A', value: '5' }, { label: 'A', value: '1' }])
@@ -210,7 +210,7 @@ describe('Normalizing settings', () => {
         const settings = normalize({
             type: ChartType.SegmentedBar,
             data: { values: [{ label: 'A', value: 1 }, { label: 'A', value: 3 }] },
-        } as unknown as ChartOptions)
+        })
 
         expect(settings.charts[0].data.values.map(value => value.value))
             .toEqual([1, 3])
@@ -278,7 +278,7 @@ describe('Normalizing settings', () => {
         const settings = normalize({
             locale: 'de-DE',
             charts: [{ type: ChartType.Pie, data: { values: [{ label: 'A', value: '1.234,5' }] } }],
-        } as unknown as ChartOptions)
+        })
 
         expect((settings.charts[0].data as { values: { value: number }[] }).values[0].value)
             .toBe(1234.5)
@@ -289,7 +289,7 @@ describe('Normalizing settings', () => {
             locale: 'en-US',
             numberLocale: 'de-DE',
             charts: [{ type: ChartType.Pie, data: { values: [{ label: 'A', value: '1.234,5' }] } }],
-        } as unknown as ChartOptions)
+        })
 
         expect((settings.charts[0].data as { values: { value: number }[] }).values[0].value)
             .toBe(1234.5)

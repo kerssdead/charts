@@ -21,7 +21,7 @@ const legend = () => {
         disableInteractions: true,
         enableLegend: true,
         data: { values: [1, 2, 3].map(index => ({ label: `Label ${ String(index) }`, value: index })) },
-    } as unknown as ChartOptions)
+    })
 
     const viewState = new ViewState()
 
