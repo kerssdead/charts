@@ -67,3 +67,11 @@ export function deepClone<T>(value: T): T {
 
     return copy as T
 }
+
+export function getIndexMap<T>(values: T[]) {
+    const indexes = new Map<T, number>()
+
+    values.forEach((value, index) => indexes.set(value, index))
+
+    return indexes
+}

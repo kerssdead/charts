@@ -189,21 +189,23 @@ function detectDecimal(text: string) {
     }
 
     const separator = lastDot >= 0 ? '.' : ','
-    const isSingle = text.indexOf(separator) === text.lastIndexOf(separator)
+    const isSingle = text.indexOf(separator) === Math.max(lastDot, lastComma)
     const isGrouping = separator === ',' && isThousandsComma(text)
 
     return isSingle && !isGrouping ? separator : null
 }
 
+const COMMA_PATTERN = /,/g
+const DOT_PATTERN = /\./g
 const SEPARATOR_PATTERN = /[.,]/g
 
 function normalizeByDetection(text: string) {
     switch (detectDecimal(text)) {
         case '.':
-            return text.replaceAll(',', '')
+            return text.replace(COMMA_PATTERN, '')
 
         case ',':
-            return text.replaceAll('.', '')
+            return text.replace(DOT_PATTERN, '')
                        .replace(',', '.')
 
         default:

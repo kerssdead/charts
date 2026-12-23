@@ -69,12 +69,14 @@ export default class HeatMapCellItems {
         const isHeightFitting = CELL_FONT + CELL_PADDING * 2 <= area.height / rows
         let hasLabels = false
 
+        const cellWidth = area.width / columns
+
         for (const [rank, cell] of ranks.entries()) {
             const index = cell.row * columns + cell.column
-            const color = cell.color && cell.color.length > 0
-                ? cell.color
-                : this.getRampColor(getColorRatio(cell.value, min, max))
-            const label = isHeightFitting ? this.getLabel(cell, color, area.width / columns) : null
+            const color = cell.color || this.getRampColor(getColorRatio(cell.value, min, max))
+            const label = isHeightFitting
+                          ? this.getLabel(cell, color, cellWidth)
+                          : null
 
             colors[index] = packColor(color)
             delays[index] = rank / lastRank

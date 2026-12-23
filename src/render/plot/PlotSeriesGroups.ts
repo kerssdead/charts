@@ -1,6 +1,7 @@
 import { PlotType } from '@/static/Enums'
 import type { IsDisabled } from '@/types/ChartViewState'
 import type PlotSeries from '@/types/PlotSeries'
+import { getIndexMap } from '@/helpers/Collections'
 
 export default class PlotSeriesGroups {
     readonly enabledSeries: PlotSeries[]
@@ -30,7 +31,7 @@ export default class PlotSeriesGroups {
         this.rendersBars = layoutSeries.some(item => item.type === PlotType.Bar)
         this.isHorizontal = layoutSeries.length > 0 && layoutSeries.every(item => item.type === PlotType.Bar)
         this.hasOnlyBarSeries = series.length > 0 && this.barSeries.length === series.length
-        this.indexes = new Map(series.map((item, index) => [item, index]))
+        this.indexes = getIndexMap(series)
     }
 
     indexOf(series: PlotSeries): number {
